@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Brain Challenge</string>
+    <string name="title_activity_main">Brain Challenge</string>
+    <string name="package_name">com.subhadhali.brainchallenge</string>
+    <string name="custom_url_scheme">com.subhadhali.brainchallenge</string>
+</resources>

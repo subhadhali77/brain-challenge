@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Brain Challenge</title>
+<style>
+  :root {
+    --bg-dark: #0d071a;
+    --bg-card: #1a1033;
+    --primary: #8b5cf6;
+    --primary-glow: rgba(139, 92, 246, 0.5);
+    --accent: #ec4899;
+    --cyan: #06b6d4;
+    --gold: #f59e0b;
+    --success: #10b981;
+    --danger: #ef4444;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background: radial-gradient(circle at top, #24124a 0%, var(--bg-dark) 75%);
+    color: var(--text-main);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  #app {
+    width: 100%;
+    max-width: 440px;
+    height: 100vh;
+    max-height: 880px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    background: rgba(13, 7, 26, 0.7);
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+    overflow: hidden;
+  }
+
+  /* Top Bar */
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    background: rgba(26, 16, 51, 0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(139, 92, 246, 0.25);
+    z-index: 10;
+  }
+
+  .stat-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(13, 7, 26, 0.9);
+    border: 1px solid rgba(139, 92, 246, 0.4);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .icon-btn {
+    background: rgba(139, 92, 246, 0.2);
+    border: 1px solid rgba(139, 92, 246, 0.4);
+    color: var(--text-main);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .icon-btn:active { transform: scale(0.92); }
+
+  /* Screens */
+  .screen {
+    display: none;
+    flex: 1;
+    flex-direction: column;
+    padding: 20px;
+    overflow-y: auto;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .screen.active { display: flex; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Splash Screen */
+  #screen-splash {
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+  }
+
+  .logo-orb {
+    width: 110px;
+    height: 110px;
+    border-radius: 30px;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 52px;
+    box-shadow: 0 0 35px var(--primary-glow);
+    margin-bottom: 24px;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 25px var(--primary-glow); }
+    50% { transform: scale(1.05); box-shadow: 0 0 45px rgba(236, 72, 153, 0.7); }
+  }
+
+  .game-title {
+    font-size: 32px;
+    font-weight: 900;
+    letter-spacing: 1.5px;
+    background: linear-gradient(to right, #fff, #c4b5fd, #f472b6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 8px;
+  }
+
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-bottom: 30px;
+  }
+
+  /* Buttons */
+  .btn {
+    width: 100%;
+    padding: 15px 20px;
+    border: none;
+    border-radius: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .btn:active { transform: scale(0.97); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    box-shadow: 0 6px 20px var(--primary-glow);
+  }
+
+  .btn-secondary {
+    background: var(--bg-card);
+    border: 1px solid rgba(139, 92, 246, 0.4);
+  }
+
+  .btn-gold {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #1a1033;
+  }
+
+  /* Home Screen Grid */
+  .hero-banner {
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.25), rgba(236, 72, 153, 0.2));
+    border: 1px solid rgba(139, 92, 246, 0.4);
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+
+  .category-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .cat-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(139, 92, 246, 0.3);
+    border-radius: 18px;
+    padding: 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .cat-card:active {
+    transform: scale(0.95);
+    border-color: var(--accent);
+  }
+
+  .cat-icon { font-size: 30px; margin-bottom: 8px; }
+  .cat-name { font-size: 14px; font-weight: 700; }
+  .cat-sub { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+
+  /* Quiz Screen */
+  .quiz-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .timer-bar-wrap {
+    width: 100%;
+    height: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+
+  .timer-bar {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, var(--cyan), var(--primary), var(--accent));
+    transition: width 0.25s linear;
+  }
+
+  .question-box {
+    background: var(--bg-card);
+    border: 1px solid rgba(139, 92, 246, 0.4);
+    border-radius: 20px;
+    padding: 24px 18px;
+    min-height: 140px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.45;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+  }
+
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .option-btn {
+    background: rgba(26, 16, 51, 0.9);
+    border: 1px solid rgba(139, 92, 246, 0.35);
+    border-radius: 14px;
+    padding: 15px 16px;
+    color: var(--text-main);
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: 0.2s;
+  }
+
+  .option-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgba(139, 92, 246, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .option-btn.correct {
+    background: rgba(16, 185, 129, 0.25);
+    border-color: var(--success);
+  }
+
+  .option-btn.wrong {
+    background: rgba(239, 68, 68, 0.25);
+    border-color: var(--danger);
+  }
+
+  .option-btn.disabled {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  .lifelines {
+    display: flex;
+    gap: 10px;
+    margin-top: auto;
+  }
+
+  .lifeline-btn {
+    flex: 1;
+    background: rgba(6, 182, 212, 0.15);
+    border: 1px solid rgba(6, 182, 212, 0.4);
+    color: #67e8f9;
+    padding: 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .lifeline-btn:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  /* Result & Leaderboard */
+  .result-card {
+    background: var(--bg-card);
+    border: 1px solid rgba(139, 92, 246, 0.4);
+    border-radius: 22px;
+    padding: 24px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+
+  .score-big {
+    font-size: 44px;
+    font-weight: 900;
+    color: var(--gold);
+    margin: 10px 0;
+  }
+
+  .rank-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg-card);
+    border: 1px solid rgba(139, 92, 246, 0.25);
+    padding: 12px 16px;
+    border-radius: 14px;
+    margin-bottom: 10px;
+  }
+
+  .rank-row.me {
+    border-color: var(--gold);
+    background: rgba(245, 158, 11, 0.15);
+  }
+
+  /* Modal */
+  .modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.8);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 50;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal-box {
+    background: var(--bg-card);
+    border: 1px solid var(--primary);
+    border-radius: 22px;
+    padding: 24px;
+    width: 100%;
+    max-width: 340px;
+    text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- Top Status Bar -->
+  <div class="top-bar" id="top-bar" style="display:none;">
+    <div class="stat-pill">⚡ <span id="stat-xp">0</span> XP</div>
+    <div class="stat-pill">🪙 <span id="stat-coins">100</span></div>
+    <button class="icon-btn" id="btn-sound" onclick="toggleSound()">🔊</button>
+  </div>
+
+  <!-- 1. Splash Screen -->
+  <div class="screen active" id="screen-splash">
+    <div class="logo-orb">🧠</div>
+    <div class="game-title">BRAIN CHALLENGE</div>
+    <p class="subtitle">Test Your IQ, Speed & Knowledge</p>
+    <button class="btn btn-primary" onclick="enterHome()">▶ PLAY NOW</button>
+  </div>
+
+  <!-- 2. Home Screen -->
+  <div class="screen" id="screen-home">
+    <div class="hero-banner">
+      <div style="font-size:12px; color:#c4b5fd; font-weight:700;">LEVEL <span id="player-level">1</span> • BRAIN MASTER</div>
+      <h2 style="margin:6px 0 14px;">Ready for a Mental Workout?</h2>
+      <button class="btn btn-primary" style="margin-bottom:0;" onclick="startQuiz('mixed')">⚡ QUICK CHALLENGE</button>
+    </div>
+
+    <div style="font-size:13px; font-weight:700; color:var(--text-muted); margin-bottom:10px;">CHOOSE CATEGORY</div>
+    <div class="category-grid">
+      <div class="cat-card" onclick="startQuiz('logic')">
+        <div class="cat-icon">🧩</div>
+        <div class="cat-name">Logic & IQ</div>
+        <div class="cat-sub">Puzzles & Patterns</div>
+      </div>
+      <div class="cat-card" onclick="startQuiz('science')">
+        <div class="cat-icon">🚀</div>
+        <div class="cat-name">Science & Tech</div>
+        <div class="cat-sub">Space, Physics & AI</div>
+      </div>
+      <div class="cat-card" onclick="startQuiz('gk')">
+        <div class="cat-icon">🌍</div>
+        <div class="cat-name">World GK</div>
+        <div class="cat-sub">Geography & History</div>
+      </div>
+      <div class="cat-card" onclick="startQuiz('math')">
+        <div class="cat-icon">🔢</div>
+        <div class="cat-name">Speed Math</div>
+        <div class="cat-sub">Quick Calculations</div>
+      </div>
+    </div>
+
+    <button class="btn btn-gold" onclick="claimDaily()">🎁 DAILY REWARD (+50 Coins)</button>
+    <button class="btn btn-secondary" onclick="showLeaderboard()">🏆 GLOBAL LEADERBOARD</button>
+  </div>
+
+  <!-- 3. Quiz Screen -->
+  <div class="screen" id="screen-quiz">
+    <div class="quiz-header">
+      <button class="icon-btn" onclick="goHome()">✕</button>
+      <div style="font-weight:800; font-size:14px;">Question <span id="q-index">1</span>/<span id="q-total">5</span></div>
+      <div class="stat-pill">⏱ <span id="q-timer">15</span>s</div>
+    </div>
+
+    <div class="timer-bar-wrap">
+      <div class="timer-bar" id="timer-bar"></div>
+    </div>
+
+    <div class="question-box" id="question-text">Loading question...</div>
+
+    <div class="options-list" id="options-container"></div>
+
+    <div class="lifelines">
+      <button class="lifeline-btn" id="life-5050" onclick="use5050()">🎯 50:50 (25 🪙)</button>
+      <button class="lifeline-btn" id="life-time" onclick="useExtraTime()">⏳ +10s (20 🪙)</button>
+    </div>
+  </div>
+
+  <!-- 4. Result Screen -->
+  <div class="screen" id="screen-result">
+    <div class="result-card">
+      <div style="font-size:48px;" id="result-emoji">🏆</div>
+      <h2 id="result-title" style="margin-top:8px;">Challenge Complete!</h2>
+      <div class="score-big">+<span id="result-xp">0</span> XP</div>
+      <p style="color:var(--text-muted); font-size:14px;" id="result-summary">You answered 4 out of 5 correctly!</p>
+    </div>
+
+    <button class="btn btn-primary" onclick="startQuiz(currentCategory)">🔄 PLAY AGAIN</button>
+    <button class="btn btn-secondary" onclick="showLeaderboard()">🏆 VIEW RANKING</button>
+    <button class="btn btn-secondary" onclick="goHome()">🏠 HOME</button>
+  </div>
+
+  <!-- 5. Leaderboard Screen -->
+  <div class="screen" id="screen-leaderboard">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:18px;">
+      <button class="icon-btn" onclick="goHome()">←</button>
+      <h3>🏆 Top Brain Challengers</h3>
+      <div style="width:36px;"></div>
+    </div>
+    <div id="leaderboard-list"></div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-overlay" id="modal">
+    <div class="modal-box">
+      <div style="font-size:42px; margin-bottom:10px;" id="modal-icon">🎉</div>
+      <h3 id="modal-title" style="margin-bottom:8px;">Reward Claimed!</h3>
+      <p id="modal-desc" style="color:var(--text-muted); font-size:14px; margin-bottom:20px;">You received 50 coins.</p>
+      <button class="btn btn-primary" style="margin-bottom:0;" onclick="closeModal()">AWESOME</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // --- Synthesized Sound Engine (No external audio files needed) ---
+  let soundEnabled = true;
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+  function playTone(freq, type, duration, delay = 0) {
+    if (!soundEnabled) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+    gain.gain.setValueAtTime(0.15, audioCtx.currentTime + delay);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start(audioCtx.currentTime + delay);
+    osc.stop(audioCtx.currentTime + delay + duration);
+  }
+
+  const sfx = {
+    click: () => playTone(520, 'sine', 0.08),
+    correct: () => { playTone(587, 'triangle', 0.12, 0); playTone(880, 'triangle', 0.22, 0.1); },
+    wrong: () => { playTone(220, 'sawtooth', 0.18, 0); playTone(165, 'sawtooth', 0.25, 0.12); },
+    win: () => { playTone(523, 'sine', 0.12, 0); playTone(659, 'sine', 0.12, 0.12); playTone(784, 'sine', 0.12, 0.24); playTone(1046, 'sine', 0.3, 0.36); }
+  };
+
+  function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
+    if (soundEnabled) sfx.click();
+  }
+
+  // --- Player State ---
+  let state = JSON.parse(localStorage.getItem('brain_challenge_save')) || {
+    xp: 0,
+    coins: 100,
+    lastDaily: ''
+  };
+
+  function saveState() {
+    localStorage.setItem('brain_challenge_save', JSON.stringify(state));
+    updateStatsUI();
+  }
+
+  function updateStatsUI() {
+    document.getElementById('stat-xp').textContent = state.xp;
+    document.getElementById('stat-coins').textContent = state.coins;
+    document.getElementById('player-level').textContent = Math.floor(state.xp / 200) + 1;
+  }
+
+  // --- Question Bank ---
+  const questionsDB = [
+    { cat: 'logic', q: 'Which number completes the series: 2, 6, 12, 20, 30, ?', opts: ['40', '42', '44', '36'], ans: 1 },
+    { cat: 'logic', q: 'If all Bloops are Razzies and all Razzies are Lazzies, are all Bloops definitely Lazzies?', opts: ['Yes', 'No', 'Only sometimes', 'Cannot say'], ans: 0 },
+    { cat: 'logic', q: 'A bat and a ball cost ₹110 in total. The bat costs ₹100 more than the ball. How much does the ball cost?', opts: ['₹10', '₹5', '₹15', '₹1'], ans: 1 },
+    { cat: 'science', q: 'Which planet in our solar system has the shortest day?', opts: ['Mercury', 'Mars', 'Jupiter', 'Saturn'], ans: 2 },
+    { cat: 'science', q: 'What is the chemical symbol for Gold?', opts: ['Go', 'Gd', 'Au', 'Ag'], ans: 2 },
+    { cat: 'science', q: 'Which part of the human brain controls balance and coordination?', opts: ['Cerebrum', 'Cerebellum', 'Medulla', 'Hypothalamus'], ans: 1 },
+    { cat: 'gk', q: 'Which is the largest desert in the world?', opts: ['Sahara Desert', 'Arabian Desert', 'Antarctic Desert', 'Gobi Desert'], ans: 2 },
+    { cat: 'gk', q: 'Which country is known as the Land of the Rising Sun?', opts: ['South Korea', 'Japan', 'Thailand', 'China'], ans: 1 },
+    { cat: 'gk', q: 'How many bones are there in an adult human body?', opts: ['206', '208', '212', '196'], ans: 0 },
+    { cat: 'math', q: 'What is 15% of 200?', opts: ['25', '30', '35', '40'], ans: 1 },
+    { cat: 'math', q: 'Solve: 8 + 2 × 5 - 3 = ?', opts: ['47', '15', '25', '17'], ans: 1 },
+    { cat: 'math', q: 'What is the square root of 144 plus 18?', opts: ['28', '30', '32', '26'], ans: 1 }
+  ];
+
+  // --- Navigation ---
+  function switchScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+
+  function enterHome() {
+    sfx.click();
+    document.getElementById('top-bar').style.display = 'flex';
+    updateStatsUI();
+    switchScreen('screen-home');
+  }
+
+  function goHome() {
+    clearInterval(timerInterval);
+    sfx.click();
+    switchScreen('screen-home');
+  }
+
+  // --- Quiz Engine ---
+  let currentCategory = 'mixed';
+  let quizQuestions = [];
+  let qIdx = 0;
+  let scoreCount = 0;
+  let earnedXP = 0;
+  let timeLeft = 15;
+  let timerInterval = null;
+  let answered = false;
+
+  function startQuiz(cat) {
+    sfx.click();
+    currentCategory = cat;
+    let pool = cat === 'mixed' ? [...questionsDB] : questionsDB.filter(q => q.cat === cat);
+    pool.sort(() => Math.random() - 0.5);
+    quizQuestions = pool.slice(0, 5);
+    qIdx = 0;
+    scoreCount = 0;
+    earnedXP = 0;
+    switchScreen('screen-quiz');
+    loadQuestion();
+  }
+
+  function loadQuestion() {
+    answered = false;
+    const q = quizQuestions[qIdx];
+    document.getElementById('q-index').textContent = qIdx + 1;
+    document.getElementById('q-total').textContent = quizQuestions.length;
+    document.getElementById('question-text').textContent = q.q;
+    document.getElementById('life-5050').disabled = false;
+    document.getElementById('life-time').disabled = false;
+
+    const container = document.getElementById('options-container');
+    container.innerHTML = '';
+    const letters = ['A', 'B', 'C', 'D'];
+
+    q.opts.forEach((opt, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.dataset.index = i;
+      btn.innerHTML = `<span class="option-badge">${letters[i]}</span> <span>${opt}</span>`;
+      btn.onclick = () => selectAnswer(i, btn);
+      container.appendChild(btn);
+    });
+
+    startTimer();
+  }
+
+  function startTimer() {
+    clearInterval(timerInterval);
+    timeLeft = 15;
+    updateTimerUI();
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      updateTimerUI();
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        handleTimeout();
+      }
+    }, 1000);
+  }
+
+  function updateTimerUI() {
+    document.getElementById('q-timer').textContent = timeLeft;
+    const pct = Math.max(0, (timeLeft / 15) * 100);
+    document.getElementById('timer-bar').style.width = pct + '%';
+  }
+
+  function selectAnswer(idx, btnEl) {
+    if (answered) return;
+    answered = true;
+    clearInterval(timerInterval);
+
+    const correctIdx = quizQuestions[qIdx].ans;
+    const allBtns = document.querySelectorAll('.option-btn');
+
+    if (idx === correctIdx) {
+      btnEl.classList.add('correct');
+      sfx.correct();
+      scoreCount++;
+      earnedXP += 20 + timeLeft * 2;
+      state.coins += 5;
+    } else {
+      btnEl.classList.add('wrong');
+      allBtns[correctIdx].classList.add('correct');
+      sfx.wrong();
+    }
+
+    setTimeout(nextQuestion, 1100);
+  }
+
+  function handleTimeout() {
+    if (answered) return;
+    answered = true;
+    sfx.wrong();
+    const correctIdx = quizQuestions[qIdx].ans;
+    document.querySelectorAll('.option-btn')[correctIdx].classList.add('correct');
+    setTimeout(nextQuestion, 1100);
+  }
+
+  function nextQuestion() {
+    qIdx++;
+    if (qIdx < quizQuestions.length) {
+      loadQuestion();
+    } else {
+      finishQuiz();
+    }
+  }
+
+  function use5050() {
+    if (answered || state.coins < 25) {
+      openModal('⚠️', 'Not Enough Coins', 'You need 25 coins to use 50:50 lifeline.');
+      return;
+    }
+    state.coins -= 25;
+    saveState();
+    sfx.click();
+    document.getElementById('life-5050').disabled = true;
+
+    const correctIdx = quizQuestions[qIdx].ans;
+    const wrongBtns = [...document.querySelectorAll('.option-btn')].filter(b => Number(b.dataset.index) !== correctIdx);
+    wrongBtns.sort(() => Math.random() - 0.5).slice(0, 2).forEach(b => b.classList.add('disabled'));
+  }
+
+  function useExtraTime() {
+    if (answered || state.coins < 20) {
+      openModal('⚠️', 'Not Enough Coins', 'You need 20 coins to add +10 seconds.');
+      return;
+    }
+    state.coins -= 20;
+    saveState();
+    sfx.click();
+    document.getElementById('life-time').disabled = true;
+    timeLeft = Math.min(25, timeLeft + 10);
+    updateTimerUI();
+  }
+
+  function finishQuiz() {
+    sfx.win();
+    state.xp += earnedXP;
+    saveState();
+
+    document.getElementById('result-xp').textContent = earnedXP;
+    document.getElementById('result-summary').textContent = `You answered ${scoreCount} out of ${quizQuestions.length} correctly!`;
+    document.getElementById('result-emoji').textContent = scoreCount >= 4 ? '🏆' : scoreCount >= 2 ? '🔥' : '💡';
+    document.getElementById('result-title').textContent = scoreCount >= 4 ? 'Brilliant Mind!' : 'Good Effort!';
+    switchScreen('screen-result');
+  }
+
+  // --- Daily Reward & Leaderboard ---
+  function claimDaily() {
+    const today = new Date().toDateString();
+    if (state.lastDaily === today) {
+      openModal('⏳', 'Already Claimed', 'Come back tomorrow for your next daily bonus!');
+      return;
+    }
+    state.coins += 50;
+    state.lastDaily = today;
+    saveState();
+    sfx.win();
+    openModal('🎁', 'Daily Bonus!', 'You claimed +50 Coins! Keep your brain sharp.');
+  }
+
+  function showLeaderboard() {
+    sfx.click();
+    const players = [
+      { name: 'Aarav_IQ', xp: 2450 },
+      { name: 'Riya_Genius', xp: 1980 },
+      { name: 'Subha (You)', xp: state.xp, me: true },
+      { name: 'Kabir_Logic', xp: 1120 },
+      { name: 'Ananya_Mind', xp: 840 }
+    ].sort((a, b) => b.xp - a.xp);
+
+    const list = document.getElementById('leaderboard-list');
+    list.innerHTML = players.map((p, idx) => `
+      <div class="rank-row ${p.me ? 'me' : ''}">
+        <div><strong>#${idx + 1}</strong> &nbsp; ${p.name}</div>
+        <div style="color:var(--gold); font-weight:800;">${p.xp} XP</div>
+      </div>
+    `).join('');
+
+    switchScreen('screen-leaderboard');
+  }
+
+  function openModal(icon, title, desc) {
+    document.getElementById('modal-icon').textContent = icon;
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-desc').textContent = desc;
+    document.getElementById('modal').classList.add('open');
+  }
+
+  function closeModal() {
+    sfx.click();
+    document.getElementById('modal').classList.remove('open');
+  }
+
+  updateStatsUI();
+</script>
+</body>
+</html>
