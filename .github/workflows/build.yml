@@ -32,6 +32,11 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x android/gradlew
 
+      - name: Print SHA-1 Fingerprint
+        run: |
+          cd android
+          ./gradlew signingReport
+
       - name: Build Debug APK
         run: |
           cd android
