@@ -30,6 +30,14 @@
           }
         },
         {
+          "client_id": "818326161192-t9umhuc81g4h3girg1lv6crmhfd8f5hn.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.subha.brainchallenge",
+            "certificate_hash": "13f00ecbae4357a96cee44f1eee236f6b3df7cb4"
+          }
+        },
+        {
           "client_id": "818326161192-ss7d879avo6tmndq9t14fusha7uhakpd.apps.googleusercontent.com",
           "client_type": 3
         }
