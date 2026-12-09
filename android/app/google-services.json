@@ -12,7 +12,20 @@
           "package_name": "com.subha.brainchallenge"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "818326161192-ihg67e46sk1fqsbv86aqsvqs2koj5omk.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.subha.brainchallenge",
+            "certificate_hash": "83f6892302cb38f1cac3bd90c4de5f7f211ea275"
+          }
+        },
+        {
+          "client_id": "818326161192-ss7d879avo6tmndq9t14fusha7uhakpd.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBpvPXD_QuB-YX-NqGQ3jqknCr-VbN0qEM"
@@ -20,7 +33,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "818326161192-ss7d879avo6tmndq9t14fusha7uhakpd.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

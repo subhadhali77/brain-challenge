@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <!-- Firebase Compat SDKs (Lightweight & Reliable for Capacitor WebView) -->
+  <!-- Firebase Compat SDKs -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -81,7 +81,7 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      padding-bottom: 54px; /* Space for AdMob Bottom Banner */
+      padding-bottom: 54px;
       box-shadow: 0 0 60px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(157, 78, 221, 0.28);
     }
 
@@ -112,11 +112,6 @@
       box-shadow: 0 5px 0 #005F80, 0 10px 22px rgba(0, 240, 255, 0.35);
       border-top: 1px solid rgba(255, 255, 255, 0.45);
     }
-    .btn-3d-purple {
-      background: linear-gradient(135deg, #9D4EDD 0%, #6D28D9 100%);
-      box-shadow: 0 5px 0 #43148A, 0 10px 22px rgba(157, 78, 221, 0.38);
-      border-top: 1px solid rgba(255, 255, 255, 0.3);
-    }
     .btn-3d-gold {
       background: linear-gradient(135deg, #FFD700 0%, #F59E0B 100%);
       box-shadow: 0 5px 0 #92400E, 0 10px 22px rgba(255, 215, 0, 0.4);
@@ -137,15 +132,6 @@
 
     @keyframes screenEnter { 0% { opacity: 0; transform: translateY(14px); } 100% { opacity: 1; transform: translateY(0); } }
     .screen-transition { animation: screenEnter 0.25s ease-out forwards; }
-
-    @keyframes shakeHorizontal { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 50% { transform: translateX(8px); } 75% { transform: translateX(-6px); } }
-    .animate-shake { animation: shakeHorizontal 0.4s ease-in-out; }
-
-    @keyframes popIn { 0% { opacity: 0; transform: scale(0.5); } 70% { transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }
-    .animate-pop { animation: popIn 0.4s ease-out forwards; }
-
-    @keyframes coinFly { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.4); } }
-    .coin-particle { position: fixed; z-index: 9999; pointer-events: none; animation: coinFly 0.85s ease-out forwards; }
   </style>
 </head>
 <body>
@@ -160,7 +146,7 @@
   <script>
     /**
      * ============================================================================
-     * 1. LIVE FIREBASE & ADMOB CREDENTIALS
+     * 1. LIVE FIREBASE, GOOGLE OAUTH & ADMOB CREDENTIALS
      * ============================================================================
      */
     const FIREBASE_CONFIG = {
@@ -169,7 +155,8 @@
       projectId: "brain-challenge-subha-77",
       storageBucket: "brain-challenge-subha-77.firebasestorage.app",
       messagingSenderId: "818326161192",
-      appId: "1:818326161192:web:2289c8d284fd9c4f83f21d"
+      appId: "1:818326161192:web:2289c8d284fd9c4f83f21d",
+      webClientId: "818326161192-ss7d879avo6tmndq9t14fusha7uhakpd.apps.googleusercontent.com"
     };
 
     const ADMOB_CONFIG = {
@@ -177,10 +164,9 @@
       rewardedId: "ca-app-pub-4053690236550719/2256802016",
       interstitialId: "ca-app-pub-4053690236550719/9861114811",
       bannerId: "ca-app-pub-4053690236550719/2472424430",
-      isTesting: false // Set true only while debugging on test devices
+      isTesting: false
     };
 
-    // Profit-Lock Economy Constants (Ensures positive ad margin before payout)
     const ECONOMY = {
       COINS_PER_LEVEL_WIN: 15,
       COINS_PER_REWARDED_AD: 25,
@@ -202,23 +188,23 @@
         playNow: 'PLAY NOW', continue: 'CONTINUE', rewards: 'Rewards', ranks: 'Ranks', refer: 'Refer',
         settings: 'Settings', redeemStore: 'Redeem Code', referEarnTitle: 'Refer & Earn',
         quizCategories: 'QUIZ CATEGORIES', viewAll: 'View All (10) ➔', selectCategory: 'Select Category',
-        dailyRewards: 'Daily Rewards', leaderboard: 'Leaderboard', profile: 'Player Profile',
+        leaderboard: 'Leaderboard', profile: 'Player Profile',
         wallet: 'Redeem & Wallet', nextQuestion: 'NEXT QUESTION ➔', seeResults: 'SEE RESULTS 🏆',
-        levelComplete: 'LEVEL COMPLETE!', nextLevel: 'NEXT LEVEL', replay: '↻ Replay', home: '🏠 Home',
-        brilliant: 'BRILLIANT!', timeUp: 'TIME UP!', notQuite: 'NOT QUITE!', correctAns: 'Correct Answer:',
+        levelComplete: 'LEVEL COMPLETE!', nextLevel: 'NEXT LEVEL', home: '🏠 Home',
+        brilliant: 'BRILLIANT!', notQuite: 'NOT QUITE!', correctAns: 'Correct Answer:',
         voiceCorrect: ['Awesome!', 'Excellent!', 'Great Job!', 'Brilliant Answer!'],
         voiceIncorrect: ['Nice Try!', 'Keep Going!', 'You Can Do Better!'],
         voiceComplete: ['Congratulations!', 'Amazing Performance!'],
         ttsLang: 'en-US'
       },
       'বাংলা (Bengali)': {
-        playNow: 'এখনই খেলুন ▶', continue: 'চালিয়ে যান', rewards: 'রিওয়ার্ড', ranks: 'র‍্যাঙ্কিং', refer: 'রেফার',
+        playNow: 'এখনই খেলুন ▶', continue: 'চালিয়ে যান', rewards: 'রিওয়ার্ড', ranks: 'র‍্যাঙ্কিং', refer: 'রেফার',
         settings: 'সেটিংস', redeemStore: 'রিডিম কোড', referEarnTitle: 'রেফার অ্যান্ড আর্ন',
         quizCategories: 'কুইজ ক্যাটাগরি', viewAll: 'সব দেখুন (১০টি) ➔', selectCategory: 'ক্যাটাগরি বেছে নিন',
-        dailyRewards: 'ডেইলি রিওয়ার্ড', leaderboard: 'লিডারবোর্ড', profile: 'প্রোফাইল',
-        wallet: 'রিডিম ও ওয়ালেট', nextQuestion: 'পরবর্তী প্রশ্ন ➔', seeResults: 'ফলাফল দেখুন 🏆',
-        levelComplete: 'লেভেল সম্পন্ন!', nextLevel: 'পরবর্তী লেভেল', replay: '↻ আবার খেলুন', home: '🏠 হোম',
-        brilliant: 'দারুণ উত্তর!', timeUp: 'সময় শেষ!', notQuite: 'ভুল উত্তর!', correctAns: 'সঠিক উত্তর:',
+        leaderboard: 'লিডারবোর্ড', profile: 'প্রোফাইল',
+        wallet: 'রিডিম ও ওয়ালেট', nextQuestion: 'পরবর্তী প্রশ্ন ➔', seeResults: 'ফলাফল দেখুন 🏆',
+        levelComplete: 'লেভেল সম্পন্ন!', nextLevel: 'পরবর্তী লেভেল', home: '🏠 হোম',
+        brilliant: 'দারুণ উত্তর!', notQuite: 'ভুল উত্তর!', correctAns: 'সঠিক উত্তর:',
         voiceCorrect: ['দারুণ খেলেছ!', 'অসাধারণ উত্তর!', 'একদম সঠিক!'],
         voiceIncorrect: ['ভালো চেষ্টা করেছ!', 'পরেরটা ঠিক হবে!'],
         voiceComplete: ['অভিনন্দন! লেভেল জিতেছ!'],
@@ -228,10 +214,10 @@
         playNow: 'अभी खेलें ▶', continue: 'जारी रखें', rewards: 'इनाम', ranks: 'रैंकिंग', refer: 'रेफ़र',
         settings: 'सेटिंग्स', redeemStore: 'रिडीम कोड', referEarnTitle: 'रेफ़र और अर्न',
         quizCategories: 'क्विज़ श्रेणियां', viewAll: 'सभी देखें (10) ➔', selectCategory: 'श्रेणी चुनें',
-        dailyRewards: 'डेली रिवॉर्ड्स', leaderboard: 'लीडरबोर्ड', profile: 'प्रोफ़ाइल',
+        leaderboard: 'लीडरबोर्ड', profile: 'प्रोफ़ाइल',
         wallet: 'रिडीम और वॉलेट', nextQuestion: 'अगला प्रश्न ➔', seeResults: 'परिणाम देखें 🏆',
-        levelComplete: 'लेवल पूरा हुआ!', nextLevel: 'अगला लेवल', replay: '↻ फिर खेलें', home: '🏠 होम',
-        brilliant: 'शानदार!', timeUp: 'समय समाप्त!', notQuite: 'गलत जवाब!', correctAns: 'सही उत्तर:',
+        levelComplete: 'लेवल पूरा हुआ!', nextLevel: 'अगला लेवल', home: '🏠 होम',
+        brilliant: 'शानदार!', notQuite: 'गलत जवाब!', correctAns: 'सही उत्तर:',
         voiceCorrect: ['बहुत बढ़िया!', 'शानदार जवाब!'],
         voiceIncorrect: ['अच्छा प्रयास!', 'कोशिश जारी रखें!'],
         voiceComplete: ['बधाई हो! लेवल पूरा हुआ!'],
@@ -245,7 +231,7 @@
     }
 
     /* --------------------------------------------------------------------------
-     * 3. ADMOB MONETIZATION ENGINE (Profit-Lock Ad Wrapper)
+     * 3. ADMOB MONETIZATION ENGINE
      * -------------------------------------------------------------------------- */
     const AdMobEngine = {
       plugin: null,
@@ -294,7 +280,6 @@
       async showRewardedAd(onRewardSuccess) {
         UIRenderer.showToast('Loading sponsor video ad...', '🎬');
 
-        // 1. Native Android AdMob Rewarded Video
         if (this.plugin && this.initialized) {
           try {
             let rewarded = false;
@@ -322,7 +307,6 @@
           }
         }
 
-        // 2. Fallback Simulation only when testing outside Android APK
         return new Promise((resolve) => {
           setTimeout(async () => {
             await FirebaseBackend.incrementAdsWatched();
@@ -334,18 +318,19 @@
     };
 
     /* --------------------------------------------------------------------------
-     * 4. REAL FIREBASE SERVER BACKEND & DEVICE ANTI-FRAUD LOCK
+     * 4. GOOGLE SIGN-IN + FIREBASE SERVER + DEVICE ANTI-FRAUD LOCK
      * -------------------------------------------------------------------------- */
     const FirebaseBackend = {
       db: null,
       auth: null,
       uid: null,
+      email: '',
       deviceId: null,
       isConnected: false,
       redeemRequests: [],
 
       async init() {
-        // 1. Get Hardware-Bound Device ID
+        // 1. Hardware Device ID for Anti-Fraud
         try {
           if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Device) {
             const info = await window.Capacitor.Plugins.Device.getId();
@@ -362,24 +347,101 @@
           this.deviceId = fallbackId;
         }
 
-        // 2. Initialize Firebase App, Auth & Firestore
+        // 2. Initialize SocialLogin Plugin (Capacitor 9)
+        try {
+          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SocialLogin) {
+            await window.Capacitor.Plugins.SocialLogin.initialize({
+              google: {
+                webClientId: FIREBASE_CONFIG.webClientId,
+                mode: 'online'
+              }
+            });
+          }
+        } catch (e) {
+          console.warn('SocialLogin init warning:', e);
+        }
+
+        // 3. Initialize Firebase App, Auth & Firestore
         try {
           if (typeof firebase !== 'undefined') {
             if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
             this.auth = firebase.auth();
             this.db = firebase.firestore();
 
-            const cred = await this.auth.signInAnonymously();
-            this.uid = cred.user.uid;
-            this.isConnected = true;
+            // Check existing signed-in user session
+            const existingUser = await new Promise((resolve) => {
+              const unsub = this.auth.onAuthStateChanged((user) => {
+                unsub();
+                resolve(user);
+              });
+            });
 
-            await this.syncUserWithServer();
-            this.listenRedeemHistory();
+            if (existingUser) {
+              await this.completeLoginSession(existingUser);
+              return true;
+            }
           }
         } catch (err) {
-          console.warn('Firebase offline mode:', err);
-          this.isConnected = false;
+          console.warn('Firebase init error:', err);
         }
+        return false;
+      },
+
+      async signInWithGoogle() {
+        try {
+          UIRenderer.showToast('Connecting to Google Account...', '🔐');
+
+          // Path A: Native Android Capacitor SocialLogin
+          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SocialLogin) {
+            const res = await window.Capacitor.Plugins.SocialLogin.login({
+              provider: 'google',
+              options: { scopes: ['email', 'profile'] }
+            });
+            const idToken = res && res.result && res.result.idToken;
+            if (!idToken) throw new Error('Google sign-in cancelled.');
+
+            const credential = firebase.auth.GoogleAuthProvider.credential(idToken);
+            const userCred = await this.auth.signInWithCredential(credential);
+            await this.completeLoginSession(userCred.user);
+            return { ok: true };
+          }
+
+          // Path B: Web Browser Fallback Popup
+          const provider = new firebase.auth.GoogleAuthProvider();
+          const userCred = await this.auth.signInWithPopup(provider);
+          await this.completeLoginSession(userCred.user);
+          return { ok: true };
+        } catch (err) {
+          console.error('Google Sign-In error:', err);
+          return { ok: false, msg: err.message || 'Google Sign-In failed. Check internet.' };
+        }
+      },
+
+      async completeLoginSession(firebaseUser) {
+        this.uid = firebaseUser.uid;
+        this.email = firebaseUser.email || '';
+        if (firebaseUser.displayName) {
+          StateStore.state.player.name = firebaseUser.displayName.split(' ')[0];
+        }
+        this.isConnected = true;
+
+        const allowed = await this.syncUserWithServer();
+        if (!allowed) return;
+
+        this.listenRedeemHistory();
+        Router.navigate('home', {}, true);
+      },
+
+      async signOut() {
+        try {
+          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SocialLogin) {
+            await window.Capacitor.Plugins.SocialLogin.logout({ provider: 'google' });
+          }
+          if (this.auth) await this.auth.signOut();
+        } catch (e) {}
+        this.uid = null;
+        this.isConnected = false;
+        Router.navigate('login', {}, true);
       },
 
       generateServerCode(name) {
@@ -389,57 +451,72 @@
       },
 
       async syncUserWithServer() {
-        if (!this.db || !this.uid) return;
-        const deviceRef = this.db.collection('devices').doc(this.deviceId);
-        const deviceSnap = await deviceRef.get();
+        if (!this.db || !this.uid) return false;
+        try {
+          const deviceRef = this.db.collection('devices').doc(this.deviceId);
+          const deviceSnap = await deviceRef.get();
 
-        let canonicalUid = this.uid;
-        if (deviceSnap.exists && deviceSnap.data().primaryUid) {
-          // Enforce 1-Device = 1-Account Lock even if user clears app data!
-          canonicalUid = deviceSnap.data().primaryUid;
-        } else {
-          await deviceRef.set({
-            primaryUid: this.uid,
-            boundAt: firebase.firestore.FieldValue.serverTimestamp()
-          });
-        }
-        this.uid = canonicalUid;
+          if (deviceSnap.exists && deviceSnap.data().primaryUid) {
+            const boundUid = deviceSnap.data().primaryUid;
+            const boundEmail = deviceSnap.data().primaryEmail || 'another Google account';
+            if (boundUid !== this.uid) {
+              // Anti-Fraud: Block secondary Google accounts on the same phone!
+              await this.auth.signOut();
+              this.uid = null;
+              this.isConnected = false;
+              UIRenderer.showToast(`Anti-Fraud Lock: This device is permanently bound to ${boundEmail}`, '🚫', 'border-rose-500');
+              Router.navigate('login', { blockedEmail: boundEmail }, true);
+              return false;
+            }
+          } else {
+            await deviceRef.set({
+              primaryUid: this.uid,
+              primaryEmail: this.email,
+              boundAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+          }
 
-        const userRef = this.db.collection('users').doc(this.uid);
-        const userSnap = await userRef.get();
+          const userRef = this.db.collection('users').doc(this.uid);
+          const userSnap = await userRef.get();
 
-        if (userSnap.exists) {
-          const data = userSnap.data();
-          StateStore.state.player.coins = data.coins ?? 100;
-          StateStore.state.player.totalScore = data.totalScore ?? 0;
-          StateStore.state.player.completedLevelsCount = data.levelsWon ?? 0;
-          StateStore.state.player.name = data.name || StateStore.state.player.name;
-          StateStore.state.referral.myCode = data.referralCode;
-          StateStore.state.referral.invitedCount = data.invitedCount ?? 0;
-          StateStore.state.referral.referredBy = data.referredBy || null;
-          StateStore.state.referral.referralRewardPaid = data.referralRewardPaid ?? false;
-          StateStore.state.adsWatched = data.adsWatched ?? 0;
-          StateStore.save();
-        } else {
-          const newCode = this.generateServerCode(StateStore.state.player.name);
-          const initialUser = {
-            uid: this.uid,
-            deviceId: this.deviceId,
-            name: StateStore.state.player.name,
-            coins: 100, // Safe starter balance
-            totalScore: 0,
-            levelsWon: 0,
-            adsWatched: 0,
-            referralCode: newCode,
-            referredBy: null,
-            referralRewardPaid: false,
-            invitedCount: 0,
-            createdAt: firebase.firestore.FieldValue.serverTimestamp()
-          };
-          await userRef.set(initialUser);
-          StateStore.state.player.coins = 100;
-          StateStore.state.referral.myCode = newCode;
-          StateStore.save();
+          if (userSnap.exists) {
+            const data = userSnap.data();
+            StateStore.state.player.coins = data.coins ?? 100;
+            StateStore.state.player.totalScore = data.totalScore ?? 0;
+            StateStore.state.player.completedLevelsCount = data.levelsWon ?? 0;
+            StateStore.state.player.name = data.name || StateStore.state.player.name;
+            StateStore.state.referral.myCode = data.referralCode;
+            StateStore.state.referral.invitedCount = data.invitedCount ?? 0;
+            StateStore.state.referral.referredBy = data.referredBy || null;
+            StateStore.state.referral.referralRewardPaid = data.referralRewardPaid ?? false;
+            StateStore.state.adsWatched = data.adsWatched ?? 0;
+            StateStore.save();
+          } else {
+            const newCode = this.generateServerCode(StateStore.state.player.name);
+            const initialUser = {
+              uid: this.uid,
+              email: this.email,
+              deviceId: this.deviceId,
+              name: StateStore.state.player.name,
+              coins: 100,
+              totalScore: 0,
+              levelsWon: 0,
+              adsWatched: 0,
+              referralCode: newCode,
+              referredBy: null,
+              referralRewardPaid: false,
+              invitedCount: 0,
+              createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            };
+            await userRef.set(initialUser);
+            StateStore.state.player.coins = 100;
+            StateStore.state.referral.myCode = newCode;
+            StateStore.save();
+          }
+          return true;
+        } catch (err) {
+          console.error('Sync error:', err);
+          return true;
         }
       },
 
@@ -479,7 +556,6 @@
         } catch (e) {}
       },
 
-      // Anti-Fraud Play-to-Unlock: Pays both Referrer & Referee ONLY after 5 Levels + 5 Ads
       async checkAndUnlockReferralPayout() {
         const st = StateStore.state;
         if (!st.referral.referredBy || st.referral.referralRewardPaid) return;
@@ -539,7 +615,7 @@
       },
 
       async submitRedeemRequest(tier, emailInput) {
-        const email = (emailInput || '').trim();
+        const email = (emailInput || this.email || '').trim();
         if (!email || !email.includes('@')) {
           return { ok: false, msg: 'Enter a valid Gmail/Email to receive your code.' };
         }
@@ -553,7 +629,6 @@
           return { ok: false, msg: 'Internet required to submit redeem request.' };
         }
 
-        // Require 1 Rewarded Ad before payout submission to verify human activity & add revenue
         const adOk = await AdMobEngine.showRewardedAd();
         if (!adOk) return { ok: false, msg: 'Ad verification cancelled.' };
 
@@ -574,7 +649,7 @@
             rupees: tier.rupees,
             coinsSpent: tier.coins,
             status: 'Pending',
-            redeemCode: '', // Admin pastes 16-digit Google Play Code here in Firestore
+            redeemCode: '',
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
           });
 
@@ -598,7 +673,7 @@
     };
 
     /* --------------------------------------------------------------------------
-     * 5. PROCEDURAL QUESTION ENGINE (Zero-Bloat Dynamic Math & Logic)
+     * 5. PROCEDURAL QUESTION ENGINE
      * -------------------------------------------------------------------------- */
     const ProceduralEngine = {
       rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; },
@@ -630,7 +705,7 @@
           return {
             q: isBn ? `পরবর্তী সংখ্যাটি কী: ${seq.join(', ')}, ?` : `Next number in series: ${seq.join(', ')}, ?`,
             options, answer,
-            exp: isBn ? `প্রতিবার +${step} করে বাড়ছে, তাই উত্তর ${ans}।` : `Increases by +${step} each step, answer is ${ans}.`
+            exp: isBn ? `প্রতিবার +${step} করে বাড়ছে, তাই উত্তর ${ans}।` : `Increases by +${step} each step, answer is ${ans}.`
           };
         }
         if (type === 3) {
@@ -677,17 +752,17 @@
       ],
       sampleQuestions: {
         gk: [
-          { q: 'Which planet is known as the "Morning Star"?', q_bn: 'কোন গ্রহকে "শুকতারা" বলা হয়?', options: ['Mars', 'Venus', 'Jupiter', 'Mercury'], options_bn: ['মঙ্গল', 'শুক্র', 'বৃহস্পতি', 'বুধ'], answer: 1, exp: 'Venus shines brightly before sunrise.', exp_bn: 'সূর্যোদয়ের আগে শুক্র গ্রহ উজ্জ্বলভাবে দেখা যায়।' },
-          { q: 'What is the hardest natural substance on Earth?', q_bn: 'পৃথিবীর সবচেয়ে কঠিন প্রাকৃতিক পদার্থ কোনটি?', options: ['Graphene', 'Titanium', 'Diamond', 'Quartz'], options_bn: ['গ্রাফিন', 'টাইটানিয়াম', 'হীরা', 'কোয়ার্টজ'], answer: 2, exp: 'Diamond ranks 10 on the Mohs scale.', exp_bn: 'মোস স্কেলে হীরার কাঠিন্য সর্বোচ্চ ১০।' },
-          { q: 'Which element has the chemical symbol "Au"?', q_bn: 'কোন মৌলের রাসায়নিক সংকেত "Au"?', options: ['Silver', 'Gold', 'Argon', 'Aluminum'], options_bn: ['রূপা', 'সোনা', 'আর্গন', 'অ্যালুমিনিয়াম'], answer: 1, exp: '"Au" comes from Aurum (Gold).', exp_bn: 'লাতিন শব্দ Aurum থেকে সোনার সংকেত Au এসেছে।' }
+          { q: 'Which planet is known as the "Morning Star"?', q_bn: 'কোন গ্রহকে "শুকতারা" বলা হয়?', options: ['Mars', 'Venus', 'Jupiter', 'Mercury'], options_bn: ['মঙ্গল', 'শুক্র', 'বৃহস্পতি', 'বুধ'], answer: 1, exp: 'Venus shines brightly before sunrise.', exp_bn: 'সূর্যোদয়ের আগে শুক্র গ্রহ উজ্জ্বলভাবে দেখা যায়।' },
+          { q: 'What is the hardest natural substance on Earth?', q_bn: 'পৃথিবীর সবচেয়ে কঠিন প্রাকৃতিক পদার্থ কোনটি?', options: ['Graphene', 'Titanium', 'Diamond', 'Quartz'], options_bn: ['গ্রাফিন', 'টাইটানিয়াম', 'হীরা', 'কোয়ার্টজ'], answer: 2, exp: 'Diamond ranks 10 on the Mohs scale.', exp_bn: 'মোস স্কেলে হীরার কাঠিন্য সর্বোচ্চ ১০।' },
+          { q: 'Which element has the chemical symbol "Au"?', q_bn: 'কোন মৌলের রাসায়নিক সংকেত "Au"?', options: ['Silver', 'Gold', 'Argon', 'Aluminum'], options_bn: ['রূপা', 'সোনা', 'আর্গন', 'অ্যালুমিনিয়াম'], answer: 1, exp: '"Au" comes from Aurum (Gold).', exp_bn: 'লাতিন শব্দ Aurum থেকে সোনার সংকেত Au এসেছে।' }
         ],
         science: [
-          { q: 'What is the powerhouse of a cell?', q_bn: 'কোষের শক্তিঘর কাকে বলা হয়?', options: ['Nucleus', 'Ribosome', 'Mitochondria', 'Golgi Body'], options_bn: ['নিউক্লিয়াস', 'রাইবোজোম', 'মাইটোকন্ড্রিয়া', 'গলগি বডি'], answer: 2, exp: 'Mitochondria generate ATP energy.', exp_bn: 'মাইটোকন্ড্রিয়া কোষের ATP শক্তি উৎপাদন করে।' },
-          { q: 'Which gas makes up ~78% of Earth’s atmosphere?', q_bn: 'বায়ুমণ্ডলের প্রায় ৭৮% কোন গ্যাস?', options: ['Oxygen', 'Carbon Dioxide', 'Nitrogen', 'Argon'], options_bn: ['অক্সিজেন', 'কার্বন ডাই অক্সাইড', 'নাইট্রোজেন', 'আর্গন'], answer: 2, exp: 'Nitrogen is 78% of our atmosphere.', exp_bn: 'বায়ুমণ্ডলে নাইট্রোজেন প্রায় ৭৮%।' }
+          { q: 'What is the powerhouse of a cell?', q_bn: 'কোষের শক্তিঘর কাকে বলা হয়?', options: ['Nucleus', 'Ribosome', 'Mitochondria', 'Golgi Body'], options_bn: ['নিউক্লিয়াস', 'রাইবোজোম', 'মাইটোকন্ড্রিয়া', 'গলগি বডি'], answer: 2, exp: 'Mitochondria generate ATP energy.', exp_bn: 'মাইটোকন্ড্রিয়া কোষের ATP শক্তি উৎপাদন করে।' },
+          { q: 'Which gas makes up ~78% of Earth’s atmosphere?', q_bn: 'বায়ুমণ্ডলের প্রায় ৭৮% কোন গ্যাস?', options: ['Oxygen', 'Carbon Dioxide', 'Nitrogen', 'Argon'], options_bn: ['অক্সিজেন', 'কার্বন ডাই অক্সাইড', 'নাইট্রোজেন', 'আর্গন'], answer: 2, exp: 'Nitrogen is 78% of our atmosphere.', exp_bn: 'বায়ুমণ্ডলে নাইট্রোজেন প্রায় ৭৮%।' }
         ],
         default: [
           { q: 'Which ocean is the largest on Earth?', q_bn: 'পৃথিবীর বৃহত্তম মহাসাগর কোনটি?', options: ['Atlantic', 'Indian', 'Pacific', 'Arctic'], options_bn: ['আটলান্টিক', 'ভারত', 'প্রশান্ত', 'আর্কটিক'], answer: 2, exp: 'The Pacific Ocean is the largest.', exp_bn: 'প্রশান্ত মহাসাগর পৃথিবীর বৃহত্তম মহাসাগর।' },
-          { q: 'Which animal is the fastest land mammal?', q_bn: 'স্থলভাগের দ্রুততম প্রাণী কোনটি?', options: ['Lion', 'Cheetah', 'Horse', 'Gazelle'], options_bn: ['সিংহ', 'চিতাবাঘ', 'ঘোড়া', 'হরিণ'], answer: 1, exp: 'Cheetahs reach 112 km/h.', exp_bn: 'চিতাবাঘ ঘণ্টায় ১১২ কিমি বেগে দৌড়াতে পারে।' }
+          { q: 'Which animal is the fastest land mammal?', q_bn: 'স্থলভাগের দ্রুততম প্রাণী কোনটি?', options: ['Lion', 'Cheetah', 'Horse', 'Gazelle'], options_bn: ['সিংহ', 'চিতাবাঘ', 'ঘোড়া', 'হরিণ'], answer: 1, exp: 'Cheetahs reach 112 km/h.', exp_bn: 'চিতাবাঘ ঘণ্টায় ১১২ কিমি বেগে দৌড়াতে পারে।' }
         ]
       },
       mockLeaderboard: [
@@ -701,7 +776,7 @@
     /* --------------------------------------------------------------------------
      * 7. STATE STORE
      * -------------------------------------------------------------------------- */
-    const STORAGE_KEY = 'brain_challenge_live_v4';
+    const STORAGE_KEY = 'brain_challenge_live_v5';
     const DefaultState = {
       player: { name: 'Subha', avatarId: 'cyber_fox', coins: 100, totalScore: 0, completedLevelsCount: 0, correctAnswers: 0, totalAnswered: 0 },
       adsWatched: 0,
@@ -714,9 +789,8 @@
         music: { unlockedLevel: 1, stars: {} }, animals: { unlockedLevel: 1, stars: {} }
       },
       lastPlayed: { categoryId: 'math', level: 1 },
-      dailyRewards: { lastClaimDate: '' },
       walletHistory: [{ id: 'tx_1', title: 'Welcome Starter Bonus', amount: 100, time: 'Today' }],
-      settings: { soundEnabled: true, voiceEnabled: true, vibrationEnabled: true, soundVolume: 0.75, voiceVolume: 0.9, language: 'English' }
+      settings: { soundEnabled: true, voiceEnabled: true, vibrationEnabled: true, language: 'English' }
     };
 
     const StateStore = {
@@ -737,7 +811,7 @@
     };
 
     /* --------------------------------------------------------------------------
-     * 8. SOUND, VOICE & HAPTICS
+     * 8. SOUND, NATIVE VOICE COACH & HAPTICS
      * -------------------------------------------------------------------------- */
     const SoundManager = {
       ctx: null,
@@ -772,12 +846,23 @@
         const chosen = pool[Math.floor(Math.random() * pool.length)];
         UIRenderer.showToast(`🎙️ "${chosen}"`, '🔊');
         const langCode = t('ttsLang');
+
+        // Native Capacitor TTS
         try {
           if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech) {
-            await window.Capacitor.Plugins.TextToSpeech.speak({ text: chosen, lang: langCode, rate: 1.0, volume: 0.9 });
+            await window.Capacitor.Plugins.TextToSpeech.stop().catch(() => {});
+            await window.Capacitor.Plugins.TextToSpeech.speak({
+              text: chosen,
+              lang: langCode,
+              rate: 1.0,
+              pitch: 1.0,
+              volume: 1.0
+            });
             return;
           }
         } catch (e) {}
+
+        // Browser Fallback
         try {
           if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel();
@@ -801,7 +886,9 @@
       navigate(screen, params = {}, skipPush = false) {
         if (this.currentScreen === 'gameplay' && screen !== 'gameplay') GameplayEngine.cleanup();
         UIRenderer.closeModal();
-        if (!skipPush && this.currentScreen !== 'splash') this.historyStack.push({ screen: this.currentScreen, params: this.params });
+        if (!skipPush && this.currentScreen !== 'splash' && this.currentScreen !== 'login') {
+          this.historyStack.push({ screen: this.currentScreen, params: this.params });
+        }
         this.currentScreen = screen; this.params = params;
         UIRenderer.renderScreen(screen, params);
       },
@@ -905,8 +992,6 @@
 
         await FirebaseBackend.awardCoinsSecurely(coinsEarned, `Level ${this.level} Reward`, this.correctCount >= 3, this.score);
         VoiceManager.speak('complete');
-
-        // Show Interstitial Ad at level end to generate revenue
         await AdMobEngine.showInterstitial();
 
         Router.navigate('level-complete', {
@@ -930,7 +1015,7 @@
         toast.className = `glass-card ${accent} px-4 py-2.5 rounded-2xl flex items-center gap-2.5 shadow-xl screen-transition text-xs font-bold text-white`;
         toast.innerHTML = `<span class="text-base">${icon}</span><span>${message}</span>`;
         container.appendChild(toast);
-        setTimeout(() => { toast.remove(); }, 2600);
+        setTimeout(() => { toast.remove(); }, 3000);
       },
 
       renderTopBar({ title, showBack = true, showCoins = true }) {
@@ -956,7 +1041,8 @@
         const c = document.getElementById('screen-container');
         if (!c) return;
         switch (screen) {
-          case 'splash': c.innerHTML = this.screenSplash(); setTimeout(() => { if (Router.currentScreen === 'splash') Router.navigate('home', {}, true); }, 1200); break;
+          case 'splash': c.innerHTML = this.screenSplash(); break;
+          case 'login': c.innerHTML = this.screenLogin(params); break;
           case 'home': c.innerHTML = this.screenHome(); break;
           case 'categories': c.innerHTML = this.screenCategories(); break;
           case 'levels': c.innerHTML = this.screenLevels(params.categoryId || this.selectedCategoryForLevels); break;
@@ -976,15 +1062,48 @@
           <div class="flex-1 flex flex-col items-center justify-center p-8 text-center screen-transition">
             <div class="w-24 h-24 rounded-3xl glass-card border-2 border-electricCyan/60 flex items-center justify-center text-5xl animate-float mb-5">🧠</div>
             <h1 class="font-display font-black text-3xl tracking-wider text-white">BRAIN CHALLENGE</h1>
-            <p class="mt-2 text-xs text-electricCyan">Connecting to Neural Server...</p>
+            <p class="mt-2 text-xs text-electricCyan">Verifying Device & Neural Server...</p>
           </div>
         `;
       },
 
+      screenLogin(params = {}) {
+        const blocked = params.blockedEmail;
+        return `
+          <div class="flex-1 flex flex-col items-center justify-center p-6 text-center screen-transition">
+            <div class="w-24 h-24 rounded-3xl glass-card border-2 border-electricCyan/60 flex items-center justify-center text-5xl animate-float mb-5">🧠</div>
+            <h1 class="font-display font-black text-2xl tracking-wider text-white">BRAIN CHALLENGE</h1>
+            <p class="mt-1.5 text-xs text-purple-200 max-w-[280px]">Sign in with your Google Account to save progress, prevent fraud & redeem Google Play rewards.</p>
+
+            ${blocked ? `
+              <div class="mt-4 p-3 rounded-2xl bg-rose-500/20 border border-rose-500 text-xs text-rose-200 max-w-[320px]">
+                🚫 <b>Anti-Fraud Device Lock:</b> This phone is already registered to <b>${blocked}</b>. Please sign in with that Google account.
+              </div>
+            ` : ''}
+
+            <button id="google-login-btn" onclick="UIRenderer.handleGoogleLogin()" class="btn-3d mt-6 w-full max-w-[310px] py-3.5 px-5 rounded-2xl bg-white text-gray-900 font-bold text-sm flex items-center justify-center gap-3 shadow-xl">
+              <svg class="w-5 h-5" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
+              <span>Continue with Google</span>
+            </button>
+
+            <div class="mt-5 text-[10px] text-purple-300/70">1 Device = 1 Verified Account • Hardware Protected</div>
+          </div>
+        `;
+      },
+
+      async handleGoogleLogin() {
+        const btn = document.getElementById('google-login-btn');
+        if (btn) { btn.disabled = true; btn.style.opacity = '0.6'; }
+        const res = await FirebaseBackend.signInWithGoogle();
+        if (!res.ok) {
+          if (btn) { btn.disabled = false; btn.style.opacity = '1'; }
+          this.showToast(res.msg, '⚠️', 'border-rose-500');
+        }
+      },
+
       screenHome() {
-        const { player, lastPlayed } = StateStore.state;
+        const { player } = StateStore.state;
         const avatar = this.getAvatarObj(player.avatarId);
-        const lastCat = GameData.categories.find(c => c.id === lastPlayed.categoryId) || GameData.categories[2];
 
         return `
           <div class="flex-1 flex flex-col overflow-hidden screen-transition">
@@ -1005,7 +1124,6 @@
             </header>
 
             <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-4 space-y-3.5">
-              <!-- Hero Banner -->
               <section class="rounded-3xl p-5 border border-neonPink/40 bg-gradient-to-br from-[#2B125A] via-[#1B0D42] to-[#12092E] shadow-neon-purple">
                 <div class="flex items-center justify-between gap-3">
                   <div>
@@ -1020,7 +1138,6 @@
                 </button>
               </section>
 
-              <!-- Watch Ad for Instant Coins (Profit-Lock Revenue Generator) -->
               <button onclick="UIRenderer.watchVideoForCoins()" class="btn-3d w-full glass-card rounded-2xl p-3.5 border-emerald-400/50 bg-gradient-to-r from-emerald-500/20 to-teal-900/40 flex items-center justify-between">
                 <div class="flex items-center gap-3">
                   <span class="text-2xl">🎬</span>
@@ -1032,7 +1149,6 @@
                 <span class="px-3 py-1.5 rounded-xl bg-emerald-400 text-void font-display font-black text-xs">+${ECONOMY.COINS_PER_REWARDED_AD} 🪙</span>
               </button>
 
-              <!-- 4 Core Menu Pillars -->
               <section class="grid grid-cols-4 gap-2">
                 <button onclick="SoundManager.click(); Router.navigate('wallet')" class="btn-3d glass-card rounded-2xl py-3 px-1 flex flex-col items-center gap-1 border-royalGold/50">
                   <span class="text-xl">🎟️</span>
@@ -1052,7 +1168,6 @@
                 </button>
               </section>
 
-              <!-- Categories Grid -->
               <section>
                 <div class="flex items-center justify-between mb-2">
                   <h3 class="font-display font-bold text-xs uppercase text-purple-200">${t('quizCategories')}</h3>
@@ -1084,9 +1199,6 @@
         });
       },
 
-      /* ----------------------------------------------------------------------
-       * SCREEN: GOOGLE PLAY REDEEM STORE & SERVER WALLET
-       * ---------------------------------------------------------------------- */
       screenWallet() {
         const { player, walletHistory } = StateStore.state;
         const requests = FirebaseBackend.redeemRequests || [];
@@ -1096,20 +1208,17 @@
             ${this.renderTopBar({ title: t('wallet'), showCoins: false })}
 
             <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 space-y-4">
-              <!-- Server Coin Balance -->
               <div class="glass-card rounded-3xl p-4 text-center border-royalGold/50 bg-gradient-to-br from-amber-500/20 via-royal to-void">
                 <div class="text-[10px] font-display uppercase tracking-widest text-royalGold">VERIFIED SERVER BALANCE</div>
                 <div class="font-display font-black text-3xl text-white my-1">🪙 ${player.coins.toLocaleString()}</div>
                 <div class="text-[11px] text-purple-200">Levels Won: ${player.completedLevelsCount} • Ads Watched: ${StateStore.state.adsWatched || 0}</div>
               </div>
 
-              <!-- Email Input for Delivery -->
               <div class="glass-card rounded-2xl p-3.5 border-electricCyan/35">
                 <label class="block text-[10px] font-display uppercase text-electricCyan mb-1.5">YOUR EMAIL FOR REDEEM CODE DELIVERY</label>
-                <input id="redeem-email-input" type="email" placeholder="example@gmail.com" class="w-full bg-void/85 border border-white/20 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-electricCyan" />
+                <input id="redeem-email-input" type="email" value="${FirebaseBackend.email || ''}" placeholder="example@gmail.com" class="w-full bg-void/85 border border-white/20 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-electricCyan" />
               </div>
 
-              <!-- Google Play Redeem Tiers -->
               <div class="space-y-2.5">
                 <h3 class="font-display font-bold text-xs uppercase text-royalGold">🎟️ GOOGLE PLAY REDEEM CODES</h3>
                 ${ECONOMY.REDEEM_TIERS.map(tier => {
@@ -1128,7 +1237,6 @@
                 }).join('')}
               </div>
 
-              <!-- Live Server Redeem Status & Approved Codes -->
               ${requests.length > 0 ? `
                 <div class="space-y-2">
                   <h3 class="font-display font-bold text-xs uppercase text-electricCyan">📩 YOUR REDEEM REQUESTS</h3>
@@ -1148,7 +1256,6 @@
                 </div>
               ` : ''}
 
-              <!-- Recent Coin Ledger -->
               <div class="space-y-1.5">
                 <h3 class="font-display font-bold text-xs uppercase text-purple-200">COIN HISTORY</h3>
                 ${walletHistory.slice(0, 6).map(tx => `
@@ -1177,9 +1284,6 @@
         }
       },
 
-      /* ----------------------------------------------------------------------
-       * SCREEN: ANTI-FRAUD REFER & EARN
-       * ---------------------------------------------------------------------- */
       screenRefer() {
         const ref = StateStore.state.referral;
         const lvls = StateStore.state.player.completedLevelsCount;
@@ -1208,7 +1312,6 @@
                 </div>
               </div>
 
-              <!-- Enter Friend's Code Box -->
               <div class="glass-card rounded-3xl p-4 border-royalGold/40">
                 <div class="flex justify-between items-center mb-2">
                   <span class="font-display font-bold text-xs text-royalGold">🎁 ENTER FRIEND'S CODE</span>
@@ -1264,9 +1367,6 @@
         }
       },
 
-      /* ----------------------------------------------------------------------
-       * REMAINING SCREENS (Categories, Levels, Gameplay, Complete, Ranks, Settings)
-       * ---------------------------------------------------------------------- */
       screenCategories() {
         return `
           <div class="flex-1 flex flex-col overflow-hidden screen-transition">
@@ -1423,9 +1523,11 @@
             ${this.renderTopBar({ title: t('profile') })}
             <div class="p-4 space-y-4">
               <div class="glass-card rounded-3xl p-5 text-center space-y-3">
+                <div class="text-xs text-electricCyan font-bold">${FirebaseBackend.email || 'Verified Google Player'}</div>
                 <input id="prof-name" type="text" maxlength="16" value="${player.name}" class="w-full bg-void/80 border border-white/20 rounded-xl px-3 py-2 text-center font-bold text-sm text-white" />
                 <button onclick="StateStore.state.player.name=document.getElementById('prof-name').value.trim()||'Subha'; StateStore.save(); UIRenderer.showToast('Name Saved!','✨');" class="btn-3d btn-3d-cyan px-5 py-2 rounded-xl font-bold text-xs text-void">Save Name</button>
-                <div class="text-[10px] text-purple-300 break-all">Device ID: ${FirebaseBackend.deviceId || 'Verified'}</div>
+                <div class="text-[10px] text-purple-300 break-all">Device Lock ID: ${FirebaseBackend.deviceId || 'Verified'}</div>
+                <button onclick="FirebaseBackend.signOut()" class="btn-3d mt-2 px-4 py-2 rounded-xl bg-rose-500/20 border border-rose-500/50 text-xs font-bold text-rose-300">Sign Out</button>
               </div>
             </div>
           </div>
@@ -1443,7 +1545,7 @@
                 <button onclick="StateStore.state.settings.soundEnabled=!StateStore.state.settings.soundEnabled; StateStore.save(); UIRenderer.renderScreen('settings');" class="px-3 py-1 rounded-full text-xs font-bold ${s.soundEnabled ? 'bg-electricCyan text-void' : 'bg-white/15 text-white'}">${s.soundEnabled ? 'ON' : 'OFF'}</button>
               </div>
               <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
-                <span class="font-bold text-sm text-white">🎙️ AI Voice Coach</span>
+                <span class="font-bold text-sm text-white">🎙️ Native AI Voice Coach</span>
                 <button onclick="StateStore.state.settings.voiceEnabled=!StateStore.state.settings.voiceEnabled; StateStore.save(); if(StateStore.state.settings.voiceEnabled) VoiceManager.speak('correct'); UIRenderer.renderScreen('settings');" class="px-3 py-1 rounded-full text-xs font-bold ${s.voiceEnabled ? 'bg-electricCyan text-void' : 'bg-white/15 text-white'}">${s.voiceEnabled ? 'ON' : 'OFF'}</button>
               </div>
               <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
@@ -1465,8 +1567,11 @@
     window.addEventListener('load', async () => {
       StateStore.init();
       Router.navigate('splash', {}, true);
-      await FirebaseBackend.init();
+      const isLoggedIn = await FirebaseBackend.init();
       await AdMobEngine.init();
+      if (!isLoggedIn) {
+        Router.navigate('login', {}, true);
+      }
     });
   </script>
 </body>

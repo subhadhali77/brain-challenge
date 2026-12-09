@@ -10,6 +10,7 @@ android {
 dependencies {
     implementation project(':capacitor-community-admob')
     implementation project(':capacitor-device')
+    implementation project(':capgo-capacitor-social-login')
 
 }
 
