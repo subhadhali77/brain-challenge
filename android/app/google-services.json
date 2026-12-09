@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "818326161192",
+    "project_id": "brain-challenge-subha-77",
+    "storage_bucket": "brain-challenge-subha-77.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:818326161192:android:f8cf88a2a5e4725b83f21d",
+        "android_client_info": {
+          "package_name": "com.subha.brainchallenge"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBpvPXD_QuB-YX-NqGQ3jqknCr-VbN0qEM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

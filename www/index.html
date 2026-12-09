@@ -10,6 +10,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
+  <!-- Firebase Compat SDKs (Lightweight & Reliable for Capacitor WebView) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
   <script>
     tailwind.config = {
       theme: {
@@ -48,11 +53,7 @@
       --vivid-purple: #9D4EDD;
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
 
     body {
       margin: 0;
@@ -80,6 +81,7 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      padding-bottom: 54px; /* Space for AdMob Bottom Banner */
       box-shadow: 0 0 60px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(157, 78, 221, 0.28);
     }
 
@@ -97,10 +99,7 @@
       box-shadow: 0 8px 28px rgba(0, 240, 255, 0.2), inset 0 1px 1px rgba(255, 255, 255, 0.22);
     }
 
-    .btn-3d {
-      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease;
-      cursor: pointer;
-    }
+    .btn-3d { transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease; cursor: pointer; }
     .btn-3d:active:not(:disabled) { transform: translateY(4px) scale(0.98); }
 
     .btn-3d-pink {
@@ -127,10 +126,7 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-8px) rotate(1.5deg); }
-    }
+    @keyframes floatSlow { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
     .animate-float { animation: floatSlow 3.6s ease-in-out infinite; }
 
     @keyframes pulseGlow {
@@ -139,58 +135,17 @@
     }
     .animate-pulse-glow { animation: pulseGlow 2.4s infinite ease-in-out; }
 
-    @keyframes screenEnter {
-      0% { opacity: 0; transform: translateY(14px) scale(0.985); }
-      100% { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .screen-transition { animation: screenEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+    @keyframes screenEnter { 0% { opacity: 0; transform: translateY(14px); } 100% { opacity: 1; transform: translateY(0); } }
+    .screen-transition { animation: screenEnter 0.25s ease-out forwards; }
 
-    @keyframes shakeHorizontal {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-8px); }
-      50% { transform: translateX(8px); }
-      75% { transform: translateX(-6px); }
-    }
+    @keyframes shakeHorizontal { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8px); } 50% { transform: translateX(8px); } 75% { transform: translateX(-6px); } }
     .animate-shake { animation: shakeHorizontal 0.4s ease-in-out; }
 
-    @keyframes popIn {
-      0% { opacity: 0; transform: scale(0.5); }
-      70% { transform: scale(1.12); }
-      100% { opacity: 1; transform: scale(1); }
-    }
-    .animate-pop { animation: popIn 0.42s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    @keyframes popIn { 0% { opacity: 0; transform: scale(0.5); } 70% { transform: scale(1.12); } 100% { opacity: 1; transform: scale(1); } }
+    .animate-pop { animation: popIn 0.4s ease-out forwards; }
 
-    @keyframes coinFly {
-      0% { opacity: 1; transform: translate(0, 0) scale(1); }
-      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.4); }
-    }
-    .coin-particle {
-      position: fixed;
-      z-index: 9999;
-      pointer-events: none;
-      animation: coinFly 0.85s cubic-bezier(0.25, 1, 0.5, 1) forwards;
-    }
-
-    input[type="range"].gaming-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 100%;
-      height: 8px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.14);
-      outline: none;
-    }
-    input[type="range"].gaming-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, #00F0FF, #FF2E93);
-      border: 2px solid #ffffff;
-      box-shadow: 0 0 12px rgba(0, 240, 255, 0.8);
-      cursor: pointer;
-    }
+    @keyframes coinFly { 0% { opacity: 1; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.4); } }
+    .coin-particle { position: fixed; z-index: 9999; pointer-events: none; animation: coinFly 0.85s ease-out forwards; }
   </style>
 </head>
 <body>
@@ -205,110 +160,81 @@
   <script>
     /**
      * ============================================================================
-     * 1. LOCALIZATION DICTIONARY (English, Bengali, Hindi)
+     * 1. LIVE FIREBASE & ADMOB CREDENTIALS
      * ============================================================================
      */
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDYVAflBkU6Z4aQ77CN2eRcyoSISm4xil8",
+      authDomain: "brain-challenge-subha-77.firebaseapp.com",
+      projectId: "brain-challenge-subha-77",
+      storageBucket: "brain-challenge-subha-77.firebasestorage.app",
+      messagingSenderId: "818326161192",
+      appId: "1:818326161192:web:2289c8d284fd9c4f83f21d"
+    };
+
+    const ADMOB_CONFIG = {
+      appId: "ca-app-pub-4053690236550719~2994781571",
+      rewardedId: "ca-app-pub-4053690236550719/2256802016",
+      interstitialId: "ca-app-pub-4053690236550719/9861114811",
+      bannerId: "ca-app-pub-4053690236550719/2472424430",
+      isTesting: false // Set true only while debugging on test devices
+    };
+
+    // Profit-Lock Economy Constants (Ensures positive ad margin before payout)
+    const ECONOMY = {
+      COINS_PER_LEVEL_WIN: 15,
+      COINS_PER_REWARDED_AD: 25,
+      REFERRAL_BONUS_EACH: 200,
+      REFERRAL_QUALIFY_LEVELS: 5,
+      REFERRAL_QUALIFY_ADS: 5,
+      REDEEM_TIERS: [
+        { id: 'gp_10', title: '₹10 Google Play Redeem Code', rupees: 10, coins: 2500, minLevels: 10 },
+        { id: 'gp_30', title: '₹30 Google Play Redeem Code', rupees: 30, coins: 6500, minLevels: 25 },
+        { id: 'gp_50', title: '₹50 Google Play Redeem Code', rupees: 50, coins: 10000, minLevels: 40 }
+      ]
+    };
+
+    /* --------------------------------------------------------------------------
+     * 2. LOCALIZATION DICTIONARY (English, Bengali, Hindi)
+     * -------------------------------------------------------------------------- */
     const I18N = {
       English: {
-        playNow: 'PLAY NOW',
-        continue: 'CONTINUE',
-        dailyQuest: 'DAILY QUEST',
-        rewards: 'Rewards',
-        ranks: 'Ranks',
-        trophies: 'Trophies',
-        settings: 'Settings',
-        quizCategories: 'QUIZ CATEGORIES',
-        viewAll: 'View All (10) ➔',
-        selectCategory: 'Select Category',
-        searchPlaceholder: 'Search 10 quiz worlds...',
-        dailyRewards: 'Daily Rewards',
-        leaderboard: 'Leaderboard',
-        profile: 'Player Profile',
-        achievements: 'Achievements',
-        wallet: 'Coin Wallet',
-        help: 'Help & Guide',
-        exit: 'Exit Game',
-        nextQuestion: 'NEXT QUESTION ➔',
-        seeResults: 'SEE LEVEL RESULTS 🏆',
-        levelComplete: 'LEVEL COMPLETE!',
-        nextLevel: 'NEXT LEVEL',
-        replay: '↻ Replay Level',
-        home: '🏠 Home',
-        brilliant: 'BRILLIANT!',
-        timeUp: 'TIME UP!',
-        notQuite: 'NOT QUITE!',
-        correctAns: 'Correct Answer:',
+        playNow: 'PLAY NOW', continue: 'CONTINUE', rewards: 'Rewards', ranks: 'Ranks', refer: 'Refer',
+        settings: 'Settings', redeemStore: 'Redeem Code', referEarnTitle: 'Refer & Earn',
+        quizCategories: 'QUIZ CATEGORIES', viewAll: 'View All (10) ➔', selectCategory: 'Select Category',
+        dailyRewards: 'Daily Rewards', leaderboard: 'Leaderboard', profile: 'Player Profile',
+        wallet: 'Redeem & Wallet', nextQuestion: 'NEXT QUESTION ➔', seeResults: 'SEE RESULTS 🏆',
+        levelComplete: 'LEVEL COMPLETE!', nextLevel: 'NEXT LEVEL', replay: '↻ Replay', home: '🏠 Home',
+        brilliant: 'BRILLIANT!', timeUp: 'TIME UP!', notQuite: 'NOT QUITE!', correctAns: 'Correct Answer:',
         voiceCorrect: ['Awesome!', 'Excellent!', 'Great Job!', 'Brilliant Answer!'],
         voiceIncorrect: ['Nice Try!', 'Keep Going!', 'You Can Do Better!'],
-        voiceComplete: ['Congratulations!', 'Amazing Performance!', 'You Completed This Level!'],
+        voiceComplete: ['Congratulations!', 'Amazing Performance!'],
         ttsLang: 'en-US'
       },
       'বাংলা (Bengali)': {
-        playNow: 'এখনই খেলুন ▶',
-        continue: 'চালিয়ে যান',
-        dailyQuest: 'ডেইলি চ্যালেঞ্জ',
-        rewards: 'রিওয়ার্ড',
-        ranks: 'র‍্যাঙ্কিং',
-        trophies: 'ট্রফি',
-        settings: 'সেটিংস',
-        quizCategories: 'কুইজ ক্যাটাগরি',
-        viewAll: 'সব দেখুন (১০টি) ➔',
-        selectCategory: 'ক্যাটাগরি বেছে নিন',
-        searchPlaceholder: '১০টি কুইজ ওয়ার্ল্ড খুঁজুন...',
-        dailyRewards: 'ডেইলি রিওয়ার্ড',
-        leaderboard: 'লিডারবোর্ড',
-        profile: 'প্লেয়ার প্রোফাইল',
-        achievements: 'অ্যাচিভমেন্ট',
-        wallet: 'কয়েন ওয়ালেট',
-        help: 'সাহায্য ও গাইড',
-        exit: 'গেম বন্ধ করুন',
-        nextQuestion: 'পরবর্তী প্রশ্ন ➔',
-        seeResults: 'ফলাফল দেখুন 🏆',
-        levelComplete: 'লেভেল সম্পন্ন!',
-        nextLevel: 'পরবর্তী লেভেল',
-        replay: '↻ আবার খেলুন',
-        home: '🏠 হোম',
-        brilliant: 'দারুণ উত্তর!',
-        timeUp: 'সময় শেষ!',
-        notQuite: 'ভুল উত্তর!',
-        correctAns: 'সঠিক উত্তর:',
-        voiceCorrect: ['দারুণ খেলেছ!', 'অসাধারণ উত্তর!', 'খুব ভালো হয়েছে!', 'একদম সঠিক!'],
-        voiceIncorrect: ['ভালো চেষ্টা করেছ!', 'পরেরটা ঠিক হবে!', 'চালিয়ে যাও!'],
-        voiceComplete: ['অভিনন্দন! লেভেল জিতেছ!', 'অসাধারণ পারফরম্যান্স!'],
+        playNow: 'এখনই খেলুন ▶', continue: 'চালিয়ে যান', rewards: 'রিওয়ার্ড', ranks: 'র‍্যাঙ্কিং', refer: 'রেফার',
+        settings: 'সেটিংস', redeemStore: 'রিডিম কোড', referEarnTitle: 'রেফার অ্যান্ড আর্ন',
+        quizCategories: 'কুইজ ক্যাটাগরি', viewAll: 'সব দেখুন (১০টি) ➔', selectCategory: 'ক্যাটাগরি বেছে নিন',
+        dailyRewards: 'ডেইলি রিওয়ার্ড', leaderboard: 'লিডারবোর্ড', profile: 'প্রোফাইল',
+        wallet: 'রিডিম ও ওয়ালেট', nextQuestion: 'পরবর্তী প্রশ্ন ➔', seeResults: 'ফলাফল দেখুন 🏆',
+        levelComplete: 'লেভেল সম্পন্ন!', nextLevel: 'পরবর্তী লেভেল', replay: '↻ আবার খেলুন', home: '🏠 হোম',
+        brilliant: 'দারুণ উত্তর!', timeUp: 'সময় শেষ!', notQuite: 'ভুল উত্তর!', correctAns: 'সঠিক উত্তর:',
+        voiceCorrect: ['দারুণ খেলেছ!', 'অসাধারণ উত্তর!', 'একদম সঠিক!'],
+        voiceIncorrect: ['ভালো চেষ্টা করেছ!', 'পরেরটা ঠিক হবে!'],
+        voiceComplete: ['অভিনন্দন! লেভেল জিতেছ!'],
         ttsLang: 'bn-IN'
       },
       'हिन्दी (Hindi)': {
-        playNow: 'अभी खेलें ▶',
-        continue: 'जारी रखें',
-        dailyQuest: 'डेली चैलेंज',
-        rewards: 'इनाम',
-        ranks: 'रैंकिंग',
-        trophies: 'ट्रॉफी',
-        settings: 'सेटिंग्स',
-        quizCategories: 'क्विज़ श्रेणियां',
-        viewAll: 'सभी देखें (10) ➔',
-        selectCategory: 'श्रेणी चुनें',
-        searchPlaceholder: '10 क्विज़ वर्ल्ड खोजें...',
-        dailyRewards: 'डेली रिवॉर्ड्स',
-        leaderboard: 'लीडरबोर्ड',
-        profile: 'प्रोफ़ाइल',
-        achievements: 'उपलब्धियां',
-        wallet: 'कॉइन वॉलेट',
-        help: 'सहायता',
-        exit: 'बाहर निकलें',
-        nextQuestion: 'अगला प्रश्न ➔',
-        seeResults: 'परिणाम देखें 🏆',
-        levelComplete: 'लेवल पूरा हुआ!',
-        nextLevel: 'अगला लेवल',
-        replay: '↻ फिर से खेलें',
-        home: '🏠 होम',
-        brilliant: 'शानदार!',
-        timeUp: 'समय समाप्त!',
-        notQuite: 'गलत जवाब!',
-        correctAns: 'सही उत्तर:',
-        voiceCorrect: ['बहुत बढ़िया!', 'शानदार जवाब!', 'लाजवाब!'],
+        playNow: 'अभी खेलें ▶', continue: 'जारी रखें', rewards: 'इनाम', ranks: 'रैंकिंग', refer: 'रेफ़र',
+        settings: 'सेटिंग्स', redeemStore: 'रिडीम कोड', referEarnTitle: 'रेफ़र और अर्न',
+        quizCategories: 'क्विज़ श्रेणियां', viewAll: 'सभी देखें (10) ➔', selectCategory: 'श्रेणी चुनें',
+        dailyRewards: 'डेली रिवॉर्ड्स', leaderboard: 'लीडरबोर्ड', profile: 'प्रोफ़ाइल',
+        wallet: 'रिडीम और वॉलेट', nextQuestion: 'अगला प्रश्न ➔', seeResults: 'परिणाम देखें 🏆',
+        levelComplete: 'लेवल पूरा हुआ!', nextLevel: 'अगला लेवल', replay: '↻ फिर खेलें', home: '🏠 होम',
+        brilliant: 'शानदार!', timeUp: 'समय समाप्त!', notQuite: 'गलत जवाब!', correctAns: 'सही उत्तर:',
+        voiceCorrect: ['बहुत बढ़िया!', 'शानदार जवाब!'],
         voiceIncorrect: ['अच्छा प्रयास!', 'कोशिश जारी रखें!'],
-        voiceComplete: ['बधाई हो! आपने लेवल पूरा कर लिया!'],
+        voiceComplete: ['बधाई हो! लेवल पूरा हुआ!'],
         ttsLang: 'hi-IN'
       }
     };
@@ -319,104 +245,416 @@
     }
 
     /* --------------------------------------------------------------------------
-     * 2. PROCEDURAL QUESTION ENGINE (Zero Bloat — Infinite Dynamic Questions)
+     * 3. ADMOB MONETIZATION ENGINE (Profit-Lock Ad Wrapper)
      * -------------------------------------------------------------------------- */
-    const ProceduralEngine = {
-      rand(min, max) {
-        return Math.floor(Math.random() * (max - min + 1)) + min;
+    const AdMobEngine = {
+      plugin: null,
+      initialized: false,
+
+      async init() {
+        try {
+          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) {
+            this.plugin = window.Capacitor.Plugins.AdMob;
+            await this.plugin.initialize({
+              requestTrackingAuthorization: true,
+              initializeForTesting: ADMOB_CONFIG.isTesting
+            });
+            this.initialized = true;
+            this.showBanner();
+          }
+        } catch (err) {
+          console.warn('AdMob native plugin not active in browser preview:', err);
+        }
       },
 
+      async showBanner() {
+        if (!this.plugin || !this.initialized) return;
+        try {
+          await this.plugin.showBanner({
+            adId: ADMOB_CONFIG.bannerId,
+            adSize: 'ADAPTIVE_BANNER',
+            position: 'BOTTOM_CENTER',
+            margin: 0,
+            isTesting: ADMOB_CONFIG.isTesting
+          });
+        } catch (e) {}
+      },
+
+      async showInterstitial() {
+        if (!this.plugin || !this.initialized) return;
+        try {
+          await this.plugin.prepareInterstitial({
+            adId: ADMOB_CONFIG.interstitialId,
+            isTesting: ADMOB_CONFIG.isTesting
+          });
+          await this.plugin.showInterstitial();
+        } catch (e) {}
+      },
+
+      async showRewardedAd(onRewardSuccess) {
+        UIRenderer.showToast('Loading sponsor video ad...', '🎬');
+
+        // 1. Native Android AdMob Rewarded Video
+        if (this.plugin && this.initialized) {
+          try {
+            let rewarded = false;
+            const listener = await this.plugin.addListener('onRewardedVideoAdReward', () => {
+              rewarded = true;
+            });
+            await this.plugin.prepareRewardVideoAd({
+              adId: ADMOB_CONFIG.rewardedId,
+              isTesting: ADMOB_CONFIG.isTesting
+            });
+            await this.plugin.showRewardVideoAd();
+            if (listener && listener.remove) listener.remove();
+
+            if (rewarded) {
+              await FirebaseBackend.incrementAdsWatched();
+              if (onRewardSuccess) await onRewardSuccess();
+              return true;
+            } else {
+              UIRenderer.showToast('Watch full video to earn reward!', '⚠️', 'border-amber-400');
+              return false;
+            }
+          } catch (err) {
+            UIRenderer.showToast('Ad not ready right now, try again in 5s.', '⏳');
+            return false;
+          }
+        }
+
+        // 2. Fallback Simulation only when testing outside Android APK
+        return new Promise((resolve) => {
+          setTimeout(async () => {
+            await FirebaseBackend.incrementAdsWatched();
+            if (onRewardSuccess) await onRewardSuccess();
+            resolve(true);
+          }, 1200);
+        });
+      }
+    };
+
+    /* --------------------------------------------------------------------------
+     * 4. REAL FIREBASE SERVER BACKEND & DEVICE ANTI-FRAUD LOCK
+     * -------------------------------------------------------------------------- */
+    const FirebaseBackend = {
+      db: null,
+      auth: null,
+      uid: null,
+      deviceId: null,
+      isConnected: false,
+      redeemRequests: [],
+
+      async init() {
+        // 1. Get Hardware-Bound Device ID
+        try {
+          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Device) {
+            const info = await window.Capacitor.Plugins.Device.getId();
+            this.deviceId = info.identifier;
+          }
+        } catch (e) {}
+
+        if (!this.deviceId) {
+          let fallbackId = localStorage.getItem('bc_hw_uuid');
+          if (!fallbackId) {
+            fallbackId = 'DEV-' + Math.random().toString(36).substring(2, 10).toUpperCase() + '-' + Date.now().toString(36).toUpperCase();
+            localStorage.setItem('bc_hw_uuid', fallbackId);
+          }
+          this.deviceId = fallbackId;
+        }
+
+        // 2. Initialize Firebase App, Auth & Firestore
+        try {
+          if (typeof firebase !== 'undefined') {
+            if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+            this.auth = firebase.auth();
+            this.db = firebase.firestore();
+
+            const cred = await this.auth.signInAnonymously();
+            this.uid = cred.user.uid;
+            this.isConnected = true;
+
+            await this.syncUserWithServer();
+            this.listenRedeemHistory();
+          }
+        } catch (err) {
+          console.warn('Firebase offline mode:', err);
+          this.isConnected = false;
+        }
+      },
+
+      generateServerCode(name) {
+        const clean = (name || 'HERO').replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 4).padEnd(4, 'X');
+        const suffix = this.deviceId.replace(/[^a-zA-Z0-9]/g, '').slice(-4).toUpperCase();
+        return `BC-${clean}-${suffix}`;
+      },
+
+      async syncUserWithServer() {
+        if (!this.db || !this.uid) return;
+        const deviceRef = this.db.collection('devices').doc(this.deviceId);
+        const deviceSnap = await deviceRef.get();
+
+        let canonicalUid = this.uid;
+        if (deviceSnap.exists && deviceSnap.data().primaryUid) {
+          // Enforce 1-Device = 1-Account Lock even if user clears app data!
+          canonicalUid = deviceSnap.data().primaryUid;
+        } else {
+          await deviceRef.set({
+            primaryUid: this.uid,
+            boundAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        }
+        this.uid = canonicalUid;
+
+        const userRef = this.db.collection('users').doc(this.uid);
+        const userSnap = await userRef.get();
+
+        if (userSnap.exists) {
+          const data = userSnap.data();
+          StateStore.state.player.coins = data.coins ?? 100;
+          StateStore.state.player.totalScore = data.totalScore ?? 0;
+          StateStore.state.player.completedLevelsCount = data.levelsWon ?? 0;
+          StateStore.state.player.name = data.name || StateStore.state.player.name;
+          StateStore.state.referral.myCode = data.referralCode;
+          StateStore.state.referral.invitedCount = data.invitedCount ?? 0;
+          StateStore.state.referral.referredBy = data.referredBy || null;
+          StateStore.state.referral.referralRewardPaid = data.referralRewardPaid ?? false;
+          StateStore.state.adsWatched = data.adsWatched ?? 0;
+          StateStore.save();
+        } else {
+          const newCode = this.generateServerCode(StateStore.state.player.name);
+          const initialUser = {
+            uid: this.uid,
+            deviceId: this.deviceId,
+            name: StateStore.state.player.name,
+            coins: 100, // Safe starter balance
+            totalScore: 0,
+            levelsWon: 0,
+            adsWatched: 0,
+            referralCode: newCode,
+            referredBy: null,
+            referralRewardPaid: false,
+            invitedCount: 0,
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          };
+          await userRef.set(initialUser);
+          StateStore.state.player.coins = 100;
+          StateStore.state.referral.myCode = newCode;
+          StateStore.save();
+        }
+      },
+
+      async awardCoinsSecurely(amount, reason, isLevelWin = false, scoreAdd = 0) {
+        StateStore.addCoinsLocal(amount, reason);
+        if (isLevelWin) {
+          StateStore.state.player.completedLevelsCount += 1;
+          StateStore.state.player.totalScore += scoreAdd;
+        }
+        StateStore.save();
+
+        if (!this.db || !this.uid) return;
+        try {
+          const userRef = this.db.collection('users').doc(this.uid);
+          const updates = {
+            coins: firebase.firestore.FieldValue.increment(amount),
+            lastActive: firebase.firestore.FieldValue.serverTimestamp()
+          };
+          if (isLevelWin) {
+            updates.levelsWon = firebase.firestore.FieldValue.increment(1);
+            updates.totalScore = firebase.firestore.FieldValue.increment(scoreAdd);
+          }
+          await userRef.update(updates);
+          await this.checkAndUnlockReferralPayout();
+        } catch (e) {}
+      },
+
+      async incrementAdsWatched() {
+        StateStore.state.adsWatched = (StateStore.state.adsWatched || 0) + 1;
+        StateStore.save();
+        if (!this.db || !this.uid) return;
+        try {
+          await this.db.collection('users').doc(this.uid).update({
+            adsWatched: firebase.firestore.FieldValue.increment(1)
+          });
+          await this.checkAndUnlockReferralPayout();
+        } catch (e) {}
+      },
+
+      // Anti-Fraud Play-to-Unlock: Pays both Referrer & Referee ONLY after 5 Levels + 5 Ads
+      async checkAndUnlockReferralPayout() {
+        const st = StateStore.state;
+        if (!st.referral.referredBy || st.referral.referralRewardPaid) return;
+        if (st.player.completedLevelsCount >= ECONOMY.REFERRAL_QUALIFY_LEVELS && (st.adsWatched || 0) >= ECONOMY.REFERRAL_QUALIFY_ADS) {
+          st.referral.referralRewardPaid = true;
+          StateStore.addCoinsLocal(ECONOMY.REFERRAL_BONUS_EACH, 'Referral Qualification Bonus!');
+          StateStore.save();
+
+          if (this.db && this.uid) {
+            const batch = this.db.batch();
+            const myRef = this.db.collection('users').doc(this.uid);
+            const referrerRef = this.db.collection('users').doc(st.referral.referredBy);
+
+            batch.update(myRef, {
+              referralRewardPaid: true,
+              coins: firebase.firestore.FieldValue.increment(ECONOMY.REFERRAL_BONUS_EACH)
+            });
+            batch.update(referrerRef, {
+              coins: firebase.firestore.FieldValue.increment(ECONOMY.REFERRAL_BONUS_EACH),
+              invitedCount: firebase.firestore.FieldValue.increment(1)
+            });
+            await batch.commit();
+            UIRenderer.showToast(`🎉 Referral Unlocked! +${ECONOMY.REFERRAL_BONUS_EACH} Coins Credited!`, '🪙', 'border-royalGold');
+          }
+        }
+      },
+
+      async applyReferralCode(rawCode) {
+        const code = (rawCode || '').trim().toUpperCase();
+        if (!code) return { ok: false, msg: 'Please enter a referral code.' };
+        if (code === StateStore.state.referral.myCode) return { ok: false, msg: 'You cannot use your own referral code!' };
+        if (StateStore.state.referral.referredBy) return { ok: false, msg: 'Referral code already linked to this device.' };
+        if (!this.db || !this.uid) return { ok: false, msg: 'Internet connection required to verify code.' };
+
+        try {
+          const snap = await this.db.collection('users').where('referralCode', '==', code).limit(1).get();
+          if (snap.empty) {
+            return { ok: false, msg: 'Invalid referral code! Check spelling and try again.' };
+          }
+          const referrerDoc = snap.docs[0];
+          if (referrerDoc.data().deviceId === this.deviceId) {
+            return { ok: false, msg: 'Anti-Fraud Block: Same device cannot refer itself!' };
+          }
+
+          await this.db.collection('users').doc(this.uid).update({
+            referredBy: referrerDoc.id,
+            referredCodeUsed: code
+          });
+
+          StateStore.state.referral.referredBy = referrerDoc.id;
+          StateStore.save();
+          await this.checkAndUnlockReferralPayout();
+          return { ok: true, msg: `Code linked! Win ${ECONOMY.REFERRAL_QUALIFY_LEVELS} levels & watch ${ECONOMY.REFERRAL_QUALIFY_ADS} ads to unlock +${ECONOMY.REFERRAL_BONUS_EACH} Coins!` };
+        } catch (e) {
+          return { ok: false, msg: 'Verification failed. Check internet & try again.' };
+        }
+      },
+
+      async submitRedeemRequest(tier, emailInput) {
+        const email = (emailInput || '').trim();
+        if (!email || !email.includes('@')) {
+          return { ok: false, msg: 'Enter a valid Gmail/Email to receive your code.' };
+        }
+        if (StateStore.state.player.coins < tier.coins) {
+          return { ok: false, msg: `You need ${tier.coins} coins for this reward.` };
+        }
+        if (StateStore.state.player.completedLevelsCount < tier.minLevels) {
+          return { ok: false, msg: `Win at least ${tier.minLevels} quiz levels to unlock this tier.` };
+        }
+        if (!this.db || !this.uid) {
+          return { ok: false, msg: 'Internet required to submit redeem request.' };
+        }
+
+        // Require 1 Rewarded Ad before payout submission to verify human activity & add revenue
+        const adOk = await AdMobEngine.showRewardedAd();
+        if (!adOk) return { ok: false, msg: 'Ad verification cancelled.' };
+
+        try {
+          const batch = this.db.batch();
+          const userRef = this.db.collection('users').doc(this.uid);
+          const reqRef = this.db.collection('redeem_requests').doc();
+
+          batch.update(userRef, {
+            coins: firebase.firestore.FieldValue.increment(-tier.coins)
+          });
+          batch.set(reqRef, {
+            uid: this.uid,
+            deviceId: this.deviceId,
+            playerName: StateStore.state.player.name,
+            email: email,
+            tierTitle: tier.title,
+            rupees: tier.rupees,
+            coinsSpent: tier.coins,
+            status: 'Pending',
+            redeemCode: '', // Admin pastes 16-digit Google Play Code here in Firestore
+            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+          });
+
+          await batch.commit();
+          StateStore.addCoinsLocal(-tier.coins, `Redeem Request: ₹${tier.rupees} Play Code`);
+          return { ok: true, msg: 'Request submitted! Code will appear below once approved.' };
+        } catch (err) {
+          return { ok: false, msg: 'Server busy. Please try again.' };
+        }
+      },
+
+      listenRedeemHistory() {
+        if (!this.db || !this.uid) return;
+        this.db.collection('redeem_requests')
+          .where('uid', '==', this.uid)
+          .onSnapshot((snap) => {
+            this.redeemRequests = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            if (Router.currentScreen === 'wallet') UIRenderer.renderScreen('wallet');
+          });
+      }
+    };
+
+    /* --------------------------------------------------------------------------
+     * 5. PROCEDURAL QUESTION ENGINE (Zero-Bloat Dynamic Math & Logic)
+     * -------------------------------------------------------------------------- */
+    const ProceduralEngine = {
+      rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; },
       shuffleOptions(correctVal, distractors) {
         const set = new Set([String(correctVal)]);
-        for (const d of distractors) {
-          if (set.size < 4) set.add(String(d));
-        }
-        while (set.size < 4) {
-          set.add(String(Number(correctVal) + this.rand(-15, 25)));
-        }
+        for (const d of distractors) if (set.size < 4) set.add(String(d));
+        while (set.size < 4) set.add(String(Number(correctVal) + this.rand(-15, 25)));
         const arr = Array.from(set).sort(() => Math.random() - 0.5);
         return { options: arr, answer: arr.indexOf(String(correctVal)) };
       },
-
       generateMathQuestion(level = 1, isBn = false) {
-        const type = this.rand(1, 5);
+        const type = this.rand(1, 4);
         const scale = Math.min(5, Math.ceil(level / 3));
-
         if (type === 1) {
-          // Arithmetic Expression: a * b + c
-          const a = this.rand(4 * scale, 12 * scale);
-          const b = this.rand(3, 9);
-          const c = this.rand(5, 25);
+          const a = this.rand(4 * scale, 12 * scale), b = this.rand(3, 9), c = this.rand(5, 25);
           const ans = a * b + c;
           const { options, answer } = this.shuffleOptions(ans, [ans + b, ans - a, a * (b + c)]);
           return {
             q: isBn ? `সমাধান করো: ${a} × ${b} + ${c} = ?` : `Solve: ${a} × ${b} + ${c} = ?`,
-            options,
-            answer,
-            exp: isBn ? `প্রথমে গুণ: ${a} × ${b} = ${a * b}, তারপর যোগ ${c} করলে হয় ${ans}।` : `Multiply first: ${a} × ${b} = ${a * b}, then add ${c} = ${ans}.`
+            options, answer,
+            exp: isBn ? `${a} × ${b} = ${a * b}, যোগ ${c} = ${ans}।` : `${a} × ${b} = ${a * b}, plus ${c} = ${ans}.`
           };
         }
-
         if (type === 2) {
-          // Number Pattern Series
-          const start = this.rand(2, 15);
-          const step = this.rand(2, 6 * scale);
+          const start = this.rand(2, 15), step = this.rand(2, 6 * scale);
           const seq = [start, start + step, start + step * 2, start + step * 3];
           const ans = start + step * 4;
           const { options, answer } = this.shuffleOptions(ans, [ans + step, ans - 2, ans + 1]);
           return {
-            q: isBn ? `পরবর্তী সংখ্যাটি কী হবে: ${seq.join(', ')}, ?` : `Find the next number in series: ${seq.join(', ')}, ?`,
-            options,
-            answer,
-            exp: isBn ? `প্রতিটি সংখ্যা ${step} করে বাড়ছে, তাই ${seq[3]} + ${step} = ${ans}।` : `Each number increases by +${step}, so ${seq[3]} + ${step} = ${ans}.`
+            q: isBn ? `পরবর্তী সংখ্যাটি কী: ${seq.join(', ')}, ?` : `Next number in series: ${seq.join(', ')}, ?`,
+            options, answer,
+            exp: isBn ? `প্রতিবার +${step} করে বাড়ছে, তাই উত্তর ${ans}।` : `Increases by +${step} each step, answer is ${ans}.`
           };
         }
-
         if (type === 3) {
-          // Percentage Calculation
-          const pct = [10, 15, 20, 25, 30, 40, 50][this.rand(0, 6)];
-          const base = this.rand(2, 12) * 20;
+          const pct = [10, 20, 25, 30, 50][this.rand(0, 4)], base = this.rand(2, 12) * 20;
           const ans = (pct * base) / 100;
           const { options, answer } = this.shuffleOptions(ans, [ans + 10, ans - 5, base / 10]);
           return {
-            q: isBn ? `${base}-এর ${pct}% কত হবে?` : `What is ${pct}% of ${base}?`,
-            options,
-            answer,
+            q: isBn ? `${base}-এর ${pct}% কত?` : `What is ${pct}% of ${base}?`,
+            options, answer,
             exp: isBn ? `(${pct} × ${base}) ÷ 100 = ${ans}।` : `(${pct} × ${base}) ÷ 100 = ${ans}.`
           };
         }
-
-        if (type === 4) {
-          // Square / Root Logic
-          const n = this.rand(6, 15 + scale * 2);
-          const add = this.rand(5, 20);
-          const ans = n + add;
-          const { options, answer } = this.shuffleOptions(ans, [ans + 2, ans - 3, n * 2]);
-          return {
-            q: isBn ? `√${n * n} + ${add} এর মান কত?` : `What is √${n * n} + ${add}?`,
-            options,
-            answer,
-            exp: isBn ? `${n * n}-এর বর্গমূল ${n}, তার সাথে ${add} যোগ করলে হয় ${ans}।` : `Square root of ${n * n} is ${n}, plus ${add} equals ${ans}.`
-          };
-        }
-
-        // Type 5: Geometric Sequence (Doubling / Tripling)
-        const s = this.rand(2, 6);
-        const mult = this.rand(2, 3);
-        const arr = [s, s * mult, s * mult * mult];
-        const ans = s * mult * mult * mult;
-        const { options, answer } = this.shuffleOptions(ans, [ans + s, arr[2] + mult, ans - mult]);
+        const n = this.rand(6, 15 + scale * 2), add = this.rand(5, 20), ans = n + add;
+        const { options, answer } = this.shuffleOptions(ans, [ans + 2, ans - 3, n * 2]);
         return {
-          q: isBn ? `ধারাটি সম্পূর্ণ করো: ${arr.join(', ')}, ?` : `Complete the pattern: ${arr.join(', ')}, ?`,
-          options,
-          answer,
-          exp: isBn ? `প্রতিটি সংখ্যা ${mult} দিয়ে গুণ হচ্ছে (${arr[2]} × ${mult} = ${ans})।` : `Each term is multiplied by ${mult} (${arr[2]} × ${mult} = ${ans}).`
+          q: isBn ? `√${n * n} + ${add} = ?` : `What is √${n * n} + ${add}?`,
+          options, answer,
+          exp: isBn ? `√${n * n} = ${n}, যোগ ${add} = ${ans}।` : `√${n * n} = ${n}, plus ${add} = ${ans}.`
         };
       }
     };
 
     /* --------------------------------------------------------------------------
-     * 3. GAME DATA & BILINGUAL QUESTION BANK
+     * 6. GAME DATA & QUESTION BANK
      * -------------------------------------------------------------------------- */
     const GameData = {
       avatars: [
@@ -424,142 +662,61 @@
         { id: 'neon_owl', name: 'Oracle Owl', bg: 'from-cyan-400 to-blue-700', emoji: '🦉' },
         { id: 'astro_bot', name: 'Neuro Bot', bg: 'from-violet-500 to-indigo-800', emoji: '🤖' },
         { id: 'dragon_king', name: 'Void Dragon', bg: 'from-amber-400 to-red-600', emoji: '🐉' },
-        { id: 'quantum_cat', name: 'Quantum Cat', bg: 'from-fuchsia-500 to-purple-800', emoji: '🐱‍🏍' },
-        { id: 'wizard_sage', name: 'Arcane Sage', bg: 'from-emerald-400 to-teal-800', emoji: '🧙‍♂️' },
-        { id: 'star_ninja', name: 'Shadow Ninja', bg: 'from-slate-600 to-indigo-950', emoji: '🥷' },
-        { id: 'phoenix_queen', name: 'Solar Phoenix', bg: 'from-orange-400 to-pink-600', emoji: '🦅' },
       ],
-
       categories: [
-        { id: 'gk', name: 'General Knowledge', bn: 'সাধারণ জ্ঞান', count: '∞', color: 'from-fuchsia-500 to-purple-700', icon: '🌐', desc: 'World facts & trivia' },
-        { id: 'science', name: 'Science', bn: 'বিজ্ঞান', count: '120+', color: 'from-cyan-400 to-blue-700', icon: '⚛️', desc: 'Space, physics & bio' },
-        { id: 'math', name: 'Speed Math', bn: 'গণিত চ্যালেঞ্জ', count: '∞', color: 'from-amber-400 to-orange-600', icon: '📐', desc: 'Infinite dynamic math' },
-        { id: 'sports', name: 'Sports', bn: 'খেলাধুলা', count: '90+', color: 'from-emerald-400 to-teal-700', icon: '🏆', desc: 'Cricket, football & Olympics' },
-        { id: 'movies', name: 'Movies', bn: 'সিনেমা', count: '95+', color: 'from-rose-500 to-red-700', icon: '🎬', desc: 'Cinema classics & sci-fi' },
-        { id: 'history', name: 'History', bn: 'ইতিহাস', count: '85+', color: 'from-yellow-500 to-amber-800', icon: '🏛️', desc: 'Empires & milestones' },
-        { id: 'tech', name: 'Technology', bn: 'প্রযুক্তি ও AI', count: '110+', color: 'from-indigo-400 to-violet-700', icon: '🚀', desc: 'AI, coding & gadgets' },
-        { id: 'geography', name: 'Geography', bn: 'ভূগোল', count: '80+', color: 'from-teal-400 to-cyan-700', icon: '🧭', desc: 'Rivers, peaks & nations' },
-        { id: 'music', name: 'Music', bn: 'সংগীত', count: '75+', color: 'from-pink-400 to-rose-600', icon: '🎧', desc: 'Instruments & rhythm' },
-        { id: 'animals', name: 'Animals', bn: 'প্রাণীজগৎ', count: '85+', color: 'from-lime-400 to-green-700', icon: '🦁', desc: 'Wildlife & ocean life' },
+        { id: 'gk', name: 'General Knowledge', bn: 'সাধারণ জ্ঞান', count: '∞', color: 'from-fuchsia-500 to-purple-700', icon: '🌐' },
+        { id: 'science', name: 'Science', bn: 'বিজ্ঞান', count: '120+', color: 'from-cyan-400 to-blue-700', icon: '⚛️' },
+        { id: 'math', name: 'Speed Math', bn: 'গণিত চ্যালেঞ্জ', count: '∞', color: 'from-amber-400 to-orange-600', icon: '📐' },
+        { id: 'sports', name: 'Sports', bn: 'খেলাধুলা', count: '90+', color: 'from-emerald-400 to-teal-700', icon: '🏆' },
+        { id: 'movies', name: 'Movies', bn: 'সিনেমা', count: '95+', color: 'from-rose-500 to-red-700', icon: '🎬' },
+        { id: 'history', name: 'History', bn: 'ইতিহাস', count: '85+', color: 'from-yellow-500 to-amber-800', icon: '🏛️' },
+        { id: 'tech', name: 'Technology', bn: 'প্রযুক্তি ও AI', count: '110+', color: 'from-indigo-400 to-violet-700', icon: '🚀' },
+        { id: 'geography', name: 'Geography', bn: 'ভূগোল', count: '80+', color: 'from-teal-400 to-cyan-700', icon: '🧭' },
+        { id: 'music', name: 'Music', bn: 'সংগীত', count: '75+', color: 'from-pink-400 to-rose-600', icon: '🎧' },
+        { id: 'animals', name: 'Animals', bn: 'প্রাণীজগৎ', count: '85+', color: 'from-lime-400 to-green-700', icon: '🦁' },
       ],
-
       sampleQuestions: {
         gk: [
-          { q: 'Which planet is known as the "Morning Star"?', q_bn: 'কোন গ্রহকে "শুকতারা" বা Morning Star বলা হয়?', options: ['Mars', 'Venus', 'Jupiter', 'Mercury'], options_bn: ['মঙ্গল', 'শুক্র', 'বৃহস্পতি', 'বুধ'], answer: 1, exp: 'Venus shines brightly before sunrise and after sunset.', exp_bn: 'সূর্যোদয়ের আগে ও সূর্যাস্তের পরে শুক্র গ্রহ উজ্জ্বলভাবে দেখা যায়।' },
-          { q: 'What is the hardest natural substance on Earth?', q_bn: 'পৃথিবীর সবচেয়ে কঠিন প্রাকৃতিক পদার্থ কোনটি?', options: ['Graphene', 'Titanium', 'Diamond', 'Quartz'], options_bn: ['গ্রাফিন', 'টাইটানিয়াম', 'হীরা', 'কোয়ার্টজ'], answer: 2, exp: 'Diamond ranks 10 on the Mohs hardness scale.', exp_bn: 'মোস স্কেলে হীরার কাঠিন্য সর্বোচ্চ ১০।' },
-          { q: 'Which element has the chemical symbol "Au"?', q_bn: 'কোন মৌলের রাসায়নিক সংকেত "Au"?', options: ['Silver', 'Gold', 'Argon', 'Aluminum'], options_bn: ['রূপা', 'সোনা', 'আর্গন', 'অ্যালুমিনিয়াম'], answer: 1, exp: '"Au" comes from Aurum, the Latin word for gold.', exp_bn: 'লাতিন শব্দ Aurum থেকে সোনার সংকেত Au এসেছে।' },
-          { q: 'Which is the largest desert in the world?', q_bn: 'পৃথিবীর বৃহত্তম মরুভূমি কোনটি?', options: ['Sahara', 'Arabian', 'Antarctic Desert', 'Gobi'], options_bn: ['সাহারা', 'আরবীয়', 'অ্যান্টার্কটিক মরুভূমি', 'গোবি'], answer: 2, exp: 'Antarctica is a polar desert covering 14.2 million sq km.', exp_bn: 'অ্যান্টার্কটিকা পৃথিবীর বৃহত্তম শীতল মরুভূমি।' }
+          { q: 'Which planet is known as the "Morning Star"?', q_bn: 'কোন গ্রহকে "শুকতারা" বলা হয়?', options: ['Mars', 'Venus', 'Jupiter', 'Mercury'], options_bn: ['মঙ্গল', 'শুক্র', 'বৃহস্পতি', 'বুধ'], answer: 1, exp: 'Venus shines brightly before sunrise.', exp_bn: 'সূর্যোদয়ের আগে শুক্র গ্রহ উজ্জ্বলভাবে দেখা যায়।' },
+          { q: 'What is the hardest natural substance on Earth?', q_bn: 'পৃথিবীর সবচেয়ে কঠিন প্রাকৃতিক পদার্থ কোনটি?', options: ['Graphene', 'Titanium', 'Diamond', 'Quartz'], options_bn: ['গ্রাফিন', 'টাইটানিয়াম', 'হীরা', 'কোয়ার্টজ'], answer: 2, exp: 'Diamond ranks 10 on the Mohs scale.', exp_bn: 'মোস স্কেলে হীরার কাঠিন্য সর্বোচ্চ ১০।' },
+          { q: 'Which element has the chemical symbol "Au"?', q_bn: 'কোন মৌলের রাসায়নিক সংকেত "Au"?', options: ['Silver', 'Gold', 'Argon', 'Aluminum'], options_bn: ['রূপা', 'সোনা', 'আর্গন', 'অ্যালুমিনিয়াম'], answer: 1, exp: '"Au" comes from Aurum (Gold).', exp_bn: 'লাতিন শব্দ Aurum থেকে সোনার সংকেত Au এসেছে।' }
         ],
         science: [
-          { q: 'What is the powerhouse of a cell?', q_bn: 'কোষের শক্তিঘর (Powerhouse) কাকে বলা হয়?', options: ['Nucleus', 'Ribosome', 'Mitochondria', 'Golgi Body'], options_bn: ['নিউক্লিয়াস', 'রাইবোজোম', 'মাইটোকন্ড্রিয়া', 'গলগি বডি'], answer: 2, exp: 'Mitochondria generate most of the cell’s ATP energy.', exp_bn: 'মাইটোকন্ড্রিয়া কোষের প্রয়োজনীয় ATP শক্তি উৎপাদন করে।' },
-          { q: 'Which gas makes up ~78% of Earth’s atmosphere?', q_bn: 'পৃথিবীর বায়ুমণ্ডলের প্রায় ৭৮% কোন গ্যাস?', options: ['Oxygen', 'Carbon Dioxide', 'Nitrogen', 'Argon'], options_bn: ['অক্সিজেন', 'কার্বন ডাই অক্সাইড', 'নাইট্রোজেন', 'আর্গন'], answer: 2, exp: 'Nitrogen is the most abundant gas in our atmosphere.', exp_bn: 'বায়ুমণ্ডলে নাইট্রোজেনের পরিমাণ সবচেয়ে বেশি (প্রায় ৭৮%)।' },
-          { q: 'Which planet has the shortest day in our solar system?', q_bn: 'সৌরজগতের কোন গ্রহের দিন সবচেয়ে ছোট?', options: ['Mercury', 'Mars', 'Jupiter', 'Saturn'], options_bn: ['বুধ', 'মঙ্গল', 'বৃহস্পতি', 'শনি'], answer: 2, exp: 'Jupiter rotates once in less than 10 hours!', exp_bn: 'বৃহস্পতি গ্রহ মাত্র ১০ ঘণ্টারও কম সময়ে নিজ অক্ষে একবার ঘোরে।' }
-        ],
-        sports: [
-          { q: 'How many players are on a standard cricket team on the field?', q_bn: 'ক্রিকেট ম্যাচে একটি দলের কতজন খেলোয়াড় মাঠে থাকেন?', options: ['9', '10', '11', '12'], options_bn: ['৯ জন', '১০ জন', '১১ জন', '১২ জন'], answer: 2, exp: 'Each cricket team fields 11 players.', exp_bn: 'প্রতিটি ক্রিকেট দলে ১১ জন করে খেলোয়াড় থাকেন।' },
-          { q: 'Which country won the FIFA World Cup 2022?', q_bn: '২০২২ ফিফা বিশ্বকাপ কোন দেশ জিতেছিল?', options: ['France', 'Brazil', 'Argentina', 'Germany'], options_bn: ['ফ্রান্স', 'ব্রাজিল', 'আর্জেন্টিনা', 'জার্মানি'], answer: 2, exp: 'Argentina defeated France on penalties in the 2022 final.', exp_bn: '২০২২ ফাইনালে ফ্রান্সকে হারিয়ে আর্জেন্টিনা চ্যাম্পিয়ন হয়।' }
-        ],
-        tech: [
-          { q: 'What does "CPU" stand for?', q_bn: '"CPU"-এর পূর্ণরূপ কী?', options: ['Central Processing Unit', 'Computer Personal Unit', 'Core Power Utility', 'Central Program User'], options_bn: ['Central Processing Unit', 'Computer Personal Unit', 'Core Power Utility', 'Central Program User'], answer: 0, exp: 'The CPU acts as the brain of a computer.', exp_bn: 'CPU হলো কম্পিউটারের মূল প্রসেসিং ইউনিট বা মস্তিষ্ক।' },
-          { q: 'What base number system do computers use internally?', q_bn: 'কম্পিউটার অভ্যন্তরীণভাবে কোন সংখ্যা পদ্ধতি ব্যবহার করে?', options: ['Base 8', 'Base 10', 'Base 2 (Binary)', 'Base 16'], options_bn: ['Base 8', 'Base 10', 'Base 2 (বাইনারি)', 'Base 16'], answer: 2, exp: 'Binary uses 0s and 1s.', exp_bn: 'কম্পিউটার ০ এবং ১ নিয়ে গঠিত বাইনারি পদ্ধতিতে কাজ করে।' }
+          { q: 'What is the powerhouse of a cell?', q_bn: 'কোষের শক্তিঘর কাকে বলা হয়?', options: ['Nucleus', 'Ribosome', 'Mitochondria', 'Golgi Body'], options_bn: ['নিউক্লিয়াস', 'রাইবোজোম', 'মাইটোকন্ড্রিয়া', 'গলগি বডি'], answer: 2, exp: 'Mitochondria generate ATP energy.', exp_bn: 'মাইটোকন্ড্রিয়া কোষের ATP শক্তি উৎপাদন করে।' },
+          { q: 'Which gas makes up ~78% of Earth’s atmosphere?', q_bn: 'বায়ুমণ্ডলের প্রায় ৭৮% কোন গ্যাস?', options: ['Oxygen', 'Carbon Dioxide', 'Nitrogen', 'Argon'], options_bn: ['অক্সিজেন', 'কার্বন ডাই অক্সাইড', 'নাইট্রোজেন', 'আর্গন'], answer: 2, exp: 'Nitrogen is 78% of our atmosphere.', exp_bn: 'বায়ুমণ্ডলে নাইট্রোজেন প্রায় ৭৮%।' }
         ],
         default: [
-          { q: 'Which ocean is the largest and deepest on Earth?', q_bn: 'পৃথিবীর বৃহত্তম ও গভীরতম মহাসাগর কোনটি?', options: ['Atlantic Ocean', 'Indian Ocean', 'Pacific Ocean', 'Arctic Ocean'], options_bn: ['আটলান্টিক মহাসাগর', 'ভারত মহাসাগর', 'প্রশান্ত মহাসাগর', 'আর্কটিক মহাসাগর'], answer: 2, exp: 'The Pacific Ocean covers over 30% of Earth’s surface.', exp_bn: 'প্রশান্ত মহাসাগর পৃথিবীর বৃহত্তম ও গভীরতম মহাসাগর।' },
-          { q: 'Which animal is the fastest land mammal?', q_bn: 'স্থলভাগের দ্রুততম স্তন্যপায়ী প্রাণী কোনটি?', options: ['Lion', 'Cheetah', 'Horse', 'Gazelle'], options_bn: ['সিংহ', 'চিতাবাঘ', 'ঘোড়া', 'হরিণ'], answer: 1, exp: 'Cheetahs can reach speeds up to 112 km/h.', exp_bn: 'চিতাবাঘ ঘণ্টায় প্রায় ১১২ কিমি বেগে দৌড়াতে পারে।' }
+          { q: 'Which ocean is the largest on Earth?', q_bn: 'পৃথিবীর বৃহত্তম মহাসাগর কোনটি?', options: ['Atlantic', 'Indian', 'Pacific', 'Arctic'], options_bn: ['আটলান্টিক', 'ভারত', 'প্রশান্ত', 'আর্কটিক'], answer: 2, exp: 'The Pacific Ocean is the largest.', exp_bn: 'প্রশান্ত মহাসাগর পৃথিবীর বৃহত্তম মহাসাগর।' },
+          { q: 'Which animal is the fastest land mammal?', q_bn: 'স্থলভাগের দ্রুততম প্রাণী কোনটি?', options: ['Lion', 'Cheetah', 'Horse', 'Gazelle'], options_bn: ['সিংহ', 'চিতাবাঘ', 'ঘোড়া', 'হরিণ'], answer: 1, exp: 'Cheetahs reach 112 km/h.', exp_bn: 'চিতাবাঘ ঘণ্টায় ১১২ কিমি বেগে দৌড়াতে পারে।' }
         ]
       },
-
-      dailyRewards: [
-        { day: 1, coins: 100, label: 'Day 1', icon: '🪙' },
-        { day: 2, coins: 150, label: 'Day 2', icon: '💰' },
-        { day: 3, coins: 250, label: 'Day 3', icon: '💎' },
-        { day: 4, coins: 350, label: 'Day 4', icon: '⚡' },
-        { day: 5, coins: 500, label: 'Day 5', icon: '🔥' },
-        { day: 6, coins: 750, label: 'Day 6', icon: '👑' },
-        { day: 7, coins: 1500, label: 'Day 7 MEGA', icon: '🎁' },
-      ],
-
-      achievements: [
-        { id: 'first_win', title: 'Brain Awakened', desc: 'Complete your first quiz level', reward: 100, icon: '🧠', target: 1, type: 'levels' },
-        { id: 'coin_collector', title: 'Treasure Hunter', desc: 'Accumulate 1,000 total coins', reward: 200, icon: '💰', target: 1000, type: 'coins' },
-        { id: 'streak_master', title: 'Dedicated Player', desc: 'Claim a Daily Login Reward', reward: 150, icon: '🔥', target: 1, type: 'streak' },
-        { id: 'score_pro', title: 'Neon Scholar', desc: 'Reach 1,500 total career score', reward: 300, icon: '⚡', target: 1500, type: 'score' },
-        { id: 'level_five', title: 'Arena Challenger', desc: 'Complete 5 levels across any category', reward: 500, icon: '🏆', target: 5, type: 'levels' },
-      ],
-
       mockLeaderboard: [
         { name: 'AaravX_Pro', avatar: '🐉', score: 18450, level: 42 },
         { name: 'NovaQueen', avatar: '🦅', score: 16920, level: 39 },
         { name: 'CyberRohan', avatar: '🤖', score: 15300, level: 35 },
-        { name: 'PriyaSpark', avatar: '🦉', score: 12800, level: 31 },
-        { name: 'VortexKing', avatar: '🥷', score: 11450, level: 28 },
-        { name: 'Ishaan_99', avatar: '🦊', score: 9870, level: 24 },
-        { name: 'ZaraMind', avatar: '🧙‍♂️', score: 8640, level: 21 },
-        { name: 'KabirNeon', avatar: '🐱‍🏍', score: 7420, level: 19 },
-        { name: 'AnanyaStar', avatar: '🦉', score: 6150, level: 16 },
-        { name: 'DevMatrix', avatar: '🤖', score: 4890, level: 13 },
-      ],
-
-      gamingTips: [
-        'Answer quickly to earn Time Bonus multipliers!',
-        'Use 50:50 or +10s Lifelines during tough questions!',
-        'Switch to বাংলা in Settings for full Bengali mode & voice!',
-        'Speed Math generates infinite unique puzzles every round!'
+        { name: 'PriyaSpark', avatar: '🦉', score: 12800, level: 31 }
       ]
     };
 
     /* --------------------------------------------------------------------------
-     * 4. STATE STORE
+     * 7. STATE STORE
      * -------------------------------------------------------------------------- */
-    const STORAGE_KEY = 'brain_challenge_pro_v2';
-
+    const STORAGE_KEY = 'brain_challenge_live_v4';
     const DefaultState = {
-      player: {
-        name: 'Subha',
-        avatarId: 'cyber_fox',
-        coins: 650,
-        totalScore: 2450,
-        completedLevelsCount: 3,
-        correctAnswers: 14,
-        totalAnswered: 18,
-      },
-      boosters: {
-        fiftyFifty: 2,
-        timeFreeze: 2
-      },
+      player: { name: 'Subha', avatarId: 'cyber_fox', coins: 100, totalScore: 0, completedLevelsCount: 0, correctAnswers: 0, totalAnswered: 0 },
+      adsWatched: 0,
+      referral: { myCode: 'BC-SUBH-7700', invitedCount: 0, referredBy: null, referralRewardPaid: false },
       progress: {
-        gk: { unlockedLevel: 3, stars: { 1: 3, 2: 2 } },
-        science: { unlockedLevel: 2, stars: { 1: 3 } },
-        math: { unlockedLevel: 1, stars: {} },
-        sports: { unlockedLevel: 1, stars: {} },
-        movies: { unlockedLevel: 1, stars: {} },
-        history: { unlockedLevel: 1, stars: {} },
-        tech: { unlockedLevel: 1, stars: {} },
-        geography: { unlockedLevel: 1, stars: {} },
-        music: { unlockedLevel: 1, stars: {} },
-        animals: { unlockedLevel: 1, stars: {} },
+        gk: { unlockedLevel: 1, stars: {} }, science: { unlockedLevel: 1, stars: {} },
+        math: { unlockedLevel: 1, stars: {} }, sports: { unlockedLevel: 1, stars: {} },
+        movies: { unlockedLevel: 1, stars: {} }, history: { unlockedLevel: 1, stars: {} },
+        tech: { unlockedLevel: 1, stars: {} }, geography: { unlockedLevel: 1, stars: {} },
+        music: { unlockedLevel: 1, stars: {} }, animals: { unlockedLevel: 1, stars: {} }
       },
       lastPlayed: { categoryId: 'math', level: 1 },
-      dailyRewards: { streakDay: 2, claimedDays: [1], claimedToday: false },
-      claimedAchievements: [],
-      walletHistory: [
-        { id: 'tx_1', title: 'Welcome Arena Bonus', amount: 500, type: 'credit', time: 'Today' },
-        { id: 'tx_2', title: 'Day 1 Login Reward', amount: 100, type: 'credit', time: 'Yesterday' },
-      ],
-      notifications: [
-        { id: 'n1', title: 'Infinite Math Mode Active!', body: 'Play Speed Math for unlimited generated puzzles.', unread: true, target: 'categories' },
-        { id: 'n2', title: 'Day 2 Reward Ready!', body: 'Claim 150 free coins in Daily Rewards.', unread: true, target: 'daily-rewards' }
-      ],
-      settings: {
-        soundEnabled: true,
-        voiceEnabled: true,
-        musicEnabled: false,
-        vibrationEnabled: true,
-        soundVolume: 0.75,
-        voiceVolume: 0.90,
-        language: 'English',
-        notificationsEnabled: true,
-      }
+      dailyRewards: { lastClaimDate: '' },
+      walletHistory: [{ id: 'tx_1', title: 'Welcome Starter Bonus', amount: 100, time: 'Today' }],
+      settings: { soundEnabled: true, voiceEnabled: true, vibrationEnabled: true, soundVolume: 0.75, voiceVolume: 0.9, language: 'English' }
     };
 
     const StateStore = {
@@ -567,322 +724,89 @@
       init() {
         try {
           const saved = localStorage.getItem(STORAGE_KEY);
-          if (saved) {
-            const parsed = JSON.parse(saved);
-            this.state = {
-              ...DefaultState,
-              ...parsed,
-              player: { ...DefaultState.player, ...(parsed.player || {}) },
-              boosters: { ...DefaultState.boosters, ...(parsed.boosters || {}) },
-              settings: { ...DefaultState.settings, ...(parsed.settings || {}) },
-              dailyRewards: { ...DefaultState.dailyRewards, ...(parsed.dailyRewards || {}) },
-              progress: { ...DefaultState.progress, ...(parsed.progress || {}) },
-            };
-          } else {
-            this.state = JSON.parse(JSON.stringify(DefaultState));
-            this.save();
-          }
-        } catch (err) {
-          this.state = JSON.parse(JSON.stringify(DefaultState));
-        }
+          this.state = saved ? { ...DefaultState, ...JSON.parse(saved) } : JSON.parse(JSON.stringify(DefaultState));
+        } catch (e) { this.state = JSON.parse(JSON.stringify(DefaultState)); }
       },
-      save() {
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state)); } catch (e) {}
-      },
-      reset() {
-        this.state = JSON.parse(JSON.stringify(DefaultState));
-        this.save();
-      },
-      addCoins(amount, reason = 'Reward') {
-        this.state.player.coins += amount;
-        this.state.walletHistory.unshift({
-          id: 'tx_' + Date.now(),
-          title: reason,
-          amount: amount,
-          type: amount >= 0 ? 'credit' : 'debit',
-          time: 'Just now'
-        });
+      save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state)); } catch (e) {} },
+      addCoinsLocal(amount, reason = 'Reward') {
+        this.state.player.coins = Math.max(0, this.state.player.coins + amount);
+        this.state.walletHistory.unshift({ id: 'tx_' + Date.now(), title: reason, amount, time: 'Just now' });
         if (this.state.walletHistory.length > 20) this.state.walletHistory.pop();
         this.save();
       }
     };
 
     /* --------------------------------------------------------------------------
-     * 5. SOUND MANAGER (Web Audio API)
+     * 8. SOUND, VOICE & HAPTICS
      * -------------------------------------------------------------------------- */
     const SoundManager = {
       ctx: null,
-      lastPlayTime: {},
-      musicInterval: null,
-
       unlock() {
         try {
-          if (!this.ctx) {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (AudioCtx) this.ctx = new AudioCtx();
-          }
+          if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
           if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
         } catch (e) {}
       },
-
-      canPlay(type, cooldownMs = 70) {
-        if (!StateStore.state.settings.soundEnabled) return false;
+      playTone(freq, dur, type = 'sine', delay = 0) {
+        if (!StateStore.state.settings.soundEnabled) return;
         this.unlock();
-        if (!this.ctx) return false;
-        const now = performance.now();
-        if (this.lastPlayTime[type] && now - this.lastPlayTime[type] < cooldownMs) return false;
-        this.lastPlayTime[type] = now;
-        return true;
-      },
-
-      getVol(multiplier = 1) {
-        const master = Number(StateStore.state.settings.soundVolume ?? 0.75);
-        return Math.max(0, Math.min(0.65, master * 0.45 * multiplier));
-      },
-
-      playTone(freq, duration, type = 'sine', volMult = 1, delay = 0, endFreq = null) {
         if (!this.ctx) return;
         const now = this.ctx.currentTime + delay;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-        if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
-
-        const vol = this.getVol(volMult);
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(vol, now + 0.015);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-        osc.connect(gain);
-        gain.connect(this.ctx.destination);
-        osc.start(now);
-        osc.stop(now + duration + 0.02);
+        const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
+        osc.type = type; osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.15, now); gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain); gain.connect(this.ctx.destination);
+        osc.start(now); osc.stop(now + dur + 0.02);
       },
-
-      click() { if (this.canPlay('click', 60)) this.playTone(620, 0.07, 'triangle', 0.85, 0, 880); },
-      nav() { if (this.canPlay('nav', 90)) this.playTone(340, 0.11, 'sine', 0.65, 0, 540); },
-      correct() {
-        if (!this.canPlay('correct', 150)) return;
-        this.playTone(523.25, 0.14, 'triangle', 1.0, 0);
-        this.playTone(659.25, 0.14, 'triangle', 1.0, 0.07);
-        this.playTone(783.99, 0.24, 'sine', 1.1, 0.14);
-      },
-      incorrect() {
-        if (!this.canPlay('incorrect', 150)) return;
-        this.playTone(220, 0.18, 'sawtooth', 0.7, 0, 165);
-        this.playTone(175, 0.25, 'sawtooth', 0.7, 0.12, 130);
-      },
-      levelComplete() {
-        if (!this.canPlay('complete', 300)) return;
-        [523.25, 659.25, 783.99, 1046.5].forEach((n, idx) => {
-          this.playTone(n, idx === 3 ? 0.42 : 0.16, 'triangle', 1.05, idx * 0.09);
-        });
-      },
-      coin() {
-        if (!this.canPlay('coin', 120)) return;
-        this.playTone(987.77, 0.1, 'sine', 0.9, 0);
-        this.playTone(1318.51, 0.24, 'sine', 0.95, 0.06);
-      },
-      notify() {
-        if (!this.canPlay('notify', 200)) return;
-        this.playTone(880, 0.12, 'sine', 0.75, 0);
-        this.playTone(1174.66, 0.18, 'sine', 0.75, 0.08);
-      },
-      updateMusic() {
-        if (this.musicInterval) { clearInterval(this.musicInterval); this.musicInterval = null; }
-        if (StateStore.state.settings.musicEnabled) {
-          this.unlock();
-          let step = 0;
-          const chord = [261.63, 329.63, 392.00, 493.88];
-          this.musicInterval = setInterval(() => {
-            if (!StateStore.state.settings.musicEnabled) return;
-            this.unlock();
-            if (this.ctx && this.ctx.state === 'running') {
-              this.playTone(chord[step % chord.length], 0.65, 'sine', 0.22, 0);
-              step++;
-            }
-          }, 900);
-        }
-      }
+      click() { this.playTone(640, 0.07, 'triangle'); },
+      correct() { this.playTone(523, 0.12, 'triangle', 0); this.playTone(784, 0.22, 'sine', 0.1); },
+      incorrect() { this.playTone(200, 0.22, 'sawtooth', 0); },
+      coin() { this.playTone(987, 0.1, 'sine', 0); this.playTone(1318, 0.22, 'sine', 0.07); }
     };
 
-    /* --------------------------------------------------------------------------
-     * 6. NATIVE CAPACITOR + WEB SPEECH MOTIVATIONAL VOICE COACH
-     * -------------------------------------------------------------------------- */
     const VoiceManager = {
-      lastPhrases: { correct: '', incorrect: '', complete: '' },
-
       async speak(category) {
         if (!StateStore.state.settings.voiceEnabled) return;
         const keyMap = { correct: 'voiceCorrect', incorrect: 'voiceIncorrect', complete: 'voiceComplete' };
         const pool = t(keyMap[category]);
-        if (!pool || !pool.length) return;
-
-        let candidates = pool.filter(p => p !== this.lastPhrases[category]);
-        if (candidates.length === 0) candidates = pool;
-        const chosen = candidates[Math.floor(Math.random() * candidates.length)];
-        this.lastPhrases[category] = chosen;
-
-        UIRenderer.showVoiceToast(chosen, category);
-
+        const chosen = pool[Math.floor(Math.random() * pool.length)];
+        UIRenderer.showToast(`🎙️ "${chosen}"`, '🔊');
         const langCode = t('ttsLang');
-        const vol = Number(StateStore.state.settings.voiceVolume ?? 0.9);
-
-        // 1. Try Capacitor Native Android TextToSpeech Plugin first
         try {
           if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech) {
-            await window.Capacitor.Plugins.TextToSpeech.speak({
-              text: chosen,
-              lang: langCode,
-              rate: 1.0,
-              pitch: 1.05,
-              volume: vol,
-              category: 'ambient'
-            });
+            await window.Capacitor.Plugins.TextToSpeech.speak({ text: chosen, lang: langCode, rate: 1.0, volume: 0.9 });
             return;
           }
-        } catch (nativeErr) {
-          console.warn('Native TTS fallback to WebSpeech:', nativeErr);
-        }
-
-        // 2. Fallback to Browser Web Speech API
+        } catch (e) {}
         try {
           if ('speechSynthesis' in window) {
-            if (window.speechSynthesis.speaking) window.speechSynthesis.cancel();
-            const utterance = new SpeechSynthesisUtterance(chosen);
-            utterance.lang = langCode;
-            utterance.volume = vol;
-            utterance.rate = 1.02;
-            const voices = window.speechSynthesis.getVoices();
-            const match = voices.find(v => v.lang.toLowerCase().includes(langCode.split('-')[0]));
-            if (match) utterance.voice = match;
-            window.speechSynthesis.speak(utterance);
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(chosen);
+            u.lang = langCode;
+            window.speechSynthesis.speak(u);
           }
-        } catch (err) {}
+        } catch (e) {}
       }
     };
 
     const HapticManager = {
-      trigger(pattern = 18) {
-        if (!StateStore.state.settings.vibrationEnabled) return;
-        try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) {}
-      }
+      trigger(p = 18) { if (StateStore.state.settings.vibrationEnabled && navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} }
     };
 
     /* --------------------------------------------------------------------------
-     * 7. PARTICLE ENGINE
-     * -------------------------------------------------------------------------- */
-    const ParticleEngine = {
-      canvas: null, ctx: null, particles: [],
-      init() {
-        this.canvas = document.getElementById('bg-particles');
-        if (!this.canvas) return;
-        this.ctx = this.canvas.getContext('2d');
-        this.resize();
-        window.addEventListener('resize', () => this.resize());
-        const colors = ['#FF2E93', '#00F0FF', '#9D4EDD', '#FFD700'];
-        this.particles = Array.from({ length: 28 }, () => ({
-          x: Math.random() * this.canvas.width,
-          y: Math.random() * this.canvas.height,
-          r: Math.random() * 2.4 + 0.8,
-          vx: (Math.random() - 0.5) * 0.35,
-          vy: (Math.random() - 0.5) * 0.35 - 0.12,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          alpha: Math.random() * 0.5 + 0.18
-        }));
-        this.loop();
-      },
-      resize() {
-        if (!this.canvas) return;
-        this.canvas.width = this.canvas.parentElement.clientWidth;
-        this.canvas.height = this.canvas.parentElement.clientHeight;
-      },
-      loop() {
-        if (!this.ctx || !this.canvas) return;
-        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-        for (const p of this.particles) {
-          p.x += p.vx; p.y += p.vy;
-          if (p.x < 0) p.x = this.canvas.width;
-          if (p.x > this.canvas.width) p.x = 0;
-          if (p.y < 0) p.y = this.canvas.height;
-          if (p.y > this.canvas.height) p.y = 0;
-          this.ctx.beginPath();
-          this.ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-          this.ctx.fillStyle = p.color;
-          this.ctx.globalAlpha = p.alpha;
-          this.ctx.fill();
-        }
-        this.ctx.globalAlpha = 1;
-        requestAnimationFrame(() => this.loop());
-      },
-      burstCoins(sourceEl) {
-        const rect = sourceEl ? sourceEl.getBoundingClientRect() : { left: window.innerWidth / 2, top: window.innerHeight / 2, width: 0, height: 0 };
-        const startX = rect.left + rect.width / 2;
-        const startY = rect.top + rect.height / 2;
-        for (let i = 0; i < 12; i++) {
-          const el = document.createElement('div');
-          el.className = 'coin-particle text-xl';
-          el.textContent = '🪙';
-          el.style.left = startX + 'px';
-          el.style.top = startY + 'px';
-          const angle = (Math.PI * 2 * i) / 12;
-          const dist = 55 + Math.random() * 65;
-          el.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
-          el.style.setProperty('--ty', `${Math.sin(angle) * dist - 40}px`);
-          document.body.appendChild(el);
-          setTimeout(() => el.remove(), 900);
-        }
-      }
-    };
-
-    /* --------------------------------------------------------------------------
-     * 8. ROUTER
+     * 9. ROUTER & GAMEPLAY ENGINE
      * -------------------------------------------------------------------------- */
     const Router = {
-      currentScreen: 'splash',
-      params: {},
-      historyStack: [],
-
-      init() {
-        try { window.history.replaceState({ screen: 'splash', params: {} }, ''); } catch (e) {}
-        window.addEventListener('popstate', () => {
-          if (this.currentScreen === 'home') {
-            try { window.history.pushState({ screen: 'home', params: {} }, ''); } catch (err) {}
-            UIRenderer.openExitDialog();
-          } else if (this.currentScreen === 'gameplay') {
-            try { window.history.pushState({ screen: 'gameplay', params: this.params }, ''); } catch (err) {}
-            GameplayEngine.togglePause(true);
-          } else if (this.historyStack.length > 0) {
-            const prev = this.historyStack.pop();
-            this.navigate(prev.screen, prev.params, true);
-          } else {
-            this.navigate('home', {}, true);
-          }
-        });
-      },
-
-      navigate(screen, params = {}, skipHistoryPush = false) {
-        if (this.currentScreen === 'gameplay' && screen !== 'gameplay' && screen !== 'level-complete') {
-          GameplayEngine.cleanup();
-        }
+      currentScreen: 'splash', params: {}, historyStack: [],
+      navigate(screen, params = {}, skipPush = false) {
+        if (this.currentScreen === 'gameplay' && screen !== 'gameplay') GameplayEngine.cleanup();
         UIRenderer.closeModal();
-        if (!skipHistoryPush && this.currentScreen !== 'splash' && this.currentScreen !== 'loading') {
-          if (this.currentScreen !== screen) {
-            this.historyStack.push({ screen: this.currentScreen, params: this.params });
-          }
-          try { window.history.pushState({ screen, params }, ''); } catch (e) {}
-        }
-        this.currentScreen = screen;
-        this.params = params;
+        if (!skipPush && this.currentScreen !== 'splash') this.historyStack.push({ screen: this.currentScreen, params: this.params });
+        this.currentScreen = screen; this.params = params;
         UIRenderer.renderScreen(screen, params);
       },
-
       goBack() {
-        SoundManager.nav();
-        HapticManager.trigger(14);
-        if (this.currentScreen === 'home') { UIRenderer.openExitDialog(); return; }
-        if (this.currentScreen === 'gameplay') { GameplayEngine.togglePause(true); return; }
+        SoundManager.click();
         if (this.historyStack.length > 0) {
           const prev = this.historyStack.pop();
           this.navigate(prev.screen, prev.params, true);
@@ -892,31 +816,14 @@
       }
     };
 
-    /* --------------------------------------------------------------------------
-     * 9. GAMEPLAY ENGINE (With Procedural Questions + Real Boosters)
-     * -------------------------------------------------------------------------- */
     const GameplayEngine = {
-      categoryId: 'gk',
-      level: 1,
-      questions: [],
-      currentIndex: 0,
-      score: 0,
-      streak: 0,
-      correctCount: 0,
-      timeLeft: 15,
-      timerId: null,
-      isPaused: false,
-      answered: false,
-      used5050ThisQ: false,
+      categoryId: 'math', level: 1, questions: [], currentIndex: 0, score: 0, correctCount: 0, timeLeft: 15, timerId: null, answered: false,
 
-      start(categoryId = 'gk', level = 1) {
+      start(categoryId = 'math', level = 1) {
         this.cleanup();
-        this.categoryId = categoryId;
-        this.level = level;
+        this.categoryId = categoryId; this.level = level;
         const isBn = StateStore.state.settings.language === 'বাংলা (Bengali)';
-
         if (categoryId === 'math') {
-          // Generate 5 brand-new mathematical puzzles dynamically
           this.questions = Array.from({ length: 5 }, () => ProceduralEngine.generateMathQuestion(level, isBn));
         } else {
           const rawPool = GameData.sampleQuestions[categoryId] || GameData.sampleQuestions.default;
@@ -926,22 +833,11 @@
             answer: item.answer,
             exp: (isBn && item.exp_bn) ? item.exp_bn : item.exp
           }));
-          // Mix in 2 dynamic math/logic challenges so every round feels fresh
           mapped.push(ProceduralEngine.generateMathQuestion(level, isBn));
           this.questions = mapped.sort(() => Math.random() - 0.5).slice(0, 5);
         }
-
-        this.currentIndex = 0;
-        this.score = 0;
-        this.streak = 0;
-        this.correctCount = 0;
-        this.isPaused = false;
-        this.answered = false;
-        this.used5050ThisQ = false;
-
-        StateStore.state.lastPlayed = { categoryId, level };
-        StateStore.save();
-
+        this.currentIndex = 0; this.score = 0; this.correctCount = 0; this.answered = false;
+        StateStore.state.lastPlayed = { categoryId, level }; StateStore.save();
         Router.navigate('gameplay', { categoryId, level });
         this.startTimer();
       },
@@ -949,162 +845,46 @@
       startTimer() {
         this.stopTimer();
         this.timeLeft = 15;
-        this.updateTimerUI();
         this.timerId = setInterval(() => {
-          if (this.isPaused || this.answered) return;
+          if (this.answered) return;
           this.timeLeft -= 1;
-          this.updateTimerUI();
-          if (this.timeLeft <= 0) {
-            this.stopTimer();
-            this.handleAnswer(-1);
-          }
+          const el = document.getElementById('gp-timer-text');
+          const bar = document.getElementById('gp-timer-bar');
+          if (el) el.textContent = `${this.timeLeft}s`;
+          if (bar) bar.style.width = `${Math.max(0, (this.timeLeft / 15) * 100)}%`;
+          if (this.timeLeft <= 0) { this.stopTimer(); this.handleAnswer(-1); }
         }, 1000);
       },
 
-      stopTimer() {
-        if (this.timerId) { clearInterval(this.timerId); this.timerId = null; }
-      },
-
-      cleanup() {
-        this.stopTimer();
-        this.isPaused = false;
-      },
-
-      updateTimerUI() {
-        const timerText = document.getElementById('gp-timer-text');
-        const timerBar = document.getElementById('gp-timer-bar');
-        if (timerText) {
-          timerText.textContent = `${this.timeLeft}s`;
-          timerText.className = `font-display font-bold text-sm ${this.timeLeft <= 5 ? 'text-neonPink animate-pulse' : 'text-electricCyan'}`;
-        }
-        if (timerBar) {
-          const pct = Math.max(0, Math.min(100, (this.timeLeft / 15) * 100));
-          timerBar.style.width = `${pct}%`;
-        }
-      },
-
-      use5050() {
-        if (this.answered || this.used5050ThisQ) return;
-        if (StateStore.state.boosters.fiftyFifty <= 0) {
-          if (StateStore.state.player.coins >= 50) {
-            StateStore.addCoins(-50, '50/50 Lifeline');
-          } else {
-            SoundManager.incorrect();
-            UIRenderer.showToast('Need 50 Coins for 50:50!', '🪙');
-            return;
-          }
-        } else {
-          StateStore.state.boosters.fiftyFifty -= 1;
-          StateStore.save();
-        }
-
-        this.used5050ThisQ = true;
-        SoundManager.click();
-        HapticManager.trigger(25);
-
-        const qObj = this.questions[this.currentIndex];
-        const optionBtns = [...document.querySelectorAll('.gp-option-btn')];
-        const wrongIndices = [0, 1, 2, 3].filter(i => i !== qObj.answer).sort(() => Math.random() - 0.5).slice(0, 2);
-        wrongIndices.forEach(i => {
-          if (optionBtns[i]) {
-            optionBtns[i].disabled = true;
-            optionBtns[i].classList.add('opacity-20', 'pointer-events-none');
-          }
-        });
-        const badge = document.getElementById('count-5050');
-        if (badge) badge.textContent = StateStore.state.boosters.fiftyFifty;
-      },
-
-      useTimeFreeze() {
-        if (this.answered) return;
-        if (StateStore.state.boosters.timeFreeze <= 0) {
-          if (StateStore.state.player.coins >= 40) {
-            StateStore.addCoins(-40, 'Time Freeze +10s');
-          } else {
-            SoundManager.incorrect();
-            UIRenderer.showToast('Need 40 Coins for +10s!', '🪙');
-            return;
-          }
-        } else {
-          StateStore.state.boosters.timeFreeze -= 1;
-          StateStore.save();
-        }
-
-        this.timeLeft = Math.min(25, this.timeLeft + 10);
-        this.updateTimerUI();
-        SoundManager.coin();
-        HapticManager.trigger(25);
-        UIRenderer.showToast('+10 Seconds Added!', '❄️');
-        const badge = document.getElementById('count-time');
-        if (badge) badge.textContent = StateStore.state.boosters.timeFreeze;
-      },
-
-      togglePause(forceState = null) {
-        SoundManager.click();
-        this.isPaused = forceState !== null ? forceState : !this.isPaused;
-        if (this.isPaused) UIRenderer.openPauseModal();
-        else UIRenderer.closeModal();
-      },
+      stopTimer() { if (this.timerId) { clearInterval(this.timerId); this.timerId = null; } },
+      cleanup() { this.stopTimer(); },
 
       handleAnswer(selectedIdx) {
         if (this.answered) return;
         this.answered = true;
         this.stopTimer();
-
         const qObj = this.questions[this.currentIndex];
         const isCorrect = selectedIdx === qObj.answer;
-        StateStore.state.player.totalAnswered += 1;
-
         if (isCorrect) {
-          this.streak += 1;
           this.correctCount += 1;
-          const earnedPoints = 100 + this.timeLeft * 10 + (this.streak - 1) * 25;
-          this.score += earnedPoints;
-          StateStore.state.player.correctAnswers += 1;
-
-          SoundManager.correct();
-          HapticManager.trigger([20, 40, 20]);
-          VoiceManager.speak('correct');
+          this.score += 100 + this.timeLeft * 10;
+          SoundManager.correct(); HapticManager.trigger(25); VoiceManager.speak('correct');
         } else {
-          this.streak = 0;
-          SoundManager.incorrect();
-          HapticManager.trigger([60, 40, 60]);
-          VoiceManager.speak('incorrect');
+          SoundManager.incorrect(); HapticManager.trigger([50, 30, 50]); VoiceManager.speak('incorrect');
         }
-
-        StateStore.save();
-
-        const optionBtns = document.querySelectorAll('.gp-option-btn');
-        optionBtns.forEach((btn, idx) => {
-          btn.disabled = true;
-          if (idx === qObj.answer) {
-            btn.classList.add('!border-emerald-400', '!bg-emerald-500/25', 'shadow-[0_0_20px_rgba(16,185,129,0.45)]');
-          } else if (idx === selectedIdx && !isCorrect) {
-            btn.classList.add('!border-rose-500', '!bg-rose-500/25', 'animate-shake');
-          } else {
-            btn.classList.add('opacity-45');
-          }
-        });
-
         setTimeout(() => {
           UIRenderer.openAnswerFeedbackScreen({
-            isCorrect,
-            timedOut: selectedIdx === -1,
-            correctOption: qObj.options[qObj.answer],
-            explanation: qObj.exp,
-            pointsEarned: isCorrect ? (100 + this.timeLeft * 10) : 0,
+            isCorrect, correctOption: qObj.options[qObj.answer], explanation: qObj.exp,
             isLast: this.currentIndex >= this.questions.length - 1
           });
-        }, 520);
+        }, 350);
       },
 
       nextQuestion() {
         SoundManager.click();
         UIRenderer.closeModal();
         if (this.currentIndex < this.questions.length - 1) {
-          this.currentIndex += 1;
-          this.answered = false;
-          this.used5050ThisQ = false;
+          this.currentIndex += 1; this.answered = false;
           UIRenderer.renderScreen('gameplay', { categoryId: this.categoryId, level: this.level });
           this.startTimer();
         } else {
@@ -1112,36 +892,25 @@
         }
       },
 
-      finishLevel() {
+      async finishLevel() {
         this.cleanup();
-        const totalQ = this.questions.length;
-        const accuracy = Math.round((this.correctCount / totalQ) * 100);
+        const accuracy = Math.round((this.correctCount / this.questions.length) * 100);
         const stars = accuracy >= 80 ? 3 : accuracy >= 50 ? 2 : 1;
-        const coinsEarned = stars * 40 + this.correctCount * 10;
+        const coinsEarned = this.correctCount >= 3 ? ECONOMY.COINS_PER_LEVEL_WIN : 5;
 
         const catProg = StateStore.state.progress[this.categoryId] || { unlockedLevel: 1, stars: {} };
         if (stars > (catProg.stars[this.level] || 0)) catProg.stars[this.level] = stars;
         if (this.level >= catProg.unlockedLevel && this.level < 15) catProg.unlockedLevel = this.level + 1;
         StateStore.state.progress[this.categoryId] = catProg;
 
-        StateStore.state.player.totalScore += this.score;
-        StateStore.state.player.completedLevelsCount += 1;
-        const catObj = GameData.categories.find(c => c.id === this.categoryId);
-        StateStore.addCoins(coinsEarned, `${catObj ? catObj.name : 'Quiz'} Lv.${this.level}`);
-
-        SoundManager.levelComplete();
-        HapticManager.trigger([30, 50, 30, 50, 60]);
+        await FirebaseBackend.awardCoinsSecurely(coinsEarned, `Level ${this.level} Reward`, this.correctCount >= 3, this.score);
         VoiceManager.speak('complete');
 
+        // Show Interstitial Ad at level end to generate revenue
+        await AdMobEngine.showInterstitial();
+
         Router.navigate('level-complete', {
-          categoryId: this.categoryId,
-          level: this.level,
-          score: this.score,
-          accuracy,
-          stars,
-          coinsEarned,
-          correctCount: this.correctCount,
-          totalQ
+          categoryId: this.categoryId, level: this.level, score: this.score, accuracy, stars, coinsEarned
         });
       }
     };
@@ -1150,39 +919,18 @@
      * 10. UI RENDERER
      * -------------------------------------------------------------------------- */
     const UIRenderer = {
-      categorySearch: '',
       selectedCategoryForLevels: 'math',
-
-      getAvatarObj(avatarId) {
-        return GameData.avatars.find(a => a.id === avatarId) || GameData.avatars[0];
-      },
-
-      getCatTitle(cat) {
-        return StateStore.state.settings.language === 'বাংলা (Bengali)' ? cat.bn : cat.name;
-      },
+      getAvatarObj(id) { return GameData.avatars.find(a => a.id === id) || GameData.avatars[0]; },
+      getCatTitle(cat) { return StateStore.state.settings.language === 'বাংলা (Bengali)' ? cat.bn : cat.name; },
 
       showToast(message, icon = '✨', accent = 'border-electricCyan/50') {
         const container = document.getElementById('toast-container');
         if (!container) return;
         const toast = document.createElement('div');
-        toast.className = `glass-card ${accent} px-4 py-2.5 rounded-2xl flex items-center gap-2.5 shadow-xl screen-transition text-sm font-semibold text-white`;
-        toast.innerHTML = `<span class="text-lg">${icon}</span><span>${message}</span>`;
+        toast.className = `glass-card ${accent} px-4 py-2.5 rounded-2xl flex items-center gap-2.5 shadow-xl screen-transition text-xs font-bold text-white`;
+        toast.innerHTML = `<span class="text-base">${icon}</span><span>${message}</span>`;
         container.appendChild(toast);
-        setTimeout(() => {
-          toast.style.opacity = '0';
-          toast.style.transform = 'translateY(-10px)';
-          toast.style.transition = 'all 0.25s ease';
-          setTimeout(() => toast.remove(), 260);
-        }, 2300);
-      },
-
-      showVoiceToast(phrase, category) {
-        const colorMap = {
-          correct: 'border-emerald-400/60 text-emerald-300',
-          incorrect: 'border-amber-400/60 text-amber-200',
-          complete: 'border-royalGold/70 text-royalGold'
-        };
-        this.showToast(`🎙️ "${phrase}"`, '🔊', colorMap[category] || 'border-electricCyan/50');
+        setTimeout(() => { toast.remove(); }, 2600);
       },
 
       renderTopBar({ title, showBack = true, showCoins = true }) {
@@ -1190,14 +938,8 @@
         return `
           <header class="flex items-center justify-between px-4 pt-4 pb-2.5 shrink-0 z-20">
             <div class="flex items-center gap-2.5 min-w-0">
-              ${showBack ? `
-                <button onclick="Router.goBack()" class="btn-3d w-10 h-10 rounded-xl glass-card flex items-center justify-center text-white shrink-0">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-                </button>
-              ` : ''}
-              <h1 class="font-display font-extrabold text-base sm:text-lg tracking-wider uppercase truncate bg-gradient-to-r from-white via-purple-100 to-cyan-200 bg-clip-text text-transparent">
-                ${title}
-              </h1>
+              ${showBack ? `<button onclick="Router.goBack()" class="btn-3d w-10 h-10 rounded-xl glass-card flex items-center justify-center text-white shrink-0">←</button>` : ''}
+              <h1 class="font-display font-extrabold text-base uppercase truncate text-white">${title}</h1>
             </div>
             ${showCoins ? `
               <button onclick="SoundManager.click(); Router.navigate('wallet')" class="btn-3d flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-royal/90 border border-royalGold/45">
@@ -1211,206 +953,334 @@
       },
 
       renderScreen(screen, params = {}) {
-        const container = document.getElementById('screen-container');
-        if (!container) return;
+        const c = document.getElementById('screen-container');
+        if (!c) return;
         switch (screen) {
-          case 'splash': container.innerHTML = this.screenSplash(); setTimeout(() => { if (Router.currentScreen === 'splash') Router.navigate('home', {}, true); }, 1300); break;
-          case 'home': container.innerHTML = this.screenHome(); break;
-          case 'categories': container.innerHTML = this.screenCategories(); break;
-          case 'levels': container.innerHTML = this.screenLevels(params.categoryId || this.selectedCategoryForLevels); break;
-          case 'gameplay': container.innerHTML = this.screenGameplay(); break;
-          case 'level-complete': container.innerHTML = this.screenLevelComplete(params); break;
-          case 'daily-rewards': container.innerHTML = this.screenDailyRewards(); break;
-          case 'leaderboard': container.innerHTML = this.screenLeaderboard(); break;
-          case 'profile': container.innerHTML = this.screenProfile(); break;
-          case 'achievements': container.innerHTML = this.screenAchievements(); break;
-          case 'wallet': container.innerHTML = this.screenWallet(); break;
-          case 'settings': container.innerHTML = this.screenSettings(); break;
-          case 'help': container.innerHTML = this.screenHelp(); break;
-          default: container.innerHTML = this.screenHome();
+          case 'splash': c.innerHTML = this.screenSplash(); setTimeout(() => { if (Router.currentScreen === 'splash') Router.navigate('home', {}, true); }, 1200); break;
+          case 'home': c.innerHTML = this.screenHome(); break;
+          case 'categories': c.innerHTML = this.screenCategories(); break;
+          case 'levels': c.innerHTML = this.screenLevels(params.categoryId || this.selectedCategoryForLevels); break;
+          case 'gameplay': c.innerHTML = this.screenGameplay(); break;
+          case 'level-complete': c.innerHTML = this.screenLevelComplete(params); break;
+          case 'refer': c.innerHTML = this.screenRefer(); break;
+          case 'wallet': c.innerHTML = this.screenWallet(); break;
+          case 'leaderboard': c.innerHTML = this.screenLeaderboard(); break;
+          case 'profile': c.innerHTML = this.screenProfile(); break;
+          case 'settings': c.innerHTML = this.screenSettings(); break;
+          default: c.innerHTML = this.screenHome();
         }
       },
 
       screenSplash() {
         return `
           <div class="flex-1 flex flex-col items-center justify-center p-8 text-center screen-transition">
-            <div class="text-xs font-display tracking-[0.25em] text-purple-300/70 uppercase mb-6">NEURAL ARENA STUDIOS</div>
-            <div class="relative w-28 h-28 rounded-3xl glass-card border-2 border-electricCyan/60 flex items-center justify-center text-6xl shadow-neon-purple animate-float mb-6">🧠</div>
-            <h1 class="font-display font-black text-3xl tracking-wider">
-              <span class="bg-gradient-to-r from-electricCyan via-white to-neonPink bg-clip-text text-transparent">BRAIN</span><br/>
-              <span class="text-white tracking-[0.14em]">CHALLENGE</span>
-            </h1>
-            <p class="mt-3 text-xs text-purple-200/80">Outsmart. Outrank. Conquer the Mind Arena.</p>
+            <div class="w-24 h-24 rounded-3xl glass-card border-2 border-electricCyan/60 flex items-center justify-center text-5xl animate-float mb-5">🧠</div>
+            <h1 class="font-display font-black text-3xl tracking-wider text-white">BRAIN CHALLENGE</h1>
+            <p class="mt-2 text-xs text-electricCyan">Connecting to Neural Server...</p>
           </div>
         `;
       },
 
       screenHome() {
-        const { player, lastPlayed, dailyRewards } = StateStore.state;
+        const { player, lastPlayed } = StateStore.state;
         const avatar = this.getAvatarObj(player.avatarId);
-        const unreadCount = StateStore.state.notifications.filter(n => n.unread).length;
         const lastCat = GameData.categories.find(c => c.id === lastPlayed.categoryId) || GameData.categories[2];
 
         return `
           <div class="flex-1 flex flex-col overflow-hidden screen-transition">
             <header class="px-4 pt-4 pb-2 flex items-center justify-between gap-2 shrink-0">
-              <button onclick="SoundManager.click(); Router.navigate('profile')" class="btn-3d flex items-center gap-2.5 glass-card pr-3.5 pl-1.5 py-1.5 rounded-full min-w-0">
-                <div class="w-9 h-9 rounded-full bg-gradient-to-br ${avatar.bg} flex items-center justify-center text-lg border border-white/30 shrink-0">${avatar.emoji}</div>
-                <div class="text-left min-w-0">
-                  <div class="text-xs font-bold text-white truncate max-w-[95px]">${player.name}</div>
-                  <div class="text-[10px] font-display text-electricCyan">LV.${player.completedLevelsCount + 1} MASTER</div>
+              <button onclick="SoundManager.click(); Router.navigate('profile')" class="btn-3d flex items-center gap-2.5 glass-card pr-3.5 pl-1.5 py-1.5 rounded-full">
+                <div class="w-9 h-9 rounded-full bg-gradient-to-br ${avatar.bg} flex items-center justify-center text-lg">${avatar.emoji}</div>
+                <div class="text-left">
+                  <div class="text-xs font-bold text-white truncate max-w-[90px]">${player.name}</div>
+                  <div class="text-[10px] font-display text-electricCyan">${FirebaseBackend.isConnected ? '🟢 ONLINE' : '🟡 SYNCING'}</div>
                 </div>
               </button>
 
-              <div class="flex items-center gap-2 shrink-0">
-                <button onclick="SoundManager.click(); Router.navigate('wallet')" class="btn-3d flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-royal/90 border border-royalGold/50">
-                  <span class="text-sm">🪙</span>
-                  <span class="font-display font-bold text-xs text-royalGold">${player.coins.toLocaleString()}</span>
-                  <span class="w-4 h-4 rounded-full bg-royalGold text-void text-[11px] font-black flex items-center justify-center">+</span>
-                </button>
-                <button onclick="SoundManager.notify(); UIRenderer.openNotificationsModal()" class="btn-3d relative w-10 h-10 rounded-full glass-card flex items-center justify-center text-white">
-                  <span class="text-base">🔔</span>
-                  ${unreadCount > 0 ? `<span class="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-neonPink text-[10px] font-bold flex items-center justify-center">${unreadCount}</span>` : ''}
-                </button>
-              </div>
+              <button onclick="SoundManager.click(); Router.navigate('wallet')" class="btn-3d flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-royal/90 border border-royalGold/50">
+                <span class="text-sm">🪙</span>
+                <span class="font-display font-bold text-xs text-royalGold">${player.coins.toLocaleString()}</span>
+                <span class="px-1.5 py-0.5 rounded-full bg-royalGold text-void text-[9px] font-black">REDEEM</span>
+              </button>
             </header>
 
-            <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 space-y-4">
-              <section class="relative rounded-3xl p-5 overflow-hidden border border-neonPink/40 bg-gradient-to-br from-[#2B125A] via-[#1B0D42] to-[#12092E] shadow-neon-purple mt-1">
-                <div class="relative z-10 flex items-center justify-between gap-3">
+            <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-4 space-y-3.5">
+              <!-- Hero Banner -->
+              <section class="rounded-3xl p-5 border border-neonPink/40 bg-gradient-to-br from-[#2B125A] via-[#1B0D42] to-[#12092E] shadow-neon-purple">
+                <div class="flex items-center justify-between gap-3">
                   <div>
-                    <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-electricCyan/15 border border-electricCyan/40 text-[10px] font-display font-bold text-electricCyan uppercase mb-2">⚡ NEURAL ARENA</span>
-                    <h2 class="font-display font-black text-2xl leading-tight text-white">
-                      BRAIN<br/><span class="bg-gradient-to-r from-neonPink to-royalGold bg-clip-text text-transparent">CHALLENGE</span>
-                    </h2>
-                    <p class="text-xs text-purple-200/80 mt-1">10 Worlds • Infinite Puzzles • AI Voice</p>
+                    <span class="px-2.5 py-0.5 rounded-full bg-electricCyan/15 border border-electricCyan/40 text-[10px] font-display font-bold text-electricCyan">⚡ PLAY & REDEEM</span>
+                    <h2 class="font-display font-black text-2xl text-white mt-1.5">BRAIN<br/><span class="text-neonPink">CHALLENGE</span></h2>
+                    <p class="text-[11px] text-purple-200/80 mt-1">Win Quizzes • Earn Google Play Codes</p>
                   </div>
-                  <div class="w-20 h-20 rounded-2xl bg-gradient-to-tr from-neonPink/20 to-electricCyan/20 border border-white/15 flex items-center justify-center text-5xl animate-float shrink-0">🧠</div>
+                  <div class="w-16 h-16 rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center text-4xl animate-float">🧠</div>
                 </div>
-
-                <button onclick="SoundManager.click(); Router.navigate('categories')" class="btn-3d btn-3d-pink w-full mt-4 py-3.5 rounded-2xl font-display font-black text-base tracking-widest uppercase text-white flex items-center justify-center gap-2.5 animate-pulse-glow">
-                  <span>${t('playNow')}</span>
+                <button onclick="SoundManager.click(); Router.navigate('categories')" class="btn-3d btn-3d-pink w-full mt-4 py-3.5 rounded-2xl font-display font-black text-sm tracking-widest uppercase text-white animate-pulse-glow">
+                  ${t('playNow')}
                 </button>
               </section>
 
-              <section class="grid grid-cols-2 gap-3">
-                <button onclick="SoundManager.click(); GameplayEngine.start('${lastCat.id}', ${lastPlayed.level})" class="btn-3d glass-card rounded-2xl p-3.5 text-left flex flex-col justify-between border-electricCyan/35">
-                  <div class="flex items-center justify-between w-full mb-2">
-                    <span class="text-[10px] font-display uppercase text-electricCyan font-bold">${t('continue')}</span>
-                    <span class="text-lg">${lastCat.icon}</span>
+              <!-- Watch Ad for Instant Coins (Profit-Lock Revenue Generator) -->
+              <button onclick="UIRenderer.watchVideoForCoins()" class="btn-3d w-full glass-card rounded-2xl p-3.5 border-emerald-400/50 bg-gradient-to-r from-emerald-500/20 to-teal-900/40 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                  <span class="text-2xl">🎬</span>
+                  <div class="text-left">
+                    <div class="font-bold text-xs text-white">Watch Short Video Ad</div>
+                    <div class="text-[10px] text-emerald-300">Instant Server Coin Credit</div>
                   </div>
-                  <div>
-                    <div class="font-bold text-sm text-white truncate">${this.getCatTitle(lastCat)}</div>
-                    <div class="text-xs text-purple-300 mt-0.5">Level ${lastPlayed.level} ➔</div>
-                  </div>
-                </button>
+                </div>
+                <span class="px-3 py-1.5 rounded-xl bg-emerald-400 text-void font-display font-black text-xs">+${ECONOMY.COINS_PER_REWARDED_AD} 🪙</span>
+              </button>
 
-                <button onclick="SoundManager.click(); GameplayEngine.start('math', 2)" class="btn-3d glass-card rounded-2xl p-3.5 text-left flex flex-col justify-between border-royalGold/40">
-                  <div class="flex items-center justify-between w-full mb-2">
-                    <span class="text-[10px] font-display uppercase text-royalGold font-bold">${t('dailyQuest')}</span>
-                    <span class="text-lg">🔥</span>
-                  </div>
-                  <div>
-                    <div class="font-bold text-sm text-white truncate">Speed Math ∞</div>
-                    <div class="text-xs text-amber-200/90 mt-0.5">+200 🪙 Bonus</div>
-                  </div>
-                </button>
-              </section>
-
+              <!-- 4 Core Menu Pillars -->
               <section class="grid grid-cols-4 gap-2">
-                <button onclick="SoundManager.click(); Router.navigate('daily-rewards')" class="btn-3d glass-card rounded-2xl py-3 px-1 flex flex-col items-center gap-1 relative ${!dailyRewards.claimedToday ? 'border-royalGold/60' : ''}">
-                  ${!dailyRewards.claimedToday ? '<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-neonPink animate-ping"></span>' : ''}
-                  <span class="text-xl">🎁</span>
-                  <span class="text-[11px] font-bold text-white">${t('rewards')}</span>
+                <button onclick="SoundManager.click(); Router.navigate('wallet')" class="btn-3d glass-card rounded-2xl py-3 px-1 flex flex-col items-center gap-1 border-royalGold/50">
+                  <span class="text-xl">🎟️</span>
+                  <span class="text-[10px] font-bold text-royalGold">${t('redeemStore')}</span>
+                </button>
+                <button onclick="SoundManager.click(); Router.navigate('refer')" class="btn-3d glass-card rounded-2xl py-3 px-1 flex flex-col items-center gap-1 border-neonPink/40">
+                  <span class="text-xl">🤝</span>
+                  <span class="text-[10px] font-bold text-white">${t('refer')}</span>
                 </button>
                 <button onclick="SoundManager.click(); Router.navigate('leaderboard')" class="btn-3d glass-card rounded-2xl py-3 px-1 flex flex-col items-center gap-1">
                   <span class="text-xl">🏆</span>
-                  <span class="text-[11px] font-bold text-white">${t('ranks')}</span>
-                </button>
-                <button onclick="SoundManager.click(); Router.navigate('achievements')" class="btn-3d glass-card rounded-2xl py-3 px-1 flex flex-col items-center gap-1">
-                  <span class="text-xl">🎖️</span>
-                  <span class="text-[11px] font-bold text-white">${t('trophies')}</span>
+                  <span class="text-[10px] font-bold text-white">${t('ranks')}</span>
                 </button>
                 <button onclick="SoundManager.click(); Router.navigate('settings')" class="btn-3d glass-card rounded-2xl py-3 px-1 flex flex-col items-center gap-1">
                   <span class="text-xl">⚙️</span>
-                  <span class="text-[11px] font-bold text-white">${t('settings')}</span>
+                  <span class="text-[10px] font-bold text-white">${t('settings')}</span>
                 </button>
               </section>
 
+              <!-- Categories Grid -->
               <section>
-                <div class="flex items-center justify-between mb-2.5">
-                  <h3 class="font-display font-bold text-xs tracking-widest uppercase text-purple-200">${t('quizCategories')}</h3>
+                <div class="flex items-center justify-between mb-2">
+                  <h3 class="font-display font-bold text-xs uppercase text-purple-200">${t('quizCategories')}</h3>
                   <button onclick="SoundManager.click(); Router.navigate('categories')" class="text-xs font-bold text-electricCyan">${t('viewAll')}</button>
                 </div>
-
                 <div class="grid grid-cols-2 gap-2.5">
-                  ${GameData.categories.slice(0, 6).map(cat => {
-                    const prog = StateStore.state.progress[cat.id] || { unlockedLevel: 1 };
-                    return `
-                      <button onclick="SoundManager.click(); UIRenderer.selectedCategoryForLevels='${cat.id}'; Router.navigate('levels', { categoryId: '${cat.id}' })" class="btn-3d glass-card rounded-2xl p-3 flex items-center gap-3 text-left">
-                        <div class="w-11 h-11 rounded-xl bg-gradient-to-br ${cat.color} flex items-center justify-center text-xl shrink-0">${cat.icon}</div>
-                        <div class="min-w-0 flex-1">
-                          <div class="font-bold text-xs text-white truncate">${this.getCatTitle(cat)}</div>
-                          <div class="text-[10px] text-purple-300 mt-0.5">Lv.${prog.unlockedLevel}/15</div>
-                        </div>
-                      </button>
-                    `;
-                  }).join('')}
+                  ${GameData.categories.slice(0, 4).map(cat => `
+                    <button onclick="SoundManager.click(); UIRenderer.selectedCategoryForLevels='${cat.id}'; Router.navigate('levels', { categoryId: '${cat.id}' })" class="btn-3d glass-card rounded-2xl p-3 flex items-center gap-2.5 text-left">
+                      <div class="w-10 h-10 rounded-xl bg-gradient-to-br ${cat.color} flex items-center justify-center text-lg shrink-0">${cat.icon}</div>
+                      <div class="min-w-0 flex-1">
+                        <div class="font-bold text-xs text-white truncate">${this.getCatTitle(cat)}</div>
+                        <div class="text-[10px] text-purple-300">+${ECONOMY.COINS_PER_LEVEL_WIN} 🪙 / Win</div>
+                      </div>
+                    </button>
+                  `).join('')}
                 </div>
-              </section>
-
-              <section class="flex items-center justify-between pt-1">
-                <button onclick="SoundManager.click(); Router.navigate('help')" class="text-xs text-purple-300 flex items-center gap-1.5 py-1.5 px-3 rounded-xl glass-card">
-                  <span>❓</span> ${t('help')}
-                </button>
-                <button onclick="SoundManager.click(); UIRenderer.openExitDialog()" class="text-xs text-rose-300 flex items-center gap-1.5 py-1.5 px-3 rounded-xl glass-card border-rose-500/25">
-                  <span>🚪</span> ${t('exit')}
-                </button>
               </section>
             </div>
           </div>
         `;
       },
 
-      screenCategories() {
-        const query = this.categorySearch.trim().toLowerCase();
-        const filtered = GameData.categories.filter(c =>
-          c.name.toLowerCase().includes(query) || c.bn.includes(query) || c.desc.toLowerCase().includes(query)
-        );
+      async watchVideoForCoins() {
+        await AdMobEngine.showRewardedAd(async () => {
+          await FirebaseBackend.awardCoinsSecurely(ECONOMY.COINS_PER_REWARDED_AD, 'Rewarded Video Bonus');
+          SoundManager.coin();
+          this.showToast(`+${ECONOMY.COINS_PER_REWARDED_AD} Coins Credited!`, '🪙', 'border-royalGold');
+          this.renderScreen(Router.currentScreen, Router.params);
+        });
+      },
+
+      /* ----------------------------------------------------------------------
+       * SCREEN: GOOGLE PLAY REDEEM STORE & SERVER WALLET
+       * ---------------------------------------------------------------------- */
+      screenWallet() {
+        const { player, walletHistory } = StateStore.state;
+        const requests = FirebaseBackend.redeemRequests || [];
 
         return `
           <div class="flex-1 flex flex-col overflow-hidden screen-transition">
-            ${this.renderTopBar({ title: t('selectCategory') })}
-            <div class="px-4 pb-3 shrink-0">
-              <div class="relative">
-                <input type="text" value="${this.categorySearch}" oninput="UIRenderer.categorySearch = this.value; UIRenderer.renderScreen('categories')" placeholder="${t('searchPlaceholder')}" class="w-full glass-card rounded-2xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-purple-300/60 focus:outline-none focus:border-electricCyan" />
-                <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-purple-300 text-sm">🔍</span>
-              </div>
-            </div>
+            ${this.renderTopBar({ title: t('wallet'), showCoins: false })}
 
-            <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6">
-              <div class="grid grid-cols-2 gap-3">
-                ${filtered.map(cat => {
-                  const prog = StateStore.state.progress[cat.id] || { unlockedLevel: 1, stars: {} };
-                  const totalStars = Object.values(prog.stars || {}).reduce((a, b) => a + b, 0);
-                  const pct = Math.min(100, Math.round(((prog.unlockedLevel - 1) / 15) * 100));
+            <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 space-y-4">
+              <!-- Server Coin Balance -->
+              <div class="glass-card rounded-3xl p-4 text-center border-royalGold/50 bg-gradient-to-br from-amber-500/20 via-royal to-void">
+                <div class="text-[10px] font-display uppercase tracking-widest text-royalGold">VERIFIED SERVER BALANCE</div>
+                <div class="font-display font-black text-3xl text-white my-1">🪙 ${player.coins.toLocaleString()}</div>
+                <div class="text-[11px] text-purple-200">Levels Won: ${player.completedLevelsCount} • Ads Watched: ${StateStore.state.adsWatched || 0}</div>
+              </div>
+
+              <!-- Email Input for Delivery -->
+              <div class="glass-card rounded-2xl p-3.5 border-electricCyan/35">
+                <label class="block text-[10px] font-display uppercase text-electricCyan mb-1.5">YOUR EMAIL FOR REDEEM CODE DELIVERY</label>
+                <input id="redeem-email-input" type="email" placeholder="example@gmail.com" class="w-full bg-void/85 border border-white/20 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-electricCyan" />
+              </div>
+
+              <!-- Google Play Redeem Tiers -->
+              <div class="space-y-2.5">
+                <h3 class="font-display font-bold text-xs uppercase text-royalGold">🎟️ GOOGLE PLAY REDEEM CODES</h3>
+                ${ECONOMY.REDEEM_TIERS.map(tier => {
+                  const canAfford = player.coins >= tier.coins && player.completedLevelsCount >= tier.minLevels;
                   return `
-                    <button onclick="SoundManager.click(); UIRenderer.selectedCategoryForLevels='${cat.id}'; Router.navigate('levels', { categoryId: '${cat.id}' })" class="btn-3d glass-card rounded-3xl p-4 text-left flex flex-col justify-between relative overflow-hidden">
-                      <div class="flex items-start justify-between w-full mb-3">
-                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${cat.color} flex items-center justify-center text-2xl shadow-lg">${cat.icon}</div>
-                        <span class="px-2 py-0.5 rounded-full bg-void/70 border border-white/10 text-[10px] font-display font-bold text-royalGold">⭐ ${totalStars}/45</span>
-                      </div>
+                    <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-2 border ${canAfford ? 'border-royalGold/60' : 'border-white/10'}">
                       <div>
-                        <div class="font-bold text-sm text-white leading-snug">${this.getCatTitle(cat)}</div>
-                        <div class="text-[11px] text-purple-300/80 mt-0.5">${cat.count} Quizzes</div>
-                        <div class="w-full h-1.5 rounded-full bg-void/80 mt-2.5 overflow-hidden">
-                          <div class="h-full rounded-full bg-gradient-to-r ${cat.color}" style="width: ${Math.max(8, pct)}%"></div>
-                        </div>
+                        <div class="font-bold text-xs text-white">${tier.title}</div>
+                        <div class="text-[10px] text-purple-300 mt-0.5">Requires ${tier.coins.toLocaleString()} 🪙 & ${tier.minLevels} Levels</div>
                       </div>
-                    </button>
+                      <button onclick="UIRenderer.handleRedeemClick('${tier.id}')" class="btn-3d ${canAfford ? 'btn-3d-gold text-void' : 'bg-white/10 text-purple-300'} px-3 py-2 rounded-xl font-display font-black text-[11px] shrink-0">
+                        ${tier.coins.toLocaleString()} 🪙
+                      </button>
+                    </div>
                   `;
                 }).join('')}
               </div>
+
+              <!-- Live Server Redeem Status & Approved Codes -->
+              ${requests.length > 0 ? `
+                <div class="space-y-2">
+                  <h3 class="font-display font-bold text-xs uppercase text-electricCyan">📩 YOUR REDEEM REQUESTS</h3>
+                  ${requests.map(r => `
+                    <div class="glass-card rounded-2xl p-3 border ${r.status === 'Approved' ? 'border-emerald-400' : 'border-amber-400/40'}">
+                      <div class="flex justify-between items-center">
+                        <span class="font-bold text-xs text-white">${r.tierTitle}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${r.status === 'Approved' ? 'bg-emerald-500/20 text-emerald-300' : 'bg-amber-500/20 text-amber-300'}">${r.status}</span>
+                      </div>
+                      ${r.redeemCode ? `
+                        <div class="mt-2 p-2 rounded-xl bg-void border border-emerald-400/50 font-display font-bold text-xs text-emerald-300 text-center select-all">
+                          CODE: ${r.redeemCode}
+                        </div>
+                      ` : `<div class="text-[10px] text-purple-300 mt-1">Code will appear here after verification (24-48h).</div>`}
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+
+              <!-- Recent Coin Ledger -->
+              <div class="space-y-1.5">
+                <h3 class="font-display font-bold text-xs uppercase text-purple-200">COIN HISTORY</h3>
+                ${walletHistory.slice(0, 6).map(tx => `
+                  <div class="glass-card rounded-xl px-3 py-2 flex items-center justify-between text-xs">
+                    <span class="text-white truncate pr-2">${tx.title}</span>
+                    <span class="font-display font-bold ${tx.amount >= 0 ? 'text-emerald-300' : 'text-rose-300'} shrink-0">${tx.amount >= 0 ? '+' : ''}${tx.amount} 🪙</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      async handleRedeemClick(tierId) {
+        const tier = ECONOMY.REDEEM_TIERS.find(t => t.id === tierId);
+        const emailEl = document.getElementById('redeem-email-input');
+        const res = await FirebaseBackend.submitRedeemRequest(tier, emailEl ? emailEl.value : '');
+        if (res.ok) {
+          SoundManager.coin();
+          this.showToast(res.msg, '🎟️', 'border-emerald-400');
+          this.renderScreen('wallet');
+        } else {
+          SoundManager.incorrect();
+          this.showToast(res.msg, '⚠️', 'border-rose-500');
+        }
+      },
+
+      /* ----------------------------------------------------------------------
+       * SCREEN: ANTI-FRAUD REFER & EARN
+       * ---------------------------------------------------------------------- */
+      screenRefer() {
+        const ref = StateStore.state.referral;
+        const lvls = StateStore.state.player.completedLevelsCount;
+        const ads = StateStore.state.adsWatched || 0;
+
+        return `
+          <div class="flex-1 flex flex-col overflow-hidden screen-transition">
+            ${this.renderTopBar({ title: t('referEarnTitle') })}
+
+            <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 space-y-4">
+              <div class="glass-card rounded-3xl p-5 text-center border-neonPink/45 bg-gradient-to-br from-[#2B125A] via-[#1B0D42] to-[#12092E]">
+                <div class="text-4xl mb-2 animate-float">🤝</div>
+                <h2 class="font-display font-black text-base text-white">INVITE FRIENDS • WIN +${ECONOMY.REFERRAL_BONUS_EACH} 🪙</h2>
+                <p class="text-[11px] text-purple-200/85 mt-1">
+                  When your friend enters your code, wins ${ECONOMY.REFERRAL_QUALIFY_LEVELS} levels & watches ${ECONOMY.REFERRAL_QUALIFY_ADS} ads, BOTH receive +${ECONOMY.REFERRAL_BONUS_EACH} Coins automatically!
+                </p>
+
+                <div class="mt-4 p-3 rounded-2xl bg-void/85 border border-dashed border-electricCyan/60">
+                  <div class="text-[10px] font-display text-purple-300">YOUR SERVER REFERRAL CODE</div>
+                  <div class="font-display font-black text-xl tracking-widest text-electricCyan mt-0.5 select-all">${ref.myCode}</div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5 mt-4">
+                  <button onclick="UIRenderer.copyRefCode()" class="btn-3d glass-card border-electricCyan/40 py-2.5 rounded-xl font-display font-bold text-xs text-electricCyan">📋 COPY CODE</button>
+                  <button onclick="UIRenderer.shareRefInvite()" class="btn-3d btn-3d-pink py-2.5 rounded-xl font-display font-black text-xs text-white">🚀 SHARE</button>
+                </div>
+              </div>
+
+              <!-- Enter Friend's Code Box -->
+              <div class="glass-card rounded-3xl p-4 border-royalGold/40">
+                <div class="flex justify-between items-center mb-2">
+                  <span class="font-display font-bold text-xs text-royalGold">🎁 ENTER FRIEND'S CODE</span>
+                  <span class="text-[11px] text-emerald-300 font-bold">Qualified Invites: ${ref.invitedCount}</span>
+                </div>
+
+                ${ref.referredBy ? `
+                  <div class="p-3 rounded-2xl bg-void/70 border border-electricCyan/40 text-xs text-center space-y-1">
+                    <div class="font-bold text-electricCyan">${ref.referralRewardPaid ? '✅ Referral Bonus Paid!' : '⏳ Qualification In Progress'}</div>
+                    <div class="text-[11px] text-purple-200">
+                      Levels: ${Math.min(lvls, ECONOMY.REFERRAL_QUALIFY_LEVELS)}/${ECONOMY.REFERRAL_QUALIFY_LEVELS} • Ads: ${Math.min(ads, ECONOMY.REFERRAL_QUALIFY_ADS)}/${ECONOMY.REFERRAL_QUALIFY_ADS}
+                    </div>
+                  </div>
+                ` : `
+                  <div class="space-y-2">
+                    <input id="friend-ref-input" type="text" maxlength="15" placeholder="Enter friend's code (e.g. BC-ALEX-9A2F)" class="w-full bg-void/85 border border-white/20 rounded-xl px-3 py-2.5 text-center font-display font-bold text-xs uppercase text-white focus:outline-none focus:border-royalGold" />
+                    <button onclick="UIRenderer.submitFriendCode()" class="btn-3d btn-3d-gold w-full py-2.5 rounded-xl font-display font-black text-xs text-void">LINK REFERRAL CODE</button>
+                  </div>
+                `}
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      copyRefCode() {
+        try { navigator.clipboard.writeText(StateStore.state.referral.myCode); } catch (e) {}
+        SoundManager.coin();
+        this.showToast(`Copied: ${StateStore.state.referral.myCode}`, '📋');
+      },
+
+      async shareRefInvite() {
+        const code = StateStore.state.referral.myCode;
+        const msg = `🧠 Play Brain Challenge & earn Google Play Redeem Codes! Use my code *${code}* to unlock +${ECONOMY.REFERRAL_BONUS_EACH} Bonus Coins!`;
+        if (navigator.share) {
+          try { await navigator.share({ title: 'Brain Challenge', text: msg }); } catch (e) {}
+        } else {
+          try { navigator.clipboard.writeText(msg); } catch (e) {}
+          this.showToast('Invite message copied! Share on WhatsApp.', '🚀');
+        }
+      },
+
+      async submitFriendCode() {
+        const input = document.getElementById('friend-ref-input');
+        const res = await FirebaseBackend.applyReferralCode(input ? input.value : '');
+        if (res.ok) {
+          SoundManager.correct();
+          this.showToast(res.msg, '🎉', 'border-emerald-400');
+          this.renderScreen('refer');
+        } else {
+          SoundManager.incorrect();
+          this.showToast(res.msg, '⚠️', 'border-rose-500');
+        }
+      },
+
+      /* ----------------------------------------------------------------------
+       * REMAINING SCREENS (Categories, Levels, Gameplay, Complete, Ranks, Settings)
+       * ---------------------------------------------------------------------- */
+      screenCategories() {
+        return `
+          <div class="flex-1 flex flex-col overflow-hidden screen-transition">
+            ${this.renderTopBar({ title: t('selectCategory') })}
+            <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 grid grid-cols-2 gap-3">
+              ${GameData.categories.map(cat => `
+                <button onclick="SoundManager.click(); UIRenderer.selectedCategoryForLevels='${cat.id}'; Router.navigate('levels', { categoryId: '${cat.id}' })" class="btn-3d glass-card rounded-3xl p-4 text-left flex flex-col justify-between">
+                  <div class="w-11 h-11 rounded-2xl bg-gradient-to-br ${cat.color} flex items-center justify-center text-2xl mb-3">${cat.icon}</div>
+                  <div>
+                    <div class="font-bold text-sm text-white">${this.getCatTitle(cat)}</div>
+                    <div class="text-[11px] text-purple-300 mt-0.5">${cat.count} Quizzes</div>
+                  </div>
+                </button>
+              `).join('')}
             </div>
           </div>
         `;
@@ -1419,53 +1289,25 @@
       screenLevels(categoryId) {
         const cat = GameData.categories.find(c => c.id === categoryId) || GameData.categories[0];
         const prog = StateStore.state.progress[cat.id] || { unlockedLevel: 1, stars: {} };
-        const totalStars = Object.values(prog.stars || {}).reduce((a, b) => a + b, 0);
-        const levels = Array.from({ length: 15 }, (_, i) => i + 1);
-
         return `
           <div class="flex-1 flex flex-col overflow-hidden screen-transition">
             ${this.renderTopBar({ title: this.getCatTitle(cat) })}
-            <div class="px-4 pb-3 shrink-0">
-              <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between border-white/15">
-                <div class="flex items-center gap-3">
-                  <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${cat.color} flex items-center justify-center text-2xl">${cat.icon}</div>
-                  <div>
-                    <div class="text-xs font-display uppercase text-electricCyan">STAGE PROGRESS</div>
-                    <div class="font-bold text-sm text-white">Level ${prog.unlockedLevel} / 15</div>
+            <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 grid grid-cols-3 gap-3 pt-2">
+              ${Array.from({ length: 15 }, (_, i) => i + 1).map(lvl => {
+                const unlocked = lvl <= prog.unlockedLevel;
+                const stars = prog.stars[lvl] || 0;
+                return unlocked ? `
+                  <button onclick="SoundManager.click(); GameplayEngine.start('${cat.id}', ${lvl})" class="btn-3d glass-card rounded-2xl p-3 flex flex-col items-center justify-between aspect-square border-electricCyan/40">
+                    <div class="font-display font-black text-xl text-white mt-1">${lvl}</div>
+                    <div class="text-xs text-royalGold">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+                    <span class="text-[9px] text-electricCyan font-bold">PLAY</span>
+                  </button>
+                ` : `
+                  <div class="glass-card rounded-2xl p-3 flex flex-col items-center justify-center aspect-square opacity-45">
+                    <span class="text-lg">🔒</span><span class="font-display text-xs mt-1">LV ${lvl}</span>
                   </div>
-                </div>
-                <div class="text-right">
-                  <div class="font-display font-black text-base text-royalGold">⭐ ${totalStars}/45</div>
-                </div>
-              </div>
-            </div>
-
-            <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-8">
-              <div class="grid grid-cols-3 gap-3.5 pt-2">
-                ${levels.map(lvl => {
-                  const isUnlocked = lvl <= prog.unlockedLevel;
-                  const isCurrent = lvl === prog.unlockedLevel;
-                  const stars = prog.stars[lvl] || 0;
-                  if (!isUnlocked) {
-                    return `
-                      <button onclick="SoundManager.incorrect(); UIRenderer.showToast('Complete Level ${lvl - 1} first!', '🔒')" class="glass-card rounded-2xl p-3 flex flex-col items-center justify-center aspect-square opacity-50">
-                        <span class="text-xl mb-1">🔒</span>
-                        <span class="font-display font-bold text-xs text-purple-300">LV ${lvl}</span>
-                      </button>
-                    `;
-                  }
-                  return `
-                    <button onclick="SoundManager.click(); GameplayEngine.start('${cat.id}', ${lvl})" class="btn-3d rounded-2xl p-3 flex flex-col items-center justify-between aspect-square relative ${isCurrent ? 'glass-card-active animate-pulse-glow' : 'glass-card border-emerald-400/35'}">
-                      ${isCurrent ? '<span class="absolute -top-2 px-2 py-0.5 rounded-full bg-electricCyan text-void font-display font-black text-[9px] uppercase">PLAY</span>' : ''}
-                      <div class="mt-1 font-display font-black text-xl ${isCurrent ? 'text-electricCyan' : 'text-white'}">${lvl}</div>
-                      <div class="flex items-center gap-0.5 text-xs">
-                        ${[1, 2, 3].map(s => `<span class="${s <= stars ? 'text-royalGold' : 'text-white/20'}">★</span>`).join('')}
-                      </div>
-                      <span class="text-[9px] font-bold uppercase ${stars > 0 ? 'text-emerald-300' : 'text-purple-200'}">${stars > 0 ? 'Cleared' : 'Ready'}</span>
-                    </button>
-                  `;
-                }).join('')}
-              </div>
+                `;
+              }).join('')}
             </div>
           </div>
         `;
@@ -1476,82 +1318,48 @@
         const cat = GameData.categories.find(c => c.id === gp.categoryId) || GameData.categories[0];
         const qObj = gp.questions[gp.currentIndex];
         const letters = ['A', 'B', 'C', 'D'];
-        const b = StateStore.state.boosters;
-
         return `
           <div class="flex-1 flex flex-col justify-between p-4 overflow-hidden screen-transition">
-            <div class="space-y-2.5 shrink-0">
-              <div class="flex items-center justify-between gap-2">
-                <button onclick="GameplayEngine.togglePause(true)" class="btn-3d w-10 h-10 rounded-xl glass-card flex items-center justify-center text-white font-bold">⏸</button>
-                <div class="flex items-center gap-2 px-3 py-1.5 rounded-full glass-card border-purple-400/30">
-                  <span class="text-sm">${cat.icon}</span>
-                  <span class="font-display font-bold text-xs text-white">Q ${gp.currentIndex + 1}/${gp.questions.length}</span>
-                </div>
-                <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-royal border border-electricCyan/45">
-                  <span class="text-xs">⚡</span>
-                  <span class="font-display font-black text-xs text-electricCyan">${gp.score}</span>
-                </div>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <button onclick="Router.goBack()" class="btn-3d w-9 h-9 rounded-xl glass-card flex items-center justify-center text-white">✕</button>
+                <span class="font-display font-bold text-xs text-white">Q ${gp.currentIndex + 1}/${gp.questions.length}</span>
+                <span class="font-display font-black text-xs text-electricCyan">⚡ ${gp.score}</span>
               </div>
-
-              <div class="flex items-center gap-2.5">
-                <div class="flex-1 h-2.5 rounded-full bg-void/90 border border-white/10 overflow-hidden p-0.5">
-                  <div id="gp-timer-bar" class="h-full rounded-full transition-all duration-300" style="width: 100%; background: linear-gradient(90deg, #00F0FF, #9D4EDD);"></div>
-                </div>
-                <span id="gp-timer-text" class="font-display font-bold text-sm text-electricCyan w-8 text-right">${gp.timeLeft}s</span>
+              <div class="flex items-center gap-2">
+                <div class="flex-1 h-2 rounded-full bg-void overflow-hidden"><div id="gp-timer-bar" class="h-full bg-electricCyan transition-all duration-300" style="width:100%"></div></div>
+                <span id="gp-timer-text" class="font-display font-bold text-xs text-electricCyan">${gp.timeLeft}s</span>
               </div>
             </div>
 
-            <div class="my-2.5 glass-card rounded-3xl p-4 border-2 border-vividPurple/45 shadow-neon-purple relative overflow-hidden shrink-0">
-              <div class="flex items-center justify-between mb-1.5">
-                <span class="text-[10px] font-display uppercase text-purple-300">${this.getCatTitle(cat)} • LV.${gp.level}</span>
-                ${gp.streak > 1 ? `<span class="px-2 py-0.5 rounded-full bg-neonPink/25 border border-neonPink text-[10px] font-display font-bold text-neonPink">🔥 ${gp.streak}x</span>` : ''}
-              </div>
-              <h2 class="text-base sm:text-lg font-bold text-white leading-snug">${qObj.q}</h2>
+            <div class="my-3 glass-card rounded-3xl p-5 border border-vividPurple/50">
+              <div class="text-[10px] font-display text-purple-300 mb-1">${this.getCatTitle(cat)} • LEVEL ${gp.level}</div>
+              <h2 class="text-base font-bold text-white leading-snug">${qObj.q}</h2>
             </div>
 
-            <div class="space-y-2 flex-1 flex flex-col justify-center overflow-y-auto no-scrollbar">
+            <div class="space-y-2.5 flex-1 flex flex-col justify-center">
               ${qObj.options.map((opt, idx) => `
-                <button onclick="GameplayEngine.handleAnswer(${idx})" class="gp-option-btn btn-3d w-full glass-card rounded-2xl p-3 flex items-center gap-3 text-left border-white/15">
-                  <span class="w-8 h-8 rounded-xl bg-gradient-to-br from-vividPurple to-indigo-800 border border-white/20 font-display font-black text-xs text-white flex items-center justify-center shrink-0">${letters[idx]}</span>
-                  <span class="font-semibold text-sm text-white leading-snug flex-1">${opt}</span>
+                <button onclick="GameplayEngine.handleAnswer(${idx})" class="btn-3d w-full glass-card rounded-2xl p-3.5 flex items-center gap-3 text-left">
+                  <span class="w-8 h-8 rounded-xl bg-vividPurple font-display font-black text-xs flex items-center justify-center shrink-0">${letters[idx]}</span>
+                  <span class="font-semibold text-sm text-white flex-1">${opt}</span>
                 </button>
               `).join('')}
-            </div>
-
-            <!-- Live Lifelines Bar -->
-            <div class="grid grid-cols-2 gap-2.5 pt-2 shrink-0">
-              <button onclick="GameplayEngine.use5050()" class="btn-3d glass-card border-electricCyan/40 py-2.5 px-3 rounded-2xl flex items-center justify-center gap-2 text-xs font-bold text-electricCyan">
-                <span>🎯 50:50</span>
-                <span id="count-5050" class="px-2 py-0.5 rounded-full bg-electricCyan/20 text-[10px]">${b.fiftyFifty}</span>
-              </button>
-              <button onclick="GameplayEngine.useTimeFreeze()" class="btn-3d glass-card border-neonPink/40 py-2.5 px-3 rounded-2xl flex items-center justify-center gap-2 text-xs font-bold text-neonPink">
-                <span>❄️ +10s</span>
-                <span id="count-time" class="px-2 py-0.5 rounded-full bg-neonPink/20 text-[10px]">${b.timeFreeze}</span>
-              </button>
             </div>
           </div>
         `;
       },
 
-      openAnswerFeedbackScreen({ isCorrect, timedOut, correctOption, explanation, pointsEarned, isLast }) {
+      openAnswerFeedbackScreen({ isCorrect, correctOption, explanation, isLast }) {
         const modal = document.getElementById('modal-container');
         if (!modal) return;
         modal.innerHTML = `
-          <div class="fixed inset-0 z-50 bg-void/80 backdrop-blur-md flex items-end sm:items-center justify-center p-4 screen-transition">
-            <div class="w-full max-w-[420px] glass-card rounded-3xl p-6 border-2 ${isCorrect ? 'border-emerald-400' : 'border-rose-500'} text-center">
-              <div class="w-16 h-16 mx-auto rounded-2xl ${isCorrect ? 'bg-emerald-500/20 border-emerald-400' : 'bg-rose-500/20 border-rose-500'} border-2 flex items-center justify-center text-4xl mb-3 animate-pop">
-                ${isCorrect ? '🎉' : timedOut ? '⏰' : '💡'}
-              </div>
-              <h3 class="font-display font-black text-xl uppercase ${isCorrect ? 'text-emerald-300' : 'text-rose-300'}">
-                ${isCorrect ? t('brilliant') : timedOut ? t('timeUp') : t('notQuite')}
-              </h3>
-              ${isCorrect ? `
-                <div class="inline-block mt-1.5 px-3 py-1 rounded-full bg-emerald-500/20 font-display font-bold text-xs text-emerald-200">+${pointsEarned} PTS</div>
-              ` : `
-                <div class="mt-2 text-xs text-purple-200">${t('correctAns')} <span class="font-bold text-emerald-300">${correctOption}</span></div>
-              `}
-              <div class="mt-4 p-3.5 rounded-2xl bg-void/70 border border-white/10 text-xs text-purple-100/90 leading-relaxed">${explanation}</div>
-              <button onclick="GameplayEngine.nextQuestion()" class="btn-3d ${isCorrect ? 'btn-3d-cyan text-void' : 'btn-3d-pink text-white'} w-full mt-5 py-3.5 rounded-2xl font-display font-black text-sm uppercase">
+          <div class="fixed inset-0 z-50 bg-void/85 backdrop-blur-md flex items-center justify-center p-4 screen-transition">
+            <div class="w-full max-w-[390px] glass-card rounded-3xl p-6 border-2 ${isCorrect ? 'border-emerald-400' : 'border-rose-500'} text-center">
+              <div class="text-4xl mb-2">${isCorrect ? '🎉' : '💡'}</div>
+              <h3 class="font-display font-black text-lg ${isCorrect ? 'text-emerald-300' : 'text-rose-300'}">${isCorrect ? t('brilliant') : t('notQuite')}</h3>
+              ${!isCorrect ? `<div class="mt-1 text-xs text-emerald-300 font-bold">${t('correctAns')} ${correctOption}</div>` : ''}
+              <p class="mt-3 p-3 rounded-2xl bg-void/70 text-xs text-purple-100">${explanation}</p>
+              <button onclick="GameplayEngine.nextQuestion()" class="btn-3d ${isCorrect ? 'btn-3d-cyan text-void' : 'btn-3d-pink text-white'} w-full mt-4 py-3 rounded-2xl font-display font-black text-xs uppercase">
                 ${isLast ? t('seeResults') : t('nextQuestion')}
               </button>
             </div>
@@ -1559,105 +1367,48 @@
         `;
       },
 
-      screenLevelComplete({ categoryId, level, score, accuracy, stars, coinsEarned, correctCount, totalQ }) {
-        const cat = GameData.categories.find(c => c.id === categoryId) || GameData.categories[0];
+      screenLevelComplete({ categoryId, level, score, accuracy, stars, coinsEarned }) {
         const nextLevel = Math.min(15, (level || 1) + 1);
         return `
-          <div class="flex-1 flex flex-col items-center justify-between p-6 text-center overflow-y-auto no-scrollbar screen-transition">
-            <div class="mt-2">
-              <span class="px-3 py-1 rounded-full bg-royalGold/15 border border-royalGold/45 font-display font-bold text-[10px] text-royalGold uppercase">${this.getCatTitle(cat)} • LEVEL ${level}</span>
-              <h1 class="font-display font-black text-2xl sm:text-3xl text-white mt-2">${t('levelComplete')}</h1>
+          <div class="flex-1 flex flex-col items-center justify-center p-6 text-center space-y-4 screen-transition">
+            <h1 class="font-display font-black text-2xl text-white">${t('levelComplete')}</h1>
+            <div class="text-5xl text-royalGold">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+            <div class="w-full glass-card rounded-3xl p-4 space-y-2 border-electricCyan/40">
+              <div class="text-sm font-bold text-white">Score: ${score} • Accuracy: ${accuracy}%</div>
+              <div class="font-display font-black text-lg text-royalGold">+${coinsEarned} 🪙 Credited!</div>
+              <button onclick="UIRenderer.doubleLevelCoins(${coinsEarned}, this)" class="btn-3d btn-3d-gold w-full py-2.5 rounded-xl font-display font-black text-xs text-void mt-2">
+                🎬 WATCH AD FOR 2X COINS (+${coinsEarned} 🪙)
+              </button>
             </div>
-            <div class="my-4 flex items-end justify-center gap-3">
-              ${[1, 2, 3].map(s => `<div class="${s === 2 ? 'text-6xl -translate-y-3' : 'text-5xl'} ${s <= stars ? 'text-royalGold animate-pop' : 'text-white/15'}">★</div>`).join('')}
-            </div>
-            <div class="w-full glass-card rounded-3xl p-5 space-y-3.5 border-electricCyan/35">
-              <div class="grid grid-cols-3 gap-2">
-                <div class="bg-void/60 rounded-2xl p-2.5"><div class="text-[10px] text-purple-300">SCORE</div><div class="font-display font-black text-base text-electricCyan mt-0.5">${score}</div></div>
-                <div class="bg-void/60 rounded-2xl p-2.5"><div class="text-[10px] text-purple-300">ACCURACY</div><div class="font-display font-black text-base text-emerald-300 mt-0.5">${accuracy}%</div></div>
-                <div class="bg-void/60 rounded-2xl p-2.5"><div class="text-[10px] text-purple-300">CORRECT</div><div class="font-display font-black text-base text-white mt-0.5">${correctCount}/${totalQ}</div></div>
-              </div>
-              <div class="flex items-center justify-between px-4 py-3 rounded-2xl bg-amber-500/20 border border-royalGold/45">
-                <span class="text-xs font-bold text-amber-100">Coins Earned</span>
-                <span class="font-display font-black text-lg text-royalGold">+${coinsEarned} 🪙</span>
-              </div>
-            </div>
-            <div class="w-full space-y-2.5 mt-4">
-              <button onclick="SoundManager.click(); GameplayEngine.start('${categoryId}', ${nextLevel})" class="btn-3d btn-3d-pink w-full py-3.5 rounded-2xl font-display font-black text-sm uppercase text-white">${t('nextLevel')} (LV.${nextLevel}) ➔</button>
-              <div class="grid grid-cols-2 gap-2.5">
-                <button onclick="SoundManager.click(); GameplayEngine.start('${categoryId}', ${level})" class="btn-3d glass-card py-3 rounded-2xl font-bold text-xs text-white">${t('replay')}</button>
-                <button onclick="SoundManager.click(); Router.navigate('home')" class="btn-3d glass-card py-3 rounded-2xl font-bold text-xs text-electricCyan">${t('home')}</button>
-              </div>
-            </div>
+            <button onclick="GameplayEngine.start('${categoryId}', ${nextLevel})" class="btn-3d btn-3d-pink w-full py-3.5 rounded-2xl font-display font-black text-sm text-white">${t('nextLevel')} ➔</button>
+            <button onclick="Router.navigate('home')" class="btn-3d glass-card w-full py-3 rounded-2xl font-bold text-xs text-electricCyan">${t('home')}</button>
           </div>
         `;
       },
 
-      screenDailyRewards() {
-        const dr = StateStore.state.dailyRewards;
-        return `
-          <div class="flex-1 flex flex-col overflow-hidden screen-transition">
-            ${this.renderTopBar({ title: t('dailyRewards') })}
-            <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 space-y-4">
-              <div class="glass-card rounded-3xl p-4 flex items-center justify-between border-royalGold/40">
-                <div>
-                  <div class="text-[10px] font-display uppercase text-royalGold">LOGIN STREAK</div>
-                  <div class="font-display font-black text-xl text-white mt-0.5">🔥 ${dr.streakDay} Day Streak</div>
-                </div>
-                <div class="text-4xl animate-float">🎁</div>
-              </div>
-              <div class="grid grid-cols-3 gap-2.5">
-                ${GameData.dailyRewards.map(item => {
-                  const isClaimed = dr.claimedDays.includes(item.day);
-                  const isEligible = item.day === dr.streakDay && !dr.claimedToday;
-                  return `
-                    <div class="${item.day === 7 ? 'col-span-3 flex-row justify-between px-5' : 'flex-col justify-between'} rounded-2xl p-3 flex items-center border ${isEligible ? 'glass-card-active border-royalGold animate-pulse-glow' : isClaimed ? 'glass-card border-emerald-400/40 opacity-80' : 'glass-card opacity-55'}">
-                      <div class="text-[10px] font-display font-bold uppercase text-purple-200">${item.label}</div>
-                      <div class="text-2xl my-1.5">${isClaimed ? '✅' : item.icon}</div>
-                      <div class="font-display font-black text-xs text-royalGold">+${item.coins} 🪙</div>
-                    </div>
-                  `;
-                }).join('')}
-              </div>
-              ${!dr.claimedToday ? `
-                <button onclick="UIRenderer.claimDailyReward(this)" class="btn-3d btn-3d-gold w-full py-4 rounded-2xl font-display font-black text-sm uppercase text-void">🎁 CLAIM DAY ${dr.streakDay} REWARD</button>
-              ` : `
-                <button disabled class="w-full py-3.5 rounded-2xl glass-card border-emerald-400/35 font-display font-bold text-xs uppercase text-emerald-300">✓ CLAIMED TODAY</button>
-              `}
-            </div>
-          </div>
-        `;
-      },
-
-      claimDailyReward(btnEl) {
-        const dr = StateStore.state.dailyRewards;
-        if (dr.claimedToday) return;
-        const rewardObj = GameData.dailyRewards.find(r => r.day === dr.streakDay);
-        dr.claimedDays.push(dr.streakDay);
-        dr.claimedToday = true;
-        StateStore.addCoins(rewardObj.coins, `Daily Reward (Day ${dr.streakDay})`);
-        SoundManager.coin();
-        ParticleEngine.burstCoins(btnEl);
-        this.showToast(`Claimed +${rewardObj.coins} Coins!`, '🪙');
-        this.renderScreen('daily-rewards');
+      async doubleLevelCoins(bonus, btn) {
+        if (btn.disabled) return;
+        await AdMobEngine.showRewardedAd(async () => {
+          btn.disabled = true;
+          btn.textContent = '✓ 2X BONUS CLAIMED!';
+          await FirebaseBackend.awardCoinsSecurely(bonus, '2X Level Video Bonus');
+          SoundManager.coin();
+          this.showToast(`+${bonus} Extra Coins Added!`, '🪙', 'border-royalGold');
+        });
       },
 
       screenLeaderboard() {
         const { player } = StateStore.state;
         const avatar = this.getAvatarObj(player.avatarId);
-        const combined = [...GameData.mockLeaderboard, { name: `${player.name} (You)`, avatar: avatar.emoji, score: player.totalScore, level: player.completedLevelsCount + 1, isUser: true }].sort((a, b) => b.score - a.score);
+        const list = [...GameData.mockLeaderboard, { name: `${player.name} (You)`, avatar: avatar.emoji, score: player.totalScore, level: player.completedLevelsCount + 1, isUser: true }].sort((a, b) => b.score - a.score);
         return `
           <div class="flex-1 flex flex-col overflow-hidden screen-transition">
             ${this.renderTopBar({ title: t('leaderboard') })}
             <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 space-y-2">
-              ${combined.map((p, idx) => `
+              ${list.map((p, i) => `
                 <div class="rounded-2xl px-3.5 py-2.5 flex items-center justify-between ${p.isUser ? 'glass-card-active border-electricCyan' : 'glass-card'}">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <span class="font-display font-bold text-xs w-6 text-purple-300">#${idx + 1}</span>
-                    <div class="w-9 h-9 rounded-full bg-void/80 flex items-center justify-center text-lg shrink-0">${p.avatar}</div>
-                    <div class="min-w-0"><div class="font-bold text-xs text-white truncate">${p.name}</div><div class="text-[10px] text-purple-300">Level ${p.level}</div></div>
-                  </div>
-                  <div class="font-display font-bold text-xs text-royalGold shrink-0">${p.score.toLocaleString()}</div>
+                  <div class="flex items-center gap-3"><span class="font-display font-bold text-xs text-purple-300">#${i + 1}</span><span class="text-lg">${p.avatar}</span><span class="font-bold text-xs text-white">${p.name}</span></div>
+                  <span class="font-display font-bold text-xs text-royalGold">${p.score.toLocaleString()}</span>
                 </div>
               `).join('')}
             </div>
@@ -1667,284 +1418,55 @@
 
       screenProfile() {
         const { player } = StateStore.state;
-        const avatar = this.getAvatarObj(player.avatarId);
-        const accuracy = player.totalAnswered > 0 ? Math.round((player.correctAnswers / player.totalAnswered) * 100) : 0;
         return `
           <div class="flex-1 flex flex-col overflow-hidden screen-transition">
             ${this.renderTopBar({ title: t('profile') })}
-            <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 space-y-4">
-              <div class="glass-card rounded-3xl p-5 text-center border-vividPurple/40">
-                <div class="w-20 h-20 mx-auto rounded-full bg-gradient-to-br ${avatar.bg} border-2 border-electricCyan flex items-center justify-center text-4xl">${avatar.emoji}</div>
-                <div class="mt-3 flex items-center justify-center gap-2 max-w-[260px] mx-auto">
-                  <input id="profile-name-input" type="text" maxlength="16" value="${player.name}" class="w-full bg-void/70 border border-white/20 rounded-xl px-3 py-1.5 text-center font-bold text-sm text-white" />
-                  <button onclick="UIRenderer.saveProfileName()" class="btn-3d btn-3d-cyan px-3 py-1.5 rounded-xl font-bold text-xs text-void">Save</button>
-                </div>
-              </div>
-              <div class="grid grid-cols-2 gap-2.5">
-                <div class="glass-card rounded-2xl p-3.5"><div class="text-[10px] text-purple-300">TOTAL SCORE</div><div class="font-display font-black text-lg text-electricCyan">${player.totalScore.toLocaleString()}</div></div>
-                <div class="glass-card rounded-2xl p-3.5"><div class="text-[10px] text-purple-300">LEVELS WON</div><div class="font-display font-black text-lg text-neonPink">${player.completedLevelsCount}</div></div>
-                <div class="glass-card rounded-2xl p-3.5"><div class="text-[10px] text-purple-300">COINS</div><div class="font-display font-black text-lg text-royalGold">${player.coins.toLocaleString()} 🪙</div></div>
-                <div class="glass-card rounded-2xl p-3.5"><div class="text-[10px] text-purple-300">ACCURACY</div><div class="font-display font-black text-lg text-emerald-300">${accuracy}%</div></div>
-              </div>
-              <div class="glass-card rounded-3xl p-4">
-                <div class="grid grid-cols-4 gap-2.5">
-                  ${GameData.avatars.map(av => `
-                    <button onclick="UIRenderer.selectAvatar('${av.id}')" class="btn-3d rounded-2xl p-2 flex flex-col items-center gap-1 border ${av.id === player.avatarId ? 'border-electricCyan bg-electricCyan/15' : 'border-white/10 bg-void/50'}">
-                      <span class="text-2xl">${av.emoji}</span>
-                      <span class="text-[9px] font-bold text-white truncate w-full text-center">${av.name.split(' ')[1]}</span>
-                    </button>
-                  `).join('')}
-                </div>
+            <div class="p-4 space-y-4">
+              <div class="glass-card rounded-3xl p-5 text-center space-y-3">
+                <input id="prof-name" type="text" maxlength="16" value="${player.name}" class="w-full bg-void/80 border border-white/20 rounded-xl px-3 py-2 text-center font-bold text-sm text-white" />
+                <button onclick="StateStore.state.player.name=document.getElementById('prof-name').value.trim()||'Subha'; StateStore.save(); UIRenderer.showToast('Name Saved!','✨');" class="btn-3d btn-3d-cyan px-5 py-2 rounded-xl font-bold text-xs text-void">Save Name</button>
+                <div class="text-[10px] text-purple-300 break-all">Device ID: ${FirebaseBackend.deviceId || 'Verified'}</div>
               </div>
             </div>
           </div>
         `;
-      },
-
-      saveProfileName() {
-        const val = document.getElementById('profile-name-input').value.trim();
-        if (val.length >= 2) { StateStore.state.player.name = val; StateStore.save(); SoundManager.correct(); this.showToast('Name updated!', '✨'); }
-      },
-      selectAvatar(id) { StateStore.state.player.avatarId = id; StateStore.save(); SoundManager.click(); this.renderScreen('profile'); },
-
-      screenAchievements() {
-        const { player, dailyRewards, claimedAchievements } = StateStore.state;
-        const getProgress = (ach) => ach.type === 'levels' ? player.completedLevelsCount : ach.type === 'coins' ? player.coins : ach.type === 'streak' ? dailyRewards.claimedDays.length : player.totalScore;
-        return `
-          <div class="flex-1 flex flex-col overflow-hidden screen-transition">
-            ${this.renderTopBar({ title: t('achievements') })}
-            <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 space-y-3">
-              ${GameData.achievements.map(ach => {
-                const cur = getProgress(ach);
-                const unlocked = cur >= ach.target;
-                const claimed = claimedAchievements.includes(ach.id);
-                return `
-                  <div class="glass-card rounded-2xl p-4 border ${unlocked && !claimed ? 'border-royalGold' : 'border-white/15'}">
-                    <div class="flex items-start justify-between gap-3">
-                      <div class="flex items-center gap-3"><span class="text-2xl">${ach.icon}</span><div><div class="font-bold text-sm text-white">${ach.title}</div><div class="text-xs text-purple-300">${ach.desc}</div></div></div>
-                      <span class="px-2.5 py-1 rounded-full bg-royalGold/15 font-display font-bold text-[10px] text-royalGold">+${ach.reward} 🪙</span>
-                    </div>
-                    ${unlocked && !claimed ? `<button onclick="UIRenderer.claimAchievement('${ach.id}', ${ach.reward}, this)" class="btn-3d btn-3d-gold w-full mt-3 py-2 rounded-xl font-display font-black text-xs uppercase text-void">CLAIM REWARD</button>` : claimed ? `<div class="mt-2 text-center text-[11px] font-bold text-emerald-300">✓ Claimed</div>` : ''}
-                  </div>
-                `;
-              }).join('')}
-            </div>
-          </div>
-        `;
-      },
-
-      claimAchievement(id, reward, btnEl) {
-        StateStore.state.claimedAchievements.push(id);
-        StateStore.addCoins(reward, 'Achievement Trophy');
-        SoundManager.coin();
-        ParticleEngine.burstCoins(btnEl);
-        this.renderScreen('achievements');
-      },
-
-      screenWallet() {
-        const { player, boosters, walletHistory } = StateStore.state;
-        return `
-          <div class="flex-1 flex flex-col overflow-hidden screen-transition">
-            ${this.renderTopBar({ title: t('wallet'), showCoins: false })}
-            <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 space-y-4">
-              <div class="glass-card rounded-3xl p-5 text-center border-royalGold/50">
-                <div class="text-xs font-display uppercase text-royalGold">COIN BALANCE</div>
-                <div class="font-display font-black text-4xl text-white my-2">🪙 ${player.coins.toLocaleString()}</div>
-              </div>
-              <div class="grid grid-cols-2 gap-2.5">
-                <button onclick="UIRenderer.buyBooster('fiftyFifty', '50:50 Lifeline', 100)" class="btn-3d glass-card rounded-2xl p-3 text-left border-electricCyan/30">
-                  <div class="flex justify-between"><span>🎯</span><span class="text-xs text-electricCyan font-bold">Owned: ${boosters.fiftyFifty}</span></div>
-                  <div class="font-bold text-xs text-white mt-1">50:50 Hint</div>
-                  <div class="font-display font-bold text-xs text-royalGold mt-1">100 🪙</div>
-                </button>
-                <button onclick="UIRenderer.buyBooster('timeFreeze', 'Time Freeze +10s', 100)" class="btn-3d glass-card rounded-2xl p-3 text-left border-neonPink/30">
-                  <div class="flex justify-between"><span>❄️</span><span class="text-xs text-neonPink font-bold">Owned: ${boosters.timeFreeze}</span></div>
-                  <div class="font-bold text-xs text-white mt-1">Time Freeze +10s</div>
-                  <div class="font-display font-bold text-xs text-royalGold mt-1">100 🪙</div>
-                </button>
-              </div>
-              <div class="space-y-2">
-                ${walletHistory.map(tx => `
-                  <div class="glass-card rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
-                    <div><div class="font-bold text-xs text-white">${tx.title}</div><div class="text-[10px] text-purple-300">${tx.time}</div></div>
-                    <div class="font-display font-bold text-xs ${tx.amount >= 0 ? 'text-emerald-300' : 'text-rose-300'}">${tx.amount >= 0 ? '+' : ''}${tx.amount} 🪙</div>
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          </div>
-        `;
-      },
-
-      buyBooster(key, label, cost) {
-        if (StateStore.state.player.coins < cost) { SoundManager.incorrect(); this.showToast('Not enough coins!', '🪙'); return; }
-        StateStore.state.boosters[key] += 1;
-        StateStore.addCoins(-cost, `Bought ${label}`);
-        SoundManager.coin();
-        this.showToast(`${label} added to inventory!`, '⚡');
-        this.renderScreen('wallet');
       },
 
       screenSettings() {
         const s = StateStore.state.settings;
-        const renderToggle = (key, label, sub, icon) => `
-          <div class="flex items-center justify-between py-2.5">
-            <div class="flex items-center gap-3">
-              <span class="text-lg">${icon}</span>
-              <div><div class="font-bold text-sm text-white">${label}</div><div class="text-[11px] text-purple-300">${sub}</div></div>
-            </div>
-            <button onclick="UIRenderer.toggleSetting('${key}')" class="w-12 h-7 rounded-full transition-colors p-1 ${s[key] ? 'bg-electricCyan' : 'bg-white/15'}">
-              <div class="w-5 h-5 rounded-full bg-void transition-transform ${s[key] ? 'translate-x-5' : 'translate-x-0'}"></div>
-            </button>
-          </div>
-        `;
         return `
           <div class="flex-1 flex flex-col overflow-hidden screen-transition">
             ${this.renderTopBar({ title: t('settings') })}
-            <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 space-y-4">
-              <div class="glass-card rounded-3xl p-4 divide-y divide-white/10">
-                ${renderToggle('soundEnabled', 'Sound Effects', 'Synthesized UI & quiz audio', '🔊')}
-                <div class="py-3">
-                  <div class="flex justify-between text-xs mb-1.5"><span class="text-purple-200 font-semibold">SFX Volume</span><span class="font-display font-bold text-electricCyan">${Math.round(s.soundVolume * 100)}%</span></div>
-                  <input type="range" min="0" max="1" step="0.05" value="${s.soundVolume}" oninput="UIRenderer.updateVolume('soundVolume', this.value)" class="gaming-slider" />
-                </div>
-                ${renderToggle('voiceEnabled', 'Motivational Voice', 'Native AI voice coach (EN / বাংলা / HI)', '🎙️')}
-                <div class="py-3">
-                  <div class="flex justify-between text-xs mb-1.5"><span class="text-purple-200 font-semibold">Voice Volume</span><span class="font-display font-bold text-neonPink">${Math.round(s.voiceVolume * 100)}%</span></div>
-                  <input type="range" min="0" max="1" step="0.05" value="${s.voiceVolume}" oninput="UIRenderer.updateVolume('voiceVolume', this.value)" class="gaming-slider" />
-                </div>
-                ${renderToggle('musicEnabled', 'Ambient Synth Music', 'Background arena pulse', '🎵')}
-                ${renderToggle('vibrationEnabled', 'Haptic Vibration', 'Tactile feedback on Android', '📳')}
-              </div>
-
+            <div class="p-4 space-y-3">
               <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                  <span class="text-lg">🌐</span>
-                  <div><div class="font-bold text-sm text-white">App Language</div><div class="text-[11px] text-purple-300">Full UI, Questions & Voice</div></div>
-                </div>
-                <select onchange="UIRenderer.changeLanguage(this.value)" class="bg-void border border-white/20 rounded-xl px-3 py-1.5 text-xs font-bold text-electricCyan">
+                <span class="font-bold text-sm text-white">🔊 Sound Effects</span>
+                <button onclick="StateStore.state.settings.soundEnabled=!StateStore.state.settings.soundEnabled; StateStore.save(); UIRenderer.renderScreen('settings');" class="px-3 py-1 rounded-full text-xs font-bold ${s.soundEnabled ? 'bg-electricCyan text-void' : 'bg-white/15 text-white'}">${s.soundEnabled ? 'ON' : 'OFF'}</button>
+              </div>
+              <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
+                <span class="font-bold text-sm text-white">🎙️ AI Voice Coach</span>
+                <button onclick="StateStore.state.settings.voiceEnabled=!StateStore.state.settings.voiceEnabled; StateStore.save(); if(StateStore.state.settings.voiceEnabled) VoiceManager.speak('correct'); UIRenderer.renderScreen('settings');" class="px-3 py-1 rounded-full text-xs font-bold ${s.voiceEnabled ? 'bg-electricCyan text-void' : 'bg-white/15 text-white'}">${s.voiceEnabled ? 'ON' : 'OFF'}</button>
+              </div>
+              <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
+                <span class="font-bold text-sm text-white">🌐 Language</span>
+                <select onchange="StateStore.state.settings.language=this.value; StateStore.save(); VoiceManager.speak('correct'); UIRenderer.renderScreen('settings');" class="bg-void border border-white/20 rounded-xl px-3 py-1.5 text-xs font-bold text-electricCyan">
                   <option value="English" ${s.language === 'English' ? 'selected' : ''}>English</option>
                   <option value="বাংলা (Bengali)" ${s.language === 'বাংলা (Bengali)' ? 'selected' : ''}>বাংলা (Bengali)</option>
                   <option value="हिन्दी (Hindi)" ${s.language === 'हिन्दी (Hindi)' ? 'selected' : ''}>हिन्दी (Hindi)</option>
                 </select>
               </div>
-
-              <div class="glass-card rounded-2xl p-3 space-y-2">
-                <button onclick="UIRenderer.confirmResetProgress()" class="w-full py-2.5 px-3 rounded-xl hover:bg-rose-500/10 flex items-center justify-between text-xs font-bold text-rose-400">
-                  <span>🔄 Reset Game Progress</span><span>⚠️</span>
-                </button>
-              </div>
             </div>
           </div>
         `;
       },
 
-      toggleSetting(key) {
-        StateStore.state.settings[key] = !StateStore.state.settings[key];
-        StateStore.save();
-        if (key === 'soundEnabled' && StateStore.state.settings.soundEnabled) SoundManager.click();
-        if (key === 'voiceEnabled' && StateStore.state.settings.voiceEnabled) VoiceManager.speak('correct');
-        if (key === 'musicEnabled') SoundManager.updateMusic();
-        this.renderScreen('settings');
-      },
-      updateVolume(key, val) { StateStore.state.settings[key] = parseFloat(val); StateStore.save(); this.renderScreen('settings'); },
-      changeLanguage(lang) {
-        StateStore.state.settings.language = lang;
-        StateStore.save();
-        SoundManager.click();
-        VoiceManager.speak('correct');
-        this.renderScreen('settings');
-      },
-      confirmResetProgress() {
-        StateStore.reset();
-        this.showToast('Game progress reset!', '🔄');
-        Router.navigate('home');
-      },
-
-      screenHelp() {
-        return `
-          <div class="flex-1 flex flex-col overflow-hidden screen-transition">
-            ${this.renderTopBar({ title: t('help') })}
-            <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 space-y-3">
-              <div class="glass-card rounded-2xl p-4 text-xs text-purple-200 space-y-2 leading-relaxed">
-                <p><strong>⚡ Infinite Math Engine:</strong> Speed Math generates brand-new dynamic arithmetic, percentage, and sequence puzzles every single match.</p>
-                <p><strong>🌐 Multilingual Mode:</strong> Switch to বাংলা (Bengali) in Settings to translate the interface, questions, and AI Voice Coach.</p>
-                <p><strong>🎯 Lifelines:</strong> Use 50:50 or +10s Time Freeze anytime during a quiz.</p>
-              </div>
-            </div>
-          </div>
-        `;
-      },
-
-      openExitDialog() {
-        const modal = document.getElementById('modal-container');
-        if (!modal) return;
-        modal.innerHTML = `
-          <div class="fixed inset-0 z-50 bg-void/85 backdrop-blur-md flex items-center justify-center p-4 screen-transition">
-            <div class="w-full max-w-[360px] glass-card rounded-3xl p-6 border-2 border-neonPink/50 text-center">
-              <div class="text-4xl mb-2">🚪</div>
-              <h3 class="font-display font-black text-lg text-white">Exit Brain Challenge?</h3>
-              <div class="grid grid-cols-2 gap-3 mt-5">
-                <button onclick="UIRenderer.closeModal()" class="btn-3d btn-3d-cyan py-3 rounded-2xl font-display font-black text-xs text-void">STAY</button>
-                <button onclick="UIRenderer.closeModal(); if(navigator.app) navigator.app.exitApp();" class="btn-3d glass-card border-rose-500/40 py-3 rounded-2xl font-display font-bold text-xs text-rose-300">EXIT</button>
-              </div>
-            </div>
-          </div>
-        `;
-      },
-
-      openPauseModal() {
-        const modal = document.getElementById('modal-container');
-        if (!modal) return;
-        modal.innerHTML = `
-          <div class="fixed inset-0 z-50 bg-void/85 backdrop-blur-md flex items-center justify-center p-4 screen-transition">
-            <div class="w-full max-w-[360px] glass-card rounded-3xl p-6 border border-electricCyan/50 text-center space-y-3">
-              <div class="text-4xl">⏸️</div>
-              <h3 class="font-display font-black text-xl text-white">Game Paused</h3>
-              <button onclick="GameplayEngine.togglePause(false)" class="btn-3d btn-3d-cyan w-full py-3 rounded-2xl font-display font-black text-xs text-void">▶ RESUME</button>
-              <button onclick="GameplayEngine.cleanup(); UIRenderer.closeModal(); Router.navigate('home')" class="btn-3d glass-card border-rose-500/30 w-full py-3 rounded-2xl font-bold text-xs text-rose-300">🏠 Quit to Home</button>
-            </div>
-          </div>
-        `;
-      },
-
-      openNotificationsModal() {
-        StateStore.state.notifications.forEach(n => n.unread = false);
-        StateStore.save();
-        const modal = document.getElementById('modal-container');
-        if (!modal) return;
-        modal.innerHTML = `
-          <div class="fixed inset-0 z-50 bg-void/80 backdrop-blur-md flex items-start justify-center p-4 pt-16 screen-transition" onclick="if(event.target===this) UIRenderer.closeModal()">
-            <div class="w-full max-w-[400px] glass-card rounded-3xl p-5 border border-electricCyan/40 space-y-3">
-              <div class="flex items-center justify-between"><h3 class="font-display font-bold text-sm text-white">🔔 Alerts</h3><button onclick="UIRenderer.closeModal()" class="text-xs text-purple-300 px-2 py-1">✕</button></div>
-              ${StateStore.state.notifications.map(n => `
-                <button onclick="UIRenderer.closeModal(); Router.navigate('${n.target}')" class="w-full text-left p-3 rounded-2xl bg-void/70 border border-white/10">
-                  <div class="font-bold text-xs text-electricCyan">${n.title}</div>
-                  <div class="text-[11px] text-purple-200 mt-0.5">${n.body}</div>
-                </button>
-              `).join('')}
-            </div>
-          </div>
-        `;
-      },
-
-      closeModal() {
-        const modal = document.getElementById('modal-container');
-        if (modal) modal.innerHTML = '';
-      }
+      closeModal() { const m = document.getElementById('modal-container'); if (m) m.innerHTML = ''; }
     };
 
-    window.addEventListener('load', () => {
+    window.addEventListener('load', async () => {
       StateStore.init();
-      ParticleEngine.init();
-      Router.init();
-      const unlockAudioOnce = () => {
-        SoundManager.unlock();
-        if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
-        document.removeEventListener('pointerdown', unlockAudioOnce);
-      };
-      document.addEventListener('pointerdown', unlockAudioOnce);
       Router.navigate('splash', {}, true);
+      await FirebaseBackend.init();
+      await AdMobEngine.init();
     });
   </script>
 </body>
