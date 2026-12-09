@@ -24,16 +24,25 @@ jobs:
           java-version: '21'
           distribution: 'temurin'
 
-      - name: Generate Fixed Debug Keystore if Missing
+      - name: Install dependencies & Sync Capacitor
         run: |
-          if [ ! -f android/app/debug.keystore ]; then
-            keytool -genkeypair -v -keystore android/app/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
-          fi
-          keytool -list -v -keystore android/app/debug.keystore -alias androiddebugkey -storepass android -keypass android
+          npm install
+          npx cap sync android
 
-      - name: Upload Fixed Keystore
+      - name: Use Fixed Debug Keystore
+        run: |
+          mkdir -p ~/.android
+          cp android/app/debug.keystore ~/.android/debug.keystore
+
+      - name: Build Debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: fixed-debug-keystore
-          path: android/app/debug.keystore
+          name: Brain-Challenge-Debug-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
           
