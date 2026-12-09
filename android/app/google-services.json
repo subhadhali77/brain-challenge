@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "818326161192-7vm4093paspoijtpmeojv0sm96kv5i1b.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.subha.brainchallenge",
+            "certificate_hash": "c6204653259561ce94a5b8120ff192bc23a4d339"
+          }
+        },
+        {
           "client_id": "818326161192-ihg67e46sk1fqsbv86aqsvqs2koj5omk.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
