@@ -1,4 +1,4 @@
-package com.subhadhali.brainchallenge;
+package com.subha.brainchallenge;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;
@@ -12,3 +12,4 @@ public class MainActivity extends BridgeActivity {
         EdgeToEdge.enable(this);
     }
 }
+
