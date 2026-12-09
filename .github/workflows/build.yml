@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Release AAB
 
 on:
   push:
@@ -29,20 +29,32 @@ jobs:
           npm install
           npx cap sync android
 
-      - name: Use Fixed Debug Keystore
+      - name: Decode Release Keystore
         run: |
-          mkdir -p ~/.android
-          cp android/app/debug.keystore ~/.android/debug.keystore
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > ${{ github.workspace }}/brain-challenge-key.jks
 
-      - name: Build Debug APK
+      - name: Build Signed Release AAB
+        working-directory: ./android
+        env:
+          KEYSTORE_FILE: ${{ github.workspace }}/brain-challenge-key.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew bundleRelease
 
-      - name: Upload APK
+      - name: Print Release SHA-1 Fingerprint
+        working-directory: ./android
+        env:
+          KEYSTORE_FILE: ${{ github.workspace }}/brain-challenge-key.jks
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: ./gradlew signingReport
+
+      - name: Upload Release AAB
         uses: actions/upload-artifact@v4
         with:
-          name: Brain-Challenge-Debug-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          
+          name: Brain-Challenge-Release-AAB
+          path: android/app/build/outputs/bundle/release/app-release.aab
