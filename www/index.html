@@ -391,11 +391,11 @@
         try {
           UIRenderer.showToast('Connecting to Google Account...', '🔐');
 
-          // Path A: Native Android Capacitor SocialLogin
+          // Path A: Native Android Capacitor SocialLogin (No custom scopes needed)
           if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SocialLogin) {
             const res = await window.Capacitor.Plugins.SocialLogin.login({
               provider: 'google',
-              options: { scopes: ['email', 'profile'] }
+              options: {}
             });
             const idToken = res && res.result && res.result.idToken;
             if (!idToken) throw new Error('Google sign-in cancelled.');
