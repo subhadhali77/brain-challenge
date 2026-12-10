@@ -1,4 +1,4 @@
-name: Build Release AAB
+name: Build Signed AAB & APK
 
 on:
   push:
@@ -33,7 +33,7 @@ jobs:
         run: |
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > ${{ github.workspace }}/brain-challenge-key.jks
 
-      - name: Build Signed Release AAB
+      - name: Build Signed Release AAB & APK
         working-directory: ./android
         env:
           KEYSTORE_FILE: ${{ github.workspace }}/brain-challenge-key.jks
@@ -42,7 +42,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           chmod +x gradlew
-          ./gradlew bundleRelease
+          ./gradlew bundleRelease assembleRelease
 
       - name: Print Release SHA-1 Fingerprint
         working-directory: ./android
@@ -58,3 +58,9 @@ jobs:
         with:
           name: Brain-Challenge-Release-AAB
           path: android/app/build/outputs/bundle/release/app-release.aab
+
+      - name: Upload Signed APK (For Mobile Install)
+        uses: actions/upload-artifact@v4
+        with:
+          name: Brain-Challenge-Signed-APK
+          path: android/app/build/outputs/apk/release/app-release.apk
