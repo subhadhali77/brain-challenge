@@ -196,11 +196,7 @@
         leaderboard: 'Leaderboard', profile: 'Player Profile',
         wallet: 'Rewards & Wallet', nextQuestion: 'NEXT QUESTION ➔', seeResults: 'SEE RESULTS 🏆',
         levelComplete: 'LEVEL COMPLETE!', nextLevel: 'NEXT LEVEL', home: '🏠 Home',
-        brilliant: 'BRILLIANT!', notQuite: 'NOT QUITE!', correctAns: 'Correct Answer:',
-        voiceCorrect: ['Awesome!', 'Excellent!', 'Great Job!', 'Brilliant Answer!'],
-        voiceIncorrect: ['Nice Try!', 'Keep Going!', 'You Can Do Better!'],
-        voiceComplete: ['Congratulations!', 'Amazing Performance!'],
-        ttsLang: 'en-US'
+        brilliant: 'BRILLIANT!', notQuite: 'NOT QUITE!', correctAns: 'Correct Answer:'
       },
       'বাংলা (Bengali)': {
         playNow: 'এখনই খেলুন ▶', continue: 'চালিয়ে যান', rewards: 'রিওয়ার্ড', ranks: 'র‍্যাঙ্কিং', refer: 'ইনভাইট',
@@ -209,11 +205,7 @@
         leaderboard: 'লিডারবোর্ড', profile: 'প্রোফাইল',
         wallet: 'রিওয়ার্ড ও ওয়ালেট', nextQuestion: 'পরবর্তী প্রশ্ন ➔', seeResults: 'ফলাফল দেখুন 🏆',
         levelComplete: 'লেভেল সম্পন্ন!', nextLevel: 'পরবর্তী লেভেল', home: '🏠 হোম',
-        brilliant: 'দারুণ উত্তর!', notQuite: 'ভুল উত্তর!', correctAns: 'সঠিক উত্তর:',
-        voiceCorrect: ['দারুণ খেলেছ!', 'অসাধারণ উত্তর!', 'একদম সঠিক!'],
-        voiceIncorrect: ['ভালো চেষ্টা করেছ!', 'পরেরটা ঠিক হবে!'],
-        voiceComplete: ['অভিনন্দন! লেভেল জিতেছ!'],
-        ttsLang: 'bn-IN'
+        brilliant: 'দারুণ উত্তর!', notQuite: 'ভুল উত্তর!', correctAns: 'সঠিক উত্তর:'
       },
       'हिन्दी (Hindi)': {
         playNow: 'अभी खेलें ▶', continue: 'जारी रखें', rewards: 'इनाम', ranks: 'रैंकिंग', refer: 'इनवाइट',
@@ -222,11 +214,7 @@
         leaderboard: 'लीडरबोर्ड', profile: 'प्रोफ़ाइल',
         wallet: 'रिवॉर्ड और वॉलेट', nextQuestion: 'अगला प्रश्न ➔', seeResults: 'परिणाम देखें 🏆',
         levelComplete: 'लेवल पूरा हुआ!', nextLevel: 'अगला लेवल', home: '🏠 होम',
-        brilliant: 'शानदार!', notQuite: 'गलत जवाब!', correctAns: 'सही उत्तर:',
-        voiceCorrect: ['बहुत बढ़िया!', 'शानदार जवाब!'],
-        voiceIncorrect: ['अच्छा प्रयास!', 'कोशिश जारी रखें!'],
-        voiceComplete: ['बधाई हो! लेवल पूरा हुआ!'],
-        ttsLang: 'hi-IN'
+        brilliant: 'शानदार!', notQuite: 'गलत जवाब!', correctAns: 'सही उत्तर:'
       }
     };
 
@@ -832,7 +820,7 @@
     };
 
     /* --------------------------------------------------------------------------
-     * 6. GAME DATA & QUESTION BANK
+     * 6. GAME DATA & QUESTION BANK (All 10 Categories)
      * -------------------------------------------------------------------------- */
     const GameData = {
       avatars: [
@@ -857,15 +845,66 @@
         gk: [
           { q: 'Which planet is known as the "Morning Star"?', q_bn: 'কোন গ্রহকে "শুকতারা" বলা হয়?', options: ['Mars', 'Venus', 'Jupiter', 'Mercury'], options_bn: ['মঙ্গল', 'শুক্র', 'বৃহস্পতি', 'বুধ'], answer: 1, exp: 'Venus shines brightly before sunrise.', exp_bn: 'সূর্যোদয়ের আগে শুক্র গ্রহ উজ্জ্বলভাবে দেখা যায়।' },
           { q: 'What is the hardest natural substance on Earth?', q_bn: 'পৃথিবীর সবচেয়ে কঠিন প্রাকৃতিক পদার্থ কোনটি?', options: ['Graphene', 'Titanium', 'Diamond', 'Quartz'], options_bn: ['গ্রাফিন', 'টাইটানিয়াম', 'হীরা', 'কোয়ার্টজ'], answer: 2, exp: 'Diamond ranks 10 on the Mohs scale.', exp_bn: 'মোস স্কেলে হীরার কাঠিন্য সর্বোচ্চ ১০।' },
-          { q: 'Which element has the chemical symbol "Au"?', q_bn: 'কোন মৌলের রাসায়নিক সংকেত "Au"?', options: ['Silver', 'Gold', 'Argon', 'Aluminum'], options_bn: ['রূপা', 'সোনা', 'আর্গন', 'অ্যালুমিনিয়াম'], answer: 1, exp: '"Au" comes from Aurum (Gold).', exp_bn: 'লাতিন শব্দ Aurum থেকে সোনার সংকেত Au এসেছে।' }
+          { q: 'Which element has the chemical symbol "Au"?', q_bn: 'কোন মৌলের রাসায়নিক সংকেত "Au"?', options: ['Silver', 'Gold', 'Argon', 'Aluminum'], options_bn: ['রূপা', 'সোনা', 'আর্গন', 'অ্যালুমিনিয়াম'], answer: 1, exp: '"Au" comes from Aurum (Gold).', exp_bn: 'লাতিন শব্দ Aurum থেকে সোনার সংকেত Au এসেছে।' },
+          { q: 'Which country gifted the Statue of Liberty to the USA?', q_bn: 'কোন দেশ আমেরিকাকে স্ট্যাচু অফ লিবার্টি উপহার দিয়েছিল?', options: ['France', 'UK', 'Germany', 'Spain'], options_bn: ['ফ্রান্স', 'ব্রিটেন', 'জার্মানি', 'স্পেন'], answer: 0, exp: 'France gifted it in 1886.', exp_bn: '১৮৮৬ সালে ফ্রান্স এটি উপহার দিয়েছিল।' },
+          { q: 'What is the currency of Japan?', q_bn: 'জাপানের মুদ্রার নাম কী?', options: ['Won', 'Yuan', 'Yen', 'Baht'], options_bn: ['ওন', 'ইউয়ান', 'ইয়েন', 'বাত'], answer: 2, exp: 'The Japanese Yen (¥) is the official currency.', exp_bn: 'জাপানের সরকারি মুদ্রা হলো ইয়েন (Yen)।' },
+          { q: 'Who wrote the national anthem of India?', q_bn: 'ভারতের জাতীয় সংগীত কে রচনা করেছিলেন?', options: ['Bankim Chandra', 'Rabindranath Tagore', 'Sarojini Naidu', 'Subhas Bose'], options_bn: ['বঙ্কিমচন্দ্র চট্টোপাধ্যায়', 'রবীন্দ্রনাথ ঠাকুর', 'সরোজিনী নাইডু', 'নেতাজি সুভাষচন্দ্র'], answer: 1, exp: 'Jana Gana Mana was written by Rabindranath Tagore.', exp_bn: 'রবীন্দ্রনাথ ঠাকুর "জনগণমন" রচনা করেন।' }
         ],
         science: [
           { q: 'What is the powerhouse of a cell?', q_bn: 'কোষের শক্তিঘর কাকে বলা হয়?', options: ['Nucleus', 'Ribosome', 'Mitochondria', 'Golgi Body'], options_bn: ['নিউক্লিয়াস', 'রাইবোজোম', 'মাইটোকন্ড্রিয়া', 'গলগি বডি'], answer: 2, exp: 'Mitochondria generate ATP energy.', exp_bn: 'মাইটোকন্ড্রিয়া কোষের ATP শক্তি উৎপাদন করে।' },
-          { q: 'Which gas makes up ~78% of Earth’s atmosphere?', q_bn: 'বায়ুমণ্ডলের প্রায় ৭৮% কোন গ্যাস?', options: ['Oxygen', 'Carbon Dioxide', 'Nitrogen', 'Argon'], options_bn: ['অক্সিজেন', 'কার্বন ডাই অক্সাইড', 'নাইট্রোজেন', 'আর্গন'], answer: 2, exp: 'Nitrogen is 78% of our atmosphere.', exp_bn: 'বায়ুমণ্ডলে নাইট্রোজেন প্রায় ৭৮%।' }
+          { q: 'Which gas makes up ~78% of Earth’s atmosphere?', q_bn: 'বায়ুমণ্ডলের প্রায় ৭৮% কোন গ্যাস?', options: ['Oxygen', 'Carbon Dioxide', 'Nitrogen', 'Argon'], options_bn: ['অক্সিজেন', 'কার্বন ডাই অক্সাইড', 'নাইট্রোজেন', 'আর্গন'], answer: 2, exp: 'Nitrogen is 78% of our atmosphere.', exp_bn: 'বায়ুমণ্ডলে নাইট্রোজেন প্রায় ৭৮%।' },
+          { q: 'What is the speed of light in vacuum?', q_bn: 'শূন্য মাধ্যমে আলোর গতিবেগ কত?', options: ['3×10⁸ m/s', '1.5×10⁸ m/s', '3×10⁶ m/s', '343 m/s'], options_bn: ['৩×১০⁸ মি/সে', '১.৫×১০⁸ মি/সে', '৩×১০⁶ মি/সে', '৩৪৩ মি/সে'], answer: 0, exp: 'Light travels at ~300,000 km/s.', exp_bn: 'আলো সেকেন্ডে প্রায় ৩ লক্ষ কিমি বেগে চলে।' },
+          { q: 'Which vitamin is produced when skin is exposed to sunlight?', q_bn: 'সূর্যের আলোয় ত্বকে কোন ভিটামিন তৈরি হয়?', options: ['Vitamin A', 'Vitamin B12', 'Vitamin C', 'Vitamin D'], options_bn: ['ভিটামিন এ', 'ভিটামিন বি১২', 'ভিটামিন সি', 'ভিটামিন ডি'], answer: 3, exp: 'UVB rays trigger Vitamin D synthesis.', exp_bn: 'সূর্যের অতিবেগুনি রশ্মি থেকে ভিটামিন ডি তৈরি হয়।' },
+          { q: 'What is the chemical formula of water?', q_bn: 'জলের রাসায়নিক সংকেত কী?', options: ['CO₂', 'H₂O', 'O₂', 'NaCl'], options_bn: ['CO₂', 'H₂O', 'O₂', 'NaCl'], answer: 1, exp: 'Two hydrogen atoms and one oxygen atom form H₂O.', exp_bn: 'দুটি হাইড্রোজেন ও একটি অক্সিজেন পরমাণু নিয়ে H₂O গঠিত।' }
         ],
-        default: [
-          { q: 'Which ocean is the largest on Earth?', q_bn: 'পৃথিবীর বৃহত্তম মহাসাগর কোনটি?', options: ['Atlantic', 'Indian', 'Pacific', 'Arctic'], options_bn: ['আটলান্টিক', 'ভারত', 'প্রশান্ত', 'আর্কটিক'], answer: 2, exp: 'The Pacific Ocean is the largest.', exp_bn: 'প্রশান্ত মহাসাগর পৃথিবীর বৃহত্তম মহাসাগর।' },
-          { q: 'Which animal is the fastest land mammal?', q_bn: 'স্থলভাগের দ্রুততম প্রাণী কোনটি?', options: ['Lion', 'Cheetah', 'Horse', 'Gazelle'], options_bn: ['সিংহ', 'চিতাবাঘ', 'ঘোড়া', 'হরিণ'], answer: 1, exp: 'Cheetahs reach 112 km/h.', exp_bn: 'চিতাবাঘ ঘণ্টায় ১১২ কিমি বেগে দৌড়াতে পারে।' }
+        sports: [
+          { q: 'How many players are there in a cricket team on the field?', q_bn: 'মাঠে একটি ক্রিকেট দলে কতজন খেলোয়াড় থাকে?', options: ['9', '10', '11', '12'], options_bn: ['৯ জন', '১০ জন', '১১ জন', '১২ জন'], answer: 2, exp: 'Each cricket side fields 11 players.', exp_bn: 'প্রতিটি ক্রিকেট দলে ১১ জন করে খেলোয়াড় থাকে।' },
+          { q: 'Which country won the FIFA World Cup 2022?', q_bn: '২০২২ ফিফা বিশ্বকাপ কোন দেশ জিতেছিল?', options: ['France', 'Brazil', 'Argentina', 'Germany'], options_bn: ['ফ্রান্স', 'ব্রাজিল', 'আর্জেন্টিনা', 'জার্মানি'], answer: 2, exp: 'Argentina defeated France on penalties in 2022.', exp_bn: '২০২২ সালে ফ্রান্সকে হারিয়ে আর্জেন্টিনা চ্যাম্পিয়ন হয়।' },
+          { q: 'In which sport is the term "Love" used for zero score?', q_bn: 'কোন খেলায় শূন্য স্কোরকে "Love" বলা হয়?', options: ['Badminton', 'Tennis', 'Chess', 'Golf'], options_bn: ['ব্যাডমিন্টন', 'টেনিস', 'দাবা', 'গলফ'], answer: 1, exp: 'In tennis, 0 points is called "Love".', exp_bn: 'টেনিস খেলায় ০ পয়েন্টকে "Love" বলা হয়।' },
+          { q: 'How often are the Summer Olympic Games held?', q_bn: 'গ্রীষ্মকালীন অলিম্পিক গেমস কত বছর পর পর অনুষ্ঠিত হয়?', options: ['Every 2 years', 'Every 3 years', 'Every 4 years', 'Every 5 years'], options_bn: ['২ বছর', '৩ বছর', '৪ বছর', '৫ বছর'], answer: 2, exp: 'The Olympics take place every 4 years.', exp_bn: 'প্রতি ৪ বছর অন্তর অলিম্পিক অনুষ্ঠিত হয়।' },
+          { q: 'Who is known as the "God of Cricket"?', q_bn: '"ক্রিকেটের ভগবান" কাকে বলা হয়?', options: ['Virat Kohli', 'MS Dhoni', 'Sachin Tendulkar', 'Ricky Ponting'], options_bn: ['বিরাট কোহলি', 'এমএস ধোনি', 'শচীন তেন্ডুলকর', 'রিকি পন্টিং'], answer: 2, exp: 'Sachin Tendulkar scored 100 international centuries.', exp_bn: 'শচীন তেন্ডুলকর আন্তর্জাতিক ক্রিকেটে ১০০টি সেঞ্চুরি করেছেন।' }
+        ],
+        movies: [
+          { q: 'Which Indian film won the Oscar for Best Original Song in 2023?', q_bn: '২০২৩ সালে কোন ভারতীয় সিনেমার গান অস্কার জিতেছিল?', options: ['Lagaan', 'RRR', 'Bahubali', 'Jawan'], options_bn: ['লগান', 'RRR', 'বাহুবলী', 'জওয়ান'], answer: 1, exp: '"Naatu Naatu" from RRR won the 2023 Academy Award.', exp_bn: 'RRR সিনেমার "নাটু নাটু" গানটি অস্কার জিতেছিল।' },
+          { q: 'Who directed the sci-fi blockbuster "Inception"?', q_bn: 'বিখ্যাত সিনেমা "Inception"-এর পরিচালক কে?', options: ['Steven Spielberg', 'James Cameron', 'Christopher Nolan', 'Ridley Scott'], options_bn: ['স্টিভেন স্পিলবার্গ', 'জেমস ক্যামেরন', 'ক্রিস্টোফার নোলান', 'রিডলি স্কট'], answer: 2, exp: 'Christopher Nolan directed Inception in 2010.', exp_bn: 'ক্রিস্টোফার নোলান ২০১০ সালে ইনসেপশন পরিচালনা করেন।' },
+          { q: 'Who directed the classic Bengali film "Pather Panchali"?', q_bn: 'বিখ্যাত বাংলা সিনেমা "পথের পাঁচালী"-র পরিচালক কে?', options: ['Ritwik Ghatak', 'Mrinal Sen', 'Satyajit Ray', 'Tapan Sinha'], options_bn: ['ঋত্বিক ঘটক', 'মৃণাল সেন', 'সত্যজিৎ রায়', 'তপন সিনহা'], answer: 2, exp: 'Satyajit Ray directed Pather Panchali in 1955.', exp_bn: 'সত্যজিৎ রায় ১৯৫৫ সালে পথের পাঁচালী নির্মাণ করেন।' },
+          { q: 'Which superhero is also known as Bruce Wayne?', q_bn: 'কোন সুপারহিরোর আসল নাম ব্রুস ওয়েন (Bruce Wayne)?', options: ['Superman', 'Iron Man', 'Batman', 'Spider-Man'], options_bn: ['সুপারম্যান', 'আয়রন ম্যান', 'ব্যাটম্যান', 'স্পাইডার-ম্যান'], answer: 2, exp: 'Billionaire Bruce Wayne is Batman of Gotham City.', exp_bn: 'গথাম সিটির ব্রুস ওয়েনই হলেন ব্যাটম্যান।' },
+          { q: 'Which is the highest-grossing film of all time worldwide?', q_bn: 'বিশ্বের ইতিহাসে সবচেয়ে বেশি আয় করা সিনেমা কোনটি?', options: ['Titanic', 'Avengers: Endgame', 'Avatar', 'Star Wars'], options_bn: ['টাইটানিক', 'অ্যাভেঞ্জার্স: এন্ডগেম', 'অ্যাভাটার', 'স্টার ওয়ার্স'], answer: 2, exp: 'James Cameron’s Avatar leads the all-time box office.', exp_bn: 'জেমস ক্যামেরনের "অ্যাভাটার" বক্স অফিসে শীর্ষে রয়েছে।' }
+        ],
+        history: [
+          { q: 'In which year did India gain independence?', q_bn: 'ভারত কত সালে স্বাধীনতা লাভ করে?', options: ['1942', '1945', '1947', '1950'], options_bn: ['১৯৪২', '১৯৪৫', '১৯৪৭', '১৯৫০'], answer: 2, exp: 'India became independent on 15 August 1947.', exp_bn: '১৯৪৭ সালের ১৫ আগস্ট ভারত স্বাধীনতা লাভ করে।' },
+          { q: 'Who built the Taj Mahal in Agra?', q_bn: 'আগ্রার তাজমহল কে নির্মাণ করেছিলেন?', options: ['Akbar', 'Shah Jahan', 'Aurangzeb', 'Babur'], options_bn: ['আকবর', 'শাহজাহান', 'ঔরঙ্গজেব', 'বাবর'], answer: 1, exp: 'Mughal Emperor Shah Jahan built it in memory of Mumtaz Mahal.', exp_bn: 'সম্রাট শাহজাহান মমতাজ মহলের স্মৃতিতে তাজমহল তৈরি করেন।' },
+          { q: 'Which ancient civilization built the Pyramids of Giza?', q_bn: 'কোন প্রাচীন সভ্যতা গিজার পিরামিড তৈরি করেছিল?', options: ['Roman', 'Greek', 'Egyptian', 'Mayan'], options_bn: ['রোমান', 'গ্রিক', 'মিশরীয়', 'মায়ান'], answer: 2, exp: 'Ancient Egyptians built the Great Pyramids over 4,500 years ago.', exp_bn: 'প্রাচীন মিশরীয়রা প্রায় ৪,৫০০ বছর আগে পিরামিড তৈরি করে।' },
+          { q: 'Who was the first Prime Minister of independent India?', q_bn: 'স্বাধীন ভারতের প্রথম প্রধানমন্ত্রী কে ছিলেন?', options: ['Mahatma Gandhi', 'Sardar Patel', 'Jawaharlal Nehru', 'Dr. Rajendra Prasad'], options_bn: ['মহাত্মা গান্ধী', 'সর্দার প্যাটেল', 'জওহরলাল নেহরু', 'ডঃ রাজেন্দ্র প্রসাদ'], answer: 2, exp: 'Pandit Jawaharlal Nehru served as India’s first PM.', exp_bn: 'পণ্ডিত জওহরলাল নেহরু ভারতের প্রথম প্রধানমন্ত্রী ছিলেন।' },
+          { q: 'In which year did World War II end?', q_bn: 'দ্বিতীয় বিশ্বযুদ্ধ কত সালে শেষ হয়েছিল?', options: ['1939', '1942', '1945', '1948'], options_bn: ['১৯৩৯', '১৯৪২', '১৯৪৫', '১৯৪৮'], answer: 2, exp: 'World War II ended in September 1945.', exp_bn: '১৯৪৫ সালে দ্বিতীয় বিশ্বযুদ্ধের অবসান ঘটে।' }
+        ],
+        tech: [
+          { q: 'What does "CPU" stand for in computing?', q_bn: 'কম্পিউটারে "CPU"-এর পূর্ণরূপ কী?', options: ['Central Process Unit', 'Central Processing Unit', 'Computer Personal Unit', 'Core Power Utility'], options_bn: ['সেন্ট্রাল প্রসেস ইউনিট', 'সেন্ট্রাল প্রসেসিং ইউনিট', 'কম্পিউটার পার্সোনাল ইউনিট', 'কোর পাওয়ার ইউটিলিটি'], answer: 1, exp: 'CPU stands for Central Processing Unit.', exp_bn: 'CPU-এর পূর্ণরূপ Central Processing Unit।' },
+          { q: 'Who co-founded Microsoft alongside Paul Allen?', q_bn: 'পল অ্যালেনের সাথে কে মাইক্রোসফট প্রতিষ্ঠা করেছিলেন?', options: ['Steve Jobs', 'Bill Gates', 'Elon Musk', 'Mark Zuckerberg'], options_bn: ['স্টিভ জবস', 'বিল গেটস', 'ইলন মাস্ক', 'মার্ক জুকারবার্গ'], answer: 1, exp: 'Bill Gates and Paul Allen founded Microsoft in 1975.', exp_bn: 'বিল গেটস ১৯৭৫ সালে মাইক্রোসফট প্রতিষ্ঠা করেন।' },
+          { q: 'What does "AI" stand for?', q_bn: 'প্রযুক্তিতে "AI"-এর পূর্ণরূপ কী?', options: ['Automated Internet', 'Artificial Intelligence', 'Advanced Interface', 'Analog Input'], options_bn: ['অটোমেটেড ইন্টারনেট', 'আর্টিফিশিয়াল ইন্টেলিজেন্স', 'অ্যাডভান্সড ইন্টারফেস', 'অ্যানালগ ইনপুট'], answer: 1, exp: 'AI means Artificial Intelligence.', exp_bn: 'AI হলো Artificial Intelligence বা কৃত্রিম বুদ্ধিমত্তা।' },
+          { q: 'Which company developed the Android operating system?', q_bn: 'কোন কোম্পানি অ্যান্ড্রয়েড (Android) অপারেটিং সিস্টেম পরিচালনা করে?', options: ['Apple', 'Google', 'Samsung', 'Nokia'], options_bn: ['অ্যাপল', 'গুগল', 'স্যামসাং', 'নোকিয়া'], answer: 1, exp: 'Google acquired Android in 2005 and leads its development.', exp_bn: 'গুগল অ্যান্ড্রয়েড অপারেটিং সিস্টেম পরিচালনা করে।' },
+          { q: '1 Kilobyte (KB) is equal to how many bytes?', q_bn: '১ কিলোবাইট (KB) সমান কত বাইট?', options: ['100 bytes', '512 bytes', '1000 bytes', '1024 bytes'], options_bn: ['১০০ বাইট', '৫১২ বাইট', '১০০০ বাইট', '১০২৪ বাইট'], answer: 3, exp: 'In binary memory, 1 KB = 1024 bytes.', exp_bn: 'বাইনারি হিসাবে ১ কিলোবাইট = ১০২৪ বাইট।' }
+        ],
+        geography: [
+          { q: 'Which ocean is the largest on Earth?', q_bn: 'পৃথিবীর বৃহত্তম মহাসাগর কোনটি?', options: ['Atlantic', 'Indian', 'Pacific', 'Arctic'], options_bn: ['আটলান্টিক', 'ভারত', 'প্রশান্ত', 'আর্কটিক'], answer: 2, exp: 'The Pacific Ocean covers over 30% of Earth’s surface.', exp_bn: 'প্রশান্ত মহাসাগর পৃথিবীর বৃহত্তম মহাসাগর।' },
+          { q: 'Which is the longest river in the world?', q_bn: 'পৃথিবীর দীর্ঘতম নদী কোনটি?', options: ['Amazon', 'Nile', 'Ganga', 'Yangtze'], options_bn: ['আমাজন', 'নীল নদ', 'গঙ্গা', 'ইয়াংজি'], answer: 1, exp: 'The Nile River in Africa stretches ~6,650 km.', exp_bn: 'আফ্রিকার নীল নদ পৃথিবীর দীর্ঘতম নদী।' },
+          { q: 'Which is the highest mountain peak in the world?', q_bn: 'পৃথিবীর সর্বোচ্চ পর্বতশৃঙ্গ কোনটি?', options: ['K2', 'Kangchenjunga', 'Mount Everest', 'Makalu'], options_bn: ['কে২', 'কাঞ্চনজঙ্ঘা', 'মাউন্ট এভারেস্ট', 'মাকালু'], answer: 2, exp: 'Mount Everest stands at 8,848.86 meters.', exp_bn: 'মাউন্ট এভারেস্টের উচ্চতা ৮,৮৪৮.৮৬ মিটার।' },
+          { q: 'Which is the largest desert in the world?', q_bn: 'পৃথিবীর বৃহত্তম উষ্ণ মরুভূমি কোনটি?', options: ['Thar', 'Gobi', 'Sahara', 'Kalahari'], options_bn: ['থর', 'গোবি', 'সাহারা', 'কালাহারি'], answer: 2, exp: 'The Sahara Desert spans across North Africa.', exp_bn: 'উত্তর আফ্রিকার সাহারা পৃথিবীর বৃহত্তম উষ্ণ মরুভূমি।' },
+          { q: 'Which continent is known as the "Island Continent"?', q_bn: 'কোন মহাদেশকে "দ্বীপ মহাদেশ" বলা হয়?', options: ['Europe', 'Australia', 'Antarctica', 'South America'], options_bn: ['ইউরোপ', 'অস্ট্রেলিয়া', 'অ্যান্টার্কটিকা', 'দক্ষিণ আমেরিকা'], answer: 1, exp: 'Australia is both a country and an island continent.', exp_bn: 'অস্ট্রেলিয়া হলো পৃথিবীর ক্ষুদ্রতম ও দ্বীপ মহাদেশ।' }
+        ],
+        music: [
+          { q: 'How many strings does a standard acoustic guitar have?', q_bn: 'একটি সাধারণ গিটারে কয়টি তার থাকে?', options: ['4', '5', '6', '8'], options_bn: ['৪টি', '৫টি', '৬টি', '৮টি'], answer: 2, exp: 'A standard guitar has 6 strings.', exp_bn: 'সাধারণ অ্যাকোস্টিক গিটারে ৬টি তার থাকে।' },
+          { q: 'How many pure notes (Swaras) are there in Indian classical music?', q_bn: 'ভারতীয় শাস্ত্রীয় সংগীতে কয়টি শুদ্ধ স্বর আছে?', options: ['5', '7', '9', '12'], options_bn: ['৫টি', '৭টি', '৯টি', '১২টি'], answer: 1, exp: 'Sa, Re, Ga, Ma, Pa, Dha, Ni are the 7 Swaras.', exp_bn: 'সা, রে, গা, মা, পা, ধা, নি—মোট ৭টি শুদ্ধ স্বর।' },
+          { q: 'Which musical instrument did Pandit Ravi Shankar play?', q_bn: 'পণ্ডিত রবিশঙ্কর কোন বাদ্যযন্ত্র বাজাতেন?', options: ['Tabla', 'Flute', 'Sitar', 'Sarod'], options_bn: ['তবলা', 'বাঁশি', 'সেতার', 'সরোদ'], answer: 2, exp: 'Pandit Ravi Shankar was a legendary Sitar maestro.', exp_bn: 'পণ্ডিত রবিশঙ্কর বিশ্বখ্যাত সেতার বাদক ছিলেন।' },
+          { q: 'Who is known as the "King of Pop"?', q_bn: '"কিং অফ পপ" (King of Pop) কাকে বলা হয়?', options: ['Elvis Presley', 'Michael Jackson', 'Freddie Mercury', 'Justin Bieber'], options_bn: ['এলভিস প্রেসলি', 'মাইকেল জ্যাকসন', 'ফ্রেডি মার্কারি', 'জাস্টিন বিবার'], answer: 1, exp: 'Michael Jackson earned the title King of Pop.', exp_bn: 'মাইকেল জ্যাকসনকে কিং অফ পপ বলা হয়।' },
+          { q: 'Which percussion instrument is played with two hands in Indian music?', q_bn: 'ভারতীয় সংগীতে তাল রাখার জন্য কোন বাদ্যযন্ত্রটি জনপ্রিয়?', options: ['Violin', 'Tabla', 'Harmonium', 'Santoor'], options_bn: ['বেহালা', 'তবলা', 'হারমোনিয়াম', 'সন্তুর'], answer: 1, exp: 'Tabla consists of a pair of hand drums.', exp_bn: 'তবলা ভারতীয় সংগীতের অন্যতম প্রধান তালবাদ্য।' }
+        ],
+        animals: [
+          { q: 'Which animal is the fastest land mammal?', q_bn: 'স্থলভাগের দ্রুততম প্রাণী কোনটি?', options: ['Lion', 'Cheetah', 'Horse', 'Gazelle'], options_bn: ['সিংহ', 'চিতাবাঘ', 'ঘোড়া', 'হরিণ'], answer: 1, exp: 'Cheetahs can reach speeds up to 112 km/h.', exp_bn: 'চিতাবাঘ ঘণ্টায় ১১২ কিমি বেগে দৌড়াতে পারে।' },
+          { q: 'Which is the largest animal on Earth?', q_bn: 'পৃথিবীর বৃহত্তম প্রাণী কোনটি?', options: ['African Elephant', 'Blue Whale', 'Giraffe', 'Great White Shark'], options_bn: ['আফ্রিকান হাতি', 'নীল তিমি', 'জিরাফ', 'সাদা হাঙর'], answer: 1, exp: 'The Blue Whale can grow up to 30 meters long.', exp_bn: 'নীল তিমি পৃথিবীর সবচেয়ে বড় প্রাণী।' },
+          { q: 'Which bird is known as the symbol of peace?', q_bn: 'কোন পাখিকে শান্তির প্রতীক বলা হয়?', options: ['Eagle', 'Peacock', 'White Dove', 'Sparrow'], options_bn: ['ঈগল', 'ময়ূর', 'সাদা পায়রা', 'চড়ুই'], answer: 2, exp: 'A white dove universally symbolizes peace.', exp_bn: 'সাদা পায়রাকে শান্তির প্রতীক হিসেবে ধরা হয়।' },
+          { q: 'How many legs does a spider have?', q_bn: 'একটি মাকড়সার কয়টি পা থাকে?', options: ['6', '8', '10', '12'], options_bn: ['৬টি', '৮টি', '১০টি', '১২টি'], answer: 1, exp: 'Spiders are arachnids and have 8 legs.', exp_bn: 'মাকড়সার ৮টি পা থাকে।' },
+          { q: 'Which animal is known as the "Ship of the Desert"?', q_bn: 'কোন প্রাণীকে "মরুভূমির জাহাজ" বলা হয়?', options: ['Horse', 'Camel', 'Donkey', 'Yak'], options_bn: ['ঘোড়া', 'উট', 'গাধা', 'চমরী গাই'], answer: 1, exp: 'Camels can survive weeks without water in deserts.', exp_bn: 'উট মরুভূমিতে জল ছাড়া অনেক দিন চলতে পারে।' }
         ]
       },
       mockLeaderboard: [
@@ -898,7 +937,7 @@
       },
       lastPlayed: { categoryId: 'math', level: 1 },
       walletHistory: [],
-      settings: { soundEnabled: true, voiceEnabled: true, vibrationEnabled: true, language: 'English' }
+      settings: { soundEnabled: true, vibrationEnabled: true, language: 'English' }
     };
 
     const StateStore = {
@@ -919,7 +958,7 @@
     };
 
     /* --------------------------------------------------------------------------
-     * 8. SOUND, NATIVE VOICE COACH & HAPTICS
+     * 8. SOUND & HAPTICS
      * -------------------------------------------------------------------------- */
     const SoundManager = {
       ctx: null,
@@ -944,36 +983,6 @@
       correct() { this.playTone(523, 0.12, 'triangle', 0); this.playTone(784, 0.22, 'sine', 0.1); },
       incorrect() { this.playTone(200, 0.22, 'sawtooth', 0); },
       coin() { this.playTone(987, 0.1, 'sine', 0); this.playTone(1318, 0.22, 'sine', 0.07); }
-    };
-
-    const VoiceManager = {
-      async speak(category) {
-        if (!StateStore.state.settings.voiceEnabled) return;
-        const keyMap = { correct: 'voiceCorrect', incorrect: 'voiceIncorrect', complete: 'voiceComplete' };
-        const pool = t(keyMap[category]);
-        const chosen = pool[Math.floor(Math.random() * pool.length)];
-        UIRenderer.showToast(`🎙️ "${chosen}"`, '🔊');
-        const langCode = t('ttsLang');
-
-        try {
-          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech) {
-            await window.Capacitor.Plugins.TextToSpeech.stop().catch(() => {});
-            await window.Capacitor.Plugins.TextToSpeech.speak({
-              text: chosen, lang: langCode, rate: 1.0, pitch: 1.0, volume: 1.0
-            });
-            return;
-          }
-        } catch (e) {}
-
-        try {
-          if ('speechSynthesis' in window) {
-            window.speechSynthesis.cancel();
-            const u = new SpeechSynthesisUtterance(chosen);
-            u.lang = langCode;
-            window.speechSynthesis.speak(u);
-          }
-        } catch (e) {}
-      }
     };
 
     const HapticManager = {
@@ -1015,14 +1024,13 @@
         if (categoryId === 'math') {
           this.questions = Array.from({ length: 5 }, () => ProceduralEngine.generateMathQuestion(level, isBn));
         } else {
-          const rawPool = GameData.sampleQuestions[categoryId] || GameData.sampleQuestions.default;
+          const rawPool = GameData.sampleQuestions[categoryId] || GameData.sampleQuestions.gk;
           const mapped = rawPool.map(item => ({
             q: (isBn && item.q_bn) ? item.q_bn : item.q,
             options: (isBn && item.options_bn) ? item.options_bn : item.options,
             answer: item.answer,
             exp: (isBn && item.exp_bn) ? item.exp_bn : item.exp
           }));
-          mapped.push(ProceduralEngine.generateMathQuestion(level, isBn));
           this.questions = mapped.sort(() => Math.random() - 0.5).slice(0, 5);
         }
         this.currentIndex = 0; this.score = 0; this.correctCount = 0; this.answered = false;
@@ -1057,9 +1065,9 @@
         if (isCorrect) {
           this.correctCount += 1;
           this.score += 100 + this.timeLeft * 10;
-          SoundManager.correct(); HapticManager.trigger(25); VoiceManager.speak('correct');
+          SoundManager.correct(); HapticManager.trigger(25);
         } else {
-          SoundManager.incorrect(); HapticManager.trigger([50, 30, 50]); VoiceManager.speak('incorrect');
+          SoundManager.incorrect(); HapticManager.trigger([50, 30, 50]);
         }
         setTimeout(() => {
           UIRenderer.openAnswerFeedbackScreen({
@@ -1093,7 +1101,6 @@
         StateStore.state.progress[this.categoryId] = catProg;
 
         await FirebaseBackend.awardCoinsSecurely(coinsEarned, `Level ${this.level} Skill Reward`, this.correctCount >= 3, this.score);
-        VoiceManager.speak('complete');
         await AdMobEngine.showInterstitial();
 
         Router.navigate('level-complete', {
@@ -1719,15 +1726,11 @@
             <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3">
               <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
                 <span class="font-bold text-sm text-white">🔊 Sound Effects</span>
-                <button onclick="StateStore.state.settings.soundEnabled=!StateStore.state.settings.soundEnabled; StateStore.save(); UIRenderer.renderScreen('settings');" class="px-3 py-1 rounded-full text-xs font-bold ${s.soundEnabled ? 'bg-electricCyan text-void' : 'bg-white/15 text-white'}">${s.soundEnabled ? 'ON' : 'OFF'}</button>
-              </div>
-              <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
-                <span class="font-bold text-sm text-white">🎙️ Native AI Voice Coach</span>
-                <button onclick="StateStore.state.settings.voiceEnabled=!StateStore.state.settings.voiceEnabled; StateStore.save(); if(StateStore.state.settings.voiceEnabled) VoiceManager.speak('correct'); UIRenderer.renderScreen('settings');" class="px-3 py-1 rounded-full text-xs font-bold ${s.voiceEnabled ? 'bg-electricCyan text-void' : 'bg-white/15 text-white'}">${s.voiceEnabled ? 'ON' : 'OFF'}</button>
+                <button onclick="StateStore.state.settings.soundEnabled=!StateStore.state.settings.soundEnabled; StateStore.save(); SoundManager.click(); UIRenderer.renderScreen('settings');" class="px-3 py-1 rounded-full text-xs font-bold ${s.soundEnabled ? 'bg-electricCyan text-void' : 'bg-white/15 text-white'}">${s.soundEnabled ? 'ON' : 'OFF'}</button>
               </div>
               <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
                 <span class="font-bold text-sm text-white">🌐 Language</span>
-                <select onchange="StateStore.state.settings.language=this.value; StateStore.save(); VoiceManager.speak('correct'); UIRenderer.renderScreen('settings');" class="bg-void border border-white/20 rounded-xl px-3 py-1.5 text-xs font-bold text-electricCyan">
+                <select onchange="StateStore.state.settings.language=this.value; StateStore.save(); SoundManager.click(); UIRenderer.renderScreen('settings');" class="bg-void border border-white/20 rounded-xl px-3 py-1.5 text-xs font-bold text-electricCyan">
                   <option value="English" ${s.language === 'English' ? 'selected' : ''}>English</option>
                   <option value="বাংলা (Bengali)" ${s.language === 'বাংলা (Bengali)' ? 'selected' : ''}>বাংলা (Bengali)</option>
                   <option value="हिन्दी (Hindi)" ${s.language === 'हिन्दी (Hindi)' ? 'selected' : ''}>हिन्दी (Hindi)</option>
