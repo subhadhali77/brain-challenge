@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "818326161192-1ti67qd507655va1pdrj4f9kvrkoti9m.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.subha.brainchallenge",
+            "certificate_hash": "c456c5351c43234ebf2076f8642b513e61e816f2"
+          }
+        },
+        {
           "client_id": "818326161192-7vm4093paspoijtpmeojv0sm96kv5i1b.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
@@ -27,6 +35,14 @@
           "android_info": {
             "package_name": "com.subha.brainchallenge",
             "certificate_hash": "83f6892302cb38f1cac3bd90c4de5f7f211ea275"
+          }
+        },
+        {
+          "client_id": "818326161192-rce7rmrgk9iql7cabru6aeeh4m3kmi3g.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.subha.brainchallenge",
+            "certificate_hash": "2a463f223824a2c0018acea4715baa8e0d3c01a0"
           }
         },
         {
