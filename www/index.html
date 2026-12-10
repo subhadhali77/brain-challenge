@@ -167,9 +167,9 @@
       isTesting: false
     };
 
-    // Sustainable & Safe Economy (Prevents AdMob Invalid Traffic & Financial Loss)
+    // Sustainable & Safe Economy (Starts at 0 coins; anti-spam & rule-compliant)
     const ECONOMY = {
-      SIGNUP_BONUS: 100,
+      SIGNUP_BONUS: 0,
       DAILY_CHECKIN_COINS: 25,
       COINS_PER_LEVEL_WIN: 15,         // Must be <= 50 per Firestore Security Rules
       COINS_PER_REWARDED_AD: 20,       // Must be <= 50 per Firestore Security Rules
@@ -241,6 +241,7 @@
     const AdMobEngine = {
       plugin: null,
       initialized: false,
+      isShowingAd: false,
 
       getTodayKey() {
         return new Date().toISOString().slice(0, 10);
@@ -307,6 +308,7 @@
       },
 
       async showRewardedAd(onRewardSuccess, skipCapCheck = false) {
+        if (this.isShowingAd) return false;
         if (!skipCapCheck) {
           const check = this.canWatchRewardedAd();
           if (!check.ok) {
@@ -315,6 +317,7 @@
           }
         }
 
+        this.isShowingAd = true;
         UIRenderer.showToast('Loading sponsor video...', '🎬');
 
         const markAdCompleted = async () => {
@@ -329,8 +332,8 @@
           await FirebaseBackend.incrementAdsWatched();
         };
 
-        if (this.plugin && this.initialized) {
-          try {
+        try {
+          if (this.plugin && this.initialized) {
             let rewarded = false;
             const listener = await this.plugin.addListener('onRewardedVideoAdReward', () => {
               rewarded = true;
@@ -350,19 +353,21 @@
               UIRenderer.showToast('Watch full video to unlock game bonus!', '⚠️', 'border-amber-400');
               return false;
             }
-          } catch (err) {
-            UIRenderer.showToast('Video not ready right now, try again in a moment.', '⏳');
-            return false;
           }
-        }
 
-        return new Promise((resolve) => {
-          setTimeout(async () => {
-            await markAdCompleted();
-            if (onRewardSuccess) await onRewardSuccess();
-            resolve(true);
-          }, 1200);
-        });
+          return await new Promise((resolve) => {
+            setTimeout(async () => {
+              await markAdCompleted();
+              if (onRewardSuccess) await onRewardSuccess();
+              resolve(true);
+            }, 1200);
+          });
+        } catch (err) {
+          UIRenderer.showToast('Video not ready right now, try again in a moment.', '⏳');
+          return false;
+        } finally {
+          this.isShowingAd = false;
+        }
       }
     };
 
@@ -542,7 +547,7 @@
               Router.navigate('login', { banned: true }, true);
               return false;
             }
-            StateStore.state.player.coins = data.coins ?? ECONOMY.SIGNUP_BONUS;
+            StateStore.state.player.coins = data.coins ?? 0;
             StateStore.state.player.totalScore = data.totalScore ?? 0;
             StateStore.state.player.completedLevelsCount = data.levelsWon ?? 0;
             StateStore.state.player.name = data.name || StateStore.state.player.name;
@@ -551,9 +556,11 @@
             StateStore.state.referral.referredBy = data.referredBy || null;
             StateStore.state.referral.referralRewardPaid = data.referralRewardPaid ?? false;
             StateStore.state.adsWatched = data.adsWatched ?? 0;
+            if (data.lastCheckInDate) StateStore.state.lastCheckInDate = data.lastCheckInDate;
+            if (typeof data.streakDays === 'number') StateStore.state.streakDays = data.streakDays;
             StateStore.save();
           } else {
-            // Strictly complies with Firestore Security Rules 'create' checks
+            // New account starts with 0 coins
             const newCode = this.generateServerCode(StateStore.state.player.name);
             const initialUser = {
               uid: this.uid,
@@ -564,6 +571,8 @@
               totalScore: 0,
               levelsWon: 0,
               adsWatched: 0,
+              lastCheckInDate: '',
+              streakDays: 0,
               referralCode: newCode,
               referredBy: null,
               referralRewardPaid: false,
@@ -585,11 +594,11 @@
       },
 
       // Strictly complies with Firestore Security Rules (<= 50 coins + 25s server timestamp gap)
-      async awardCoinsSecurely(amount, reason, isLevelWin = false, scoreAdd = 0) {
+      async awardCoinsSecurely(amount, reason, isLevelWin = false, scoreAdd = 0, extraFields = {}) {
         const safeAmount = Math.min(50, Math.max(1, Math.floor(amount)));
         if (!this.db || !this.uid) {
           StateStore.addCoinsLocal(safeAmount, reason);
-          return false;
+          return true;
         }
 
         try {
@@ -597,7 +606,8 @@
           const updates = {
             coins: firebase.firestore.FieldValue.increment(safeAmount),
             lastCoinUpdate: firebase.firestore.FieldValue.serverTimestamp(),
-            lastActive: firebase.firestore.FieldValue.serverTimestamp()
+            lastActive: firebase.firestore.FieldValue.serverTimestamp(),
+            ...extraFields
           };
           if (isLevelWin) {
             updates.levelsWon = firebase.firestore.FieldValue.increment(1);
@@ -616,7 +626,7 @@
           return true;
         } catch (e) {
           console.warn('Server coin rule guard:', e);
-          UIRenderer.showToast('Sync cooldown active. Play another round!', '⏳', 'border-amber-400');
+          UIRenderer.showToast('Sync cooldown active. Wait 25s before next bonus!', '⏳', 'border-amber-400');
           return false;
         }
       },
@@ -641,7 +651,6 @@
         if (st.player.completedLevelsCount >= ECONOMY.REFERRAL_QUALIFY_LEVELS && (st.adsWatched || 0) >= ECONOMY.REFERRAL_QUALIFY_ADS) {
           if (this.db && this.uid) {
             try {
-              // Claim referral qualification flag; admin/server verifies bonus
               await this.db.collection('users').doc(this.uid).update({
                 referralRewardPaid: true,
                 coins: firebase.firestore.FieldValue.increment(50),
@@ -689,7 +698,6 @@
         }
       },
 
-      // Strictly complies with Firestore Security Rules (coins >= 5000, status == 'Pending', createdAt == request.time)
       async submitRedeemRequest(tier, emailInput) {
         const email = (emailInput || this.email || '').trim();
         if (!email || !email.includes('@')) {
@@ -724,7 +732,7 @@
             email: email,
             tierTitle: tier.title,
             rupees: tier.rupees,
-            coins: tier.coins, // Matches Firestore Security Rules field name
+            coins: tier.coins,
             status: 'Pending',
             redeemCode: '',
             createdAt: firebase.firestore.FieldValue.serverTimestamp()
@@ -869,11 +877,11 @@
     };
 
     /* --------------------------------------------------------------------------
-     * 7. STATE STORE (Includes Daily Check-in Streak & Ad Tracking)
+     * 7. STATE STORE (Starts with 0 coins & Daily Check-in Lock)
      * -------------------------------------------------------------------------- */
-    const STORAGE_KEY = 'brain_challenge_live_v6';
+    const STORAGE_KEY = 'brain_challenge_live_v7';
     const DefaultState = {
-      player: { name: 'Player', avatarId: 'cyber_fox', coins: 100, totalScore: 0, completedLevelsCount: 0, correctAnswers: 0, totalAnswered: 0 },
+      player: { name: 'Player', avatarId: 'cyber_fox', coins: 0, totalScore: 0, completedLevelsCount: 0, correctAnswers: 0, totalAnswered: 0 },
       adsWatched: 0,
       dailyAdDate: '',
       dailyAdCount: 0,
@@ -889,7 +897,7 @@
         music: { unlockedLevel: 1, stars: {} }, animals: { unlockedLevel: 1, stars: {} }
       },
       lastPlayed: { categoryId: 'math', level: 1 },
-      walletHistory: [{ id: 'tx_1', title: 'Welcome Starter Bonus', amount: 100, time: 'Today' }],
+      walletHistory: [],
       settings: { soundEnabled: true, voiceEnabled: true, vibrationEnabled: true, language: 'English' }
     };
 
@@ -1095,10 +1103,12 @@
     };
 
     /* --------------------------------------------------------------------------
-     * 10. UI RENDERER (AdMob Policy-Safe Labels + Fair Play + Delete Account)
+     * 10. UI RENDERER (With Anti-Spam Daily Check-In Lock)
      * -------------------------------------------------------------------------- */
     const UIRenderer = {
       selectedCategoryForLevels: 'math',
+      isClaimingDaily: false,
+
       getAvatarObj(id) { return GameData.avatars.find(a => a.id === id) || GameData.avatars[0]; },
       getCatTitle(cat) { return StateStore.state.settings.language === 'বাংলা (Bengali)' ? cat.bn : cat.name; },
 
@@ -1243,9 +1253,9 @@
                 </button>
               </section>
 
-              <!-- Daily Check-In Streak (Keeps users engaged without boredom) -->
+              <!-- Daily Check-In Streak (Strictly locked against multi-taps) -->
               <div class="grid grid-cols-2 gap-2.5">
-                <button onclick="UIRenderer.claimDailyCheckIn()" ${checkedInToday ? 'disabled' : ''} class="btn-3d glass-card rounded-2xl p-3 border ${checkedInToday ? 'border-white/10 opacity-70' : 'border-royalGold/60'} flex items-center justify-between text-left">
+                <button id="daily-checkin-btn" onclick="UIRenderer.claimDailyCheckIn(this)" ${checkedInToday ? 'disabled' : ''} class="btn-3d glass-card rounded-2xl p-3 border ${checkedInToday ? 'border-white/10 opacity-70' : 'border-royalGold/60'} flex items-center justify-between text-left">
                   <div>
                     <div class="font-bold text-xs text-white">${checkedInToday ? '✓ Checked In' : '📅 Daily Bonus'}</div>
                     <div class="text-[10px] text-royalGold">Streak: ${StateStore.state.streakDays || 0} Days</div>
@@ -1304,17 +1314,39 @@
         `;
       },
 
-      async claimDailyCheckIn() {
+      async claimDailyCheckIn(btn) {
+        if (this.isClaimingDaily) return;
         const today = AdMobEngine.getTodayKey();
         if (StateStore.state.lastCheckInDate === today) return;
-        const ok = await FirebaseBackend.awardCoinsSecurely(ECONOMY.DAILY_CHECKIN_COINS, 'Daily Login Streak Bonus');
-        if (ok) {
-          StateStore.state.lastCheckInDate = today;
-          StateStore.state.streakDays = (StateStore.state.streakDays || 0) + 1;
-          StateStore.save();
-          SoundManager.coin();
-          this.showToast(`+${ECONOMY.DAILY_CHECKIN_COINS} Daily Streak Coins Added!`, '📅', 'border-royalGold');
-          this.renderScreen('home');
+
+        this.isClaimingDaily = true;
+        if (btn) {
+          btn.disabled = true;
+          btn.style.opacity = '0.6';
+        }
+
+        try {
+          const newStreak = (StateStore.state.streakDays || 0) + 1;
+          const ok = await FirebaseBackend.awardCoinsSecurely(
+            ECONOMY.DAILY_CHECKIN_COINS,
+            'Daily Login Streak Bonus',
+            false,
+            0,
+            { lastCheckInDate: today, streakDays: newStreak }
+          );
+          if (ok) {
+            StateStore.state.lastCheckInDate = today;
+            StateStore.state.streakDays = newStreak;
+            StateStore.save();
+            SoundManager.coin();
+            this.showToast(`+${ECONOMY.DAILY_CHECKIN_COINS} Daily Streak Coins Added!`, '📅', 'border-royalGold');
+            this.renderScreen('home');
+          } else if (btn) {
+            btn.disabled = false;
+            btn.style.opacity = '1';
+          }
+        } finally {
+          this.isClaimingDaily = false;
         }
       },
 
@@ -1391,12 +1423,12 @@
 
               <div class="space-y-1.5">
                 <h3 class="font-display font-bold text-xs uppercase text-purple-200">COIN ACTIVITY</h3>
-                ${walletHistory.slice(0, 6).map(tx => `
+                ${walletHistory.length > 0 ? walletHistory.slice(0, 6).map(tx => `
                   <div class="glass-card rounded-xl px-3 py-2 flex items-center justify-between text-xs">
                     <span class="text-white truncate pr-2">${tx.title}</span>
                     <span class="font-display font-bold ${tx.amount >= 0 ? 'text-emerald-300' : 'text-rose-300'} shrink-0">${tx.amount >= 0 ? '+' : ''}${tx.amount} 🪙</span>
                   </div>
-                `).join('')}
+                `).join('') : `<div class="text-xs text-purple-300 text-center py-3">Play quizzes or watch videos to earn coins!</div>`}
               </div>
             </div>
           </div>
