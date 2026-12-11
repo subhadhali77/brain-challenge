@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>BRAIN CHALLENGE — Neural Arena</title>
+  <title>BRAIN CHALLENGE — Neural & Kids Learning Arena</title>
   
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -100,7 +100,7 @@
     }
 
     .btn-3d { transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.15s ease; cursor: pointer; }
-    .btn-3d:active:not(:disabled) { transform: translateY(4px) scale(0.98); }
+    .btn-3d:active:not(:disabled) { transform: translateY(4px) scale(0.96); }
 
     .btn-3d-pink {
       background: linear-gradient(135deg, #FF2E93 0%, #C81D77 100%);
@@ -118,7 +118,19 @@
       border-top: 1px solid rgba(255, 255, 255, 0.55);
     }
 
-    /* 3D Memory Card Flip Animations */
+    @keyframes kidsPopGlow {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.12); box-shadow: 0 0 28px rgba(0, 240, 255, 0.9), 0 0 45px rgba(255, 215, 0, 0.6); border-color: #00F0FF; background: rgba(0, 240, 255, 0.25); }
+      100% { transform: scale(1); }
+    }
+    .kids-tap-glow { animation: kidsPopGlow 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    @keyframes balloonFloat {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-10px) rotate(2deg); }
+    }
+    .balloon-anim { animation: balloonFloat 2.4s ease-in-out infinite; }
+
     .perspective-1000 { perspective: 1000px; }
     .preserve-3d { transform-style: preserve-3d; transition: transform 0.42s cubic-bezier(0.34, 1.56, 0.64, 1); }
     .backface-hidden { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
@@ -159,7 +171,7 @@
   <script>
     /**
      * ============================================================================
-     * 1. LIVE FIREBASE, GOOGLE OAUTH, ADMOB & SUSTAINABLE ECONOMY CONFIG
+     * 1. LIVE FIREBASE, GOOGLE OAUTH, ADMOB & ZERO-LOSS BALANCED ECONOMY CONFIG
      * ============================================================================
      */
     const FIREBASE_CONFIG = {
@@ -182,27 +194,30 @@
 
     const ECONOMY = {
       SIGNUP_BONUS: 0,
-      DAILY_CHECKIN_COINS: 25,
+      DAILY_CHECKIN_COINS: 20,
       COINS_PER_LEVEL_WIN: 15,
+      PENALTY_ON_FAIL: 3, // Fair small penalty (-3 coins) for 18+ mode when failing a quiz/memory game
       COINS_PER_REWARDED_AD: 20,
       DAILY_AD_LIMIT: 20,
       AD_COOLDOWN_SECONDS: 45,
-      REFERRAL_BONUS_EACH: 150,
+      REFERRAL_BONUS_EACH: 120,
       REFERRAL_QUALIFY_LEVELS: 5,
       REFERRAL_QUALIFY_ADS: 5,
       REDEEM_TIERS: [
-        { id: 'gp_10', title: '₹10 Google Play Gift Code', rupees: 10, coins: 5000, minLevels: 15 },
-        { id: 'gp_30', title: '₹30 Google Play Gift Code', rupees: 30, coins: 14000, minLevels: 35 },
-        { id: 'gp_50', title: '₹50 Google Play Gift Code', rupees: 50, coins: 22000, minLevels: 60 }
+        { id: 'gp_5', title: '₹5 Google Play Gift Code', rupees: 5, coins: 4500, minLevels: 12 },
+        { id: 'gp_10', title: '₹10 Google Play Gift Code', rupees: 10, coins: 8500, minLevels: 25 },
+        { id: 'gp_30', title: '₹30 Google Play Gift Code', rupees: 30, coins: 24000, minLevels: 55 },
+        { id: 'gp_50', title: '₹50 Google Play Gift Code', rupees: 50, coins: 38000, minLevels: 85 }
       ]
     };
 
     /* --------------------------------------------------------------------------
-     * 2. LOCALIZATION DICTIONARY (English, Bengali, Hindi)
+     * 2. LOCALIZATION DICTIONARY
      * -------------------------------------------------------------------------- */
     const I18N = {
       English: {
-        playNow: 'PLAY NOW', memoryArena: 'MEMORY ARENA', rewards: 'Rewards', ranks: 'Ranks', refer: 'Refer',
+        playNow: 'PLAY QUIZ', memoryArena: 'MEMORY GAME', kidsArena: 'KIDS LEARNING', testExam: 'TEST EXAM',
+        rewards: 'Rewards', ranks: 'Ranks', refer: 'Refer',
         settings: 'Settings', redeemStore: 'Rewards', referEarnTitle: 'Invite & Bonus',
         quizCategories: 'QUIZ CATEGORIES', viewAll: 'View All (10) ➔', selectCategory: 'Select Category',
         leaderboard: 'Leaderboard', profile: 'Player Profile',
@@ -211,7 +226,8 @@
         brilliant: 'BRILLIANT!', notQuite: 'NOT QUITE!', correctAns: 'Correct Answer:'
       },
       'বাংলা (Bengali)': {
-        playNow: 'কুইজ খেলুন ▶', memoryArena: 'মেমোরি গেম 🧩', rewards: 'রিওয়ার্ড', ranks: 'র‍্যাঙ্কিং', refer: 'ইনভাইট',
+        playNow: 'কুইজ খেলুন ▶', memoryArena: 'মেমোরি গেম 🧩', kidsArena: 'ছোটদের পড়াশোনা 📚', testExam: 'টেস্ট পরীক্ষা 📝',
+        rewards: 'রিওয়ার্ড', ranks: 'র‍্যাঙ্কিং', refer: 'ইনভাইট',
         settings: 'সেটিংস', redeemStore: 'রিওয়ার্ড স্টোর', referEarnTitle: 'ইনভাইট বোনাস',
         quizCategories: 'কুইজ ক্যাটাগরি', viewAll: 'সব দেখুন (১০টি) ➔', selectCategory: 'ক্যাটাগরি বেছে নিন',
         leaderboard: 'লিডারবোর্ড', profile: 'প্রোফাইল',
@@ -220,7 +236,8 @@
         brilliant: 'দারুণ উত্তর!', notQuite: 'ভুল উত্তর!', correctAns: 'সঠিক উত্তর:'
       },
       'हिन्दी (Hindi)': {
-        playNow: 'क्विज़ खेलें ▶', memoryArena: 'मेमोरी गेम 🧩', rewards: 'इनाम', ranks: 'रैंकिंग', refer: 'इनवाइट',
+        playNow: 'क्विज़ खेलें ▶', memoryArena: 'मेमोरी गेम 🧩', kidsArena: 'बच्चों की पढ़ाई 📚', testExam: 'टेस्ट परीक्षा 📝',
+        rewards: 'इनाम', ranks: 'रैंकिंग', refer: 'इनवाइट',
         settings: 'सेटिंग्स', redeemStore: 'रिवॉर्ड स्टोर', referEarnTitle: 'इनवाइट बोनस',
         quizCategories: 'क्विज़ श्रेणियां', viewAll: 'सभी देखें (10) ➔', selectCategory: 'श्रेणी चुनें',
         leaderboard: 'लीडरबोर्ड', profile: 'प्रोफ़ाइल',
@@ -236,15 +253,17 @@
     }
 
     /* --------------------------------------------------------------------------
-     * 3. ADMOB MONETIZATION ENGINE
+     * 3. ADMOB MONETIZATION ENGINE (AGE-AWARE & GOOGLE PLAY FAMILIES SAFE)
      * -------------------------------------------------------------------------- */
     const AdMobEngine = {
       plugin: null,
       initialized: false,
       isShowingAd: false,
 
-      getTodayKey() {
-        return new Date().toISOString().slice(0, 10);
+      getTodayKey() { return new Date().toISOString().slice(0, 10); },
+
+      isChildUser() {
+        return StateStore.state && StateStore.state.settings && StateStore.state.settings.ageGroup === 'under18';
       },
 
       canWatchRewardedAd() {
@@ -271,14 +290,32 @@
         try {
           if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) {
             this.plugin = window.Capacitor.Plugins.AdMob;
+            const isChild = this.isChildUser();
             await this.plugin.initialize({
-              requestTrackingAuthorization: true,
+              requestTrackingAuthorization: !isChild,
+              tagForChildDirectedTreatment: isChild,
+              tagForUnderAgeOfConsent: isChild,
+              maxAdContentRating: isChild ? 'G' : 'MA',
               initializeForTesting: ADMOB_CONFIG.isTesting
             });
             this.initialized = true;
             this.showBanner();
           }
         } catch (err) {}
+      },
+
+      async applyAgeConfiguration() {
+        if (!this.plugin || !this.initialized) return;
+        try {
+          const isChild = this.isChildUser();
+          if (this.plugin.setRequestConfiguration) {
+            await this.plugin.setRequestConfiguration({
+              tagForChildDirectedTreatment: isChild,
+              tagForUnderAgeOfConsent: isChild,
+              maxAdContentRating: isChild ? 'G' : 'MA'
+            });
+          }
+        } catch (e) {}
       },
 
       async showBanner() {
@@ -289,6 +326,7 @@
             adSize: 'ADAPTIVE_BANNER',
             position: 'BOTTOM_CENTER',
             margin: 0,
+            npa: this.isChildUser(),
             isTesting: ADMOB_CONFIG.isTesting
           });
         } catch (e) {}
@@ -299,6 +337,7 @@
         try {
           await this.plugin.prepareInterstitial({
             adId: ADMOB_CONFIG.interstitialId,
+            npa: this.isChildUser(),
             isTesting: ADMOB_CONFIG.isTesting
           });
           await this.plugin.showInterstitial();
@@ -338,6 +377,7 @@
             });
             await this.plugin.prepareRewardVideoAd({
               adId: ADMOB_CONFIG.rewardedId,
+              npa: this.isChildUser(),
               isTesting: ADMOB_CONFIG.isTesting
             });
             await this.plugin.showRewardVideoAd();
@@ -370,7 +410,7 @@
     };
 
     /* --------------------------------------------------------------------------
-     * 4. GOOGLE SIGN-IN + FIREBASE SERVER
+     * 4. GOOGLE SIGN-IN + FIREBASE SERVER (BALANCED GAIN & PENALTY + INSTANT RESET)
      * -------------------------------------------------------------------------- */
     const FirebaseBackend = {
       db: null,
@@ -448,12 +488,28 @@
           UIRenderer.showToast('Connecting to Google Account...', '🔐');
 
           if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SocialLogin) {
-            const res = await window.Capacitor.Plugins.SocialLogin.login({
-              provider: 'google',
-              options: {}
+            const SocialLogin = window.Capacitor.Plugins.SocialLogin;
+
+            try { await SocialLogin.logout({ provider: 'google' }); } catch (e) {}
+
+            await SocialLogin.initialize({
+              google: {
+                webClientId: FIREBASE_CONFIG.webClientId,
+                mode: 'online'
+              }
             });
+
+            const res = await SocialLogin.login({
+              provider: 'google',
+              options: {
+                scopes: ['email', 'profile'],
+                filterByAuthorizedAccounts: false,
+                autoSelectEnabled: false
+              }
+            });
+
             const idToken = res && res.result && res.result.idToken;
-            if (!idToken) throw new Error('Google sign-in cancelled.');
+            if (!idToken) throw new Error('Google sign-in cancelled or no token received.');
 
             const credential = firebase.auth.GoogleAuthProvider.credential(idToken);
             const userCred = await this.auth.signInWithCredential(credential);
@@ -482,7 +538,11 @@
         if (!allowed) return;
 
         this.listenRedeemHistory();
-        Router.navigate('home', {}, true);
+        if (!StateStore.state.settings.ageGroup) {
+          Router.navigate('age-gate', {}, true);
+        } else {
+          Router.navigate('home', {}, true);
+        }
       },
 
       async signOut() {
@@ -544,13 +604,14 @@
             StateStore.state.player.totalScore = data.totalScore ?? 0;
             StateStore.state.player.completedLevelsCount = data.levelsWon ?? 0;
             StateStore.state.player.name = data.name || StateStore.state.player.name;
-            StateStore.state.referral.myCode = data.referralCode;
+            StateStore.state.referral.myCode = data.referralCode || this.generateServerCode(StateStore.state.player.name);
             StateStore.state.referral.invitedCount = data.invitedCount ?? 0;
             StateStore.state.referral.referredBy = data.referredBy || null;
             StateStore.state.referral.referralRewardPaid = data.referralRewardPaid ?? false;
             StateStore.state.adsWatched = data.adsWatched ?? 0;
-            if (data.lastCheckInDate) StateStore.state.lastCheckInDate = data.lastCheckInDate;
-            if (typeof data.streakDays === 'number') StateStore.state.streakDays = data.streakDays;
+            StateStore.state.lastCheckInDate = data.lastCheckInDate || '';
+            StateStore.state.streakDays = typeof data.streakDays === 'number' ? data.streakDays : 0;
+            if (data.ageGroup) StateStore.state.settings.ageGroup = data.ageGroup;
             StateStore.save();
           } else {
             const newCode = this.generateServerCode(StateStore.state.player.name);
@@ -559,6 +620,7 @@
               email: this.email,
               deviceId: this.deviceId,
               name: StateStore.state.player.name,
+              ageGroup: StateStore.state.settings.ageGroup || '',
               coins: ECONOMY.SIGNUP_BONUS,
               totalScore: 0,
               levelsWon: 0,
@@ -581,6 +643,24 @@
           return true;
         } catch (err) {
           return true;
+        }
+      },
+
+      async saveAgeGroup(ageGroup) {
+        StateStore.state.settings.ageGroup = ageGroup;
+        if (ageGroup === 'under18') {
+          StateStore.state.settings.language = 'বাংলা (Bengali)';
+        }
+        StateStore.save();
+        await AdMobEngine.applyAgeConfiguration();
+        if (this.db && this.uid) {
+          try {
+            await this.db.collection('users').doc(this.uid).update({
+              ageGroup: ageGroup,
+              coins: StateStore.state.player.coins,
+              lastCoinUpdate: firebase.firestore.FieldValue.serverTimestamp()
+            });
+          } catch (e) {}
         }
       },
 
@@ -623,6 +703,25 @@
           UIRenderer.showToast('Sync cooldown active. Wait 25s before next bonus!', '⏳', 'border-amber-400');
           return false;
         }
+      },
+
+      // Fair small penalty (-3 coins) for 18+ mode only; Kids (Under 18) never lose coins
+      async applySmallPenalty(penaltyAmount, reason) {
+        if (AdMobEngine.isChildUser()) return 0;
+        const currentCoins = StateStore.state.player.coins || 0;
+        const actualDeduct = Math.min(currentCoins, Math.max(0, Math.floor(penaltyAmount)));
+        if (actualDeduct <= 0) return 0;
+
+        StateStore.addCoinsLocal(-actualDeduct, reason);
+        if (this.db && this.uid) {
+          try {
+            await this.db.collection('users').doc(this.uid).update({
+              coins: firebase.firestore.FieldValue.increment(-actualDeduct),
+              lastCoinUpdate: firebase.firestore.FieldValue.serverTimestamp()
+            });
+          } catch (e) {}
+        }
+        return actualDeduct;
       },
 
       async incrementAdsWatched() {
@@ -751,25 +850,368 @@
       },
 
       async requestAccountDeletion() {
-        if (!this.db || !this.uid) return false;
         try {
-          await this.db.collection('users').doc(this.uid).update({
-            deletionRequested: true,
-            deletionRequestedAt: firebase.firestore.FieldValue.serverTimestamp(),
-            coins: StateStore.state.player.coins,
-            lastCoinUpdate: firebase.firestore.FieldValue.serverTimestamp()
-          });
-          await this.signOut();
-          return true;
-        } catch (e) {
-          await this.signOut();
-          return true;
+          if (this.db && this.uid) {
+            await this.db.collection('users').doc(this.uid).set({
+              uid: this.uid,
+              email: this.email,
+              deviceId: this.deviceId,
+              name: 'Player',
+              ageGroup: '',
+              coins: 0,
+              totalScore: 0,
+              levelsWon: 0,
+              adsWatched: 0,
+              lastCheckInDate: '',
+              streakDays: 0,
+              referralCode: this.generateServerCode('HERO'),
+              referredBy: null,
+              referralRewardPaid: false,
+              invitedCount: 0,
+              isBanned: false,
+              resetAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
+          }
+        } catch (e) {}
+        localStorage.removeItem(STORAGE_KEY);
+        StateStore.init();
+        await this.signOut();
+        return true;
+      }
+    };
+
+    /* --------------------------------------------------------------------------
+     * 5. KIDS LEARNING DATA & 6 COGNITIVE MINI-GAMES ENGINE
+     * -------------------------------------------------------------------------- */
+    const KidsData = {
+      swaraborno: [
+        { char: 'অ', word: 'অজগর আসছে তেড়ে', icon: '🐍', speak: 'অ, অজগর আসছে তেড়ে' },
+        { char: 'আ', word: 'আমটি আমি খাব পেড়ে', icon: '🥭', speak: 'আ, আমটি আমি খাব পেড়ে' },
+        { char: 'ই', word: 'ইঁদুর ছানা ভয়ে মরে', icon: '🐁', speak: 'হ্রস্ব ই, ইঁদুর ছানা ভয়ে মরে' },
+        { char: 'ঈ', word: 'ঈগল পাখি পাছে ধরে', icon: '🦅', speak: 'দীর্ঘ ঈ, ঈগল পাখি পাছে ধরে' },
+        { char: 'উ', word: 'উট চলেছে মুখটি তুলে', icon: '🐪', speak: 'হ্রস্ব উ, উট চলেছে মুখটি তুলে' },
+        { char: 'ঊ', word: 'ঊষা হাসে পূব আকাশে', icon: '🌅', speak: 'দীর্ঘ ঊ, ঊষা হাসে পূব আকাশে' },
+        { char: 'ঋ', word: 'ঋষি মশাই বসেন পূজায়', icon: '🧘', speak: 'ঋ, ঋষি মশাই বসেন পূজায়' },
+        { char: 'এ', word: 'এক্কা গাড়ি খুব ছুটেছে', icon: '🐎', speak: 'এ, এক্কা গাড়ি খুব ছুটেছে' },
+        { char: 'ঐ', word: 'ঐ দেখ ভাই চাঁদ উঠেছে', icon: '🌙', speak: 'ঐ, ঐ দেখ ভাই চাঁদ উঠেছে' },
+        { char: 'ও', word: 'ওল খেও না ধরবে গলা', icon: '🥔', speak: 'ও, ওল খেও না ধরবে গলা' },
+        { char: 'ঔ', word: 'ঔষধ খেতে মিছে বলা', icon: '💊', speak: 'ঔ, ঔষধ খেতে মিছে বলা' }
+      ],
+      byanjonborno: [
+        { char: 'ক', word: 'কাকাতুয়া মাথায় ঝুঁটি', icon: '🦜', speak: 'ক, কাকাতুয়া মাথায় ঝুঁটি' },
+        { char: 'খ', word: 'খরগোশটি পালায় ছুটি', icon: '🐇', speak: 'খ, খরগোশটি পালায় ছুটি' },
+        { char: 'গ', word: 'গরু বাছুর দাঁড়িয়ে আছে', icon: '🐄', speak: 'গ, গরু বাছুর দাঁড়িয়ে আছে' },
+        { char: 'ঘ', word: 'ঘুঘু পাখি ডাকছে গাছে', icon: '🕊️', speak: 'ঘ, ঘুঘু পাখি ডাকছে গাছে' },
+        { char: 'ঙ', word: 'ঙ নৌকা মাঝি ব্যাঙ', icon: '🐸', speak: 'উঁঅ, ব্যাঙ ডাকে ঘ্যাঙর ঘ্যাঙ' },
+        { char: 'চ', word: 'চিতাবাঘের সরু ঠ্যাং', icon: '🐆', speak: 'চ, চিতাবাঘের সরু ঠ্যাং' },
+        { char: 'ছ', word: 'ছাগল ছানা লাফিয়ে চলে', icon: '🐐', speak: 'ছ, ছাগল ছানা লাফিয়ে চলে' },
+        { char: 'জ', word: 'জাহাজ ভাসে সাগর জলে', icon: '🚢', speak: 'জ, জাহাজ ভাসে সাগর জলে' },
+        { char: 'ঝ', word: 'ঝাড়ু হাতে এলো কানাই', icon: '🧹', speak: 'ঝ, ঝাড়ু হাতে এলো কানাই' },
+        { char: 'ঞ', word: 'ঞ চড়ে নাচে দুই ভাই', icon: '🐈', speak: 'ইঁঅ, মিঁউ ডাকে বিড়াল ছানা' },
+        { char: 'ট', word: 'টিয়া পাখির ঠোঁটটি লাল', icon: '🦜', speak: 'ট, টিয়া পাখির ঠোঁটটি লাল' },
+        { char: 'ঠ', word: 'ঠাকুরদাদার শুকনো গাল', icon: '👴', speak: 'ঠ, ঠাকুরদাদার শুকনো গাল' },
+        { char: 'ড', word: 'ডুলি কাঁধে বেহারা যায়', icon: '🚶', speak: 'ড, ডুলি কাঁধে বেহারা যায়' },
+        { char: 'ঢ', word: 'ঢুলি ভায়া ঢোলক বাজায়', icon: '🥁', speak: 'ঢ, ঢুলি ভায়া ঢোলক বাজায়' },
+        { char: 'ণ', word: 'ণ নাকের পরে', icon: '👃', speak: 'মূর্ধন্য ণ' },
+        { char: 'ত', word: 'তিমি আপন শিকার ধরে', icon: '🐋', speak: 'ত, তিমি আপন শিকার ধরে' },
+        { char: 'থ', word: 'থালা ভরা আছে মিঠাই', icon: '🍬', speak: 'থ, থালা ভরা আছে মিঠাই' },
+        { char: 'দ', word: 'দোয়াত আছে কালি নাই', icon: '🖋️', speak: 'দ, দোয়াত আছে কালি নাই' },
+        { char: 'ধ', word: 'ধোপা কেমন কাপড় কাচে', icon: '👕', speak: 'ধ, ধোপা কেমন কাপড় কাচে' },
+        { char: 'ন', word: 'নাপিত ভায়া দাঁড়ি চাঁচে', icon: '✂️', speak: 'দন্ত্য ন, নাপিত ভায়া দাঁড়ি চাঁচে' },
+        { char: 'প', word: 'পাখির বাসা হাওয়ায় নড়ে', icon: '🪺', speak: 'প, পাখির বাসা হাওয়ায় নড়ে' },
+        { char: 'ফ', word: 'ফোয়ারা হতে জল পড়ে', icon: '⛲', speak: 'ফ, ফোয়ারা হতে জল পড়ে' },
+        { char: 'ব', word: 'বুলবুলিটির মুখটি কালো', icon: '🐦', speak: 'ব, বুলবুলিটির মুখটি কালো' },
+        { char: 'ভ', word: 'ভালুক জানে নাচতে ভালো', icon: '🐻', speak: 'ভ, ভালুক জানে নাচতে ভালো' },
+        { char: 'ম', word: 'ময়ূর নাচে পেখম ধরে', icon: '🦚', speak: 'ম, ময়ূর নাচে পেখম ধরে' },
+        { char: 'য', word: 'যাঁতা ঘোরে হাতের জোরে', icon: '🎡', speak: 'অন্তঃস্থ য' },
+        { char: 'র', word: 'রাজহাঁসটির গলা সরু', icon: '🦢', speak: 'র, রাজহাঁসটির গলা সরু' },
+        { char: 'ল', word: 'লাঠির চোটে পালায় গরু', icon: '🦯', speak: 'ল, লাঠির চোটে পালায় গরু' },
+        { char: 'শ', word: 'শকুন কাঁদে গরুর শোকে', icon: '🦅', speak: 'তালব্য শ' },
+        { char: 'ষ', word: 'ষাঁড় ছুটেছে পুকুর পাড়ে', icon: '🐂', speak: 'মূর্ধন্য ষ' },
+        { char: 'স', word: 'সিংহ রাগে কেশর নাড়ে', icon: '🦁', speak: 'দন্ত্য স, সিংহ রাগে কেশর নাড়ে' },
+        { char: 'হ', word: 'হাসি মুখটি দেখতে বেশ', icon: '😊', speak: 'হ, হাসি মুখটি দেখতে বেশ' },
+        { char: 'ড়', word: 'ড়-এর মাথায় ফোঁটা', icon: '🌧️', speak: 'ড-এ শূন্য ড়' },
+        { char: 'ঢ়', word: 'ঢ়-এর মাথায় ফোঁটা', icon: '🛡️', speak: 'ঢ-এ শূন্য ঢ়' },
+        { char: 'য়', word: 'অন্তঃস্থ য়', icon: '✨', speak: 'অন্তঃস্থ য়' }
+      ],
+      choraNumbers: [
+        { num: '১', title: 'একে চন্দ্র', icon: '🌙', speak: 'একে চন্দ্র' },
+        { num: '২', title: 'দুইয়ে পক্ষ', icon: '🕊️', speak: 'দুইয়ে পক্ষ' },
+        { num: '৩', title: 'তিনে নেত্র', icon: '👁️', speak: 'তিনে নেত্র' },
+        { num: '৪', title: 'চারে বেদ', icon: '📜', speak: 'চারে বেদ' },
+        { num: '৫', title: 'পাঁচে পঞ্চবাণ', icon: '🏹', speak: 'পাঁচে পঞ্চবাণ' },
+        { num: '৬', title: 'ছয়ে ঋতু', icon: '🌦️', speak: 'ছয়ে ঋতু' },
+        { num: '৭', title: 'সাতে সমুদ্র', icon: '🌊', speak: 'সাতে সমুদ্র' },
+        { num: '৮', title: 'আটে অষ্টবসু', icon: '⭐', speak: 'আটে অষ্টবসু' },
+        { num: '৯', title: 'নয়ে নবগ্রহ', icon: '🪐', speak: 'নয়ে নবগ্রহ' },
+        { num: '১০', title: 'দশে দিক', icon: '🧭', speak: 'দশে দিক' }
+      ],
+      shadowItems: [
+        { icon: '🍎', name: 'আপেল' }, { icon: '🐘', name: 'হাতি' }, { icon: '🚀', name: 'রকেট' },
+        { icon: '🦋', name: 'প্রজাপতি' }, { icon: '🐢', name: 'কচ্ছপ' }, { icon: '🎸', name: 'গিটার' },
+        { icon: '🚗', name: 'গাড়ি' }, { icon: '🦁', name: 'সিংহ' }, { icon: '🦆', name: 'হাঁস' }
+      ],
+      oddGroups: [
+        { items: ['🥭', '🍎', '🍌', '🚗'], oddIdx: 3, hint: 'গাড়ি ফল নয়!' },
+        { items: ['🐕', '🐈', '🐄', '✈️'], oddIdx: 3, hint: 'উড়োজাহাজ আকাশে ওড়ে!' },
+        { items: ['⚽', '🏏', '🎾', '🍕'], oddIdx: 3, hint: 'পিৎজা খাবার, খেলার জিনিস নয়!' },
+        { items: ['🐟', '🐬', '🐳', '🐅'], oddIdx: 3, hint: 'বাঘ বনে থাকে, জলে নয়!' },
+        { items: ['🌹', '🌻', '🌷', '📚'], oddIdx: 3, hint: 'বই ফুল নয়!' },
+        { items: ['☀️', '🌙', '⭐', '👟'], oddIdx: 3, hint: 'জুতো আকাশে থাকে না!' }
+      ],
+      wordPuzzles: [
+        { icon: '🥭', word: 'আম', letters: ['আ', 'ম'] },
+        { icon: '🏠', word: 'ঘর', letters: ['ঘ', 'র'] },
+        { icon: '💧', word: 'জল', letters: ['জ', 'ল'] },
+        { icon: '🌸', word: 'ফুল', letters: ['ফু', 'ল'] },
+        { icon: '🐘', word: 'হাতি', letters: ['হা', 'তি'] },
+        { icon: '🐟', word: 'মাছ', letters: ['মা', 'ছ'] },
+        { icon: '🌙', word: 'চাঁদ', letters: ['চাঁ', 'দ'] },
+        { icon: '🐅', word: 'বাঘ', letters: ['বা', 'ঘ'] },
+        { icon: '☀️', word: 'সূর্য', letters: ['সূ', 'র্য'] },
+        { icon: '🐦', word: 'পাখি', letters: ['পা', 'খি'] }
+      ],
+      toBnDigits(n) {
+        const map = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+        return String(n).split('').map(d => map[Number(d)] ?? d).join('');
+      }
+    };
+
+    const KidsEngine = {
+      activeTab: 'swar',
+      numberPage: 0,
+      numberLang: 'bn',
+      namtaBase: 2,
+      namtaLang: 'bn',
+      traceChars: ['অ', 'আ', 'ক', 'খ', '১', '২', '৩', 'A', 'B', 'C'],
+      traceIdx: 0,
+      isDrawing: false,
+      strokePoints: 0,
+      balloonTarget: 'ক',
+      balloons: [],
+      shadowTarget: null,
+      shadowChoices: [],
+      oddIndex: 0,
+      countData: { icon: '🍓', a: 3, b: 2, ans: 5, opts: [4, 5, 6, 3] },
+      wordIdx: 0,
+      wordShuffled: [],
+      wordBuilt: [],
+
+      speak(text, isBn = true) {
+        SoundManager.playTone(680, 0.08, 'sine');
+        HapticManager.trigger(15);
+        try {
+          if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(text);
+            utter.lang = isBn ? 'bn-IN' : 'en-IN';
+            utter.rate = 0.88;
+            utter.pitch = 1.15;
+            window.speechSynthesis.speak(utter);
+          }
+        } catch (e) {}
+      },
+
+      tapCard(el, text, isBn = true) {
+        if (el) {
+          el.classList.remove('kids-tap-glow');
+          void el.offsetWidth;
+          el.classList.add('kids-tap-glow');
+        }
+        this.speak(text, isBn);
+      },
+
+      switchTab(tabId) {
+        this.activeTab = tabId;
+        if (tabId === 'balloon') this.newBalloonRound();
+        if (tabId === 'shadow') this.newShadowRound();
+        if (tabId === 'counting') this.newCountingRound();
+        if (tabId === 'word') this.newWordRound();
+        UIRenderer.renderScreen('kids-arena');
+        if (tabId === 'tracing') setTimeout(() => this.initTracingCanvas(), 60);
+      },
+
+      initTracingCanvas() {
+        const canvas = document.getElementById('kids-trace-canvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const char = this.traceChars[this.traceIdx];
+        this.strokePoints = 0;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.font = 'bold 165px "Hind Siliguri", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.setLineDash([8, 8]);
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.55)';
+        ctx.strokeText(char, canvas.width / 2, canvas.height / 2 + 10);
+        ctx.setLineDash([]);
+
+        const getPos = (e) => {
+          const rect = canvas.getBoundingClientRect();
+          const touch = e.touches ? e.touches[0] : e;
+          return {
+            x: (touch.clientX - rect.left) * (canvas.width / rect.width),
+            y: (touch.clientY - rect.top) * (canvas.height / rect.height)
+          };
+        };
+
+        const start = (e) => {
+          e.preventDefault();
+          this.isDrawing = true;
+          const p = getPos(e);
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+        };
+        const move = (e) => {
+          if (!this.isDrawing) return;
+          e.preventDefault();
+          const p = getPos(e);
+          ctx.lineWidth = 14;
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = '#FFD700';
+          ctx.shadowColor = '#00F0FF';
+          ctx.shadowBlur = 12;
+          ctx.lineTo(p.x, p.y);
+          ctx.stroke();
+          this.strokePoints += 1;
+        };
+        const end = () => {
+          if (!this.isDrawing) return;
+          this.isDrawing = false;
+          if (this.strokePoints > 25) {
+            SoundManager.correct();
+            this.speak(`দারুণ হয়েছে! এটি ${char}`, true);
+            UIRenderer.showToast(`⭐ চমৎকার! "${char}" লেখা সম্পন্ন!`, '✍️', 'border-royalGold');
+          }
+        };
+
+        canvas.onmousedown = start;
+        canvas.onmousemove = move;
+        window.onmouseup = end;
+        canvas.ontouchstart = start;
+        canvas.ontouchmove = move;
+        canvas.ontouchend = end;
+      },
+
+      nextTraceChar() {
+        this.traceIdx = (this.traceIdx + 1) % this.traceChars.length;
+        this.initTracingCanvas();
+        this.speak(this.traceChars[this.traceIdx], true);
+      },
+
+      newBalloonRound() {
+        const pool = ['অ', 'আ', 'ই', 'ক', 'খ', 'গ', 'ঘ', '১', '২', '৩', '৪', '৫'];
+        const chosen = [...pool].sort(() => Math.random() - 0.5).slice(0, 6);
+        this.balloonTarget = chosen[Math.floor(Math.random() * chosen.length)];
+        const colors = ['from-pink-500 to-rose-700', 'from-cyan-400 to-blue-700', 'from-amber-400 to-orange-600', 'from-emerald-400 to-teal-700', 'from-purple-500 to-indigo-700', 'from-fuchsia-500 to-pink-700'];
+        this.balloons = chosen.map((ch, idx) => ({ char: ch, color: colors[idx % colors.length], popped: false }));
+        setTimeout(() => this.speak(`${this.balloonTarget} বেলুনটি ফাটাও`, true), 200);
+      },
+
+      popBalloon(idx) {
+        const b = this.balloons[idx];
+        if (!b || b.popped) return;
+        if (b.char === this.balloonTarget) {
+          b.popped = true;
+          SoundManager.correct();
+          this.speak(`সাবাশ! এটি ${b.char}`, true);
+          UIRenderer.showToast(`🎈 দারুণ! সঠিক বেলুন "${b.char}" ফাটিয়েছ!`, '🎉', 'border-emerald-400');
+          UIRenderer.renderScreen('kids-arena');
+          setTimeout(() => { this.newBalloonRound(); UIRenderer.renderScreen('kids-arena'); }, 900);
+        } else {
+          SoundManager.playTone(300, 0.15, 'sine');
+          this.speak(`এটি ${b.char}, আবার চেষ্টা করো`, true);
+        }
+      },
+
+      newShadowRound() {
+        const shuffled = [...KidsData.shadowItems].sort(() => Math.random() - 0.5).slice(0, 4);
+        this.shadowTarget = shuffled[Math.floor(Math.random() * shuffled.length)];
+        this.shadowChoices = shuffled;
+      },
+
+      pickShadow(icon) {
+        if (icon === this.shadowTarget.icon) {
+          SoundManager.correct();
+          this.speak(`একদম ঠিক! এটি ${this.shadowTarget.name}`, true);
+          UIRenderer.showToast(`👤 সঠিক ছায়া মিলেছে: ${this.shadowTarget.name}!`, '⭐', 'border-electricCyan');
+          this.newShadowRound();
+          UIRenderer.renderScreen('kids-arena');
+        } else {
+          SoundManager.playTone(300, 0.15, 'sine');
+          this.speak('আবার ভালো করে ছায়াটি দেখো', true);
+        }
+      },
+
+      pickOdd(idx) {
+        const grp = KidsData.oddGroups[this.oddIndex];
+        if (idx === grp.oddIdx) {
+          SoundManager.correct();
+          this.speak(`দারুণ! ${grp.hint}`, true);
+          UIRenderer.showToast(`🔍 একদম সঠিক! ${grp.hint}`, '🎉', 'border-royalGold');
+          this.oddIndex = (this.oddIndex + 1) % KidsData.oddGroups.length;
+          UIRenderer.renderScreen('kids-arena');
+        } else {
+          SoundManager.playTone(300, 0.15, 'sine');
+          this.speak('এটি একই দলের, আলাদাটি খোঁজো', true);
+        }
+      },
+
+      newCountingRound() {
+        const icons = ['🍓', '🍎', '⭐', '🎈', '🐥', '🍬'];
+        const icon = icons[Math.floor(Math.random() * icons.length)];
+        const a = Math.floor(Math.random() * 4) + 1;
+        const b = Math.floor(Math.random() * 4) + 1;
+        const ans = a + b;
+        const set = new Set([ans, ans + 1, Math.max(1, ans - 1), ans + 2]);
+        this.countData = { icon, a, b, ans, opts: Array.from(set).sort(() => Math.random() - 0.5) };
+      },
+
+      pickCount(val) {
+        if (val === this.countData.ans) {
+          SoundManager.correct();
+          this.speak(`সাবাশ! মোট ${KidsData.toBnDigits(val)} টি`, true);
+          UIRenderer.showToast(`🍓 সঠিক উত্তর: ${KidsData.toBnDigits(val)} টি!`, '🎉', 'border-emerald-400');
+          this.newCountingRound();
+          UIRenderer.renderScreen('kids-arena');
+        } else {
+          SoundManager.playTone(300, 0.15, 'sine');
+          this.speak('আরেকবার গুনে দেখো সোনা', true);
+        }
+      },
+
+      newWordRound() {
+        const item = KidsData.wordPuzzles[this.wordIdx];
+        this.wordBuilt = [];
+        const extra = ['ক', 'ম', 'র', 'ল', 'ন'][Math.floor(Math.random() * 5)];
+        this.wordShuffled = [...item.letters, extra].sort(() => Math.random() - 0.5);
+      },
+
+      tapWordLetter(ch) {
+        const target = KidsData.wordPuzzles[this.wordIdx];
+        const nextExpected = target.letters[this.wordBuilt.length];
+        if (ch === nextExpected) {
+          this.wordBuilt.push(ch);
+          SoundManager.flip();
+          if (this.wordBuilt.length === target.letters.length) {
+            SoundManager.correct();
+            this.speak(`দারুণ! শব্দটি হলো ${target.word}`, true);
+            UIRenderer.showToast(`🧩 চমৎকার! "${target.word}" তৈরি হয়েছে!`, '🏆', 'border-royalGold');
+            this.wordIdx = (this.wordIdx + 1) % KidsData.wordPuzzles.length;
+            setTimeout(() => { this.newWordRound(); UIRenderer.renderScreen('kids-arena'); }, 750);
+          }
+          UIRenderer.renderScreen('kids-arena');
+        } else {
+          SoundManager.playTone(300, 0.15, 'sine');
+          this.speak('অন্য অক্ষরটি চেষ্টা করো', true);
         }
       }
     };
 
     /* --------------------------------------------------------------------------
-     * 5. INFINITE PROCEDURAL MATH & LOGIC ENGINE
+     * 6. INFINITE PROCEDURAL MATH & LOGIC ENGINE
      * -------------------------------------------------------------------------- */
     const ProceduralEngine = {
       rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; },
@@ -846,7 +1288,7 @@
     };
 
     /* --------------------------------------------------------------------------
-     * 6. LARGE CATEGORY QUESTION BANK (15 Unique Questions per Category = 135+ Qs)
+     * 7. CATEGORY QUESTION BANK
      * -------------------------------------------------------------------------- */
     const GameData = {
       avatars: [
@@ -856,7 +1298,7 @@
         { id: 'dragon_king', name: 'Void Dragon', bg: 'from-amber-400 to-red-600', emoji: '🐉' },
       ],
       categories: [
-        { id: 'gk', name: 'General Knowledge', bn: 'সাধারণ জ্ঞান', count: '∞', color: 'from-fuchsia-500 to-purple-700', icon: '🌐' },
+        { id: 'gk', name: 'General Knowledge', bn: 'সাধারণ জ্ঞান', count: '150+', color: 'from-fuchsia-500 to-purple-700', icon: '🌐' },
         { id: 'science', name: 'Science', bn: 'বিজ্ঞান', count: '150+', color: 'from-cyan-400 to-blue-700', icon: '⚛️' },
         { id: 'math', name: 'Speed Math', bn: 'গণিত চ্যালেঞ্জ', count: '∞', color: 'from-amber-400 to-orange-600', icon: '📐' },
         { id: 'sports', name: 'Sports', bn: 'খেলাধুলা', count: '120+', color: 'from-emerald-400 to-teal-700', icon: '🏆' },
@@ -883,7 +1325,12 @@
           { q: 'Who invented the telephone?', q_bn: 'টেলিফোন কে আবিষ্কার করেছিলেন?', options: ['Thomas Edison', 'Alexander Graham Bell', 'Nikola Tesla', 'Marconi'], options_bn: ['টমাস এডিসন', 'আলেকজান্ডার গ্রাহাম বেল', 'নিকোলা টেসলা', 'মার্কনি'], answer: 1, exp: 'Graham Bell patented the telephone in 1876.', exp_bn: '১৮৭৬ সালে আলেকজান্ডার গ্রাহাম বেল টেলিফোন আবিষ্কার করেন।' },
           { q: 'Which city is known as the "Pink City" of India?', q_bn: 'ভারতের কোন শহরকে "গোলাপি শহর" (Pink City) বলা হয়?', options: ['Udaipur', 'Jaipur', 'Jodhpur', 'Bikaner'], options_bn: ['উদয়পুর', 'জয়পুর', 'যোধপুর', 'বিকানের'], answer: 1, exp: 'Jaipur in Rajasthan is famous as the Pink City.', exp_bn: 'রাজস্থানের জয়পুর গোলাপি শহর নামে পরিচিত।' },
           { q: 'How many days are there in a leap year?', q_bn: 'অধিবর্ষ বা লিপ ইয়ারে কত দিন থাকে?', options: ['364', '365', '366', '367'], options_bn: ['৩৬৪ দিন', '৩৬৫ দিন', '৩৬৬ দিন', '৩৬৭ দিন'], answer: 2, exp: 'February gets 29 days in a leap year.', exp_bn: 'লিপ ইয়ারে ফেব্রুয়ারি ২৯ দিনে হওয়ায় মোট ৩৬৬ দিন হয়।' },
-          { q: 'Which planet has the most prominent ring system?', q_bn: 'কোন গ্রহের চারপাশে সবচেয়ে স্পষ্ট বলয় রয়েছে?', options: ['Mars', 'Saturn', 'Venus', 'Mercury'], options_bn: ['মঙ্গল', 'শনি', 'শুক্র', 'বুধ'], answer: 1, exp: 'Saturn’s icy rings are visible even through small telescopes.', exp_bn: 'শনি গ্রহের চারপাশে উজ্জ্বল বলয় রয়েছে।' }
+          { q: 'Which planet has the most prominent ring system?', q_bn: 'কোন গ্রহের চারপাশে সবচেয়ে স্পষ্ট বলয় রয়েছে?', options: ['Mars', 'Saturn', 'Venus', 'Mercury'], options_bn: ['মঙ্গল', 'শনি', 'শুক্র', 'বুধ'], answer: 1, exp: 'Saturn’s icy rings are visible even through small telescopes.', exp_bn: 'শনি গ্রহের চারপাশে উজ্জ্বল বলয় রয়েছে।' },
+          { q: 'Which is the largest democracy in the world?', q_bn: 'বিশ্বের বৃহত্তম গণতান্ত্রিক দেশ কোনটি?', options: ['USA', 'India', 'UK', 'Brazil'], options_bn: ['আমেরিকা', 'ভারত', 'ব্রিটেন', 'ব্রাজিল'], answer: 1, exp: 'India is the largest democracy by population.', exp_bn: 'জনসংখ্যার বিচারে ভারত বিশ্বের বৃহত্তম গণতন্ত্র।' },
+          { q: 'What is the national flower of India?', q_bn: 'ভারতের জাতীয় ফুল কোনটি?', options: ['Rose', 'Lotus', 'Marigold', 'Sunflower'], options_bn: ['গোলাপ', 'পদ্ম', 'গাঁদা', 'সূর্যমুখী'], answer: 1, exp: 'Lotus (Nelumbo nucifera) is India’s national flower.', exp_bn: 'পদ্ম হলো ভারতের জাতীয় ফুল।' },
+          { q: 'Who is known as the Father of the Indian Space Program?', q_bn: 'ভারতীয় মহাকাশ গবেষণার জনক কাকে বলা হয়?', options: ['APJ Abdul Kalam', 'Vikram Sarabhai', 'Homi Bhabha', 'CV Raman'], options_bn: ['এপিজে আব্দুল কালাম', 'বিক্রম সারাভাই', 'হোমি ভাবা', 'সিভি রমন'], answer: 1, exp: 'Dr. Vikram Sarabhai founded ISRO.', exp_bn: 'ডঃ বিক্রম সারাভাই ইসরো (ISRO) প্রতিষ্ঠা করেন।' },
+          { q: 'Which vitamin prevents night blindness?', q_bn: 'কোন ভিটামিনের অভাবে রাতকানা রোগ হয়?', options: ['Vitamin A', 'Vitamin B', 'Vitamin C', 'Vitamin K'], options_bn: ['ভিটামিন এ', 'ভিটামিন বি', 'ভিটামিন সি', 'ভিটামিন কে'], answer: 0, exp: 'Vitamin A is essential for healthy vision.', exp_bn: 'চোখের দৃষ্টিশক্তি ভালো রাখতে ভিটামিন এ জরুরি।' },
+          { q: 'What is the capital of West Bengal?', q_bn: 'পশ্চিমবঙ্গের রাজধানী কোথায়?', options: ['Siliguri', 'Durgapur', 'Kolkata', 'Howrah'], options_bn: ['শিলিগুড়ি', 'দুর্গাপুর', 'কলকাতা', 'হাওড়া'], answer: 2, exp: 'Kolkata is the cultural capital and state capital of West Bengal.', exp_bn: 'কলকাতা পশ্চিমবঙ্গের রাজধানী শহর।' }
         ],
         science: [
           { q: 'What is the powerhouse of a cell?', q_bn: 'কোষের শক্তিঘর কাকে বলা হয়?', options: ['Nucleus', 'Ribosome', 'Mitochondria', 'Golgi Body'], options_bn: ['নিউক্লিয়াস', 'রাইবোজোম', 'মাইটোকন্ড্রিয়া', 'গলগি বডি'], answer: 2, exp: 'Mitochondria generate ATP energy.', exp_bn: 'মাইটোকন্ড্রিয়া কোষের ATP শক্তি উৎপাদন করে।' },
@@ -1031,9 +1478,9 @@
     };
 
     /* --------------------------------------------------------------------------
-     * 7. STATE STORE (Includes Anti-Repeat Question History & Memory Progress)
+     * 8. STATE STORE (Includes Age Group & Non-Repeat Question Tracking)
      * -------------------------------------------------------------------------- */
-    const STORAGE_KEY = 'brain_challenge_live_v8';
+    const STORAGE_KEY = 'brain_challenge_live_v11';
     const DefaultState = {
       player: { name: 'Player', avatarId: 'cyber_fox', coins: 0, totalScore: 0, completedLevelsCount: 0 },
       adsWatched: 0,
@@ -1042,7 +1489,7 @@
       lastAdLocalTs: 0,
       lastCheckInDate: '',
       streakDays: 0,
-      askedQuestions: {}, // Tracks used questions per category so they NEVER repeat
+      askedQuestions: {},
       memoryLevel: 1,
       referral: { myCode: 'BC-HERO-7700', invitedCount: 0, referredBy: null, referralRewardPaid: false },
       progress: {
@@ -1054,7 +1501,7 @@
       },
       lastPlayed: { categoryId: 'math', level: 1 },
       walletHistory: [],
-      settings: { soundEnabled: true, vibrationEnabled: true, language: 'English' }
+      settings: { soundEnabled: true, vibrationEnabled: true, language: 'English', ageGroup: '' }
     };
 
     const StateStore = {
@@ -1064,6 +1511,7 @@
           const saved = localStorage.getItem(STORAGE_KEY);
           this.state = saved ? { ...DefaultState, ...JSON.parse(saved) } : JSON.parse(JSON.stringify(DefaultState));
           if (!this.state.askedQuestions) this.state.askedQuestions = {};
+          if (!this.state.settings) this.state.settings = { soundEnabled: true, vibrationEnabled: true, language: 'English', ageGroup: '' };
         } catch (e) { this.state = JSON.parse(JSON.stringify(DefaultState)); }
       },
       save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state)); } catch (e) {} },
@@ -1076,7 +1524,7 @@
     };
 
     /* --------------------------------------------------------------------------
-     * 8. SOUND & HAPTICS
+     * 9. SOUND & HAPTICS
      * -------------------------------------------------------------------------- */
     const SoundManager = {
       ctx: null,
@@ -1109,7 +1557,7 @@
     };
 
     /* --------------------------------------------------------------------------
-     * 9. ROUTER & ANTI-REPEAT QUIZ ENGINE
+     * 10. ROUTER, NON-REPEAT QUIZ ENGINE & TEST EXAM ENGINE
      * -------------------------------------------------------------------------- */
     const Router = {
       currentScreen: 'splash', params: {}, historyStack: [],
@@ -1117,11 +1565,14 @@
         if (this.currentScreen === 'gameplay' && screen !== 'gameplay') GameplayEngine.cleanup();
         if (this.currentScreen === 'memory-play' && screen !== 'memory-play') MemoryEngine.cleanup();
         UIRenderer.closeModal();
-        if (!skipPush && this.currentScreen !== 'splash' && this.currentScreen !== 'login') {
+        if (!skipPush && this.currentScreen !== 'splash' && this.currentScreen !== 'login' && this.currentScreen !== 'age-gate') {
           this.historyStack.push({ screen: this.currentScreen, params: this.params });
         }
         this.currentScreen = screen; this.params = params;
         UIRenderer.renderScreen(screen, params);
+        if (screen === 'kids-arena' && KidsEngine.activeTab === 'tracing') {
+          setTimeout(() => KidsEngine.initTracingCanvas(), 60);
+        }
       },
       goBack() {
         SoundManager.click();
@@ -1146,18 +1597,23 @@
           this.questions = Array.from({ length: 5 }, () => ProceduralEngine.generateMathQuestion(level, isBn));
         } else {
           const rawPool = GameData.sampleQuestions[categoryId] || GameData.sampleQuestions.gk;
-          let usedList = StateStore.state.askedQuestions[categoryId] || [];
+          let usedList = Array.isArray(StateStore.state.askedQuestions[categoryId]) ? [...StateStore.state.askedQuestions[categoryId]] : [];
 
-          // Pick questions NOT yet played by user
           let availableIndices = rawPool.map((_, idx) => idx).filter(idx => !usedList.includes(idx));
-          if (availableIndices.length < 5) {
-            // Reset cycle only after ALL questions in this category have been played
-            usedList = [];
-            availableIndices = rawPool.map((_, idx) => idx);
+          let chosenIndices = [];
+
+          if (availableIndices.length >= 5) {
+            chosenIndices = availableIndices.sort(() => Math.random() - 0.5).slice(0, 5);
+            usedList = [...usedList, ...chosenIndices];
+          } else {
+            const firstPart = availableIndices.sort(() => Math.random() - 0.5);
+            const needed = 5 - firstPart.length;
+            const refillPool = rawPool.map((_, idx) => idx).filter(idx => !firstPart.includes(idx)).sort(() => Math.random() - 0.5).slice(0, needed);
+            chosenIndices = [...firstPart, ...refillPool];
+            usedList = [...refillPool];
           }
 
-          const chosenIndices = availableIndices.sort(() => Math.random() - 0.5).slice(0, 5);
-          StateStore.state.askedQuestions[categoryId] = [...usedList, ...chosenIndices];
+          StateStore.state.askedQuestions[categoryId] = usedList;
           StateStore.save();
 
           this.questions = chosenIndices.map(idx => {
@@ -1230,28 +1686,132 @@
       async finishLevel() {
         this.cleanup();
         const accuracy = Math.round((this.correctCount / this.questions.length) * 100);
-        const stars = accuracy >= 80 ? 3 : accuracy >= 50 ? 2 : 1;
-        const coinsEarned = this.correctCount >= 3 ? ECONOMY.COINS_PER_LEVEL_WIN : 5;
+        const passed = this.correctCount >= 3;
+        const stars = accuracy >= 80 ? 3 : passed ? 2 : 0;
 
-        const catProg = StateStore.state.progress[this.categoryId] || { unlockedLevel: 1, stars: {} };
-        if (stars > (catProg.stars[this.level] || 0)) catProg.stars[this.level] = stars;
-        if (this.level >= catProg.unlockedLevel && this.level < 15) catProg.unlockedLevel = this.level + 1;
-        StateStore.state.progress[this.categoryId] = catProg;
+        let coinsChange = 0;
+        if (passed) {
+          coinsChange = ECONOMY.COINS_PER_LEVEL_WIN;
+          const catProg = StateStore.state.progress[this.categoryId] || { unlockedLevel: 1, stars: {} };
+          if (stars > (catProg.stars[this.level] || 0)) catProg.stars[this.level] = stars;
+          if (this.level >= catProg.unlockedLevel && this.level < 15) catProg.unlockedLevel = this.level + 1;
+          StateStore.state.progress[this.categoryId] = catProg;
+          await FirebaseBackend.awardCoinsSecurely(coinsChange, `Level ${this.level} Win Reward`, true, this.score);
+        } else {
+          const deducted = await FirebaseBackend.applySmallPenalty(ECONOMY.PENALTY_ON_FAIL, `Level ${this.level} Failed (-${ECONOMY.PENALTY_ON_FAIL})`);
+          coinsChange = -deducted;
+        }
 
-        await FirebaseBackend.awardCoinsSecurely(coinsEarned, `Level ${this.level} Skill Reward`, this.correctCount >= 3, this.score);
         await AdMobEngine.showInterstitial();
 
         Router.navigate('level-complete', {
-          categoryId: this.categoryId, level: this.level, score: this.score, accuracy, stars, coinsEarned
+          categoryId: this.categoryId, level: this.level, score: this.score, accuracy, stars, coinsChange, passed
         });
       }
     };
 
     /* --------------------------------------------------------------------------
-     * 10. 3D ANIMATED MEMORY GAME ENGINE (Card Match + Neural Pulse Sequence)
+     * 11. TEST EXAM ENGINE (পাস / ফেল রেজাল্টসহ)
+     * -------------------------------------------------------------------------- */
+    const ExamEngine = {
+      subject: 'mixed',
+      questions: [],
+      index: 0,
+      answers: [],
+
+      startExam(subject = 'mixed') {
+        this.subject = subject;
+        this.index = 0;
+        this.answers = [];
+        this.questions = this.buildQuestions(subject);
+        Router.navigate('exam-play');
+      },
+
+      buildQuestions(subject) {
+        const list = [];
+        const addBanglaQ = () => {
+          const pool = [...KidsData.swaraborno, ...KidsData.byanjonborno];
+          const target = pool[Math.floor(Math.random() * pool.length)];
+          const distractors = pool.filter(x => x.char !== target.char).sort(() => Math.random() - 0.5).slice(0, 3).map(x => x.char);
+          const opts = [target.char, ...distractors].sort(() => Math.random() - 0.5);
+          list.push({
+            q: `"${target.word}" — কোন বর্ণ দিয়ে শুরু হয়?`,
+            options: opts,
+            answer: opts.indexOf(target.char),
+            speak: target.word
+          });
+        };
+
+        const addNamtaQ = () => {
+          const base = Math.floor(Math.random() * 12) + 2;
+          const mult = Math.floor(Math.random() * 10) + 1;
+          const ans = base * mult;
+          const { options, answer } = ProceduralEngine.shuffleOptions(ans, [ans + base, ans - 2, base + mult]);
+          list.push({
+            q: `নামতা পরীক্ষা: ${KidsData.toBnDigits(base)} × ${KidsData.toBnDigits(mult)} = কত?`,
+            options: options.map(o => KidsData.toBnDigits(o)),
+            answer,
+            speak: `${base} গুণ ${mult} সমান কত?`
+          });
+        };
+
+        const addGkQ = () => {
+          const allCats = ['gk', 'science', 'history', 'geography', 'animals'];
+          const cat = allCats[Math.floor(Math.random() * allCats.length)];
+          const pool = GameData.sampleQuestions[cat];
+          const item = pool[Math.floor(Math.random() * pool.length)];
+          list.push({
+            q: item.q_bn || item.q,
+            options: item.options_bn || item.options,
+            answer: item.answer,
+            speak: ''
+          });
+        };
+
+        for (let i = 0; i < 10; i++) {
+          if (subject === 'bangla') addBanglaQ();
+          else if (subject === 'namta') addNamtaQ();
+          else if (subject === 'gk') addGkQ();
+          else {
+            if (i % 3 === 0) addBanglaQ();
+            else if (i % 3 === 1) addNamtaQ();
+            else addGkQ();
+          }
+        }
+        return list;
+      },
+
+      submitOption(optIdx) {
+        const qObj = this.questions[this.index];
+        const isCorrect = optIdx === qObj.answer;
+        this.answers.push({ q: qObj.q, chosen: qObj.options[optIdx], correct: qObj.options[qObj.answer], isCorrect });
+        if (isCorrect) SoundManager.correct(); else SoundManager.incorrect();
+        HapticManager.trigger(18);
+
+        if (this.index < this.questions.length - 1) {
+          this.index += 1;
+          UIRenderer.renderScreen('exam-play');
+        } else {
+          this.finishExam();
+        }
+      },
+
+      async finishExam() {
+        const correctCount = this.answers.filter(a => a.isCorrect).length;
+        const passed = correctCount >= 6;
+        if (passed) {
+          await FirebaseBackend.awardCoinsSecurely(ECONOMY.COINS_PER_LEVEL_WIN, 'Test Exam Passed Reward', true, correctCount * 100);
+          SoundManager.coin();
+        }
+        Router.navigate('exam-result', { correctCount, total: this.questions.length, passed });
+      }
+    };
+
+    /* --------------------------------------------------------------------------
+     * 12. 3D ANIMATED MEMORY GAME ENGINE
      * -------------------------------------------------------------------------- */
     const MemoryEngine = {
-      mode: 'cards', // 'cards' | 'sequence'
+      mode: 'cards',
       level: 1,
       cards: [],
       flipped: [],
@@ -1260,19 +1820,14 @@
       timeLeft: 45,
       timerId: null,
       locked: false,
-
-      // Sequence mode state
       sequence: [],
       userStep: 0,
       round: 1,
       showingSeq: false,
-
       symbols: ['🧠', '⚡', '💎', '🚀', '🔥', '👑', '🎯', '🔮', '🐉', '🌟'],
       notes: [261.6, 293.7, 329.6, 349.2, 392.0, 440.0, 493.9, 523.3, 587.3],
 
-      cleanup() {
-        if (this.timerId) { clearInterval(this.timerId); this.timerId = null; }
-      },
+      cleanup() { if (this.timerId) { clearInterval(this.timerId); this.timerId = null; } },
 
       startCardMatch(level = 1) {
         this.cleanup();
@@ -1293,7 +1848,6 @@
 
         Router.navigate('memory-play', { mode: 'cards', level });
 
-        // Preview all cards briefly for 1.8s then flip face-down
         setTimeout(() => {
           if (Router.currentScreen !== 'memory-play' || this.mode !== 'cards') return;
           this.cards.forEach(c => c.flipped = false);
@@ -1305,14 +1859,15 @@
 
       startCardTimer() {
         this.cleanup();
-        this.timerId = setInterval(() => {
+        this.timerId = setInterval(async () => {
           this.timeLeft -= 1;
           const el = document.getElementById('mem-timer');
           if (el) el.textContent = `${this.timeLeft}s`;
           if (this.timeLeft <= 0) {
             this.cleanup();
             SoundManager.incorrect();
-            UIRenderer.showToast('Time Up! Try Memory Matrix again.', '⏳', 'border-rose-500');
+            const deducted = await FirebaseBackend.applySmallPenalty(ECONOMY.PENALTY_ON_FAIL, 'Memory Time Out');
+            UIRenderer.showToast(deducted > 0 ? `Time Up! -${deducted} Coins. Try again!` : 'Time Up! Try Memory Matrix again.', '⏳', 'border-rose-500');
             Router.navigate('memory-hub');
           }
         }, 1000);
@@ -1361,7 +1916,6 @@
         }
       },
 
-      // Mode 2: Neural Pulse Sequence (Simon Memory)
       startSequenceMode() {
         this.cleanup();
         this.mode = 'sequence';
@@ -1404,7 +1958,7 @@
         }
       },
 
-      tapSequenceTile(idx) {
+      async tapSequenceTile(idx) {
         if (this.showingSeq) return;
         this.highlightTile(idx);
         HapticManager.trigger(15);
@@ -1423,7 +1977,8 @@
         } else {
           SoundManager.incorrect();
           HapticManager.trigger([60, 40, 60]);
-          UIRenderer.showToast(`Wrong pulse at Round ${this.round}! Try again.`, '💥', 'border-rose-500');
+          const deducted = await FirebaseBackend.applySmallPenalty(ECONOMY.PENALTY_ON_FAIL, 'Pulse Sequence Miss');
+          UIRenderer.showToast(deducted > 0 ? `Wrong pulse at Round ${this.round}! -${deducted} Coins.` : `Wrong pulse at Round ${this.round}! Try again.`, '💥', 'border-rose-500');
           Router.navigate('memory-hub');
         }
       },
@@ -1443,7 +1998,7 @@
     };
 
     /* --------------------------------------------------------------------------
-     * 11. UI RENDERER
+     * 13. UI RENDERER
      * -------------------------------------------------------------------------- */
     const UIRenderer = {
       selectedCategoryForLevels: 'math',
@@ -1487,7 +2042,12 @@
         switch (screen) {
           case 'splash': c.innerHTML = this.screenSplash(); break;
           case 'login': c.innerHTML = this.screenLogin(params); break;
+          case 'age-gate': c.innerHTML = this.screenAgeGate(); break;
           case 'home': c.innerHTML = this.screenHome(); break;
+          case 'kids-arena': c.innerHTML = this.screenKidsArena(); break;
+          case 'exam-hub': c.innerHTML = this.screenExamHub(); break;
+          case 'exam-play': c.innerHTML = this.screenExamPlay(); break;
+          case 'exam-result': c.innerHTML = this.screenExamResult(params); break;
           case 'categories': c.innerHTML = this.screenCategories(); break;
           case 'levels': c.innerHTML = this.screenLevels(params.categoryId || this.selectedCategoryForLevels); break;
           case 'gameplay': c.innerHTML = this.screenGameplay(); break;
@@ -1509,7 +2069,7 @@
           <div class="flex-1 flex flex-col items-center justify-center p-8 text-center screen-transition">
             <div class="w-24 h-24 rounded-3xl glass-card border-2 border-electricCyan/60 flex items-center justify-center text-5xl animate-float mb-5">🧠</div>
             <h1 class="font-display font-black text-3xl tracking-wider text-white">BRAIN CHALLENGE</h1>
-            <p class="mt-2 text-xs text-electricCyan">Verifying Device & Neural Server...</p>
+            <p class="mt-2 text-xs text-electricCyan">Verifying Device & Learning Server...</p>
           </div>
         `;
       },
@@ -1521,7 +2081,7 @@
           <div class="flex-1 flex flex-col items-center justify-center p-6 text-center screen-transition">
             <div class="w-24 h-24 rounded-3xl glass-card border-2 border-electricCyan/60 flex items-center justify-center text-5xl animate-float mb-5">🧠</div>
             <h1 class="font-display font-black text-2xl tracking-wider text-white">BRAIN CHALLENGE</h1>
-            <p class="mt-1.5 text-xs text-purple-200 max-w-[280px]">Sign in with your Google Account to save quiz progress, sync leaderboard & unlock game rewards.</p>
+            <p class="mt-1.5 text-xs text-purple-200 max-w-[280px]">Sign in with your Google Account to save progress, learn endlessly & unlock rewards.</p>
 
             ${blocked ? `
               <div class="mt-4 p-3 rounded-2xl bg-rose-500/20 border border-rose-500 text-xs text-rose-200 max-w-[320px]">
@@ -1540,9 +2100,48 @@
               <span>Continue with Google</span>
             </button>
 
-            <div class="mt-5 text-[10px] text-purple-300/70">1 Device = 1 Verified Account • Skill-Based Quiz Arena</div>
+            <div class="mt-5 text-[10px] text-purple-300/70">1 Device = 1 Verified Account • Endless Knowledge Arena</div>
           </div>
         `;
+      },
+
+      screenAgeGate() {
+        return `
+          <div class="flex-1 flex flex-col items-center justify-center p-6 text-center screen-transition">
+            <div class="w-20 h-20 rounded-3xl glass-card border-2 border-royalGold/60 flex items-center justify-center text-4xl animate-float mb-4">🎂</div>
+            <h1 class="font-display font-black text-xl text-white">আপনার বয়স কত?</h1>
+            <p class="mt-1 text-xs text-purple-200 max-w-[300px]">Select your age group so we can customize the learning experience and child-safe ads.</p>
+
+            <div class="w-full max-w-[330px] space-y-3 mt-6">
+              <button onclick="UIRenderer.selectAgeGroup('under18')" class="btn-3d w-full glass-card rounded-3xl p-4 border-2 border-electricCyan/60 flex items-center gap-4 text-left">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-700 flex items-center justify-center text-2xl shrink-0">🧸</div>
+                <div>
+                  <div class="font-bold text-sm text-white">১৮ বছরের নিচে (Under 18)</div>
+                  <div class="text-[11px] text-electricCyan">ছোটদের পড়াশোনা, মিনি-গেম ও নিরাপদ বিজ্ঞাপন</div>
+                </div>
+              </button>
+
+              <button onclick="UIRenderer.selectAgeGroup('18plus')" class="btn-3d w-full glass-card rounded-3xl p-4 border-2 border-neonPink/60 flex items-center gap-4 text-left">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-500 to-purple-700 flex items-center justify-center text-2xl shrink-0">🎓</div>
+                <div>
+                  <div class="font-bold text-sm text-white">১৮ বছর বা তার বেশি (18+)</div>
+                  <div class="text-[11px] text-pink-200">সব কুইজ, মেমোরি চ্যালেঞ্জ ও রিওয়ার্ড স্টোর</div>
+                </div>
+              </button>
+            </div>
+          </div>
+        `;
+      },
+
+      async selectAgeGroup(group) {
+        SoundManager.click();
+        await FirebaseBackend.saveAgeGroup(group);
+        if (group === 'under18') {
+          this.showToast('Kids Safe Mode Activated! 🧸', '✨', 'border-electricCyan');
+        } else {
+          this.showToast('Full Arena Unlocked! 🚀', '⚡', 'border-neonPink');
+        }
+        Router.navigate('home', {}, true);
       },
 
       async handleGoogleLogin() {
@@ -1561,6 +2160,7 @@
         const today = AdMobEngine.getTodayKey();
         const checkedInToday = StateStore.state.lastCheckInDate === today;
         const dailyAdsUsed = StateStore.state.dailyAdDate === today ? (StateStore.state.dailyAdCount || 0) : 0;
+        const isKids = AdMobEngine.isChildUser();
 
         return `
           <div class="flex-1 flex flex-col overflow-hidden screen-transition">
@@ -1569,7 +2169,7 @@
                 <div class="w-9 h-9 rounded-full bg-gradient-to-br ${avatar.bg} flex items-center justify-center text-lg">${avatar.emoji}</div>
                 <div class="text-left">
                   <div class="text-xs font-bold text-white truncate max-w-[90px]">${player.name}</div>
-                  <div class="text-[10px] font-display text-electricCyan">${FirebaseBackend.isConnected ? '🟢 VERIFIED' : '🟡 SYNCING'}</div>
+                  <div class="text-[10px] font-display text-electricCyan">${isKids ? '🧸 KIDS SAFE' : '🟢 18+ VERIFIED'}</div>
                 </div>
               </button>
 
@@ -1584,23 +2184,30 @@
               <section class="rounded-3xl p-4 border border-neonPink/40 bg-gradient-to-br from-[#2B125A] via-[#1B0D42] to-[#12092E] shadow-neon-purple">
                 <div class="flex items-center justify-between gap-3">
                   <div>
-                    <span class="px-2.5 py-0.5 rounded-full bg-electricCyan/15 border border-electricCyan/40 text-[10px] font-display font-bold text-electricCyan">⚡ INFINITE SKILL ARENA</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-electricCyan/15 border border-electricCyan/40 text-[10px] font-display font-bold text-electricCyan">⚡ ENDLESS KNOWLEDGE & QUIZ</span>
                     <h2 class="font-display font-black text-xl text-white mt-1.5">BRAIN <span class="text-neonPink">CHALLENGE</span></h2>
-                    <p class="text-[11px] text-purple-200/80 mt-0.5">Non-Repeat Quizzes • 3D Memory • Rewards</p>
+                    <p class="text-[11px] text-purple-200/80 mt-0.5">Kids Mini-Games • Test Exam • 3D Memory</p>
                   </div>
                   <div class="w-14 h-14 rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center text-3xl animate-float">🧠</div>
                 </div>
                 <div class="grid grid-cols-2 gap-2.5 mt-3.5">
-                  <button onclick="SoundManager.click(); Router.navigate('categories')" class="btn-3d btn-3d-pink py-3 rounded-2xl font-display font-black text-xs tracking-wider uppercase text-white animate-pulse-glow">
+                  <button onclick="SoundManager.click(); KidsEngine.switchTab(KidsEngine.activeTab); Router.navigate('kids-arena')" class="btn-3d btn-3d-gold py-3 rounded-2xl font-display font-black text-xs tracking-wider uppercase text-void">
+                    📚 ${t('kidsArena')}
+                  </button>
+                  <button onclick="SoundManager.click(); Router.navigate('exam-hub')" class="btn-3d glass-card border-emerald-400/60 bg-emerald-500/20 py-3 rounded-2xl font-display font-black text-xs tracking-wider uppercase text-emerald-300">
+                    📝 ${t('testExam')}
+                  </button>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5 mt-2.5">
+                  <button onclick="SoundManager.click(); Router.navigate('categories')" class="btn-3d btn-3d-pink py-2.5 rounded-2xl font-display font-black text-xs tracking-wider uppercase text-white animate-pulse-glow">
                     ${t('playNow')}
                   </button>
-                  <button onclick="SoundManager.click(); Router.navigate('memory-hub')" class="btn-3d btn-3d-cyan py-3 rounded-2xl font-display font-black text-xs tracking-wider uppercase text-void">
+                  <button onclick="SoundManager.click(); Router.navigate('memory-hub')" class="btn-3d btn-3d-cyan py-2.5 rounded-2xl font-display font-black text-xs tracking-wider uppercase text-void">
                     ${t('memoryArena')}
                   </button>
                 </div>
               </section>
 
-              <!-- Daily Check-In & Bonus Boost -->
               <div class="grid grid-cols-2 gap-2.5">
                 <button id="daily-checkin-btn" onclick="UIRenderer.claimDailyCheckIn(this)" ${checkedInToday ? 'disabled' : ''} class="btn-3d glass-card rounded-2xl p-3 border ${checkedInToday ? 'border-white/10 opacity-70' : 'border-royalGold/60'} flex items-center justify-between text-left">
                   <div>
@@ -1649,7 +2256,7 @@
                       <div class="w-10 h-10 rounded-xl bg-gradient-to-br ${cat.color} flex items-center justify-center text-lg shrink-0">${cat.icon}</div>
                       <div class="min-w-0 flex-1">
                         <div class="font-bold text-xs text-white truncate">${this.getCatTitle(cat)}</div>
-                        <div class="text-[10px] text-purple-300">+${ECONOMY.COINS_PER_LEVEL_WIN} 🪙 / Win</div>
+                        <div class="text-[10px] text-purple-300">+${ECONOMY.COINS_PER_LEVEL_WIN} ${isKids ? '🪙' : '/ -' + ECONOMY.PENALTY_ON_FAIL + ' 🪙'}</div>
                       </div>
                     </button>
                   `).join('')}
@@ -1660,9 +2267,335 @@
         `;
       },
 
+      /* ---------------- KIDS LEARNING & 6 COGNITIVE MINI-GAMES ---------------- */
+      screenKidsArena() {
+        const tab = KidsEngine.activeTab;
+        const tabs = [
+          { id: 'swar', label: 'অ আ ই ঈ' },
+          { id: 'byanjon', label: 'ক খ গ ঘ' },
+          { id: 'chora', label: 'একে চন্দ্র' },
+          { id: 'numbers', label: '১ ২ ৩...∞' },
+          { id: 'namta', label: 'নামতা ×' },
+          { id: 'tracing', label: '✍️ আঁকা' },
+          { id: 'balloon', label: '🎈 বেলুন' },
+          { id: 'shadow', label: '👤 ছায়া' },
+          { id: 'odd', label: '🔍 আলাদা' },
+          { id: 'counting', label: '🍓 গণনা' },
+          { id: 'word', label: '🧩 শব্দ' }
+        ];
+
+        let bodyHtml = '';
+
+        if (tab === 'swar' || tab === 'byanjon') {
+          const items = tab === 'swar' ? KidsData.swaraborno : KidsData.byanjonborno;
+          bodyHtml = `
+            <div class="grid grid-cols-2 gap-2.5">
+              ${items.map(it => `
+                <button onclick="KidsEngine.tapCard(this, '${it.speak}', true)" class="btn-3d glass-card rounded-2xl p-3.5 border-electricCyan/35 flex flex-col items-center text-center">
+                  <div class="flex items-center justify-between w-full">
+                    <span class="text-2xl">${it.icon}</span>
+                    <span class="text-xs text-electricCyan">🔊</span>
+                  </div>
+                  <div class="font-display font-black text-4xl text-royalGold my-1">${it.char}</div>
+                  <div class="text-xs font-bold text-white leading-snug">${it.word}</div>
+                </button>
+              `).join('')}
+            </div>
+          `;
+        } else if (tab === 'chora') {
+          bodyHtml = `
+            <div class="grid grid-cols-2 gap-2.5">
+              ${KidsData.choraNumbers.map(it => `
+                <button onclick="KidsEngine.tapCard(this, '${it.speak}', true)" class="btn-3d glass-card rounded-2xl p-4 border-neonPink/40 flex flex-col items-center text-center">
+                  <div class="text-3xl mb-1">${it.icon}</div>
+                  <div class="font-display font-black text-3xl text-electricCyan">${it.num}</div>
+                  <div class="text-sm font-bold text-royalGold mt-1">${it.title}</div>
+                </button>
+              `).join('')}
+            </div>
+          `;
+        } else if (tab === 'numbers') {
+          const start = KidsEngine.numberPage * 50 + 1;
+          const end = start + 49;
+          const isBn = KidsEngine.numberLang === 'bn';
+          const nums = Array.from({ length: 50 }, (_, i) => start + i);
+          bodyHtml = `
+            <div class="space-y-3">
+              <div class="flex items-center justify-between gap-2 glass-card rounded-2xl p-2.5 border-electricCyan/40">
+                <button onclick="if(KidsEngine.numberPage>0){KidsEngine.numberPage--; UIRenderer.renderScreen('kids-arena');}" ${KidsEngine.numberPage === 0 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl bg-white/10 text-xs font-bold text-white disabled:opacity-35">◀ আগে</button>
+                <div class="text-center">
+                  <div class="font-display font-black text-xs text-electricCyan">${isBn ? KidsData.toBnDigits(start) + ' - ' + KidsData.toBnDigits(end) : start + ' - ' + end}</div>
+                  <button onclick="KidsEngine.numberLang = KidsEngine.numberLang === 'bn' ? 'en' : 'bn'; UIRenderer.renderScreen('kids-arena');" class="text-[10px] underline text-royalGold mt-0.5">
+                    ${isBn ? 'Switch to 1, 2, 3 (English)' : 'বাংলা ১, ২, ৩ দেখুন'}
+                  </button>
+                </div>
+                <button onclick="KidsEngine.numberPage++; UIRenderer.renderScreen('kids-arena');" class="px-3 py-1.5 rounded-xl bg-electricCyan text-void text-xs font-black">আরও ➔</button>
+              </div>
+              <div class="grid grid-cols-5 gap-2">
+                ${nums.map(n => {
+                  const disp = isBn ? KidsData.toBnDigits(n) : String(n);
+                  return `<button onclick="KidsEngine.tapCard(this, '${n}', ${isBn})" class="btn-3d glass-card rounded-xl py-3 flex items-center justify-center font-display font-black text-base text-white border-vividPurple/40">${disp}</button>`;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        } else if (tab === 'namta') {
+          const base = KidsEngine.namtaBase;
+          const isBn = KidsEngine.namtaLang === 'bn';
+          bodyHtml = `
+            <div class="space-y-3">
+              <div class="flex items-center justify-between glass-card rounded-2xl p-3 border-royalGold/50">
+                <button onclick="if(KidsEngine.namtaBase>1){KidsEngine.namtaBase--; UIRenderer.renderScreen('kids-arena');}" class="w-9 h-9 rounded-xl bg-white/10 font-bold text-white">−</button>
+                <div class="text-center">
+                  <div class="font-display font-black text-sm text-royalGold">${isBn ? KidsData.toBnDigits(base) + '-এর ঘরের নামতা' : 'Table of ' + base}</div>
+                  <button onclick="KidsEngine.namtaLang = KidsEngine.namtaLang === 'bn' ? 'en' : 'bn'; UIRenderer.renderScreen('kids-arena');" class="text-[10px] underline text-electricCyan">
+                    ${isBn ? 'Switch to English Table' : 'বাংলা নামতা দেখুন'}
+                  </button>
+                </div>
+                <button onclick="KidsEngine.namtaBase++; UIRenderer.renderScreen('kids-arena');" class="w-9 h-9 rounded-xl bg-royalGold text-void font-black">+</button>
+              </div>
+              <div class="space-y-2">
+                ${Array.from({ length: 10 }, (_, i) => i + 1).map(m => {
+                  const prod = base * m;
+                  const lineText = isBn ? `${KidsData.toBnDigits(base)} × ${KidsData.toBnDigits(m)} = ${KidsData.toBnDigits(prod)}` : `${base} × ${m} = ${prod}`;
+                  const speakText = isBn ? `${base} গুণ ${m} সমান ${prod}` : `${base} times ${m} is ${prod}`;
+                  return `
+                    <button onclick="KidsEngine.tapCard(this, '${speakText}', ${isBn})" class="btn-3d w-full glass-card rounded-2xl px-4 py-3 flex items-center justify-between border-electricCyan/30">
+                      <span class="font-display font-black text-lg text-white">${lineText}</span>
+                      <span class="text-sm text-electricCyan">🔊 শুনুন</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        } else if (tab === 'tracing') {
+          const ch = KidsEngine.traceChars[KidsEngine.traceIdx];
+          bodyHtml = `
+            <div class="glass-card rounded-3xl p-4 text-center border-electricCyan/50 space-y-3">
+              <div class="text-xs font-bold text-electricCyan">✍️ আঙুল বুলিয়ে "${ch}" অক্ষরটির ওপর লেখো!</div>
+              <canvas id="kids-trace-canvas" width="280" height="240" class="mx-auto rounded-2xl bg-void/90 border-2 border-dashed border-royalGold/50 touch-none"></canvas>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="KidsEngine.initTracingCanvas()" class="btn-3d glass-card py-2.5 rounded-xl text-xs font-bold text-white">🔄 আবার লিখুন</button>
+                <button onclick="KidsEngine.nextTraceChar()" class="btn-3d btn-3d-cyan py-2.5 rounded-xl text-xs font-black text-void">পরের অক্ষর ➔</button>
+              </div>
+            </div>
+          `;
+        } else if (tab === 'balloon') {
+          bodyHtml = `
+            <div class="glass-card rounded-3xl p-4 text-center border-neonPink/50 space-y-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-purple-200">🎈 সঠিক বেলুনটি ফাটাও:</span>
+                <button onclick="KidsEngine.speak('${KidsEngine.balloonTarget} বেলুনটি ফাটাও', true)" class="px-3 py-1 rounded-full bg-electricCyan/20 text-electricCyan text-xs font-bold">🔊 শুনুন (${KidsEngine.balloonTarget})</button>
+              </div>
+              <div class="grid grid-cols-3 gap-3 py-2">
+                ${KidsEngine.balloons.map((b, i) => `
+                  <button onclick="KidsEngine.popBalloon(${i})" ${b.popped ? 'disabled' : ''} class="balloon-anim aspect-square rounded-full bg-gradient-to-br ${b.color} shadow-lg flex items-center justify-center font-display font-black text-3xl text-white border-2 border-white/40 ${b.popped ? 'opacity-0 scale-50' : ''} transition-all">
+                    ${b.char}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        } else if (tab === 'shadow') {
+          const tgt = KidsEngine.shadowTarget || KidsData.shadowItems[0];
+          bodyHtml = `
+            <div class="glass-card rounded-3xl p-5 text-center border-electricCyan/50 space-y-4">
+              <div class="text-xs font-bold text-electricCyan">👤 এই কালো ছায়াটি কার? নিচে থেকে বেছে নাও:</div>
+              <div class="w-28 h-28 mx-auto rounded-3xl bg-void/90 border border-white/20 flex items-center justify-center text-6xl" style="filter: brightness(0) invert(0.18) drop-shadow(0 0 8px #00F0FF);">
+                ${tgt.icon}
+              </div>
+              <div class="grid grid-cols-2 gap-3 pt-2">
+                ${KidsEngine.shadowChoices.map(c => `
+                  <button onclick="KidsEngine.pickShadow('${c.icon}')" class="btn-3d glass-card rounded-2xl p-3.5 flex flex-col items-center gap-1 border-royalGold/40">
+                    <span class="text-4xl">${c.icon}</span>
+                    <span class="text-xs font-bold text-white">${c.name}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        } else if (tab === 'odd') {
+          const grp = KidsData.oddGroups[KidsEngine.oddIndex];
+          bodyHtml = `
+            <div class="glass-card rounded-3xl p-5 text-center border-royalGold/50 space-y-4">
+              <div class="text-xs font-bold text-royalGold">🔍 ৪টি ছবির মধ্যে কোনটি আলাদা? ট্যাপ করো:</div>
+              <div class="grid grid-cols-2 gap-3">
+                ${grp.items.map((ico, idx) => `
+                  <button onclick="KidsEngine.pickOdd(${idx})" class="btn-3d glass-card rounded-3xl p-6 text-5xl flex items-center justify-center border-vividPurple/50">
+                    ${ico}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        } else if (tab === 'counting') {
+          const cd = KidsEngine.countData;
+          bodyHtml = `
+            <div class="glass-card rounded-3xl p-5 text-center border-emerald-400/50 space-y-4">
+              <div class="text-xs font-bold text-emerald-300">🍓 সবগুলো গুনে বলো মোট কয়টি হলো?</div>
+              <div class="p-4 rounded-2xl bg-void/80 border border-white/15 flex items-center justify-center gap-3 flex-wrap">
+                <span class="text-3xl tracking-widest">${cd.icon.repeat(cd.a)}</span>
+                <span class="font-display font-black text-2xl text-royalGold">+</span>
+                <span class="text-3xl tracking-widest">${cd.icon.repeat(cd.b)}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                ${cd.opts.map(v => `
+                  <button onclick="KidsEngine.pickCount(${v})" class="btn-3d glass-card rounded-2xl py-3.5 font-display font-black text-2xl text-white border-electricCyan/40">
+                    ${KidsData.toBnDigits(v)}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        } else if (tab === 'word') {
+          const wp = KidsData.wordPuzzles[KidsEngine.wordIdx];
+          bodyHtml = `
+            <div class="glass-card rounded-3xl p-5 text-center border-neonPink/50 space-y-4">
+              <div class="text-xs font-bold text-neonPink">🧩 ছবিটি দেখে নিচের অক্ষর সাজিয়ে শব্দ বানাও:</div>
+              <div class="text-6xl animate-float">${wp.icon}</div>
+              <div class="flex justify-center gap-2">
+                ${wp.letters.map((_, i) => `
+                  <div class="w-14 h-14 rounded-2xl bg-void border-2 border-dashed border-electricCyan flex items-center justify-center font-display font-black text-2xl text-royalGold">
+                    ${KidsEngine.wordBuilt[i] || '?'}
+                  </div>
+                `).join('')}
+              </div>
+              <div class="flex justify-center gap-3 pt-2">
+                ${KidsEngine.wordShuffled.map(ch => `
+                  <button onclick="KidsEngine.tapWordLetter('${ch}')" class="btn-3d btn-3d-cyan w-14 h-14 rounded-2xl font-display font-black text-2xl text-void">
+                    ${ch}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="flex-1 flex flex-col overflow-hidden screen-transition">
+            ${this.renderTopBar({ title: 'Kids Learning 📚' })}
+
+            <div class="px-4 pb-2 flex gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+              ${tabs.map(tb => `
+                <button onclick="SoundManager.click(); KidsEngine.switchTab('${tb.id}');" class="px-3 py-2 rounded-xl font-bold text-xs whitespace-nowrap ${tab === tb.id ? 'bg-electricCyan text-void font-black' : 'glass-card text-purple-200'}">
+                  ${tb.label}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 pt-1">
+              ${bodyHtml}
+              <button onclick="SoundManager.click(); Router.navigate('exam-hub');" class="btn-3d btn-3d-pink w-full mt-4 py-3.5 rounded-2xl font-display font-black text-xs text-white uppercase">
+                📝 পড়া শেষ! এবার টেস্ট পরীক্ষা দিন ➔
+              </button>
+            </div>
+          </div>
+        `;
+      },
+
+      /* ---------------- TEST EXAM SCREENS ---------------- */
+      screenExamHub() {
+        const subjects = [
+          { id: 'bangla', title: 'বাংলা বর্ণমালা পরীক্ষা', sub: 'অ আ ই ঈ ও ক খ গ ঘ চেনার টেস্ট', icon: '🔤', color: 'from-pink-500 to-purple-700' },
+          { id: 'namta', title: 'নামতা ও অঙ্ক পরীক্ষা', sub: '১ থেকে ১২ ঘরের নামতা যাচাই', icon: '✖️', color: 'from-amber-400 to-orange-600' },
+          { id: 'gk', title: 'সাধারণ জ্ঞান পরীক্ষা', sub: 'বিজ্ঞান, ইতিহাস, ভূগোল ও প্রাণীজগৎ', icon: '🌍', color: 'from-cyan-400 to-blue-700' },
+          { id: 'mixed', title: 'সম্পূর্ণ মেগা টেস্ট (All-in-One)', sub: 'সব বিষয় মিলিয়ে ১০ নম্বরের পরীক্ষা', icon: '🎓', color: 'from-emerald-400 to-teal-700' }
+        ];
+
+        return `
+          <div class="flex-1 flex flex-col overflow-hidden screen-transition">
+            ${this.renderTopBar({ title: 'Test Exam Arena 📝' })}
+            <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3">
+              <div class="glass-card rounded-2xl p-3.5 border-electricCyan/40 text-xs text-purple-100">
+                🎓 <b>পরীক্ষার নিয়ম:</b> মোট ১০টি প্রশ্ন থাকবে। কমপক্ষে <b>৬টি সঠিক উত্তর (৬০%)</b> দিলে <b>PASS</b> সার্টিফিকেট ও বোনাস কয়েন পাবেন!
+              </div>
+              ${subjects.map(s => `
+                <button onclick="SoundManager.click(); ExamEngine.startExam('${s.id}')" class="btn-3d w-full glass-card rounded-3xl p-4 flex items-center gap-3.5 text-left border-white/15">
+                  <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${s.color} flex items-center justify-center text-2xl shrink-0">${s.icon}</div>
+                  <div class="flex-1 min-w-0">
+                    <div class="font-bold text-sm text-white">${s.title}</div>
+                    <div class="text-[11px] text-purple-300 mt-0.5">${s.sub}</div>
+                  </div>
+                  <span class="text-electricCyan font-bold text-sm">➔</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      screenExamPlay() {
+        const ex = ExamEngine;
+        const qObj = ex.questions[ex.index];
+        const letters = ['A', 'B', 'C', 'D'];
+        return `
+          <div class="flex-1 flex flex-col justify-between p-4 overflow-hidden screen-transition">
+            <div class="flex items-center justify-between">
+              <button onclick="Router.goBack()" class="btn-3d w-9 h-9 rounded-xl glass-card flex items-center justify-center text-white">✕</button>
+              <span class="font-display font-bold text-xs text-electricCyan">প্রশ্ন ${ex.index + 1} / ${ex.questions.length}</span>
+              <span class="text-xs font-bold text-royalGold">TEST EXAM</span>
+            </div>
+
+            <div class="my-3 glass-card rounded-3xl p-5 border-2 border-vividPurple/50 text-center">
+              <h2 class="text-lg font-bold text-white leading-snug">${qObj.q}</h2>
+              ${qObj.speak ? `<button onclick="KidsEngine.speak('${qObj.speak}', true)" class="mt-2 px-3 py-1 rounded-full bg-electricCyan/20 text-electricCyan text-xs font-bold">🔊 প্রশ্ন শুনুন</button>` : ''}
+            </div>
+
+            <div class="space-y-2.5 flex-1 flex flex-col justify-center">
+              ${qObj.options.map((opt, idx) => `
+                <button onclick="ExamEngine.submitOption(${idx})" class="btn-3d w-full glass-card rounded-2xl p-3.5 flex items-center gap-3 text-left">
+                  <span class="w-8 h-8 rounded-xl bg-vividPurple font-display font-black text-xs flex items-center justify-center shrink-0">${letters[idx]}</span>
+                  <span class="font-bold text-base text-white flex-1">${opt}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      screenExamResult({ correctCount, total, passed }) {
+        return `
+          <div class="flex-1 flex flex-col overflow-hidden screen-transition">
+            ${this.renderTopBar({ title: 'Exam Report Card', showBack: false })}
+            <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4">
+              <div class="glass-card rounded-3xl p-5 text-center border-2 ${passed ? 'border-emerald-400 bg-emerald-500/15' : 'border-rose-500 bg-rose-500/15'}">
+                <div class="text-5xl mb-2">${passed ? '🏆' : '📖'}</div>
+                <div class="font-display font-black text-2xl ${passed ? 'text-emerald-300' : 'text-rose-300'}">
+                  ${passed ? 'PASSED (পাস করেছেন!)' : 'FAILED (আবার চেষ্টা করুন)'}
+                </div>
+                <div class="text-sm font-bold text-white mt-1">প্রাপ্ত নম্বর: ${correctCount} / ${total} (${Math.round((correctCount / total) * 100)}%)</div>
+                <p class="text-xs text-purple-200 mt-1">
+                  ${passed ? 'অভিনন্দন! পড়াশোনা খুব ভালো হয়েছে।' : 'চিন্তা নেই! Kids Learning থেকে আরেকবার পড়ে পরীক্ষা দিন।'}
+                </p>
+              </div>
+
+              <div class="space-y-2">
+                <h3 class="font-display font-bold text-xs uppercase text-purple-200">উত্তরপত্র পর্যালোচনা:</h3>
+                ${ExamEngine.answers.map((a, i) => `
+                  <div class="glass-card rounded-2xl p-3 text-xs border ${a.isCorrect ? 'border-emerald-400/40' : 'border-rose-500/40'}">
+                    <div class="font-bold text-white">${i + 1}. ${a.q}</div>
+                    <div class="mt-1 ${a.isCorrect ? 'text-emerald-300' : 'text-rose-300'}">
+                      আপনার উত্তর: ${a.chosen} ${a.isCorrect ? '✓' : `✕ (সঠিক: ${a.correct})`}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5 pt-2">
+                <button onclick="Router.navigate('kids-arena')" class="btn-3d btn-3d-gold py-3 rounded-2xl font-display font-black text-xs text-void">📚 আবার পড়ুন</button>
+                <button onclick="ExamEngine.startExam(ExamEngine.subject)" class="btn-3d btn-3d-pink py-3 rounded-2xl font-display font-black text-xs text-white">🔄 পুনরায় পরীক্ষা</button>
+              </div>
+              <button onclick="Router.navigate('home')" class="btn-3d glass-card w-full py-3 rounded-2xl font-bold text-xs text-electricCyan">🏠 হোম স্ক্রিন</button>
+            </div>
+          </div>
+        `;
+      },
+
       /* ---------------- 3D MEMORY GAME SCREENS ---------------- */
       screenMemoryHub() {
         const memLvl = StateStore.state.memoryLevel || 1;
+        const isKids = AdMobEngine.isChildUser();
         return `
           <div class="flex-1 flex flex-col overflow-hidden screen-transition">
             ${this.renderTopBar({ title: 'Neural Memory Arena' })}
@@ -1672,7 +2605,7 @@
                   <div>
                     <span class="px-2.5 py-0.5 rounded-full bg-electricCyan/20 text-electricCyan font-display text-[10px] font-bold">3D FLIP CHALLENGE</span>
                     <h2 class="font-display font-black text-lg text-white mt-1.5">CARD MATCH MATRIX</h2>
-                    <p class="text-xs text-purple-200 mt-1">Memorize neon symbols before they flip & match pairs fast!</p>
+                    <p class="text-xs text-purple-200 mt-1">Win: +${ECONOMY.COINS_PER_LEVEL_WIN} 🪙 ${isKids ? '' : '• Timeout: -' + ECONOMY.PENALTY_ON_FAIL + ' 🪙'}</p>
                   </div>
                   <div class="text-4xl animate-float">🃏</div>
                 </div>
@@ -1686,7 +2619,7 @@
                   <div>
                     <span class="px-2.5 py-0.5 rounded-full bg-neonPink/20 text-neonPink font-display text-[10px] font-bold">AUDIO + VISUAL PULSE</span>
                     <h2 class="font-display font-black text-lg text-white mt-1.5">NEURAL PULSE SEQUENCE</h2>
-                    <p class="text-xs text-purple-200 mt-1">Watch the glowing musical tiles & repeat the exact sequence!</p>
+                    <p class="text-xs text-purple-200 mt-1">Win: +${ECONOMY.COINS_PER_LEVEL_WIN} 🪙 ${isKids ? '' : '• Wrong Tap: -' + ECONOMY.PENALTY_ON_FAIL + ' 🪙'}</p>
                   </div>
                   <div class="text-4xl animate-float">🎛️</div>
                 </div>
@@ -1728,7 +2661,6 @@
           `;
         }
 
-        const cols = me.cards.length <= 8 ? 'grid-cols-4' : 'grid-cols-4';
         return `
           <div class="flex-1 flex flex-col justify-between p-4 overflow-hidden screen-transition">
             <div class="flex items-center justify-between">
@@ -1741,15 +2673,13 @@
               ${me.locked && me.flipped.length === 0 ? '👀 Memorize the symbols...' : 'Tap two matching cards!'}
             </div>
 
-            <div class="grid ${cols} gap-2.5 my-auto max-w-[380px] w-full mx-auto">
+            <div class="grid grid-cols-4 gap-2.5 my-auto max-w-[380px] w-full mx-auto">
               ${me.cards.map((card, idx) => `
                 <div onclick="MemoryEngine.flipCard(${idx})" class="aspect-square perspective-1000 cursor-pointer">
                   <div class="relative w-full h-full preserve-3d ${card.flipped || card.matched ? 'rotate-y-180' : ''} ${card.matched ? 'card-matched' : ''}">
-                    <!-- Card Back -->
                     <div class="absolute inset-0 backface-hidden rounded-2xl glass-card border border-vividPurple/50 flex items-center justify-center text-xl font-display font-black text-electricCyan/70">
                       ?
                     </div>
-                    <!-- Card Front -->
                     <div class="absolute inset-0 backface-hidden rotate-y-180 rounded-2xl bg-gradient-to-br from-[#2B125A] to-[#140D2E] border-2 ${card.matched ? 'border-electricCyan' : 'border-royalGold/70'} flex items-center justify-center text-3xl shadow-lg">
                       ${card.icon}
                     </div>
@@ -1828,7 +2758,7 @@
 
               <div class="space-y-2.5">
                 <div class="flex items-center justify-between">
-                  <h3 class="font-display font-bold text-xs uppercase text-royalGold">🎟️ REWARDS STORE</h3>
+                  <h3 class="font-display font-bold text-xs uppercase text-royalGold">🎟️ REWARDS STORE (FROM ₹5)</h3>
                   <button onclick="Router.navigate('terms')" class="text-[10px] underline text-electricCyan">Fair Play Rules</button>
                 </div>
                 ${ECONOMY.REDEEM_TIERS.map(tier => {
@@ -1873,7 +2803,7 @@
                     <span class="text-white truncate pr-2">${tx.title}</span>
                     <span class="font-display font-bold ${tx.amount >= 0 ? 'text-emerald-300' : 'text-rose-300'} shrink-0">${tx.amount >= 0 ? '+' : ''}${tx.amount} 🪙</span>
                   </div>
-                `).join('') : `<div class="text-xs text-purple-300 text-center py-3">Play quizzes or memory games to earn coins!</div>`}
+                `).join('') : `<div class="text-xs text-purple-300 text-center py-3">Play quizzes or learning games to earn coins!</div>`}
               </div>
             </div>
           </div>
@@ -1955,7 +2885,7 @@
 
       async shareRefInvite() {
         const code = StateStore.state.referral.myCode;
-        const msg = `🧠 Challenge your brain on Brain Challenge Quiz Arena! Use my invite code *${code}* when you join!`;
+        const msg = `🧠 Challenge your brain & learn endlessly on Brain Challenge! Use my invite code *${code}* when you join!`;
         if (navigator.share) {
           try { await navigator.share({ title: 'Brain Challenge', text: msg }); } catch (e) {}
         } else {
@@ -2077,20 +3007,24 @@
         `;
       },
 
-      screenLevelComplete({ categoryId, level, score, accuracy, stars, coinsEarned }) {
+      screenLevelComplete({ categoryId, level, score, accuracy, stars, coinsChange, passed }) {
         const nextLevel = Math.min(15, (level || 1) + 1);
         return `
           <div class="flex-1 flex flex-col items-center justify-center p-6 text-center space-y-4 screen-transition">
-            <h1 class="font-display font-black text-2xl text-white">${t('levelComplete')}</h1>
+            <h1 class="font-display font-black text-2xl ${passed ? 'text-white' : 'text-rose-300'}">${passed ? t('levelComplete') : 'LEVEL FAILED'}</h1>
             <div class="text-5xl text-royalGold">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
-            <div class="w-full glass-card rounded-3xl p-4 space-y-2 border-electricCyan/40">
+            <div class="w-full glass-card rounded-3xl p-4 space-y-2 ${passed ? 'border-electricCyan/40' : 'border-rose-500/50'}">
               <div class="text-sm font-bold text-white">Score: ${score} • Accuracy: ${accuracy}%</div>
-              <div class="font-display font-black text-lg text-royalGold">+${coinsEarned} 🪙 Credited!</div>
-              <button onclick="UIRenderer.doubleLevelCoins(${coinsEarned}, this)" class="btn-3d btn-3d-gold w-full py-2.5 rounded-xl font-display font-black text-xs text-void mt-2">
-                🎬 WATCH VIDEO FOR 2X GAME COINS (+${coinsEarned} 🪙)
-              </button>
+              ${passed ? `
+                <div class="font-display font-black text-lg text-royalGold">+${coinsChange} 🪙 Credited!</div>
+                <button onclick="UIRenderer.doubleLevelCoins(${coinsChange}, this)" class="btn-3d btn-3d-gold w-full py-2.5 rounded-xl font-display font-black text-xs text-void mt-2">
+                  🎬 WATCH VIDEO FOR 2X GAME COINS (+${coinsChange} 🪙)
+                </button>
+              ` : `
+                <div class="font-display font-black text-base text-rose-300">${coinsChange < 0 ? `${coinsChange} 🪙 Small Penalty` : '0 🪙'} (Need 60% to pass)</div>
+              `}
             </div>
-            <button onclick="GameplayEngine.start('${categoryId}', ${nextLevel})" class="btn-3d btn-3d-pink w-full py-3.5 rounded-2xl font-display font-black text-sm text-white">${t('nextLevel')} ➔</button>
+            <button onclick="GameplayEngine.start('${categoryId}', ${passed ? nextLevel : level})" class="btn-3d btn-3d-pink w-full py-3.5 rounded-2xl font-display font-black text-sm text-white">${passed ? t('nextLevel') + ' ➔' : '🔄 TRY AGAIN'}</button>
             <button onclick="Router.navigate('home')" class="btn-3d glass-card w-full py-3 rounded-2xl font-bold text-xs text-electricCyan">${t('home')}</button>
           </div>
         `;
@@ -2141,7 +3075,7 @@
                 <div class="text-[10px] text-purple-300 break-all">Device Lock ID: ${FirebaseBackend.deviceId || 'Verified'}</div>
                 <div class="pt-2 flex flex-col gap-2">
                   <button onclick="FirebaseBackend.signOut()" class="btn-3d w-full py-2.5 rounded-xl bg-white/10 border border-white/20 text-xs font-bold text-white">Sign Out</button>
-                  <button onclick="UIRenderer.confirmDeleteAccount()" class="btn-3d w-full py-2 rounded-xl bg-rose-500/15 border border-rose-500/40 text-[11px] font-bold text-rose-300">🗑️ Delete Account & Data</button>
+                  <button onclick="UIRenderer.confirmDeleteAccount()" class="btn-3d w-full py-2 rounded-xl bg-rose-500/15 border border-rose-500/40 text-[11px] font-bold text-rose-300">🗑️ Delete & Reset Account (0 Coins)</button>
                 </div>
               </div>
             </div>
@@ -2150,9 +3084,9 @@
       },
 
       async confirmDeleteAccount() {
-        if (confirm('Are you sure you want to delete your account and game progress? This action cannot be undone.')) {
+        if (confirm('Are you sure? All coins, levels and progress will be permanently deleted and reset to 0.')) {
           await FirebaseBackend.requestAccountDeletion();
-          this.showToast('Account deletion request submitted.', '🗑️');
+          this.showToast('Account permanently deleted & reset!', '🗑️');
         }
       },
 
@@ -2165,6 +3099,13 @@
               <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
                 <span class="font-bold text-sm text-white">🔊 Sound Effects</span>
                 <button onclick="StateStore.state.settings.soundEnabled=!StateStore.state.settings.soundEnabled; StateStore.save(); SoundManager.click(); UIRenderer.renderScreen('settings');" class="px-3 py-1 rounded-full text-xs font-bold ${s.soundEnabled ? 'bg-electricCyan text-void' : 'bg-white/15 text-white'}">${s.soundEnabled ? 'ON' : 'OFF'}</button>
+              </div>
+              <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
+                <span class="font-bold text-sm text-white">🎂 Age Mode</span>
+                <select onchange="FirebaseBackend.saveAgeGroup(this.value).then(()=>UIRenderer.renderScreen('settings'))" class="bg-void border border-white/20 rounded-xl px-3 py-1.5 text-xs font-bold text-royalGold">
+                  <option value="under18" ${s.ageGroup === 'under18' ? 'selected' : ''}>Under 18 (Kids Safe)</option>
+                  <option value="18plus" ${s.ageGroup !== 'under18' ? 'selected' : ''}>18+ (Full Arena)</option>
+                </select>
               </div>
               <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
                 <span class="font-bold text-sm text-white">🌐 Language</span>
@@ -2189,12 +3130,12 @@
             ${this.renderTopBar({ title: 'Fair Play & Terms', showCoins: false })}
             <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3 text-xs text-purple-100 leading-relaxed">
               <div class="glass-card rounded-2xl p-4 space-y-2 border-electricCyan/30">
-                <h3 class="font-display font-bold text-sm text-electricCyan">1. Skill-Based Gaming Policy</h3>
-                <p>Brain Challenge is a free-to-play educational quiz and puzzle game. It does not involve real-money deposits, betting, or gambling.</p>
+                <h3 class="font-display font-bold text-sm text-electricCyan">1. Skill-Based Educational Policy</h3>
+                <p>Brain Challenge is a free-to-play educational quiz, kids learning & puzzle game. It does not involve real-money deposits, betting, or gambling.</p>
                 <h3 class="font-display font-bold text-sm text-royalGold pt-2">2. Virtual Coins & Gift Rewards</h3>
-                <p>In-game coins are virtual points earned by solving quizzes and watching optional game-boost videos. Gift codes are subject to stock availability and manual anti-fraud verification (3–7 working days).</p>
-                <h3 class="font-display font-bold text-sm text-rose-300 pt-2">3. Zero-Tolerance Anti-Cheat</h3>
-                <p>One device is bound to one Google account. Use of VPNs, emulators, auto-clickers, or modified apps will result in immediate account suspension and forfeiture of coins.</p>
+                <p>In-game coins are virtual points earned by winning quizzes and watching optional game-boost videos. Failing an 18+ quiz/memory level incurs a minor 3-coin penalty. Gift codes are subject to stock availability and manual anti-fraud verification (3–7 working days).</p>
+                <h3 class="font-display font-bold text-sm text-rose-300 pt-2">3. Zero-Tolerance Anti-Cheat & Child Safety</h3>
+                <p>One device is bound to one Google account. Under-18 users receive child-directed non-personalized ads in compliance with Google Play Families Policy.</p>
               </div>
             </div>
           </div>
@@ -2205,7 +3146,7 @@
     };
 
     /* --------------------------------------------------------------------------
-     * 12. BACKGROUND PARTICLE ENGINE & BOOTSTRAP
+     * 14. BACKGROUND PARTICLE ENGINE & BOOTSTRAP
      * -------------------------------------------------------------------------- */
     function initParticles() {
       const canvas = document.getElementById('bg-particles');
