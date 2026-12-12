@@ -901,7 +901,7 @@
         { char: 'ক', word: 'কাকাতুয়া মাথায় ঝুঁটি', icon: '🦜', speak: 'ক, কাকাতুয়া মাথায় ঝুঁটি' },
         { char: 'খ', word: 'খরগোশটি পালায় ছুটি', icon: '🐇', speak: 'খ, খরগোশটি পালায় ছুটি' },
         { char: 'গ', word: 'গরু বাছুর দাঁড়িয়ে আছে', icon: '🐄', speak: 'গ, গরু বাছুর দাঁড়িয়ে আছে' },
-        { char: 'ঘ', word: 'ঘুঘু পাখি ডাকছে গাছে', icon: '🕊️', speak: 'ঘ, ঘুঘু পাখি ডাকছে গাছে' },
+        { char: 'ঘ', word: 'ঘুঘু পাখি ডাকছে গাছে', icon: '🌗', speak: 'ঘ, ঘুঘু পাখি ডাকছে গাছে' },
         { char: 'ঙ', word: 'ঙ নৌকা মাঝি ব্যাঙ', icon: '🐸', speak: 'উঁঅ, ব্যাঙ ডাকে ঘ্যাঙর ঘ্যাঙ' },
         { char: 'চ', word: 'চিতাবাঘের সরু ঠ্যাং', icon: '🐆', speak: 'চ, চিতাবাঘের সরু ঠ্যাং' },
         { char: 'ছ', word: 'ছাগল ছানা লাফিয়ে চলে', icon: '🐐', speak: 'ছ, ছাগল ছানা লাফিয়ে চলে' },
@@ -936,7 +936,7 @@
       ],
       choraNumbers: [
         { num: '১', title: 'একে চন্দ্র', icon: '🌙', speak: 'একে চন্দ্র' },
-        { num: '২', title: 'দুইয়ে পক্ষ', icon: '🕊️', speak: 'দুইয়ে পক্ষ' },
+        { num: '২', title: 'দুইয়ে পক্ষ', icon: '🌗', speak: 'দুইয়ে পক্ষ' },
         { num: '৩', title: 'তিনে নেত্র', icon: '👁️', speak: 'তিনে নেত্র' },
         { num: '৪', title: 'চারে বেদ', icon: '📜', speak: 'চারে বেদ' },
         { num: '৫', title: 'পাঁচে পঞ্চবাণ', icon: '🏹', speak: 'পাঁচে পঞ্চবাণ' },
@@ -1156,7 +1156,7 @@
         const b = this.balloons[idx];
         if (!b || b.popped) return;
         if (b.char === this.balloonTarget) {
-          b.popped = true;
+          b.popped = true; SoundManager.playTone(150, 0.08, 'sawtooth', 0); SoundManager.playTone(90, 0.14, 'square', 0.03);
           SoundManager.correct();
           this.speak(`সাবাশ! এটি ${b.char}`, true);
           UIRenderer.showToast(`🎈 দারুণ! সঠিক বেলুন "${b.char}" ফাটিয়েছ!`, '🎉', 'border-emerald-400');
@@ -2357,7 +2357,7 @@
               </div>
               <div class="grid grid-cols-3 gap-3 py-2">
                 ${KidsEngine.balloons.map((b, i) => `
-                  <button onclick="KidsEngine.popBalloon(${i})" ${b.popped ? 'disabled' : ''} class="balloon-anim aspect-square rounded-full bg-gradient-to-br ${b.color} shadow-lg flex items-center justify-center font-display font-black text-3xl text-white border-2 border-white/40 ${b.popped ? 'opacity-0 scale-50' : ''} transition-all">
+                  <button onclick="KidsEngine.popBalloon(${i})" ${b.popped ? 'disabled' : ''} class="balloon-anim w-20 h-24 rounded-t-full rounded-b-[45%] shadow-2xl bg-gradient-to-br ${b.color} shadow-lg flex items-center justify-center font-display font-black text-3xl text-white border-2 border-white/40 ${b.popped ? 'scale-150 opacity-0 rotate-12' : ''} transition-all">
                     ${b.char}
                   </button>
                 `).join('')}
