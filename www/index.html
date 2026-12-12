@@ -1014,15 +1014,16 @@
         SoundManager.playTone(587.3, 0.06, 'sine', 0);
         HapticManager.trigger(15);
         const langCode = isBn ? 'bn-IN' : 'en-IN';
+        const rhythmicText = String(text).replace(/,/g, '... ').replace(/—/g, '... ');
         try {
           if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech) {
             const TTS = window.Capacitor.Plugins.TextToSpeech;
             await TTS.stop().catch(() => {});
             await TTS.speak({
-              text: String(text),
+              text: rhythmicText,
               lang: langCode,
-              rate: 0.9,
-              pitch: 1.1,
+              rate: 0.84,
+              pitch: 1.24,
               volume: 1.0,
               category: 'ambient'
             });
@@ -1030,10 +1031,10 @@
           }
           if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel();
-            const utter = new SpeechSynthesisUtterance(String(text));
+            const utter = new SpeechSynthesisUtterance(rhythmicText);
             utter.lang = langCode;
-            utter.rate = 0.88;
-            utter.pitch = 1.15;
+            utter.rate = 0.84;
+            utter.pitch = 1.24;
             window.speechSynthesis.speak(utter);
           }
         } catch (e) {}
