@@ -25,6 +25,82 @@
       } catch (e) {}
     };
     setTimeout(() => { if (window.checkAndPromptBengaliVoice) window.checkAndPromptBengaliVoice(); }, 4500);
+  
+    window.getBengaliNamtaSpeech = function(num, mult, ans) {
+      const bnNums = ['শূন্য','এক','দুই','তিন','চার','পাঁচ','ছয়','সাত','আট','নয়','দশ','এগারো','বারো','তেরো','চৌদ্দ','পনেরো','ষোলো','সতেরো','আঠারো','উনিশ','বিশ'];
+      const multWords = {
+        1: 'এক্কে', 2: 'দুগুণে', 3: 'তিনে', 4: 'চারে', 5: 'পাঁচে',
+        6: 'ছয়ে', 7: 'সাতে', 8: 'আটে', 9: 'নয়ে', 10: 'দশে'
+      };
+      const nWord = bnNums[num] || num;
+      const mWord = multWords[mult] || mult;
+      return nWord + ' ' + mWord + ' ' + ans;
+    };
+
+  
+    (function() {
+      const abcData = [
+        { l: 'A', w: 'Apple', bn: 'আপেল', i: '🍎' }, { l: 'B', w: 'Ball', bn: 'বল', i: '⚽' },
+        { l: 'C', w: 'Cat', bn: 'বিড়াল', i: '🐱' }, { l: 'D', w: 'Dog', bn: 'কুকুর', i: '🐶' },
+        { l: 'E', w: 'Elephant', bn: 'হাতি', i: '🐘' }, { l: 'F', w: 'Fish', bn: 'মাছ', i: '🐟' },
+        { l: 'G', w: 'Grapes', bn: 'আঙুর', i: '🍇' }, { l: 'H', w: 'Hen', bn: 'মুরগি', i: '🐔' },
+        { l: 'I', w: 'Ice Cream', bn: 'আইসক্রিম', i: '🍦' }, { l: 'J', w: 'Jug', bn: 'জগ', i: '🏺' },
+        { l: 'K', w: 'Kite', bn: 'ঘুড়ি', i: '🪁' }, { l: 'L', w: 'Lion', bn: 'সিংহ', i: '🦁' },
+        { l: 'M', w: 'Mango', bn: 'আম', i: '🥭' }, { l: 'N', w: 'Nest', bn: 'পাখির বাসা', i: '🪺' },
+        { l: 'O', w: 'Orange', bn: 'কমলালেবু', i: '🍊' }, { l: 'P', w: 'Parrot', bn: 'টিয়াপাখি', i: '🦜' },
+        { l: 'Q', w: 'Queen', bn: 'রানি', i: '👑' }, { l: 'R', w: 'Rabbit', bn: 'খরগোশ', i: '🐰' },
+        { l: 'S', w: 'Sun', bn: 'সূর্য', i: '☀️' }, { l: 'T', w: 'Tiger', bn: 'বাঘ', i: '🐯' },
+        { l: 'U', w: 'Umbrella', bn: 'ছাতা', i: '☂️' }, { l: 'V', w: 'Van', bn: 'গাড়ি', i: '🚐' },
+        { l: 'W', w: 'Watch', bn: 'ঘড়ি', i: '⌚' }, { l: 'X', w: 'X-mas Tree', bn: 'ক্রিসমাস ট্রি', i: '🎄' },
+        { l: 'Y', w: 'Yak', bn: 'চমরী গাই', i: '🐂' }, { l: 'Z', w: 'Zebra', bn: 'জেব্রা', i: '🦓' }
+      ];
+
+      window.openAbcModal = function() {
+        let modal = document.getElementById('abc-learning-modal');
+        if (!modal) {
+          modal = document.createElement('div');
+          modal.id = 'abc-learning-modal';
+          modal.className = 'fixed inset-0 z-50 bg-gradient-to-b from-indigo-900 via-purple-900 to-fuchsia-950 overflow-y-auto p-4 pb-24';
+          modal.innerHTML = `
+            <div class="flex items-center justify-between mb-4 sticky top-0 bg-indigo-950/90 backdrop-blur-md p-3 rounded-2xl border border-white/20 z-10">
+              <button onclick="document.getElementById('abc-learning-modal').remove()" class="px-3 py-1.5 rounded-xl bg-white/15 text-white font-bold text-sm">← ফিরুন</button>
+              <h2 class="font-display font-black text-lg text-amber-300">🔤 A B C বর্ণমালা</h2>
+              <span class="text-xs text-cyan-200 font-bold">ট্যাপ করে শুনুন</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              ${abcData.map(item => `
+                <button onclick="KidsEngine.speak('${item.l} for ${item.w}', false)" class="bg-gradient-to-br from-white/15 to-white/5 border border-white/25 rounded-2xl p-4 flex flex-col items-center shadow-lg active:scale-95 transition">
+                  <span class="text-4xl mb-1">${item.i}</span>
+                  <span class="font-display font-black text-3xl text-amber-300">${item.l}</span>
+                  <span class="font-bold text-base text-white mt-0.5">${item.l} for ${item.w}</span>
+                  <span class="text-xs text-cyan-200 mt-0.5">(${item.bn})</span>
+                </button>
+              `).join('')}
+            </div>
+          `;
+          document.body.appendChild(modal);
+        }
+      };
+
+      setInterval(() => {
+        const header = document.body.innerText || '';
+        if (header.includes('KIDS LEARNING')) {
+          document.body.style.background = 'linear-gradient(160deg, #1e1b4b 0%, #311042 50%, #172554 100%)';
+          if (!document.getElementById('abc-floating-btn')) {
+            const btn = document.createElement('button');
+            btn.id = 'abc-floating-btn';
+            btn.onclick = window.openAbcModal;
+            btn.className = 'fixed bottom-16 right-4 z-40 bg-gradient-to-r from-amber-400 to-pink-500 text-slate-950 font-display font-black text-xs px-4 py-2.5 rounded-full shadow-2xl border-2 border-white flex items-center gap-1.5 animate-bounce';
+            btn.innerHTML = '<span>🔤</span><span>A for Apple (ABC)</span>';
+            document.body.appendChild(btn);
+          }
+        } else {
+          const btn = document.getElementById('abc-floating-btn');
+          if (btn) btn.remove();
+        }
+      }, 800);
+    })();
+
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -257,6 +333,49 @@
 
     @keyframes screenEnter { 0% { opacity: 0; transform: translateY(14px); } 100% { opacity: 1; transform: translateY(0); } }
     .screen-transition { animation: screenEnter 0.25s ease-out forwards; }
+  
+    @keyframes balloonFloat {
+      0%, 100% { transform: translateY(0px) rotate(-3deg); }
+      50% { transform: translateY(-9px) rotate(3deg); }
+    }
+    @keyframes balloonPopBurst {
+      0% { transform: scale(1); opacity: 1; }
+      40% { transform: scale(1.45); opacity: 0.95; filter: brightness(1.6); }
+      100% { transform: scale(0.1); opacity: 0; }
+    }
+    .real-balloon {
+      width: 78px;
+      height: 92px;
+      border-radius: 50% 50% 45% 45% / 58% 58% 40% 40%;
+      position: relative;
+      animation: balloonFloat 2.4s ease-in-out infinite;
+      box-shadow: inset -7px -10px 16px rgba(0,0,0,0.28), inset 7px 8px 14px rgba(255,255,255,0.48), 0 10px 18px rgba(0,0,0,0.35);
+      margin-bottom: 22px;
+    }
+    .real-balloon::before {
+      content: '';
+      position: absolute;
+      bottom: -7px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-bottom: 8px solid rgba(255,255,255,0.75);
+    }
+    .real-balloon::after {
+      content: '';
+      position: absolute;
+      bottom: -24px;
+      left: 50%;
+      width: 2px;
+      height: 18px;
+      background: linear-gradient(to bottom, rgba(255,255,255,0.8), transparent);
+      transform: translateX(-50%);
+    }
+    .balloon-burst {
+      animation: balloonPopBurst 0.45s ease-out forwards !important;
+    }
+
   </style>
 </head>
 <body>
@@ -1315,31 +1434,7 @@
         if (val === this.countData.ans) {
           SoundManager.correct();
           this.speak(`সাবাশ! মোট ${KidsData.toBnDigits(val)} টি`, true);
-          UIRenderer.showToast(`🍓 সঠিক উত্তর: ${KidsData.toBnDigits(val)} টি!`, '🎉', 'border-emerald-400');
-          this.newCountingRound();
-          UIRenderer.renderScreen('kids-arena');
-        } else {
-          SoundManager.playTone(300, 0.15, 'sine');
-          this.speak('আরেকবার গুনে দেখো সোনা', true);
-        }
-      },
-
-      newWordRound() {
-        const item = KidsData.wordPuzzles[this.wordIdx];
-        this.wordBuilt = [];
-        const extra = ['ক', 'ম', 'র', 'ল', 'ন'][Math.floor(Math.random() * 5)];
-        this.wordShuffled = [...item.letters, extra].sort(() => Math.random() - 0.5);
-      },
-
-      tapWordLetter(ch) {
-        const target = KidsData.wordPuzzles[this.wordIdx];
-        const nextExpected = target.letters[this.wordBuilt.length];
-        if (ch === nextExpected) {
-          this.wordBuilt.push(ch);
-          SoundManager.flip();
-          if (this.wordBuilt.length === target.letters.length) {
-            SoundManager.correct();
-            this.speak(`দারুণ! শব্দটি হলো ${target.word}`, true);
+          UIRenderer.showToast(`🍓 সঠিক উত্তর: ${KidsData.toBnDigits(val)} টি!window.getBengaliNamtaSpeech(KidsEngine.tableNum, m, KidsEngine.tableNum * m)দারুণ! শব্দটি হলো ${target.word}`, true);
             UIRenderer.showToast(`🧩 চমৎকার! "${target.word}" তৈরি হয়েছে!`, '🏆', 'border-royalGold');
             this.wordIdx = (this.wordIdx + 1) % KidsData.wordPuzzles.length;
             setTimeout(() => { this.newWordRound(); UIRenderer.renderScreen('kids-arena'); }, 750);
@@ -1416,7 +1511,7 @@
           return {
             q: isBn ? `লজিক প্যাটার্ন: ${seq.join(', ')}, ?` : `Logic Pattern: ${seq.join(', ')}, ?`,
             options, answer,
-            exp: isBn ? `প্রতিবার ${mult} দিয়ে গুণ হচ্ছে, উত্তর ${ans}।` : `Multiplied by ${mult} each step, answer is ${ans}.`
+            exp: isBn ? window.getBengaliNamtaSpeech(KidsEngine.tableNum, m, KidsEngine.tableNum * m) : `Multiplied by ${mult} each step, answer is ${ans}.`
           };
         }
         const x = this.rand(5, 25), y = this.rand(10, 40), total = 3 * x + y;
@@ -1424,281 +1519,7 @@
         return {
           q: isBn ? `যদি 3x + ${y} = ${total} হয়, তবে x = ?` : `If 3x + ${y} = ${total}, then x = ?`,
           options, answer,
-          exp: isBn ? `3x = ${total - y}, তাই x = ${x}।` : `3x = ${total - y}, so x = ${x}.`
-        };
-      }
-    };
-
-    /* --------------------------------------------------------------------------
-     * 7. CATEGORY QUESTION BANK
-     * -------------------------------------------------------------------------- */
-    const GameData = {
-      avatars: [
-        { id: 'cyber_fox', name: 'Cyber Fox', bg: 'from-pink-500 to-purple-700', emoji: '🦊' },
-        { id: 'neon_owl', name: 'Oracle Owl', bg: 'from-cyan-400 to-blue-700', emoji: '🦉' },
-        { id: 'astro_bot', name: 'Neuro Bot', bg: 'from-violet-500 to-indigo-800', emoji: '🤖' },
-        { id: 'dragon_king', name: 'Void Dragon', bg: 'from-amber-400 to-red-600', emoji: '🐉' },
-      ],
-      categories: [
-        { id: 'gk', name: 'General Knowledge', bn: 'সাধারণ জ্ঞান', count: '150+', color: 'from-fuchsia-500 to-purple-700', icon: '🌐' },
-        { id: 'science', name: 'Science', bn: 'বিজ্ঞান', count: '150+', color: 'from-cyan-400 to-blue-700', icon: '⚛️' },
-        { id: 'math', name: 'Speed Math', bn: 'গণিত চ্যালেঞ্জ', count: '∞', color: 'from-amber-400 to-orange-600', icon: '📐' },
-        { id: 'sports', name: 'Sports', bn: 'খেলাধুলা', count: '120+', color: 'from-emerald-400 to-teal-700', icon: '🏆' },
-        { id: 'movies', name: 'Movies', bn: 'সিনেমা', count: '120+', color: 'from-rose-500 to-red-700', icon: '🎬' },
-        { id: 'history', name: 'History', bn: 'ইতিহাস', count: '120+', color: 'from-yellow-500 to-amber-800', icon: '🏛️' },
-        { id: 'tech', name: 'Technology', bn: 'প্রযুক্তি ও AI', count: '150+', color: 'from-indigo-400 to-violet-700', icon: '🚀' },
-        { id: 'geography', name: 'Geography', bn: 'ভূগোল', count: '120+', color: 'from-teal-400 to-cyan-700', icon: '🧭' },
-        { id: 'music', name: 'Music', bn: 'সংগীত', count: '120+', color: 'from-pink-400 to-rose-600', icon: '🎧' },
-        { id: 'animals', name: 'Animals', bn: 'প্রাণীজগৎ', count: '120+', color: 'from-lime-400 to-green-700', icon: '🦁' },
-      ],
-      sampleQuestions: {
-        gk: [
-          { q: 'Which planet is known as the "Morning Star"?', q_bn: 'কোন গ্রহকে "শুকতারা" বলা হয়?', options: ['Mars', 'Venus', 'Jupiter', 'Mercury'], options_bn: ['মঙ্গল', 'শুক্র', 'বৃহস্পতি', 'বুধ'], answer: 1, exp: 'Venus shines brightly before sunrise.', exp_bn: 'সূর্যোদয়ের আগে শুক্র গ্রহ উজ্জ্বলভাবে দেখা যায়।' },
-          { q: 'What is the hardest natural substance on Earth?', q_bn: 'পৃথিবীর সবচেয়ে কঠিন প্রাকৃতিক পদার্থ কোনটি?', options: ['Graphene', 'Titanium', 'Diamond', 'Quartz'], options_bn: ['গ্রাফিন', 'টাইটানিয়াম', 'হীরা', 'কোয়ার্টজ'], answer: 2, exp: 'Diamond ranks 10 on the Mohs scale.', exp_bn: 'মোস স্কেলে হীরার কাঠিন্য সর্বোচ্চ ১০।' },
-          { q: 'Which element has the chemical symbol "Au"?', q_bn: 'কোন মৌলের রাসায়নিক সংকেত "Au"?', options: ['Silver', 'Gold', 'Argon', 'Aluminum'], options_bn: ['রূপা', 'সোনা', 'আর্গন', 'অ্যালুমিনিয়াম'], answer: 1, exp: '"Au" comes from Aurum (Gold).', exp_bn: 'লাতিন শব্দ Aurum থেকে সোনার সংকেত Au এসেছে।' },
-          { q: 'Which country gifted the Statue of Liberty to the USA?', q_bn: 'কোন দেশ আমেরিকাকে স্ট্যাচু অফ লিবার্টি উপহার দিয়েছিল?', options: ['France', 'UK', 'Germany', 'Spain'], options_bn: ['ফ্রান্স', 'ব্রিটেন', 'জার্মানি', 'স্পেন'], answer: 0, exp: 'France gifted it in 1886.', exp_bn: '১৮৮৬ সালে ফ্রান্স এটি উপহার দিয়েছিল।' },
-          { q: 'What is the currency of Japan?', q_bn: 'জাপানের মুদ্রার নাম কী?', options: ['Won', 'Yuan', 'Yen', 'Baht'], options_bn: ['ওন', 'ইউয়ান', 'ইয়েন', 'বাত'], answer: 2, exp: 'The Japanese Yen (¥) is the official currency.', exp_bn: 'জাপানের সরকারি মুদ্রা হলো ইয়েন (Yen)।' },
-          { q: 'Who wrote the national anthem of India?', q_bn: 'ভারতের জাতীয় সংগীত কে রচনা করেছিলেন?', options: ['Bankim Chandra', 'Rabindranath Tagore', 'Sarojini Naidu', 'Subhas Bose'], options_bn: ['বঙ্কিমচন্দ্র চট্টোপাধ্যায়', 'রবীন্দ্রনাথ ঠাকুর', 'সরোজিনী নাইডু', 'নেতাজি সুভাষচন্দ্র'], answer: 1, exp: 'Jana Gana Mana was written by Rabindranath Tagore.', exp_bn: 'রবীন্দ্রনাথ ঠাকুর "জনগণমন" রচনা করেন।' },
-          { q: 'Which is the smallest country in the world by area?', q_bn: 'আয়তনে পৃথিবীর ক্ষুদ্রতম দেশ কোনটি?', options: ['Monaco', 'Vatican City', 'Maldives', 'San Marino'], options_bn: ['মোনাকো', 'ভ্যাটিকান সিটি', 'মালদ্বীপ', 'সান মারিনো'], answer: 1, exp: 'Vatican City covers just 0.49 sq km.', exp_bn: 'ভ্যাটিকান সিটি মাত্র ০.৪৯ বর্গ কিমি জুড়ে অবস্থিত।' },
-          { q: 'How many colors are there in a rainbow?', q_bn: 'রামধনুতে কয়টি রঙ থাকে?', options: ['5', '6', '7', '8'], options_bn: ['৫টি', '৬টি', '৭টি', '৮টি'], answer: 2, exp: 'VIBGYOR has 7 distinct colors.', exp_bn: 'রামধনুতে ৭টি রঙ থাকে।' },
-          { q: 'Which organ purifies blood in the human body?', q_bn: 'মানবদেহে কোন অঙ্গ রক্ত পরিশোধন করে?', options: ['Heart', 'Liver', 'Kidney', 'Lungs'], options_bn: ['হৃৎপিণ্ড', 'যকৃৎ', 'বৃক্ক (কিডনি)', 'ফুসফুস'], answer: 2, exp: 'Kidneys filter waste from the blood.', exp_bn: 'কিডনি রক্ত থেকে বর্জ্য পদার্থ ছেঁকে বের করে।' },
-          { q: 'Which festival is known as the "Festival of Lights"?', q_bn: 'কোন উৎসবকে "আলোর উৎসব" বলা হয়?', options: ['Holi', 'Diwali', 'Eid', 'Bihu'], options_bn: ['হোলি', 'দীপাবলি', 'ঈদ', 'বিহু'], answer: 1, exp: 'Diwali celebrates the victory of light over darkness.', exp_bn: 'দীপাবলি আলোর উৎসব হিসেবে পালিত হয়।' }
-        ],
-        science: [
-          { q: 'What is the powerhouse of a cell?', q_bn: 'কোষের শক্তিঘর কাকে বলা হয়?', options: ['Nucleus', 'Ribosome', 'Mitochondria', 'Golgi Body'], options_bn: ['নিউক্লিয়াস', 'রাইবোজোম', 'মাইটোকন্ড্রিয়া', 'গলগি বডি'], answer: 2, exp: 'Mitochondria generate ATP energy.', exp_bn: 'মাইটোকন্ড্রিয়া কোষের ATP শক্তি উৎপাদন করে।' },
-          { q: 'Which gas makes up ~78% of Earth’s atmosphere?', q_bn: 'বায়ুমণ্ডলের প্রায় ৭৮% কোন গ্যাস?', options: ['Oxygen', 'Carbon Dioxide', 'Nitrogen', 'Argon'], options_bn: ['অক্সিজেন', 'কার্বন ডাই অক্সাইড', 'নাইট্রোজেন', 'আর্গন'], answer: 2, exp: 'Nitrogen is 78% of our atmosphere.', exp_bn: 'বায়ুমণ্ডলে নাইট্রোজেন প্রায় ৭৮%।' },
-          { q: 'What is the speed of light in vacuum?', q_bn: 'শূন্য মাধ্যমে আলোর গতিবেগ কত?', options: ['3×10⁸ m/s', '1.5×10⁸ m/s', '3×10⁶ m/s', '343 m/s'], options_bn: ['৩×১০⁸ মি/সে', '১.৫×১০⁸ মি/সে', '৩×১০⁶ মি/সে', '৩৪৩ মি/সে'], answer: 0, exp: 'Light travels at ~300,000 km/s.', exp_bn: 'আলো সেকেন্ডে প্রায় ৩ লক্ষ কিমি বেগে চলে।' },
-          { q: 'Which vitamin is produced when skin is exposed to sunlight?', q_bn: 'সূর্যের আলোয় ত্বকে কোন ভিটামিন তৈরি হয়?', options: ['Vitamin A', 'Vitamin B12', 'Vitamin C', 'Vitamin D'], options_bn: ['ভিটামিন এ', 'ভিটামিন বি১২', 'ভিটামিন সি', 'ভিটামিন ডি'], answer: 3, exp: 'UVB rays trigger Vitamin D synthesis.', exp_bn: 'সূর্যের অতিবেগুনি রশ্মি থেকে ভিটামিন ডি তৈরি হয়।' },
-          { q: 'What is the chemical formula of water?', q_bn: 'জলের রাসায়নিক সংকেত কী?', options: ['CO₂', 'H₂O', 'O₂', 'NaCl'], options_bn: ['CO₂', 'H₂O', 'O₂', 'NaCl'], answer: 1, exp: 'Two hydrogen atoms and one oxygen atom form H₂O.', exp_bn: 'দুটি হাইড্রোজেন ও একটি অক্সিজেন পরমাণু নিয়ে H₂O গঠিত।' },
-          { q: 'Which metal is liquid at room temperature?', q_bn: 'কোন ধাতু সাধারণ তাপমাত্রায় তরল অবস্থায় থাকে?', options: ['Iron', 'Mercury', 'Copper', 'Silver'], options_bn: ['লোহা', 'পারদ', 'তামা', 'রূপা'], answer: 1, exp: 'Mercury (Hg) remains liquid at room temperature.', exp_bn: 'পারদ (Mercury) সাধারণ তাপমাত্রায় তরল থাকে।' },
-          { q: 'What is the boiling point of water at sea level?', q_bn: 'সমুদ্রপৃষ্ঠে বিশুদ্ধ জলের স্ফুটনাঙ্ক কত?', options: ['50°C', '80°C', '100°C', '120°C'], options_bn: ['৫০°C', '৮০°C', '১০০°C', '১২০°C'], answer: 2, exp: 'Water boils at 100°C (212°F) at 1 atm pressure.', exp_bn: '১০০ ডিগ্রি সেলসিয়াস তাপমাত্রায় জল ফুটতে শুরু করে।' },
-          { q: 'Which blood group is known as the Universal Donor?', q_bn: 'কোন রক্তের গ্রুপকে "সর্বজনীন দাতা" (Universal Donor) বলা হয়?', options: ['A+', 'B+', 'AB+', 'O-'], options_bn: ['A+', 'B+', 'AB+', 'O-'], answer: 3, exp: 'O-negative red blood cells can be given to any patient.', exp_bn: 'O নেগেটিভ রক্তের গ্রুপ সব গ্রুপকে রক্ত দিতে পারে।' },
-          { q: 'What force keeps planets orbiting around the Sun?', q_bn: 'কোন বলের কারণে গ্রহগুলো সূর্যের চারদিকে ঘোরে?', options: ['Magnetism', 'Gravity', 'Friction', 'Inertia'], options_bn: ['চুম্বকত্ব', 'মহাকর্ষ বল', 'ঘর্ষণ বল', 'জড়তা'], answer: 1, exp: 'Gravitational pull keeps planets in orbit.', exp_bn: 'মহাকর্ষ বলের প্রভাবে গ্রহগুলো সূর্যকে প্রদক্ষিণ করে।' },
-          { q: 'Which part of a plant conducts photosynthesis?', q_bn: 'উদ্ভিদের কোন অংশে সালোকসংশ্লেষ প্রক্রিয়া ঘটে?', options: ['Root', 'Leaf', 'Bark', 'Seed'], options_bn: ['মূল', 'পাতা', 'বাকল', 'বীজ'], answer: 1, exp: 'Chlorophyll in green leaves captures sunlight.', exp_bn: 'সবুজ পাতায় থাকা ক্লোরোফিলের সাহায্যে সালোকসংশ্লেষ হয়।' }
-        ],
-        sports: [
-          { q: 'How many players are there in a cricket team on the field?', q_bn: 'মাঠে একটি ক্রিকেট দলে কতজন খেলোয়াড় থাকে?', options: ['9', '10', '11', '12'], options_bn: ['৯ জন', '১০ জন', '১১ জন', '১২ জন'], answer: 2, exp: 'Each cricket side fields 11 players.', exp_bn: 'প্রতিটি ক্রিকেট দলে ১১ জন করে খেলোয়াড় থাকে।' },
-          { q: 'Which country won the FIFA World Cup 2022?', q_bn: '২০২২ ফিফা বিশ্বকাপ কোন দেশ জিতেছিল?', options: ['France', 'Brazil', 'Argentina', 'Germany'], options_bn: ['ফ্রান্স', 'ব্রাজিল', 'আর্জেন্টিনা', 'জার্মানি'], answer: 2, exp: 'Argentina defeated France on penalties in 2022.', exp_bn: '২০২২ সালে ফ্রান্সকে হারিয়ে আর্জেন্টিনা চ্যাম্পিয়ন হয়।' },
-          { q: 'In which sport is the term "Love" used for zero score?', q_bn: 'কোন খেলায় শূন্য স্কোরকে "Love" বলা হয়?', options: ['Badminton', 'Tennis', 'Chess', 'Golf'], options_bn: ['ব্যাডমিন্টন', 'টেনিস', 'দাবা', 'গলফ'], answer: 1, exp: 'In tennis, 0 points is called "Love".', exp_bn: 'টেনিস খেলায় ০ পয়েন্টকে "Love" বলা হয়।' },
-          { q: 'How often are the Summer Olympic Games held?', q_bn: 'গ্রীষ্মকালীন অলিম্পিক গেমস কত বছর পর পর অনুষ্ঠিত হয়?', options: ['Every 2 years', 'Every 3 years', 'Every 4 years', 'Every 5 years'], options_bn: ['২ বছর', '৩ বছর', '৪ বছর', '৫ বছর'], answer: 2, exp: 'The Olympics take place every 4 years.', exp_bn: 'প্রতি ৪ বছর অন্তর অলিম্পিক অনুষ্ঠিত হয়।' },
-          { q: 'Who is known as the "God of Cricket"?', q_bn: '"ক্রিকেটের ভগবান" কাকে বলা হয়?', options: ['Virat Kohli', 'MS Dhoni', 'Sachin Tendulkar', 'Ricky Ponting'], options_bn: ['বিরাট কোহলি', 'এমএস ধোনি', 'শচীন তেন্ডুলকর', 'রিকি পন্টিং'], answer: 2, exp: 'Sachin Tendulkar scored 100 international centuries.', exp_bn: 'শচীন তেন্ডুলকর আন্তর্জাতিক ক্রিকেটে ১০০টি সেঞ্চুরি করেছেন।' }
-        ],
-        movies: [
-          { q: 'Which Indian film won the Oscar for Best Original Song in 2023?', q_bn: '২০২৩ সালে কোন ভারতীয় সিনেমার গান অস্কার জিতেছিল?', options: ['Lagaan', 'RRR', 'Bahubali', 'Jawan'], options_bn: ['লগান', 'RRR', 'বাহুবলী', 'জওয়ান'], answer: 1, exp: '"Naatu Naatu" from RRR won the 2023 Academy Award.', exp_bn: 'RRR সিনেমার "নাটু নাটু" গানটি অস্কার জিতেছিল।' },
-          { q: 'Who directed the sci-fi blockbuster "Inception"?', q_bn: 'বিখ্যাত সিনেমা "Inception"-এর পরিচালক কে?', options: ['Steven Spielberg', 'James Cameron', 'Christopher Nolan', 'Ridley Scott'], options_bn: ['স্টিভেন স্পিলবার্গ', 'জেমস ক্যামেরন', 'ক্রিস্টোফার নোলান', 'রিডলি স্কট'], answer: 2, exp: 'Christopher Nolan directed Inception in 2010.', exp_bn: 'ক্রিস্টোফার নোলান ২০১০ সালে ইনসেপশন পরিচালনা করেন।' },
-          { q: 'Who directed the classic Bengali film "Pather Panchali"?', q_bn: 'বিখ্যাত বাংলা সিনেমা "পথের পাঁচালী"-র পরিচালক কে?', options: ['Ritwik Ghatak', 'Mrinal Sen', 'Satyajit Ray', 'Tapan Sinha'], options_bn: ['ঋত্বিক ঘটক', 'মৃণাল সেন', 'সত্যজিৎ রায়', 'তপন সিনহা'], answer: 2, exp: 'Satyajit Ray directed Pather Panchali in 1955.', exp_bn: 'সত্যজিৎ রায় ১৯৫৫ সালে পথের পাঁচালী নির্মাণ করেন।' },
-          { q: 'Which superhero is also known as Bruce Wayne?', q_bn: 'কোন সুপারহিরোর আসল নাম ব্রুস ওয়েন (Bruce Wayne)?', options: ['Superman', 'Iron Man', 'Batman', 'Spider-Man'], options_bn: ['সুপারম্যান', 'আয়রন ম্যান', 'ব্যাটম্যান', 'স্পাইডার-ম্যান'], answer: 2, exp: 'Billionaire Bruce Wayne is Batman of Gotham City.', exp_bn: 'গথাম সিটির ব্রুস ওয়েনই হলেন ব্যাটম্যান।' },
-          { q: 'Which is the highest-grossing film of all time worldwide?', q_bn: 'বিশ্বের ইতিহাসে সবচেয়ে বেশি আয় করা সিনেমা কোনটি?', options: ['Titanic', 'Avengers: Endgame', 'Avatar', 'Star Wars'], options_bn: ['টাইটানিক', 'অ্যাভেঞ্জার্স: এন্ডগেম', 'অ্যাভাটার', 'স্টার ওয়ার্স'], answer: 2, exp: 'James Cameron’s Avatar leads the all-time box office.', exp_bn: 'জেমস ক্যামেরনের "অ্যাভাটার" বক্স অফিসে শীর্ষে রয়েছে।' }
-        ],
-        history: [
-          { q: 'In which year did India gain independence?', q_bn: 'ভারত কত সালে স্বাধীনতা লাভ করে?', options: ['1942', '1945', '1947', '1950'], options_bn: ['১৯৪২', '১৯৪৫', '১৯৪৭', '১৯৫০'], answer: 2, exp: 'India became independent on 15 August 1947.', exp_bn: '১৯৪৭ সালের ১৫ আগস্ট ভারত স্বাধীনতা লাভ করে।' },
-          { q: 'Who built the Taj Mahal in Agra?', q_bn: 'আগ্রার তাজমহল কে নির্মাণ করেছিলেন?', options: ['Akbar', 'Shah Jahan', 'Aurangzeb', 'Babur'], options_bn: ['আকবর', 'শাহজাহান', 'ঔরঙ্গজেব', 'বাবর'], answer: 1, exp: 'Mughal Emperor Shah Jahan built it in memory of Mumtaz Mahal.', exp_bn: 'সম্রাট শাহজাহান মমতাজ মহলের স্মৃতিতে তাজমহল তৈরি করেন।' },
-          { q: 'Who founded the Azad Hind Fauj (INA)?', q_bn: 'আজাদ হিন্দ ফৌজ কে সংগঠিত করেছিলেন?', options: ['Bhagat Singh', 'Netaji Subhas Chandra Bose', 'Lala Lajpat Rai', 'Chandrashekhar Azad'], options_bn: ['ভগৎ সিং', 'নেতাজি সুভাষচন্দ্র বসু', 'লালা লাজপত রায়', 'চন্দ্রশেখর আজাদ'], answer: 1, exp: 'Netaji Subhas Chandra Bose led the Indian National Army.', exp_bn: 'নেতাজি সুভাষচন্দ্র বসু আজাদ হিন্দ ফৌজের নেতৃত্ব দেন।' },
-          { q: 'In which year was the Battle of Plassey fought?', q_bn: 'পলাশীর যুদ্ধ কত সালে সংঘটিত হয়েছিল?', options: ['1757', '1764', '1857', '1905'], options_bn: ['১৭৫৭', '১৭৬৪', '১৮৫৭', '১৯০৫'], answer: 0, exp: 'The Battle of Plassey took place on 23 June 1757.', exp_bn: '১৭৫৭ সালের ২৩ জুন পলাশীর যুদ্ধ হয়েছিল।' },
-          { q: 'Who was the chief architect of the Indian Constitution?', q_bn: 'ভারতীয় সংবিধানের প্রধান রূপকার কে ছিলেন?', options: ['Mahatma Gandhi', 'Dr. B.R. Ambedkar', 'Jawaharlal Nehru', 'Dr. Rajendra Prasad'], options_bn: ['মহাত্মা গান্ধী', 'ডঃ বি.আর. আম্বেদকর', 'জওহরলাল নেহরু', 'ডঃ রাজেন্দ্র প্রসাদ'], answer: 1, exp: 'Dr. B.R. Ambedkar chaired the Drafting Committee.', exp_bn: 'ডঃ বি.আর. আম্বেদকর সংবিধান খসড়া কমিটির চেয়ারম্যান ছিলেন।' }
-        ],
-        tech: [
-          { q: 'What does "CPU" stand for in computing?', q_bn: 'কম্পিউটারে "CPU"-এর পূর্ণরূপ কী?', options: ['Central Process Unit', 'Central Processing Unit', 'Computer Personal Unit', 'Core Power Utility'], options_bn: ['সেন্ট্রাল প্রসেস ইউনিট', 'সেন্ট্রাল প্রসেসিং ইউনিট', 'কম্পিউটার পার্সোনাল ইউনিট', 'কোর পাওয়ার ইউটিলিটি'], answer: 1, exp: 'CPU stands for Central Processing Unit.', exp_bn: 'CPU-এর পূর্ণরূপ Central Processing Unit।' },
-          { q: 'Who co-founded Microsoft alongside Paul Allen?', q_bn: 'পল অ্যালেনের সাথে কে মাইক্রোসফট প্রতিষ্ঠা করেছিলেন?', options: ['Steve Jobs', 'Bill Gates', 'Elon Musk', 'Mark Zuckerberg'], options_bn: ['স্টিভ জবস', 'বিল গেটস', 'ইলন মাস্ক', 'মার্ক জুকারবার্গ'], answer: 1, exp: 'Bill Gates and Paul Allen founded Microsoft in 1975.', exp_bn: 'বিল গেটস ১৯৭৫ সালে মাইক্রোসফট প্রতিষ্ঠা করেন।' },
-          { q: 'What does "AI" stand for?', q_bn: 'প্রযুক্তিতে "AI"-এর পূর্ণরূপ কী?', options: ['Automated Internet', 'Artificial Intelligence', 'Advanced Interface', 'Analog Input'], options_bn: ['অটোমেটেড ইন্টারনেট', 'আর্টিফিশিয়াল ইন্টেলিজেন্স', 'অ্যাডভান্সড ইন্টারফেস', 'অ্যানালগ ইনপুট'], answer: 1, exp: 'AI means Artificial Intelligence.', exp_bn: 'AI হলো Artificial Intelligence বা কৃত্রিম বুদ্ধিমত্তা।' },
-          { q: '1 Kilobyte (KB) is equal to how many bytes?', q_bn: '১ কিলোবাইট (KB) সমান কত বাইট?', options: ['100 bytes', '512 bytes', '1000 bytes', '1024 bytes'], options_bn: ['১০০ বাইট', '৫১২ বাইট', '১০০০ বাইট', '১০২৪ বাইট'], answer: 3, exp: 'In binary memory, 1 KB = 1024 bytes.', exp_bn: 'বাইনারি হিসাবে ১ কিলোবাইট = ১০২৪ বাইট।' },
-          { q: 'Who is known as the Father of the Computer?', q_bn: 'কম্পিউটারের জনক কাকে বলা হয়?', options: ['Alan Turing', 'Charles Babbage', 'Bill Gates', 'Tim Berners-Lee'], options_bn: ['অ্যালান টুরিং', 'চার্লস ব্যাবেজ', 'বিল গেটস', 'টিম বার্নার্স-লি'], answer: 1, exp: 'Charles Babbage designed the Analytical Engine.', exp_bn: 'চার্লস ব্যাবেজকে কম্পিউটারের জনক বলা হয়।' }
-        ],
-        geography: [
-          { q: 'Which ocean is the largest on Earth?', q_bn: 'পৃথিবীর বৃহত্তম মহাসাগর কোনটি?', options: ['Atlantic', 'Indian', 'Pacific', 'Arctic'], options_bn: ['আটলান্টিক', 'ভারত', 'প্রশান্ত', 'আর্কটিক'], answer: 2, exp: 'The Pacific Ocean covers over 30% of Earth’s surface.', exp_bn: 'প্রশান্ত মহাসাগর পৃথিবীর বৃহত্তম মহাসাগর।' },
-          { q: 'Which is the longest river in the world?', q_bn: 'পৃথিবীর দীর্ঘতম নদী কোনটি?', options: ['Amazon', 'Nile', 'Ganga', 'Yangtze'], options_bn: ['আমাজন', 'নীল নদ', 'গঙ্গা', 'ইয়াংজি'], answer: 1, exp: 'The Nile River in Africa stretches ~6,650 km.', exp_bn: 'আফ্রিকার নীল নদ পৃথিবীর দীর্ঘতম নদী।' },
-          { q: 'Which is the highest mountain peak in the world?', q_bn: 'পৃথিবীর সর্বোচ্চ পর্বতশৃঙ্গ কোনটি?', options: ['K2', 'Kangchenjunga', 'Mount Everest', 'Makalu'], options_bn: ['কে২', 'কাঞ্চনজঙ্ঘা', 'মাউন্ট এভারেস্ট', 'মাকালু'], answer: 2, exp: 'Mount Everest stands at 8,848.86 meters.', exp_bn: 'মাউন্ট এভারেস্টের উচ্চতা ৮,৮৪৮.৮৬ মিটার।' },
-          { q: 'Which is the largest delta in the world?', q_bn: 'পৃথিবীর বৃহত্তম ব-দ্বীপ কোনটি?', options: ['Nile Delta', 'Sundarbans Delta', 'Mississippi Delta', 'Mekong Delta'], options_bn: ['নীল নদ ব-দ্বীপ', 'সুন্দরবন ব-দ্বীপ', 'মিসিসিপি ব-দ্বীপ', 'মেকং ব-দ্বীপ'], answer: 1, exp: 'The Ganga-Brahmaputra Sundarbans delta is the largest.', exp_bn: 'গঙ্গা-ব্রহ্মপুত্রের সুন্দরবন ব-দ্বীপ পৃথিবীর বৃহত্তম।' },
-          { q: 'Which country is called the "Land of the Rising Sun"?', q_bn: 'কোন দেশকে "সূর্যোদয়ের দেশ" বলা হয়?', options: ['China', 'South Korea', 'Japan', 'Thailand'], options_bn: ['চীন', 'দক্ষিণ কোরিয়া', 'জাপান', 'থাইল্যান্ড'], answer: 2, exp: 'Japan is known as Nippon, meaning origin of the sun.', exp_bn: 'জাপানকে সূর্যোদয়ের দেশ বলা হয়।' }
-        ],
-        music: [
-          { q: 'How many strings does a standard acoustic guitar have?', q_bn: 'একটি সাধারণ গিটারে কয়টি তার থাকে?', options: ['4', '5', '6', '8'], options_bn: ['৪টি', '৫টি', '৬টি', '৮টি'], answer: 2, exp: 'A standard guitar has 6 strings.', exp_bn: 'সাধারণ অ্যাকোস্টিক গিটারে ৬টি তার থাকে।' },
-          { q: 'How many pure notes (Swaras) are there in Indian classical music?', q_bn: 'ভারতীয় শাস্ত্রীয় সংগীতে কয়টি শুদ্ধ স্বর আছে?', options: ['5', '7', '9', '12'], options_bn: ['৫টি', '৭টি', '৯টি', '১২টি'], answer: 1, exp: 'Sa, Re, Ga, Ma, Pa, Dha, Ni are the 7 Swaras.', exp_bn: 'সা, রে, গা, মা, পা, ধা, নি—মোট ৭টি শুদ্ধ স্বর।' },
-          { q: 'Which musical instrument did Pandit Ravi Shankar play?', q_bn: 'পণ্ডিত রবিশঙ্কর কোন বাদ্যযন্ত্র বাজাতেন?', options: ['Tabla', 'Flute', 'Sitar', 'Sarod'], options_bn: ['তবলা', 'বাঁশি', 'সেতার', 'সরোদ'], answer: 2, exp: 'Pandit Ravi Shankar was a legendary Sitar maestro.', exp_bn: 'পণ্ডিত রবিশঙ্কর বিশ্বখ্যাত সেতার বাদক ছিলেন।' },
-          { q: 'Who wrote and composed "Rabindra Sangeet"?', q_bn: '"রবীন্দ্রসংগীত"-এর রচয়িতা ও সুরকার কে?', options: ['Kazi Nazrul Islam', 'Rabindranath Tagore', 'Dwijendralal Ray', 'Atulprasad Sen'], options_bn: ['কাজী নজরুল ইসলাম', 'রবীন্দ্রনাথ ঠাকুর', 'দ্বিজেন্দ্রলাল রায়', 'অতুলপ্রসাদ সেন'], answer: 1, exp: 'Rabindranath Tagore composed over 2,200 songs.', exp_bn: 'বিশ্বকবি রবীন্দ্রনাথ ঠাকুর রবীন্দ্রসংগীতের স্রষ্টা।' },
-          { q: 'Ustad Zakir Hussain is famous for playing which instrument?', q_bn: 'উস্তাদ জাকির হুসেন কোন বাদ্যযন্ত্রের জন্য বিশ্ববিখ্যাত?', options: ['Sitar', 'Tabla', 'Sarangi', 'Shehnai'], options_bn: ['সেতার', 'তবলা', 'সারেঙ্গী', 'সানাই'], answer: 1, exp: 'Ustad Zakir Hussain was a global Tabla icon.', exp_bn: 'উস্তাদ জাকির হুসেন বিশ্বখ্যাত তবলা বাদক ছিলেন।' }
-        ],
-        animals: [
-          { q: 'Which animal is the fastest land mammal?', q_bn: 'স্থলভাগের দ্রুততম প্রাণী কোনটি?', options: ['Lion', 'Cheetah', 'Horse', 'Gazelle'], options_bn: ['সিংহ', 'চিতাবাঘ', 'ঘোড়া', 'হরিণ'], answer: 1, exp: 'Cheetahs can reach speeds up to 112 km/h.', exp_bn: 'চিতাবাঘ ঘণ্টায় ১১২ কিমি বেগে দৌড়াতে পারে।' },
-          { q: 'Which is the largest animal on Earth?', q_bn: 'পৃথিবীর বৃহত্তম প্রাণী কোনটি?', options: ['African Elephant', 'Blue Whale', 'Giraffe', 'Great White Shark'], options_bn: ['আফ্রিকান হাতি', 'নীল তিমি', 'জিরাফ', 'সাদা হাঙর'], answer: 1, exp: 'The Blue Whale can grow up to 30 meters long.', exp_bn: 'নীল তিমি পৃথিবীর সবচেয়ে বড় প্রাণী।' },
-          { q: 'Which bird is known as the symbol of peace?', q_bn: 'কোন পাখিকে শান্তির প্রতীক বলা হয়?', options: ['Eagle', 'Peacock', 'White Dove', 'Sparrow'], options_bn: ['ঈগল', 'ময়ূর', 'সাদা পায়রা', 'চড়ুই'], answer: 2, exp: 'A white dove universally symbolizes peace.', exp_bn: 'সাদা পায়রাকে শান্তির প্রতীক হিসেবে ধরা হয়।' },
-          { q: 'How many legs does a spider have?', q_bn: 'একটি মাকড়সার কয়টি পা থাকে?', options: ['6', '8', '10', '12'], options_bn: ['৬টি', '৮টি', '১০টি', '১২টি'], answer: 1, exp: 'Spiders are arachnids and have 8 legs.', exp_bn: 'মাকড়সার ৮টি পা থাকে।' },
-          { q: 'Which is the national animal of India?', q_bn: 'ভারতের জাতীয় পশু কোনটি?', options: ['Asiatic Lion', 'Royal Bengal Tiger', 'Indian Elephant', 'Leopard'], options_bn: ['এশীয় সিংহ', 'রয়্যাল বেঙ্গল টাইগার', 'ভারতীয় হাতি', 'চিতাবাঘ'], answer: 1, exp: 'The Royal Bengal Tiger is India’s national animal.', exp_bn: 'রয়্যাল বেঙ্গল টাইগার ভারতের জাতীয় পশু।' }
-        ]
-      },
-      mockLeaderboard: [
-        { name: 'AaravX_Pro', avatar: '🐉', score: 18450, level: 42 },
-        { name: 'NovaQueen', avatar: '🦅', score: 16920, level: 39 },
-        { name: 'CyberRohan', avatar: '🤖', score: 15300, level: 35 },
-        { name: 'PriyaSpark', avatar: '🦉', score: 12800, level: 31 }
-      ]
-    };
-
-    /* --------------------------------------------------------------------------
-     * 8. STATE STORE
-     * -------------------------------------------------------------------------- */
-    const STORAGE_KEY = 'brain_challenge_live_v12';
-    const DefaultState = {
-      player: { name: 'Player', avatarId: 'cyber_fox', coins: 0, totalScore: 0, completedLevelsCount: 0 },
-      adsWatched: 0,
-      dailyAdDate: '',
-      dailyAdCount: 0,
-      lastAdLocalTs: 0,
-      lastCheckInDate: '',
-      streakDays: 0,
-      askedQuestions: {},
-      memoryLevel: 1,
-      referral: { myCode: 'BC-HERO-7700', invitedCount: 0, referredBy: null, referralRewardPaid: false },
-      progress: {
-        gk: { unlockedLevel: 1, stars: {} }, science: { unlockedLevel: 1, stars: {} },
-        math: { unlockedLevel: 1, stars: {} }, sports: { unlockedLevel: 1, stars: {} },
-        movies: { unlockedLevel: 1, stars: {} }, history: { unlockedLevel: 1, stars: {} },
-        tech: { unlockedLevel: 1, stars: {} }, geography: { unlockedLevel: 1, stars: {} },
-        music: { unlockedLevel: 1, stars: {} }, animals: { unlockedLevel: 1, stars: {} }
-      },
-      lastPlayed: { categoryId: 'math', level: 1 },
-      walletHistory: [],
-      settings: { soundEnabled: true, vibrationEnabled: true, language: 'English', ageGroup: '' }
-    };
-
-    const StateStore = {
-      state: null,
-      init() {
-        try {
-          const saved = localStorage.getItem(STORAGE_KEY);
-          this.state = saved ? { ...DefaultState, ...JSON.parse(saved) } : JSON.parse(JSON.stringify(DefaultState));
-          if (!this.state.askedQuestions) this.state.askedQuestions = {};
-          if (!this.state.settings) this.state.settings = { soundEnabled: true, vibrationEnabled: true, language: 'English', ageGroup: '' };
-        } catch (e) { this.state = JSON.parse(JSON.stringify(DefaultState)); }
-      },
-      save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state)); } catch (e) {} },
-      addCoinsLocal(amount, reason = 'Reward') {
-        this.state.player.coins = Math.max(0, this.state.player.coins + amount);
-        this.state.walletHistory.unshift({ id: 'tx_' + Date.now(), title: reason, amount, time: 'Just now' });
-        if (this.state.walletHistory.length > 20) this.state.walletHistory.pop();
-        this.save();
-      }
-    };
-
-    /* --------------------------------------------------------------------------
-     * 9. SOUND & HAPTICS
-     * -------------------------------------------------------------------------- */
-    const SoundManager = {
-      ctx: null,
-      unlock() {
-        try {
-          if (!this.ctx) this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
-        } catch (e) {}
-      },
-      playTone(freq, dur, type = 'sine', delay = 0) {
-        if (!StateStore.state.settings.soundEnabled) return;
-        this.unlock();
-        if (!this.ctx) return;
-        const now = this.ctx.currentTime + delay;
-        const osc = this.ctx.createOscillator(), gain = this.ctx.createGain();
-        osc.type = type; osc.frequency.setValueAtTime(freq, now);
-        gain.gain.setValueAtTime(0.15, now); gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
-        osc.connect(gain); gain.connect(this.ctx.destination);
-        osc.start(now); osc.stop(now + dur + 0.02);
-      },
-      click() { this.playTone(640, 0.07, 'triangle'); },
-      flip() { this.playTone(440, 0.06, 'sine'); },
-      correct() { this.playTone(523, 0.12, 'triangle', 0); this.playTone(784, 0.22, 'sine', 0.1); },
-      incorrect() { this.playTone(200, 0.22, 'sawtooth', 0); },
-      coin() { this.playTone(987, 0.1, 'sine', 0); this.playTone(1318, 0.22, 'sine', 0.07); }
-    };
-
-    const HapticManager = {
-      trigger(p = 18) { if (StateStore.state.settings.vibrationEnabled && navigator.vibrate) try { navigator.vibrate(p); } catch (e) {} }
-    };
-
-    /* --------------------------------------------------------------------------
-     * 10. ROUTER, NON-REPEAT QUIZ ENGINE & TEST EXAM ENGINE (NO DOUBLE-TAP BUG)
-     * -------------------------------------------------------------------------- */
-    const Router = {
-      currentScreen: 'splash', params: {}, historyStack: [],
-      navigate(screen, params = {}, skipPush = false) {
-        if (this.currentScreen === 'gameplay' && screen !== 'gameplay') GameplayEngine.cleanup();
-        if (this.currentScreen === 'memory-play' && screen !== 'memory-play') MemoryEngine.cleanup();
-        UIRenderer.closeModal();
-        if (!skipPush && this.currentScreen !== 'splash' && this.currentScreen !== 'login' && this.currentScreen !== 'age-gate') {
-          this.historyStack.push({ screen: this.currentScreen, params: this.params });
-        }
-        this.currentScreen = screen; this.params = params;
-        UIRenderer.renderScreen(screen, params);
-        if (screen === 'kids-arena' && KidsEngine.activeTab === 'tracing') {
-          setTimeout(() => KidsEngine.initTracingCanvas(), 60);
-        }
-      },
-      goBack() {
-        SoundManager.click();
-        if (this.historyStack.length > 0) {
-          const prev = this.historyStack.pop();
-          this.navigate(prev.screen, prev.params, true);
-        } else {
-          this.navigate('home', {}, true);
-        }
-      }
-    };
-
-    const GameplayEngine = {
-      categoryId: 'math', level: 1, questions: [], currentIndex: 0, score: 0, correctCount: 0, timeLeft: 15, timerId: null, answered: false,
-
-      start(categoryId = 'math', level = 1) {
-        this.cleanup();
-        this.categoryId = categoryId; this.level = level;
-        const isBn = StateStore.state.settings.language === 'বাংলা (Bengali)';
-
-        if (categoryId === 'math') {
-          this.questions = Array.from({ length: 5 }, () => ProceduralEngine.generateMathQuestion(level, isBn));
-        } else {
-          const rawPool = GameData.sampleQuestions[categoryId] || GameData.sampleQuestions.gk;
-          let usedList = Array.isArray(StateStore.state.askedQuestions[categoryId]) ? [...StateStore.state.askedQuestions[categoryId]] : [];
-
-          let availableIndices = rawPool.map((_, idx) => idx).filter(idx => !usedList.includes(idx));
-          let chosenIndices = [];
-
-          if (availableIndices.length >= 5) {
-            chosenIndices = availableIndices.sort(() => Math.random() - 0.5).slice(0, 5);
-            usedList = [...usedList, ...chosenIndices];
-          } else {
-            const firstPart = availableIndices.sort(() => Math.random() - 0.5);
-            const needed = 5 - firstPart.length;
-            const refillPool = rawPool.map((_, idx) => idx).filter(idx => !firstPart.includes(idx)).sort(() => Math.random() - 0.5).slice(0, needed);
-            chosenIndices = [...firstPart, ...refillPool];
-            usedList = [...refillPool];
-          }
-
-          StateStore.state.askedQuestions[categoryId] = usedList;
-          StateStore.save();
-
-          this.questions = chosenIndices.map(idx => {
-            const item = rawPool[idx];
-            return {
-              q: (isBn && item.q_bn) ? item.q_bn : item.q,
-              options: (isBn && item.options_bn) ? item.options_bn : item.options,
-              answer: item.answer,
-              exp: (isBn && item.exp_bn) ? item.exp_bn : item.exp
-            };
-          });
-        }
-
-        this.currentIndex = 0; this.score = 0; this.correctCount = 0; this.answered = false;
-        StateStore.state.lastPlayed = { categoryId, level }; StateStore.save();
-        Router.navigate('gameplay', { categoryId, level });
-        this.startTimer();
-      },
-
-      startTimer() {
-        this.stopTimer();
-        this.timeLeft = 15;
-        this.timerId = setInterval(() => {
-          if (this.answered) return;
-          this.timeLeft -= 1;
-          const el = document.getElementById('gp-timer-text');
-          const bar = document.getElementById('gp-timer-bar');
-          if (el) el.textContent = `${this.timeLeft}s`;
+          exp: isBn ? `3x = ${total - y}, তাই x = ${x}।` : `3x = ${total - y}, so x = ${x}.window.getBengaliNamtaSpeech(KidsEngine.tableNum, m, KidsEngine.tableNum * m)${this.timeLeft}s`;
           if (bar) bar.style.width = `${Math.max(0, (this.timeLeft / 15) * 100)}%`;
           if (this.timeLeft <= 0) { this.stopTimer(); this.handleAnswer(-1); }
         }, 1000);
@@ -1810,7 +1631,7 @@
             q: `নামতা পরীক্ষা: ${KidsData.toBnDigits(base)} × ${KidsData.toBnDigits(mult)} = কত?`,
             options: options.map(o => KidsData.toBnDigits(o)),
             answer,
-            speak: `${base} গুণ ${mult} সমান কত?`
+            speak: window.getBengaliNamtaSpeech(KidsEngine.tableNum, m, KidsEngine.tableNum * m)
           });
         };
 
@@ -2421,7 +2242,7 @@
                 ${Array.from({ length: 10 }, (_, i) => i + 1).map(m => {
                   const prod = base * m;
                   const lineText = isBn ? `${KidsData.toBnDigits(base)} × ${KidsData.toBnDigits(m)} = ${KidsData.toBnDigits(prod)}` : `${base} × ${m} = ${prod}`;
-                  const speakText = isBn ? `${base} গুণ ${m} সমান ${prod}` : `${base} times ${m} is ${prod}`;
+                  const speakText = isBn ? window.getBengaliNamtaSpeech(KidsEngine.tableNum, m, KidsEngine.tableNum * m) : `${base} times ${m} is ${prod}`;
                   return `
                     <button onclick="KidsEngine.tapCard(this, '${speakText}', ${isBn})" class="btn-3d w-full glass-card rounded-2xl px-4 py-3 flex items-center justify-between border-electricCyan/30">
                       <span class="font-display font-black text-lg text-white">${lineText}</span>
@@ -2457,7 +2278,7 @@
               </div>
               <div class="grid grid-cols-3 gap-3 py-2">
                 ${KidsEngine.balloons.map((b, i) => `
-                  <button onclick="KidsEngine.popBalloon(${i})" ${b.popped ? 'disabled' : ''} class="balloon-anim w-20 h-24 rounded-t-full rounded-b-[45%] shadow-2xl bg-gradient-to-br ${b.color} shadow-lg flex items-center justify-center font-display font-black text-3xl text-white border-2 border-white/40 ${b.popped ? 'scale-150 opacity-0 rotate-12' : ''} transition-all">
+                  <button onclick="KidsEngine.popBalloon(${i})" ${b.popped ? 'disabled' : ''} class="real-balloon bg-gradient-to-br ${b.color} shadow-lg flex items-center justify-center font-display font-black text-3xl text-white border-2 border-white/40 ${b.popped ? 'balloon-burst' : ''} transition-all">
                     ${b.char}
                   </button>
                 `).join('')}
@@ -2498,16 +2319,7 @@
           `;
         } else if (tab === 'counting') {
           const cd = KidsEngine.countData;
-          bodyHtml = `
-            <div class="glass-card rounded-3xl p-5 text-center border-emerald-400/50 space-y-4">
-              <div class="text-xs font-bold text-emerald-300">🍓 সবগুলো গুনে বলো মোট কয়টি হলো?</div>
-              <div class="p-4 rounded-2xl bg-void/80 border border-white/15 flex items-center justify-center gap-3 flex-wrap">
-                <span class="text-3xl tracking-widest">${cd.icon.repeat(cd.a)}</span>
-                <span class="font-display font-black text-2xl text-royalGold">+</span>
-                <span class="text-3xl tracking-widest">${cd.icon.repeat(cd.b)}</span>
-              </div>
-              <div class="grid grid-cols-2 gap-3">
-                ${cd.opts.map(v => `
+          bodyHtml = window.getBengaliNamtaSpeech(KidsEngine.tableNum, m, KidsEngine.tableNum * m)
                   <button onclick="KidsEngine.pickCount(${v})" class="btn-3d glass-card rounded-2xl py-3.5 font-display font-black text-2xl text-white border-electricCyan/40">
                     ${KidsData.toBnDigits(v)}
                   </button>
