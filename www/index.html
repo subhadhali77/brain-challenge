@@ -5,15 +5,95 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>BRAIN CHALLENGE — Neural & Kids Learning Arena</title>
   
-  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.tailwindcss.com">    window.checkAndPromptBengaliVoice = async function() {
+      try {
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech) {
+          const res = await window.Capacitor.Plugins.TextToSpeech.getSupportedLanguages();
+          const langs = (res && res.languages) ? res.languages.map(l => l.toLowerCase()) : [];
+          const hasBn = langs.some(l => l.startsWith('bn'));
+          if (!hasBn && window.AndroidTtsHelper) {
+            UIRenderer.showToast('🎙️ মিষ্টি বাংলা ভয়েস পেতে ভয়েস প্যাক ডাউনলোড করুন!', '🔊', 'border-amber-400');
+            if (!document.getElementById('bn-voice-dl-bar')) {
+              const bar = document.createElement('div');
+              bar.id = 'bn-voice-dl-bar';
+              bar.className = 'fixed bottom-20 left-4 right-4 z-50 bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-bold text-xs px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-2';
+              bar.innerHTML = '<span>🎙️ বাংলা ভয়েস প্যাক নেই! মিষ্টি সুরের জন্য ডাউনলোড করুন</span><button onclick="window.AndroidTtsHelper.installTtsVoice(); this.parentElement.remove();" class="bg-slate-950 text-white px-3 py-1.5 rounded-xl whitespace-nowrap">ডাউনলোড</button>';
+              document.body.appendChild(bar);
+            }
+          }
+        }
+      } catch (e) {}
+    };
+    setTimeout(() => { if (window.checkAndPromptBengaliVoice) window.checkAndPromptBengaliVoice(); }, 4500);
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Firebase Compat SDKs -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js">    window.checkAndPromptBengaliVoice = async function() {
+      try {
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech) {
+          const res = await window.Capacitor.Plugins.TextToSpeech.getSupportedLanguages();
+          const langs = (res && res.languages) ? res.languages.map(l => l.toLowerCase()) : [];
+          const hasBn = langs.some(l => l.startsWith('bn'));
+          if (!hasBn && window.AndroidTtsHelper) {
+            UIRenderer.showToast('🎙️ মিষ্টি বাংলা ভয়েস পেতে ভয়েস প্যাক ডাউনলোড করুন!', '🔊', 'border-amber-400');
+            if (!document.getElementById('bn-voice-dl-bar')) {
+              const bar = document.createElement('div');
+              bar.id = 'bn-voice-dl-bar';
+              bar.className = 'fixed bottom-20 left-4 right-4 z-50 bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-bold text-xs px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-2';
+              bar.innerHTML = '<span>🎙️ বাংলা ভয়েস প্যাক নেই! মিষ্টি সুরের জন্য ডাউনলোড করুন</span><button onclick="window.AndroidTtsHelper.installTtsVoice(); this.parentElement.remove();" class="bg-slate-950 text-white px-3 py-1.5 rounded-xl whitespace-nowrap">ডাউনলোড</button>';
+              document.body.appendChild(bar);
+            }
+          }
+        }
+      } catch (e) {}
+    };
+    setTimeout(() => { if (window.checkAndPromptBengaliVoice) window.checkAndPromptBengaliVoice(); }, 4500);
+  </script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js">    window.checkAndPromptBengaliVoice = async function() {
+      try {
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech) {
+          const res = await window.Capacitor.Plugins.TextToSpeech.getSupportedLanguages();
+          const langs = (res && res.languages) ? res.languages.map(l => l.toLowerCase()) : [];
+          const hasBn = langs.some(l => l.startsWith('bn'));
+          if (!hasBn && window.AndroidTtsHelper) {
+            UIRenderer.showToast('🎙️ মিষ্টি বাংলা ভয়েস পেতে ভয়েস প্যাক ডাউনলোড করুন!', '🔊', 'border-amber-400');
+            if (!document.getElementById('bn-voice-dl-bar')) {
+              const bar = document.createElement('div');
+              bar.id = 'bn-voice-dl-bar';
+              bar.className = 'fixed bottom-20 left-4 right-4 z-50 bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-bold text-xs px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-2';
+              bar.innerHTML = '<span>🎙️ বাংলা ভয়েস প্যাক নেই! মিষ্টি সুরের জন্য ডাউনলোড করুন</span><button onclick="window.AndroidTtsHelper.installTtsVoice(); this.parentElement.remove();" class="bg-slate-950 text-white px-3 py-1.5 rounded-xl whitespace-nowrap">ডাউনলোড</button>';
+              document.body.appendChild(bar);
+            }
+          }
+        }
+      } catch (e) {}
+    };
+    setTimeout(() => { if (window.checkAndPromptBengaliVoice) window.checkAndPromptBengaliVoice(); }, 4500);
+  </script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js">    window.checkAndPromptBengaliVoice = async function() {
+      try {
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech) {
+          const res = await window.Capacitor.Plugins.TextToSpeech.getSupportedLanguages();
+          const langs = (res && res.languages) ? res.languages.map(l => l.toLowerCase()) : [];
+          const hasBn = langs.some(l => l.startsWith('bn'));
+          if (!hasBn && window.AndroidTtsHelper) {
+            UIRenderer.showToast('🎙️ মিষ্টি বাংলা ভয়েস পেতে ভয়েস প্যাক ডাউনলোড করুন!', '🔊', 'border-amber-400');
+            if (!document.getElementById('bn-voice-dl-bar')) {
+              const bar = document.createElement('div');
+              bar.id = 'bn-voice-dl-bar';
+              bar.className = 'fixed bottom-20 left-4 right-4 z-50 bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-bold text-xs px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-2';
+              bar.innerHTML = '<span>🎙️ বাংলা ভয়েস প্যাক নেই! মিষ্টি সুরের জন্য ডাউনলোড করুন</span><button onclick="window.AndroidTtsHelper.installTtsVoice(); this.parentElement.remove();" class="bg-slate-950 text-white px-3 py-1.5 rounded-xl whitespace-nowrap">ডাউনলোড</button>';
+              document.body.appendChild(bar);
+            }
+          }
+        }
+      } catch (e) {}
+    };
+    setTimeout(() => { if (window.checkAndPromptBengaliVoice) window.checkAndPromptBengaliVoice(); }, 4500);
+  </script>
 
   <script>
     tailwind.config = {
@@ -42,6 +122,26 @@
         }
       }
     }
+      window.checkAndPromptBengaliVoice = async function() {
+      try {
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech) {
+          const res = await window.Capacitor.Plugins.TextToSpeech.getSupportedLanguages();
+          const langs = (res && res.languages) ? res.languages.map(l => l.toLowerCase()) : [];
+          const hasBn = langs.some(l => l.startsWith('bn'));
+          if (!hasBn && window.AndroidTtsHelper) {
+            UIRenderer.showToast('🎙️ মিষ্টি বাংলা ভয়েস পেতে ভয়েস প্যাক ডাউনলোড করুন!', '🔊', 'border-amber-400');
+            if (!document.getElementById('bn-voice-dl-bar')) {
+              const bar = document.createElement('div');
+              bar.id = 'bn-voice-dl-bar';
+              bar.className = 'fixed bottom-20 left-4 right-4 z-50 bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-bold text-xs px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-2';
+              bar.innerHTML = '<span>🎙️ বাংলা ভয়েস প্যাক নেই! মিষ্টি সুরের জন্য ডাউনলোড করুন</span><button onclick="window.AndroidTtsHelper.installTtsVoice(); this.parentElement.remove();" class="bg-slate-950 text-white px-3 py-1.5 rounded-xl whitespace-nowrap">ডাউনলোড</button>';
+              document.body.appendChild(bar);
+            }
+          }
+        }
+      } catch (e) {}
+    };
+    setTimeout(() => { if (window.checkAndPromptBengaliVoice) window.checkAndPromptBengaliVoice(); }, 4500);
   </script>
 
   <style>
@@ -3153,6 +3253,26 @@
         Router.navigate('login', {}, true);
       }
     });
+      window.checkAndPromptBengaliVoice = async function() {
+      try {
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech) {
+          const res = await window.Capacitor.Plugins.TextToSpeech.getSupportedLanguages();
+          const langs = (res && res.languages) ? res.languages.map(l => l.toLowerCase()) : [];
+          const hasBn = langs.some(l => l.startsWith('bn'));
+          if (!hasBn && window.AndroidTtsHelper) {
+            UIRenderer.showToast('🎙️ মিষ্টি বাংলা ভয়েস পেতে ভয়েস প্যাক ডাউনলোড করুন!', '🔊', 'border-amber-400');
+            if (!document.getElementById('bn-voice-dl-bar')) {
+              const bar = document.createElement('div');
+              bar.id = 'bn-voice-dl-bar';
+              bar.className = 'fixed bottom-20 left-4 right-4 z-50 bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-bold text-xs px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-2';
+              bar.innerHTML = '<span>🎙️ বাংলা ভয়েস প্যাক নেই! মিষ্টি সুরের জন্য ডাউনলোড করুন</span><button onclick="window.AndroidTtsHelper.installTtsVoice(); this.parentElement.remove();" class="bg-slate-950 text-white px-3 py-1.5 rounded-xl whitespace-nowrap">ডাউনলোড</button>';
+              document.body.appendChild(bar);
+            }
+          }
+        }
+      } catch (e) {}
+    };
+    setTimeout(() => { if (window.checkAndPromptBengaliVoice) window.checkAndPromptBengaliVoice(); }, 4500);
   </script>
 </body>
 </html>
