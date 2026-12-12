@@ -11,13 +11,13 @@
           const res = await window.Capacitor.Plugins.TextToSpeech.getSupportedLanguages();
           const langs = (res && res.languages) ? res.languages.map(l => l.toLowerCase()) : [];
           const hasBn = langs.some(l => l.startsWith('bn'));
-          if (!hasBn && window.AndroidTtsHelper) {
+          if (!hasBn ) {
             UIRenderer.showToast('🎙️ মিষ্টি বাংলা ভয়েস পেতে ভয়েস প্যাক ডাউনলোড করুন!', '🔊', 'border-amber-400');
             if (!document.getElementById('bn-voice-dl-bar')) {
               const bar = document.createElement('div');
               bar.id = 'bn-voice-dl-bar';
               bar.className = 'fixed bottom-20 left-4 right-4 z-50 bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-bold text-xs px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-2';
-              bar.innerHTML = '<span>🎙️ বাংলা ভয়েস প্যাক নেই! মিষ্টি সুরের জন্য ডাউনলোড করুন</span><button onclick="window.AndroidTtsHelper.installTtsVoice(); this.parentElement.remove();" class="bg-slate-950 text-white px-3 py-1.5 rounded-xl whitespace-nowrap">ডাউনলোড</button>';
+              bar.innerHTML = '<span>🎙️ বাংলা ভয়েস প্যাক নেই! মিষ্টি সুরের জন্য ডাউনলোড করুন</span><button onclick="window.Capacitor.Plugins.TextToSpeech.openInstall(); this.parentElement.remove();" class="bg-slate-950 text-white px-3 py-1.5 rounded-xl whitespace-nowrap">ডাউনলোড</button>';
               document.body.appendChild(bar);
             }
           }
@@ -37,13 +37,13 @@
           const res = await window.Capacitor.Plugins.TextToSpeech.getSupportedLanguages();
           const langs = (res && res.languages) ? res.languages.map(l => l.toLowerCase()) : [];
           const hasBn = langs.some(l => l.startsWith('bn'));
-          if (!hasBn && window.AndroidTtsHelper) {
+          if (!hasBn ) {
             UIRenderer.showToast('🎙️ মিষ্টি বাংলা ভয়েস পেতে ভয়েস প্যাক ডাউনলোড করুন!', '🔊', 'border-amber-400');
             if (!document.getElementById('bn-voice-dl-bar')) {
               const bar = document.createElement('div');
               bar.id = 'bn-voice-dl-bar';
               bar.className = 'fixed bottom-20 left-4 right-4 z-50 bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-bold text-xs px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-2';
-              bar.innerHTML = '<span>🎙️ বাংলা ভয়েস প্যাক নেই! মিষ্টি সুরের জন্য ডাউনলোড করুন</span><button onclick="window.AndroidTtsHelper.installTtsVoice(); this.parentElement.remove();" class="bg-slate-950 text-white px-3 py-1.5 rounded-xl whitespace-nowrap">ডাউনলোড</button>';
+              bar.innerHTML = '<span>🎙️ বাংলা ভয়েস প্যাক নেই! মিষ্টি সুরের জন্য ডাউনলোড করুন</span><button onclick="window.Capacitor.Plugins.TextToSpeech.openInstall(); this.parentElement.remove();" class="bg-slate-950 text-white px-3 py-1.5 rounded-xl whitespace-nowrap">ডাউনলোড</button>';
               document.body.appendChild(bar);
             }
           }
@@ -58,13 +58,13 @@
           const res = await window.Capacitor.Plugins.TextToSpeech.getSupportedLanguages();
           const langs = (res && res.languages) ? res.languages.map(l => l.toLowerCase()) : [];
           const hasBn = langs.some(l => l.startsWith('bn'));
-          if (!hasBn && window.AndroidTtsHelper) {
+          if (!hasBn ) {
             UIRenderer.showToast('🎙️ মিষ্টি বাংলা ভয়েস পেতে ভয়েস প্যাক ডাউনলোড করুন!', '🔊', 'border-amber-400');
             if (!document.getElementById('bn-voice-dl-bar')) {
               const bar = document.createElement('div');
               bar.id = 'bn-voice-dl-bar';
               bar.className = 'fixed bottom-20 left-4 right-4 z-50 bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-bold text-xs px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-2';
-              bar.innerHTML = '<span>🎙️ বাংলা ভয়েস প্যাক নেই! মিষ্টি সুরের জন্য ডাউনলোড করুন</span><button onclick="window.AndroidTtsHelper.installTtsVoice(); this.parentElement.remove();" class="bg-slate-950 text-white px-3 py-1.5 rounded-xl whitespace-nowrap">ডাউনলোড</button>';
+              bar.innerHTML = '<span>🎙️ বাংলা ভয়েস প্যাক নেই! মিষ্টি সুরের জন্য ডাউনলোড করুন</span><button onclick="window.Capacitor.Plugins.TextToSpeech.openInstall(); this.parentElement.remove();" class="bg-slate-950 text-white px-3 py-1.5 rounded-xl whitespace-nowrap">ডাউনলোড</button>';
               document.body.appendChild(bar);
             }
           }
@@ -79,13 +79,13 @@
           const res = await window.Capacitor.Plugins.TextToSpeech.getSupportedLanguages();
           const langs = (res && res.languages) ? res.languages.map(l => l.toLowerCase()) : [];
           const hasBn = langs.some(l => l.startsWith('bn'));
-          if (!hasBn && window.AndroidTtsHelper) {
+          if (!hasBn ) {
             UIRenderer.showToast('🎙️ মিষ্টি বাংলা ভয়েস পেতে ভয়েস প্যাক ডাউনলোড করুন!', '🔊', 'border-amber-400');
             if (!document.getElementById('bn-voice-dl-bar')) {
               const bar = document.createElement('div');
               bar.id = 'bn-voice-dl-bar';
               bar.className = 'fixed bottom-20 left-4 right-4 z-50 bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-bold text-xs px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-2';
-              bar.innerHTML = '<span>🎙️ বাংলা ভয়েস প্যাক নেই! মিষ্টি সুরের জন্য ডাউনলোড করুন</span><button onclick="window.AndroidTtsHelper.installTtsVoice(); this.parentElement.remove();" class="bg-slate-950 text-white px-3 py-1.5 rounded-xl whitespace-nowrap">ডাউনলোড</button>';
+              bar.innerHTML = '<span>🎙️ বাংলা ভয়েস প্যাক নেই! মিষ্টি সুরের জন্য ডাউনলোড করুন</span><button onclick="window.Capacitor.Plugins.TextToSpeech.openInstall(); this.parentElement.remove();" class="bg-slate-950 text-white px-3 py-1.5 rounded-xl whitespace-nowrap">ডাউনলোড</button>';
               document.body.appendChild(bar);
             }
           }
@@ -128,13 +128,13 @@
           const res = await window.Capacitor.Plugins.TextToSpeech.getSupportedLanguages();
           const langs = (res && res.languages) ? res.languages.map(l => l.toLowerCase()) : [];
           const hasBn = langs.some(l => l.startsWith('bn'));
-          if (!hasBn && window.AndroidTtsHelper) {
+          if (!hasBn ) {
             UIRenderer.showToast('🎙️ মিষ্টি বাংলা ভয়েস পেতে ভয়েস প্যাক ডাউনলোড করুন!', '🔊', 'border-amber-400');
             if (!document.getElementById('bn-voice-dl-bar')) {
               const bar = document.createElement('div');
               bar.id = 'bn-voice-dl-bar';
               bar.className = 'fixed bottom-20 left-4 right-4 z-50 bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-bold text-xs px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-2';
-              bar.innerHTML = '<span>🎙️ বাংলা ভয়েস প্যাক নেই! মিষ্টি সুরের জন্য ডাউনলোড করুন</span><button onclick="window.AndroidTtsHelper.installTtsVoice(); this.parentElement.remove();" class="bg-slate-950 text-white px-3 py-1.5 rounded-xl whitespace-nowrap">ডাউনলোড</button>';
+              bar.innerHTML = '<span>🎙️ বাংলা ভয়েস প্যাক নেই! মিষ্টি সুরের জন্য ডাউনলোড করুন</span><button onclick="window.Capacitor.Plugins.TextToSpeech.openInstall(); this.parentElement.remove();" class="bg-slate-950 text-white px-3 py-1.5 rounded-xl whitespace-nowrap">ডাউনলোড</button>';
               document.body.appendChild(bar);
             }
           }
@@ -3259,13 +3259,13 @@
           const res = await window.Capacitor.Plugins.TextToSpeech.getSupportedLanguages();
           const langs = (res && res.languages) ? res.languages.map(l => l.toLowerCase()) : [];
           const hasBn = langs.some(l => l.startsWith('bn'));
-          if (!hasBn && window.AndroidTtsHelper) {
+          if (!hasBn ) {
             UIRenderer.showToast('🎙️ মিষ্টি বাংলা ভয়েস পেতে ভয়েস প্যাক ডাউনলোড করুন!', '🔊', 'border-amber-400');
             if (!document.getElementById('bn-voice-dl-bar')) {
               const bar = document.createElement('div');
               bar.id = 'bn-voice-dl-bar';
               bar.className = 'fixed bottom-20 left-4 right-4 z-50 bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-bold text-xs px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-2';
-              bar.innerHTML = '<span>🎙️ বাংলা ভয়েস প্যাক নেই! মিষ্টি সুরের জন্য ডাউনলোড করুন</span><button onclick="window.AndroidTtsHelper.installTtsVoice(); this.parentElement.remove();" class="bg-slate-950 text-white px-3 py-1.5 rounded-xl whitespace-nowrap">ডাউনলোড</button>';
+              bar.innerHTML = '<span>🎙️ বাংলা ভয়েস প্যাক নেই! মিষ্টি সুরের জন্য ডাউনলোড করুন</span><button onclick="window.Capacitor.Plugins.TextToSpeech.openInstall(); this.parentElement.remove();" class="bg-slate-950 text-white px-3 py-1.5 rounded-xl whitespace-nowrap">ডাউনলোড</button>';
               document.body.appendChild(bar);
             }
           }
