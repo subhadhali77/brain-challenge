@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -1010,15 +1010,28 @@
       wordBuilt: [],
 
       // Reliable Dual Audio (Web Speech + Chime Fallback for Android WebView)
-      speak(text, isBn = true) {
-        SoundManager.playTone(587.3, 0.08, 'sine', 0);
-        SoundManager.playTone(784.0, 0.12, 'triangle', 0.07);
+      async speak(text, isBn = true) {
+        SoundManager.playTone(587.3, 0.06, 'sine', 0);
         HapticManager.trigger(15);
+        const langCode = isBn ? 'bn-IN' : 'en-IN';
         try {
+          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech) {
+            const TTS = window.Capacitor.Plugins.TextToSpeech;
+            await TTS.stop().catch(() => {});
+            await TTS.speak({
+              text: String(text),
+              lang: langCode,
+              rate: 0.9,
+              pitch: 1.1,
+              volume: 1.0,
+              category: 'ambient'
+            });
+            return;
+          }
           if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel();
-            const utter = new SpeechSynthesisUtterance(text);
-            utter.lang = isBn ? 'bn-IN' : 'en-IN';
+            const utter = new SpeechSynthesisUtterance(String(text));
+            utter.lang = langCode;
             utter.rate = 0.88;
             utter.pitch = 1.15;
             window.speechSynthesis.speak(utter);
