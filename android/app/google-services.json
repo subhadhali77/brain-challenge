@@ -22,38 +22,6 @@
           }
         },
         {
-          "client_id": "818326161192-7vm4093paspoijtpmeojv0sm96kv5i1b.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.subha.brainchallenge",
-            "certificate_hash": "c6204653259561ce94a5b8120ff192bc23a4d339"
-          }
-        },
-        {
-          "client_id": "818326161192-ihg67e46sk1fqsbv86aqsvqs2koj5omk.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.subha.brainchallenge",
-            "certificate_hash": "83f6892302cb38f1cac3bd90c4de5f7f211ea275"
-          }
-        },
-        {
-          "client_id": "818326161192-rce7rmrgk9iql7cabru6aeeh4m3kmi3g.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.subha.brainchallenge",
-            "certificate_hash": "2a463f223824a2c0018acea4715baa8e0d3c01a0"
-          }
-        },
-        {
-          "client_id": "818326161192-t9umhuc81g4h3girg1lv6crmhfd8f5hn.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.subha.brainchallenge",
-            "certificate_hash": "13f00ecbae4357a96cee44f1eee236f6b3df7cb4"
-          }
-        },
-        {
           "client_id": "818326161192-ss7d879avo6tmndq9t14fusha7uhakpd.apps.googleusercontent.com",
           "client_type": 3
         }
