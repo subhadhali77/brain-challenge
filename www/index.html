@@ -5,95 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>BRAIN CHALLENGE — Neural & Kids Learning Arena</title>
   
-  <script src="https://cdn.tailwindcss.com">    window.checkAndPromptBengaliVoice = async function() {
-      try {
-        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech) {
-          const res = await window.Capacitor.Plugins.TextToSpeech.getSupportedLanguages();
-          const langs = (res && res.languages) ? res.languages.map(l => l.toLowerCase()) : [];
-          const hasBn = langs.some(l => l.startsWith('bn'));
-          if (!hasBn ) {
-            UIRenderer.showToast('🎙️ মিষ্টি বাংলা ভয়েস পেতে ভয়েস প্যাক ডাউনলোড করুন!', '🔊', 'border-amber-400');
-            if (!document.getElementById('bn-voice-dl-bar')) {
-              const bar = document.createElement('div');
-              bar.id = 'bn-voice-dl-bar';
-              bar.className = 'fixed bottom-20 left-4 right-4 z-50 bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-bold text-xs px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-2';
-              bar.innerHTML = '<span>🎙️ বাংলা ভয়েস প্যাক নেই! মিষ্টি সুরের জন্য ডাউনলোড করুন</span><button onclick="window.Capacitor.Plugins.TextToSpeech.openInstall(); this.parentElement.remove();" class="bg-slate-950 text-white px-3 py-1.5 rounded-xl whitespace-nowrap">ডাউনলোড</button>';
-              document.body.appendChild(bar);
-            }
-          }
-        }
-      } catch (e) {}
-    };
-    setTimeout(() => { if (window.checkAndPromptBengaliVoice) window.checkAndPromptBengaliVoice(); }, 4500);
-  </script>
+  <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Orbitron:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
   <!-- Firebase Compat SDKs -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js">    window.checkAndPromptBengaliVoice = async function() {
-      try {
-        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech) {
-          const res = await window.Capacitor.Plugins.TextToSpeech.getSupportedLanguages();
-          const langs = (res && res.languages) ? res.languages.map(l => l.toLowerCase()) : [];
-          const hasBn = langs.some(l => l.startsWith('bn'));
-          if (!hasBn ) {
-            UIRenderer.showToast('🎙️ মিষ্টি বাংলা ভয়েস পেতে ভয়েস প্যাক ডাউনলোড করুন!', '🔊', 'border-amber-400');
-            if (!document.getElementById('bn-voice-dl-bar')) {
-              const bar = document.createElement('div');
-              bar.id = 'bn-voice-dl-bar';
-              bar.className = 'fixed bottom-20 left-4 right-4 z-50 bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-bold text-xs px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-2';
-              bar.innerHTML = '<span>🎙️ বাংলা ভয়েস প্যাক নেই! মিষ্টি সুরের জন্য ডাউনলোড করুন</span><button onclick="window.Capacitor.Plugins.TextToSpeech.openInstall(); this.parentElement.remove();" class="bg-slate-950 text-white px-3 py-1.5 rounded-xl whitespace-nowrap">ডাউনলোড</button>';
-              document.body.appendChild(bar);
-            }
-          }
-        }
-      } catch (e) {}
-    };
-    setTimeout(() => { if (window.checkAndPromptBengaliVoice) window.checkAndPromptBengaliVoice(); }, 4500);
-  </script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js">    window.checkAndPromptBengaliVoice = async function() {
-      try {
-        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech) {
-          const res = await window.Capacitor.Plugins.TextToSpeech.getSupportedLanguages();
-          const langs = (res && res.languages) ? res.languages.map(l => l.toLowerCase()) : [];
-          const hasBn = langs.some(l => l.startsWith('bn'));
-          if (!hasBn ) {
-            UIRenderer.showToast('🎙️ মিষ্টি বাংলা ভয়েস পেতে ভয়েস প্যাক ডাউনলোড করুন!', '🔊', 'border-amber-400');
-            if (!document.getElementById('bn-voice-dl-bar')) {
-              const bar = document.createElement('div');
-              bar.id = 'bn-voice-dl-bar';
-              bar.className = 'fixed bottom-20 left-4 right-4 z-50 bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-bold text-xs px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-2';
-              bar.innerHTML = '<span>🎙️ বাংলা ভয়েস প্যাক নেই! মিষ্টি সুরের জন্য ডাউনলোড করুন</span><button onclick="window.Capacitor.Plugins.TextToSpeech.openInstall(); this.parentElement.remove();" class="bg-slate-950 text-white px-3 py-1.5 rounded-xl whitespace-nowrap">ডাউনলোড</button>';
-              document.body.appendChild(bar);
-            }
-          }
-        }
-      } catch (e) {}
-    };
-    setTimeout(() => { if (window.checkAndPromptBengaliVoice) window.checkAndPromptBengaliVoice(); }, 4500);
-  </script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js">    window.checkAndPromptBengaliVoice = async function() {
-      try {
-        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech) {
-          const res = await window.Capacitor.Plugins.TextToSpeech.getSupportedLanguages();
-          const langs = (res && res.languages) ? res.languages.map(l => l.toLowerCase()) : [];
-          const hasBn = langs.some(l => l.startsWith('bn'));
-          if (!hasBn ) {
-            UIRenderer.showToast('🎙️ মিষ্টি বাংলা ভয়েস পেতে ভয়েস প্যাক ডাউনলোড করুন!', '🔊', 'border-amber-400');
-            if (!document.getElementById('bn-voice-dl-bar')) {
-              const bar = document.createElement('div');
-              bar.id = 'bn-voice-dl-bar';
-              bar.className = 'fixed bottom-20 left-4 right-4 z-50 bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-bold text-xs px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-2';
-              bar.innerHTML = '<span>🎙️ বাংলা ভয়েস প্যাক নেই! মিষ্টি সুরের জন্য ডাউনলোড করুন</span><button onclick="window.Capacitor.Plugins.TextToSpeech.openInstall(); this.parentElement.remove();" class="bg-slate-950 text-white px-3 py-1.5 rounded-xl whitespace-nowrap">ডাউনলোড</button>';
-              document.body.appendChild(bar);
-            }
-          }
-        }
-      } catch (e) {}
-    };
-    setTimeout(() => { if (window.checkAndPromptBengaliVoice) window.checkAndPromptBengaliVoice(); }, 4500);
-  </script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 
   <script>
     tailwind.config = {
@@ -3320,98 +3240,338 @@
     setTimeout(() => { if (window.checkAndPromptBengaliVoice) window.checkAndPromptBengaliVoice(); }, 4500);
   </script>
 
+<style>
+  @keyframes mascotBob { 0%, 100% { transform: translateY(0px) rotate(-2deg); } 50% { transform: translateY(-6px) rotate(2deg); } }
+  @keyframes mascotJump { 0% { transform: scale(1) translateY(0); } 40% { transform: scale(1.16) translateY(-16px); } 70% { transform: scale(0.95) translateY(0); } 100% { transform: scale(1) translateY(0); } }
+  @keyframes mouthTalk { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1.25); } }
+  .mascot-idle { animation: mascotBob 2.2s ease-in-out infinite; }
+  .mascot-cheer { animation: mascotJump 0.65s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .mascot-talking .mascot-mouth { animation: mouthTalk 0.22s infinite ease-in-out; transform-origin: center; }
+  .sunny-park-bg {
+    background: linear-gradient(180deg, #38BDF8 0%, #7DD3FC 48%, #86EFAC 49%, #22C55E 100%);
+    box-shadow: inset 0 0 30px rgba(255,255,255,0.35);
+  }
+  .kid-white-card {
+    background: #FFFFFF;
+    color: #0F172A;
+    border: 3px solid #38BDF8;
+    box-shadow: 0 6px 0 #0284C7, 0 10px 20px rgba(0,0,0,0.18);
+  }
+</style>
+
 <script>
 (function() {
+  const BN_NUMS = ['শূন্য','এক','দুই','তিন','চার','পাঁচ','ছয়','সাত','আট','নয়','দশ','এগারো','বারো','তেরো','চৌদ্দ','পনেরো','ষোলো','সতেরো','আঠারো','উনিশ','বিশ'];
+  const MULT_WORDS = {1:'এক্কে',2:'দুগুণে',3:'তিনে',4:'চারে',5:'পাঁচে',6:'ছয়ে',7:'সাতে',8:'আটে',9:'নয়ে',10:'দশে'};
+  const PRAISE_BN = ['বাহ! দারুণ হয়েছে সোনা!', 'একদম ঠিক! তুমি তো খুব বুদ্ধিমান!', 'সাবাশ! খুব সুন্দর পেরেছ!', 'দারুণ! চলো পরেরটা দেখি!'];
+  const PRAISE_EN = ['Yay! Awesome job!', 'Super smart! You did it!', 'Woohoo! Spot on!', 'Great job, buddy!'];
+  const TRY_BN = ['উঁহু! আরেকবার ভেবে দেখো তো!', 'চিন্তা নেই, আবার চেষ্টা করো!'];
+  const TRY_EN = ['Oops! Let us try again!', 'Almost! Give it another try!'];
+
+  const COLOR_ITEMS = [
+    { icon: '🐬', nameBn: 'নীল ডলফিন', nameEn: 'Blue Dolphin', colorId: 'blue', colorNameBn: 'নীল রঙ', colorNameEn: 'Blue', hex: '#3B82F6' },
+    { icon: '🍃', nameBn: 'সবুজ পাতা', nameEn: 'Green Leaf', colorId: 'green', colorNameBn: 'সবুজ রঙ', colorNameEn: 'Green', hex: '#22C55E' },
+    { icon: '🍓', nameBn: 'লাল স্ট্রবেরি', nameEn: 'Red Strawberry', colorId: 'red', colorNameBn: 'লাল রঙ', colorNameEn: 'Red', hex: '#EF4444' },
+    { icon: '🐙', nameBn: 'গোলাপি অক্টোপাস', nameEn: 'Pink Octopus', colorId: 'pink', colorNameBn: 'গোলাপি রঙ', colorNameEn: 'Pink', hex: '#EC4899' },
+    { icon: '🍌', nameBn: 'হলুদ কলা', nameEn: 'Yellow Banana', colorId: 'yellow', colorNameBn: 'হলুদ রঙ', colorNameEn: 'Yellow', hex: '#EAB308' },
+    { icon: '🍊', nameBn: 'কমলালেবু', nameEn: 'Orange', colorId: 'orange', colorNameBn: 'কমলা রঙ', colorNameEn: 'Orange', hex: '#F97316' }
+  ];
+
+  const ABC_CARDS = [
+    { l: 'A', w: 'Apple', bn: 'আপেল', i: '🍎' }, { l: 'B', w: 'Ball', bn: 'বল', i: '⚽' },
+    { l: 'C', w: 'Cat', bn: 'বিড়াল', i: '🐱' }, { l: 'D', w: 'Dog', bn: 'কুকুর', i: '🐶' },
+    { l: 'E', w: 'Elephant', bn: 'হাতি', i: '🐘' }, { l: 'F', w: 'Fish', bn: 'মাছ', i: '🐟' },
+    { l: 'G', w: 'Grapes', bn: 'আঙুর', i: '🍇' }, { l: 'H', w: 'Hen', bn: 'মুরগি', i: '🐔' },
+    { l: 'I', w: 'Ice Cream', bn: 'আইসক্রিম', i: '🍦' }, { l: 'J', w: 'Jug', bn: 'জগ', i: '🏺' },
+    { l: 'K', w: 'Kite', bn: 'ঘুড়ি', i: '🪁' }, { l: 'L', w: 'Lion', bn: 'সিংহ', i: '🦁' },
+    { l: 'M', w: 'Mango', bn: 'আম', i: '🥭' }, { l: 'N', w: 'Nest', bn: 'পাখির বাসা', i: '🪺' },
+    { l: 'O', w: 'Orange', bn: 'কমলালেবু', i: '🍊' }, { l: 'P', w: 'Parrot', bn: 'টিয়াপাখি', i: '🦜' },
+    { l: 'Q', w: 'Queen', bn: 'রানি', i: '👑' }, { l: 'R', w: 'Rabbit', bn: 'খরগোশ', i: '🐰' },
+    { l: 'S', w: 'Sun', bn: 'সূর্য', i: '☀️' }, { l: 'T', w: 'Tiger', bn: 'বাঘ', i: '🐯' },
+    { l: 'U', w: 'Umbrella', bn: 'ছাতা', i: '☂️' }, { l: 'V', w: 'Van', bn: 'গাড়ি', i: '🚐' },
+    { l: 'W', w: 'Watch', bn: 'ঘড়ি', i: '⌚' }, { l: 'X', w: 'X-mas Tree', bn: 'ক্রিসমাস ট্রি', i: '🎄' },
+    { l: 'Y', w: 'Yak', bn: 'চমরী গাই', i: '🐂' }, { l: 'Z', w: 'Zebra', bn: 'জেব্রা', i: '🦓' }
+  ];
+
   function bnToEnNum(str) {
     const map = {'০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9'};
     return parseInt(String(str).replace(/[০-৯]/g, d => map[d]), 10);
   }
 
-  // Intercept KidsEngine.speak for rhythmic Bengali Namta (দুই এক্কে দুই, দুই দুগুণে চার...)
-  const patchTimer = setInterval(() => {
-    if (window.KidsEngine && typeof window.KidsEngine.speak === 'function' && !window.KidsEngine._rhythmicPatched) {
-      const origSpeak = window.KidsEngine.speak.bind(window.KidsEngine);
-      window.KidsEngine.speak = function(text, isBn = true) {
-        let finalText = String(text);
-        if (isBn) {
-          const m = finalText.match(/([০-৯0-9]+)\s*(?:গুণ|গুন|×|x|\*)\s*([০-৯0-9]+)\s*(?:সমান|=)?\s*([০-৯0-9]+)/);
-          if (m) {
-            const n = bnToEnNum(m[1]);
-            const mult = bnToEnNum(m[2]);
-            const ans = bnToEnNum(m[3]);
-            const bnNums = ['শূন্য','এক','দুই','তিন','চার','পাঁচ','ছয়','সাত','আট','নয়','দশ','এগারো','বারো','তেরো','চৌদ্দ','পনেরো','ষোলো','সতেরো','আঠারো','উনিশ','বিশ'];
-            const multWords = {1:'এক্কে',2:'দুগুণে',3:'তিনে',4:'চারে',5:'পাঁচে',6:'ছয়ে',7:'সাতে',8:'আটে',9:'নয়ে',10:'দশে'};
-            finalText = (bnNums[n] || n) + ' ' + (multWords[mult] || mult) + ' ' + ans;
-          }
-        }
-        return origSpeak(finalText, isBn);
-      };
-      window.KidsEngine._rhythmicPatched = true;
-      clearInterval(patchTimer);
-    }
-  }, 300);
-
-  // A for Apple Alphabet Modal & Bright Kids UI
-  const abcData = [
-    { l: 'A', w: 'Apple', bn: 'আপেল', i: '🍎' }, { l: 'B', w: 'Ball', bn: 'বল', i: '⚽' },
-    { l: 'C', w: 'Cat', bn: 'বিড়াল', i: '🐱' }, { l: 'D', w: 'Dog', bn: 'কুকুর', i: '🐶' },
-    { l: 'E', w: 'Elephant', bn: 'হাতি', i: '🐘' }, { l: 'F', w: 'Fish', bn: 'মাছ', i: '🐟' },
-    { l: 'G', w: 'Grapes', bn: 'আঙুর', i: '🍇' }, { l: 'H', w: 'Hen', bn: 'মুরগি', i: '🐔' },
-    { l: 'I', w: 'Ice Cream', bn: 'আইসক্রিম', i: '🍦' }, { l: 'J', w: 'Jug', bn: 'জগ', i: '🏺' },
-    { l: 'K', w: 'Kite', bn: 'ঘুড়ি', i: '🪁' }, { l: 'L', w: 'Lion', bn: 'সিংহ', i: '🦁' },
-    { l: 'M', w: 'Mango', bn: 'আম', i: '🥭' }, { l: 'N', w: 'Nest', bn: 'পাখির বাসা', i: '🪺' },
-    { l: 'O', w: 'Orange', bn: 'কমলালেবু', i: '🍊' }, { l: 'P', w: 'Parrot', bn: 'টিয়াপাখি', i: '🦜' },
-    { l: 'Q', w: 'Queen', bn: 'রানি', i: '👑' }, { l: 'R', w: 'Rabbit', bn: 'খরগোশ', i: '🐰' },
-    { l: 'S', w: 'Sun', bn: 'সূর্য', i: '☀️' }, { l: 'T', w: 'Tiger', bn: 'বাঘ', i: '🐯' },
-    { l: 'U', w: 'Umbrella', bn: 'ছাতা', i: '☂️' }, { l: 'V', w: 'Van', bn: 'গাড়ি', i: '🚐' },
-    { l: 'W', w: 'Watch', bn: 'ঘড়ি', i: '⌚' }, { l: 'X', w: 'X-mas Tree', bn: 'ক্রিসমাস ট্রি', i: '🎄' },
-    { l: 'Y', w: 'Yak', bn: 'চমরী গাই', i: '🐂' }, { l: 'Z', w: 'Zebra', bn: 'জেব্রা', i: '🦓' }
-  ];
-
-  window.openAbcModal = function() {
-    if (document.getElementById('abc-learning-modal')) return;
-    const modal = document.createElement('div');
-    modal.id = 'abc-learning-modal';
-    modal.className = 'fixed inset-0 z-50 bg-gradient-to-b from-indigo-900 via-purple-900 to-fuchsia-950 overflow-y-auto p-4 pb-24';
-    modal.innerHTML = `
-      <div class="flex items-center justify-between mb-4 sticky top-0 bg-indigo-950/90 backdrop-blur-md p-3 rounded-2xl border border-white/20 z-10">
-        <button onclick="document.getElementById('abc-learning-modal').remove()" class="px-3 py-1.5 rounded-xl bg-white/15 text-white font-bold text-sm">← ফিরুন</button>
-        <h2 class="font-display font-black text-lg text-amber-300">🔤 A B C বর্ণমালা</h2>
-        <span class="text-xs text-cyan-200 font-bold">ট্যাপ করে শুনুন</span>
-      </div>
-      <div class="grid grid-cols-2 gap-3">
-        ${abcData.map(item => `
-          <button onclick="KidsEngine.speak('${item.l} for ${item.w}', false)" class="bg-gradient-to-br from-white/15 to-white/5 border border-white/25 rounded-2xl p-4 flex flex-col items-center shadow-lg active:scale-95 transition">
-            <span class="text-4xl mb-1">${item.i}</span>
-            <span class="font-display font-black text-3xl text-amber-300">${item.l}</span>
-            <span class="font-bold text-base text-white mt-0.5">${item.l} for ${item.w}</span>
-            <span class="text-xs text-cyan-200 mt-0.5">(${item.bn})</span>
-          </button>
-        `).join('')}
-      </div>
-    `;
-    document.body.appendChild(modal);
-  };
-
-  setInterval(() => {
-    const txt = document.body.innerText || '';
-    if (txt.includes('KIDS LEARNING')) {
-      document.body.style.background = 'linear-gradient(160deg, #1e1b4b 0%, #311042 50%, #172554 100%)';
-      if (!document.getElementById('abc-floating-btn')) {
-        const btn = document.createElement('button');
-        btn.id = 'abc-floating-btn';
-        btn.onclick = window.openAbcModal;
-        btn.className = 'fixed bottom-16 right-4 z-40 bg-gradient-to-r from-amber-400 to-pink-500 text-slate-950 font-display font-black text-xs px-4 py-2.5 rounded-full shadow-2xl border-2 border-white flex items-center gap-1.5';
-        btn.innerHTML = '<span>🔤</span><span>A for Apple (ABC)</span>';
-        document.body.appendChild(btn);
+  function formatRhythmicNamta(text, isBn) {
+    let clean = String(text).replace(/,/g, '... ').replace(/—/g, '... ');
+    if (isBn) {
+      const m = clean.match(/([০-৯0-9]+)\s*(?:গুণ|গুন|×|x|\*)\s*([০-৯0-9]+)\s*(?:সমান|=)?\s*([০-৯0-9]+)/);
+      if (m) {
+        const n = bnToEnNum(m[1]), mult = bnToEnNum(m[2]), ans = bnToEnNum(m[3]);
+        return `${BN_NUMS[n] || n} ${MULT_WORDS[mult] || mult}... ${ans}!`;
       }
     } else {
-      const btn = document.getElementById('abc-floating-btn');
-      if (btn) btn.remove();
+      const m = clean.match(/(\d+)\s*(?:times|×|x|\*)\s*(\d+)\s*(?:is|=)?\s*(\d+)/i);
+      if (m) return `${m[1]} times ${m[2]} are... ${m[3]}!`;
     }
-  }, 800);
+    return clean;
+  }
+
+  window.MascotCompanion = {
+    lang: 'bn',
+    speechToken: 0,
+    isLocked: false,
+    bubbleTextBn: 'হ্যালো বন্ধু! চলো মজা করে শিখি!',
+    bubbleTextEn: 'Hi friend! Let us play and learn!',
+    colorRound: null,
+
+    setTalking(active, customBubble) {
+      const el = document.getElementById('lion-mascot-wrap');
+      const bbl = document.getElementById('mascot-speech-bubble');
+      if (customBubble && bbl) bbl.textContent = customBubble;
+      if (!el) return;
+      if (active) el.classList.add('mascot-talking');
+      else el.classList.remove('mascot-talking');
+    },
+
+    cheer(customBubble) {
+      const el = document.getElementById('lion-mascot-wrap');
+      const bbl = document.getElementById('mascot-speech-bubble');
+      if (customBubble && bbl) bbl.textContent = customBubble;
+      if (el) {
+        el.classList.remove('mascot-cheer');
+        void el.offsetWidth;
+        el.classList.add('mascot-cheer');
+      }
+    },
+
+    async speakStrict(text, isBn = true, bubbleOverride = null) {
+      const token = ++this.speechToken;
+      const langCode = isBn ? 'bn-IN' : 'en-IN';
+      const spoken = formatRhythmicNamta(text, isBn);
+      this.setTalking(true, bubbleOverride || spoken);
+
+      try {
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech) {
+          const TTS = window.Capacitor.Plugins.TextToSpeech;
+          await TTS.stop().catch(() => {});
+          if (token !== this.speechToken) return;
+          await TTS.speak({
+            text: spoken,
+            lang: langCode,
+            rate: isBn ? 0.88 : 0.92,
+            pitch: 1.28,
+            volume: 1.0,
+            category: 'ambient'
+          });
+        } else if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+          await new Promise((resolve) => {
+            if (token !== this.speechToken) return resolve();
+            const u = new SpeechSynthesisUtterance(spoken);
+            u.lang = langCode;
+            u.rate = isBn ? 0.88 : 0.92;
+            u.pitch = 1.28;
+            u.onend = resolve;
+            u.onerror = resolve;
+            window.speechSynthesis.speak(u);
+          });
+        }
+      } catch (e) {} finally {
+        if (token === this.speechToken) this.setTalking(false);
+      }
+    },
+
+    newColorRound() {
+      const pool = [...COLOR_ITEMS].sort(() => Math.random() - 0.5).slice(0, 4);
+      const target = pool[Math.floor(Math.random() * pool.length)];
+      const choices = [...pool].sort(() => Math.random() - 0.5);
+      this.colorRound = { target, choices };
+      this.isLocked = false;
+      const isBn = this.lang === 'bn';
+      const prompt = isBn ? `${target.nameBn}-এর রঙ কোনটি? নিচে ট্যাপ করো!` : `Tap the ${target.colorNameEn} color for ${target.nameEn}!`;
+      setTimeout(() => this.speakStrict(prompt, isBn, prompt), 180);
+    },
+
+    async pickColor(colorId) {
+      if (this.isLocked || !this.colorRound) return;
+      const isBn = this.lang === 'bn';
+      const tgt = this.colorRound.target;
+      if (colorId === tgt.colorId) {
+        this.isLocked = true;
+        SoundManager.correct();
+        const praise = isBn ? PRAISE_BN[Math.floor(Math.random() * PRAISE_BN.length)] : PRAISE_EN[Math.floor(Math.random() * PRAISE_EN.length)];
+        const msg = isBn ? `${praise} এটি ${tgt.colorNameBn}!` : `${praise} That is ${tgt.colorNameEn}!`;
+        this.cheer(msg);
+        await this.speakStrict(msg, isBn, msg);
+        if (KidsEngine.activeTab === 'colormatch') {
+          this.newColorRound();
+          UIRenderer.renderScreen('kids-arena');
+        }
+      } else {
+        SoundManager.incorrect();
+        const retry = isBn ? TRY_BN[Math.floor(Math.random() * TRY_BN.length)] : TRY_EN[Math.floor(Math.random() * TRY_EN.length)];
+        await this.speakStrict(retry, isBn, retry);
+      }
+    },
+
+    renderMascotHeader() {
+      const isBn = this.lang === 'bn';
+      const defaultMsg = isBn ? this.bubbleTextBn : this.bubbleTextEn;
+      return `
+        <div class="mx-4 mb-2 rounded-3xl sunny-park-bg p-3 border-2 border-white/70 shadow-lg flex items-center gap-3 relative overflow-hidden">
+          <div id="lion-mascot-wrap" onclick="MascotCompanion.speakStrict(document.getElementById('mascot-speech-bubble').textContent, MascotCompanion.lang==='bn')" class="mascot-idle w-16 h-16 shrink-0 cursor-pointer select-none">
+            <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
+              <circle cx="60" cy="60" r="46" fill="#D97706" stroke="#92400E" stroke-width="3"/>
+              <circle cx="30" cy="30" r="13" fill="#F59E0B" stroke="#92400E" stroke-width="2.5"/>
+              <circle cx="90" cy="30" r="13" fill="#F59E0B" stroke="#92400E" stroke-width="2.5"/>
+              <circle cx="60" cy="63" r="35" fill="#FBBF24"/>
+              <circle cx="47" cy="56" r="6" fill="#0F172A"/><circle cx="49" cy="54" r="2" fill="#FFF"/>
+              <circle cx="73" cy="56" r="6" fill="#0F172A"/><circle cx="75" cy="54" r="2" fill="#FFF"/>
+              <polygon points="54,67 66,67 60,74" fill="#EF4444"/>
+              <ellipse class="mascot-mouth" cx="60" cy="82" rx="9" ry="5" fill="#991B1B"/>
+            </svg>
+          </div>
+          <div class="flex-1 bg-white/95 rounded-2xl p-2.5 shadow border-2 border-sky-400 relative">
+            <div class="flex items-center justify-between mb-0.5">
+              <span class="text-[10px] font-black uppercase text-sky-600">🦁 LEO FRIEND</span>
+              <button onclick="MascotCompanion.lang = MascotCompanion.lang==='bn'?'en':'bn'; KidsEngine.numberLang=MascotCompanion.lang; KidsEngine.namtaLang=MascotCompanion.lang; if(KidsEngine.activeTab==='colormatch') MascotCompanion.newColorRound(); UIRenderer.renderScreen('kids-arena');" class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black text-[10px]">
+                ${isBn ? 'বাংলা / EN' : 'EN / বাংলা'}
+              </button>
+            </div>
+            <div id="mascot-speech-bubble" class="text-xs font-bold text-slate-900 leading-snug">${defaultMsg}</div>
+          </div>
+        </div>
+      `;
+    }
+  };
+
+  // Patch KidsEngine & UIRenderer safely once loaded
+  const syncPatch = setInterval(() => {
+    if (window.KidsEngine && window.UIRenderer && !window.KidsEngine._syncedMascot) {
+      window.KidsEngine.speak = function(text, isBn = true) {
+        SoundManager.playTone(587.3, 0.05, 'sine', 0);
+        HapticManager.trigger(12);
+        return MascotCompanion.speakStrict(text, isBn, text);
+      };
+
+      const origSwitchTab = window.KidsEngine.switchTab.bind(window.KidsEngine);
+      window.KidsEngine.switchTab = function(tabId) {
+        MascotCompanion.isLocked = false;
+        if (tabId === 'colormatch') {
+          this.activeTab = 'colormatch';
+          MascotCompanion.newColorRound();
+          UIRenderer.renderScreen('kids-arena');
+          return;
+        }
+        origSwitchTab(tabId);
+      };
+
+      // Synced Balloon Round (no voice overlap)
+      window.KidsEngine.popBalloon = async function(idx) {
+        if (MascotCompanion.isLocked) return;
+        const b = this.balloons[idx];
+        if (!b || b.popped) return;
+        const isBn = MascotCompanion.lang === 'bn';
+        if (b.char === this.balloonTarget) {
+          MascotCompanion.isLocked = true;
+          b.popped = true;
+          SoundManager.correct();
+          UIRenderer.renderScreen('kids-arena');
+          const praise = isBn ? `${PRAISE_BN[0]} এটি ${b.char}` : `${PRAISE_EN[0]} That is ${b.char}`;
+          MascotCompanion.cheer(praise);
+          await MascotCompanion.speakStrict(praise, isBn, praise);
+          MascotCompanion.isLocked = false;
+          this.newBalloonRound();
+          UIRenderer.renderScreen('kids-arena');
+        } else {
+          SoundManager.incorrect();
+          const msg = isBn ? `এটি ${b.char}, ${this.balloonTarget} বেলুনটি খোঁজো!` : `That is ${b.char}, find ${this.balloonTarget}!`;
+          await MascotCompanion.speakStrict(msg, isBn, msg);
+        }
+      };
+
+      // Synced Shadow Round
+      window.KidsEngine.pickShadow = async function(icon) {
+        if (MascotCompanion.isLocked) return;
+        const isBn = MascotCompanion.lang === 'bn';
+        if (icon === this.shadowTarget.icon) {
+          MascotCompanion.isLocked = true;
+          SoundManager.correct();
+          const msg = isBn ? `একদম ঠিক! এটি ${this.shadowTarget.name}` : `Correct! That is ${this.shadowTarget.name}`;
+          MascotCompanion.cheer(msg);
+          await MascotCompanion.speakStrict(msg, isBn, msg);
+          MascotCompanion.isLocked = false;
+          this.newShadowRound();
+          UIRenderer.renderScreen('kids-arena');
+        } else {
+          SoundManager.incorrect();
+          const retry = isBn ? TRY_BN[0] : TRY_EN[0];
+          await MascotCompanion.speakStrict(retry, isBn, retry);
+        }
+      };
+
+      // Inject Mascot Header, ABC Tab & Color Match Tab into screenKidsArena
+      const origKidsScreen = window.UIRenderer.screenKidsArena.bind(window.UIRenderer);
+      window.UIRenderer.screenKidsArena = function() {
+        let html = origKidsScreen();
+        // Add ABC & Color Match pills right after Swaraborno tab
+        html = html.replace(
+          `<button onclick="SoundManager.click(); KidsEngine.switchTab('swar');"`,
+          `<button onclick="SoundManager.click(); KidsEngine.switchTab('abc');" class="px-3 py-2 rounded-xl font-bold text-xs whitespace-nowrap ${KidsEngine.activeTab === 'abc' ? 'bg-amber-400 text-slate-950 font-black' : 'glass-card text-amber-200'}">🔤 ABC</button>
+           <button onclick="SoundManager.click(); KidsEngine.switchTab('colormatch');" class="px-3 py-2 rounded-xl font-bold text-xs whitespace-nowrap ${KidsEngine.activeTab === 'colormatch' ? 'bg-pink-500 text-white font-black' : 'glass-card text-pink-200'}">🎨 রঙ মিলানো</button>
+           <button onclick="SoundManager.click(); KidsEngine.switchTab('swar');"`
+        );
+
+        // Insert Talking Lion Mascot above scroll body
+        html = html.replace(
+          `<div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 pt-1">`,
+          `${MascotCompanion.renderMascotHeader()}<div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 pt-1">`
+        );
+
+        if (KidsEngine.activeTab === 'abc') {
+          const abcBody = `
+            <div class="grid grid-cols-2 gap-2.5">
+              ${ABC_CARDS.map(it => `
+                <button onclick="KidsEngine.tapCard(this, '${it.l} for ${it.w}', false)" class="btn-3d kid-white-card rounded-2xl p-3.5 flex flex-col items-center text-center">
+                  <span class="text-4xl mb-1">${it.i}</span>
+                  <span class="font-display font-black text-3xl text-sky-600">${it.l}</span>
+                  <span class="font-bold text-sm text-slate-900 mt-0.5">${it.l} for ${it.w}</span>
+                  <span class="text-[11px] font-bold text-amber-600">(${it.bn})</span>
+                </button>
+              `).join('')}
+            </div>`;
+          html = html.replace(/<div class="flex-1 overflow-y-auto[\s\S]*?<button onclick="SoundManager\.click\(\); Router\.navigate\('exam-hub'\);"/,
+            `<div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 pt-1">${abcBody}<button onclick="SoundManager.click(); Router.navigate('exam-hub');"`);
+        }
+
+        if (KidsEngine.activeTab === 'colormatch' && MascotCompanion.colorRound) {
+          const cr = MascotCompanion.colorRound;
+          const isBn = MascotCompanion.lang === 'bn';
+          const cmBody = `
+            <div class="sunny-park-bg rounded-3xl p-4 border-2 border-white space-y-4 text-center">
+              <div onclick="KidsEngine.speak('${isBn ? cr.target.nameBn : cr.target.nameEn}', ${isBn})" class="kid-white-card w-32 h-32 mx-auto rounded-3xl flex flex-col items-center justify-center cursor-pointer">
+                <span class="text-6xl">${cr.target.icon}</span>
+                <span class="text-xs font-black text-slate-800 mt-1">${isBn ? cr.target.nameBn : cr.target.nameEn}</span>
+              </div>
+              <div class="text-xs font-black text-slate-950 bg-white/85 rounded-full py-1 px-3 inline-block">
+                ${isBn ? '🎨 সঠিক রঙের বক্সে ট্যাপ করো:' : '🎨 Tap the matching color box:'}
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                ${cr.choices.map(c => `
+                  <button onclick="MascotCompanion.pickColor('${c.colorId}')" style="background:${c.hex};" class="btn-3d h-20 rounded-2xl border-4 border-white shadow-lg flex items-center justify-center font-black text-white text-sm drop-shadow">
+                    ${isBn ? c.colorNameBn : c.colorNameEn}
+                  </button>
+                `).join('')}
+              </div>
+            </div>`;
+          html = html.replace(/<div class="flex-1 overflow-y-auto[\s\S]*?<button onclick="SoundManager\.click\(\); Router\.navigate\('exam-hub'\);"/,
+            `<div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 pt-1">${cmBody}<button onclick="SoundManager.click(); Router.navigate('exam-hub');"`);
+        }
+        return html;
+      };
+
+      window.KidsEngine._syncedMascot = true;
+      clearInterval(syncPatch);
+    }
+  }, 200);
 })();
 </script>
-
 </body>
 </html>
