@@ -2,8 +2,12 @@
   "name": "brain-challenge",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "server.js",
   "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js",
+    "lint": "node --check server.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [],
@@ -17,7 +21,8 @@
     "@capacitor/cli": "^9.1.1",
     "@capacitor/core": "^9.1.1",
     "@capacitor/device": "^9.0.2",
-    "@capgo/capacitor-social-login": "^9.0.2"
+    "@capgo/capacitor-social-login": "^9.0.2",
+    "express": "^5.3.0"
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0"
