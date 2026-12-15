@@ -556,31 +556,58 @@
         try {
           UIRenderer.showToast('Connecting to Google Account...', '🔐');
 
-          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SocialLogin) {
-            const SocialLogin = window.Capacitor.Plugins.SocialLogin;
+          const plugins = window.Capacitor && window.Capacitor.Plugins;
+          const SocialLogin = plugins && plugins.SocialLogin;
+          const GoogleAuthFallback = plugins && plugins.GoogleAuthFallback;
 
-            if (!this.socialLoginReady) {
-              await SocialLogin.initialize({
-                google: {
-                  webClientId: FIREBASE_CONFIG.webClientId,
-                  mode: 'online',
-                  skipAuthOnlyAuthorizationAfterSignIn: true
+          if (SocialLogin || GoogleAuthFallback) {
+            let idToken = null;
+            let primaryError = null;
+
+            if (SocialLogin) {
+              try {
+                if (!this.socialLoginReady) {
+                  await SocialLogin.initialize({
+                    google: {
+                      webClientId: FIREBASE_CONFIG.webClientId,
+                      mode: 'online',
+                      skipAuthOnlyAuthorizationAfterSignIn: true
+                    }
+                  });
+                  this.socialLoginReady = true;
                 }
-              });
-              this.socialLoginReady = true;
+
+                // DO NOT pass scopes here so MainActivity does not require custom interfaces
+                const res = await SocialLogin.login({
+                  provider: 'google',
+                  options: {
+                    style: 'standard',
+                    filterByAuthorizedAccounts: false,
+                    autoSelectEnabled: false
+                  }
+                });
+
+                idToken = res && res.result && res.result.idToken;
+              } catch (cmErr) {
+                const cmCode = cmErr && cmErr.code ? String(cmErr.code) : '';
+                const cmMsg = cmErr && cmErr.message ? String(cmErr.message) : '';
+                if (cmCode === 'USER_CANCELLED' || /cancelled by user/i.test(cmMsg)) {
+                  throw cmErr;
+                }
+                primaryError = cmErr;
+              }
             }
 
-            // DO NOT pass scopes here so MainActivity does not require custom interfaces
-            const res = await SocialLogin.login({
-              provider: 'google',
-              options: {
-                style: 'standard',
-                filterByAuthorizedAccounts: false,
-                autoSelectEnabled: false
-              }
-            });
+            if (!idToken && GoogleAuthFallback) {
+              UIRenderer.showToast('Opening Google Account picker...', '🔐');
+              const fbRes = await GoogleAuthFallback.signInWithLegacyGoogle({
+                webClientId: FIREBASE_CONFIG.webClientId
+              });
+              idToken = fbRes && fbRes.idToken;
+            } else if (!idToken && primaryError) {
+              throw primaryError;
+            }
 
-            const idToken = res && res.result && res.result.idToken;
             if (!idToken) throw new Error('Google sign-in cancelled or no token received.');
 
             const credential = firebase.auth.GoogleAuthProvider.credential(idToken);
@@ -621,6 +648,9 @@
         try {
           if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.SocialLogin) {
             await window.Capacitor.Plugins.SocialLogin.logout({ provider: 'google' });
+          }
+          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.GoogleAuthFallback) {
+            await window.Capacitor.Plugins.GoogleAuthFallback.signOut();
           }
           if (this.auth) await this.auth.signOut();
         } catch (e) {}
