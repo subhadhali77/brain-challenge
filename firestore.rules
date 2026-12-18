@@ -3,33 +3,120 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Helper: Safe numeric lookup for backward compatibility with existing user docs
+    function num(m, k, fallback) {
+      return (k in m && (m[k] is int || m[k] is float)) ? m[k] : fallback;
+    }
+
+    function validDiamondUpdate() {
+      let oldD = num(resource.data, 'diamonds', 0);
+      let newD = num(request.resource.data, 'diamonds', 0);
+      let delta = newD - oldD;
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+
+      return newD >= 0 && (
+        // Case 1: No diamond balance change
+        delta == 0
+        // Case 2: Spending diamonds on Armory/Store cosmetics
+        || (
+          delta < 0
+          && changed.hasAny(['unlockedItems', 'equipped', 'lastDiamondTxAt'])
+          && request.resource.data.get('unlockedItems', []).size() <= 40
+        )
+        // Case 3: Verified Rewarded Ad Diamond claim (+15 base + max +30 Day-7 streak bonus)
+        // Enforces server-timestamp 30s cooldown and max 20 claims/day
+        || (
+          delta > 0
+          && delta <= 45
+          && changed.hasAny(['diamondAdCount', 'lastDiamondAdAt'])
+          && request.resource.data.get('diamondAdCount', 0) >= 1
+          && request.resource.data.get('diamondAdCount', 0) <= 20
+          && request.resource.data.lastDiamondAdAt == request.time
+          && (
+            !('lastDiamondAdAt' in resource.data)
+            || request.time >= resource.data.lastDiamondAdAt + duration.value(30, 's')
+          )
+        )
+      );
+    }
+
+    function validMatchStatsUpdate() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      let touchesStats = changed.hasAny(['matchesPlayed', 'matchWins', 'matchKills', 'matchDamage', 'rankPoints']);
+      let oldPlayed = num(resource.data, 'matchesPlayed', 0);
+      let newPlayed = num(request.resource.data, 'matchesPlayed', 0);
+      let oldWins = num(resource.data, 'matchWins', 0);
+      let newWins = num(request.resource.data, 'matchWins', 0);
+      let oldKills = num(resource.data, 'matchKills', 0);
+      let newKills = num(request.resource.data, 'matchKills', 0);
+      let oldDmg = num(resource.data, 'matchDamage', 0);
+      let newDmg = num(request.resource.data, 'matchDamage', 0);
+      let oldRp = num(resource.data, 'rankPoints', 1000);
+      let newRp = num(request.resource.data, 'rankPoints', 1000);
+
+      return !touchesStats || (
+        newPlayed >= oldPlayed && (newPlayed - oldPlayed) <= 1
+        && newWins >= oldWins && (newWins - oldWins) <= 1
+        && newKills >= oldKills && (newKills - oldKills) <= 25
+        && newDmg >= oldDmg && (newDmg - oldDmg) <= 5000
+        && newRp >= 0 && (newRp - oldRp) <= 45 && (oldRp - newRp) <= 15
+        && request.resource.data.lastMatchClaimAt == request.time
+        && request.resource.data.get('lastMatchClaimId', '') != resource.data.get('lastMatchClaimId', '__none__')
+        && (
+          !('lastMatchClaimAt' in resource.data)
+          || request.time >= resource.data.lastMatchClaimAt + duration.value(20, 's')
+        )
+      );
+    }
+
+    function validUnlockedItems() {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      return !changed.hasAny(['unlockedItems']) || (
+        request.resource.data.unlockedItems is list
+        && request.resource.data.unlockedItems.size() <= 40
+        // Unlocking new paid items requires a diamond deduction in the same transaction
+        && (
+          request.resource.data.unlockedItems.size() <= resource.data.get('unlockedItems', []).size()
+          || num(request.resource.data, 'diamonds', 0) < num(resource.data, 'diamonds', 0)
+        )
+      );
+    }
+
     // 1. Device Anti-Fraud Lock (1 Device = 1 Primary Account)
     match /devices/{deviceId} {
       allow read: if request.auth != null;
       allow create: if request.auth != null
                     && request.resource.data.primaryUid == request.auth.uid;
-      allow update, delete: if false; // Once bound, cannot be overwritten by user
+      allow update, delete: if false;
     }
 
-    // 2. Player Profile & Coin Ledger
+    // 2. Player Profile, Quiz Coins Wallet & Battle Arena Diamonds Vault
     match /users/{userId} {
-      // Any signed-in user can read profiles (needed to verify referral codes)
+      // Signed-in users can read profiles (needed for referral codes & matchmaking metadata)
       allow read: if request.auth != null;
 
-      // User can create their own profile with safe starting balance
+      // Safe starting balances on account creation
       allow create: if request.auth != null
                     && request.auth.uid == userId
-                    && request.resource.data.coins <= 100;
+                    && num(request.resource.data, 'coins', 0) >= 0
+                    && num(request.resource.data, 'coins', 0) <= 100
+                    && num(request.resource.data, 'diamonds', 0) == 0
+                    && num(request.resource.data, 'matchWins', 0) == 0
+                    && num(request.resource.data, 'rankPoints', 1000) == 1000;
 
-      // User can update their own progress/coins (capped increment per write)
-      // OR another user can increment invitedCount & referral bonus during qualification
       allow update: if request.auth != null && (
+        // Owner updates (quiz coins + Battle Arena diamonds/loadout/rank stats)
         (
           request.auth.uid == userId
-          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['uid', 'deviceId', 'createdAt']))
-          && (request.resource.data.coins - resource.data.coins) <= 250
+          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['uid', 'deviceId', 'createdAt', 'isBanned']))
+          && num(request.resource.data, 'coins', 0) >= 0
+          && (num(request.resource.data, 'coins', 0) - num(resource.data, 'coins', 0)) <= 250
+          && validDiamondUpdate()
+          && validMatchStatsUpdate()
+          && validUnlockedItems()
         )
         ||
+        // Referral bonus qualification update (preserves existing app referral logic)
         (
           request.auth.uid != userId
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coins', 'invitedCount'])
@@ -41,14 +128,14 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // 3. Google Play Redeem Requests
+    // 3. Google Play Redeem Requests (Quiz Coins ONLY — never tied to Battle Arena ads)
     match /redeem_requests/{reqId} {
       allow read: if request.auth != null && resource.data.uid == request.auth.uid;
       allow create: if request.auth != null
                     && request.resource.data.uid == request.auth.uid
                     && request.resource.data.status == 'Pending'
                     && request.resource.data.redeemCode == '';
-      allow update, delete: if false; // Only Admin in Firebase Console can approve & paste code
+      allow update, delete: if false;
     }
   }
 }

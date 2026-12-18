@@ -1,0 +1,96 @@
+{
+  "rules": {
+    "matchmaking": {
+      "$mode": {
+        ".read": "auth != null",
+        ".validate": "$mode === '1v1' || $mode === '2v2' || $mode === '4v4'",
+        "$uid": {
+          ".write": "auth != null && (auth.uid === $uid || (data.exists() && newData.exists() && data.child('uid').val() === newData.child('uid').val() && data.child('roomId').val() === '' && newData.child('roomId').isString() && newData.child('roomId').val().matches(/^[0-9]{6}$/)))",
+          "uid": {
+            ".validate": "newData.isString() && newData.val() === $uid"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().length <= 24"
+          },
+          "roomId": {
+            ".validate": "newData.isString() && (newData.val() === '' || newData.val().matches(/^[0-9]{6}$/))"
+          }
+        }
+      }
+    },
+    "rooms": {
+      "$roomId": {
+        ".read": "auth != null",
+        ".write": "auth != null && (!data.exists() || data.child('hostUid').val() === auth.uid || !newData.exists() && data.child('players').numChildren() <= 1)",
+        "mode": {
+          ".validate": "newData.val() === '1v1' || newData.val() === '2v2' || newData.val() === '4v4'"
+        },
+        "duration": {
+          ".validate": "newData.isNumber() && newData.val() >= 120 && newData.val() <= 480"
+        },
+        "status": {
+          ".validate": "newData.val() === 'waiting' || newData.val() === 'playing' || newData.val() === 'ended'"
+        },
+        "players": {
+          "$uid": {
+            ".write": "auth != null && (auth.uid === $uid || root.child('rooms/' + $roomId + '/hostUid').val() === auth.uid)",
+            "hp": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+            },
+            "armor": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+            },
+            "helmet": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 100"
+            },
+            "x": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2400"
+            },
+            "y": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1200"
+            },
+            "kills": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 25"
+            },
+            "damage": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 5000"
+            },
+            "team": {
+              ".validate": "newData.val() === 'A' || newData.val() === 'B'"
+            },
+            "name": {
+              ".validate": "newData.isString() && newData.val().length <= 24"
+            }
+          }
+        },
+        "gloo": {
+          "$wallId": {
+            ".write": "auth != null && root.child('rooms/' + $roomId + '/players/' + auth.uid).exists()",
+            "hp": {
+              ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 200"
+            }
+          }
+        },
+        "loot": {
+          "$lootId": {
+            "taken": {
+              ".write": "auth != null && root.child('rooms/' + $roomId + '/players/' + auth.uid).exists()",
+              ".validate": "newData.isBoolean()"
+            }
+          }
+        },
+        "events": {
+          "$eventId": {
+            ".write": "auth != null && !data.exists() && root.child('rooms/' + $roomId + '/players/' + auth.uid).exists()",
+            "senderUid": {
+              ".validate": "newData.val() === auth.uid"
+            },
+            "dmg": {
+              ".validate": "!newData.exists() || (newData.isNumber() && newData.val() >= 0 && newData.val() <= 92)"
+            }
+          }
+        }
+      }
+    }
+  }
+}
