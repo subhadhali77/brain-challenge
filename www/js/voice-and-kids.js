@@ -1,10 +1,10 @@
 /**
- * Brain Challenge — Rigged 3D-Shaded LEO FRIEND, Male Cartoon Voice Engine & Massive Kids Pack
+ * Brain Challenge — Animated 3D-Shaded Grandma Mentor (দিদিমা / दादी माँ / Grandma)
  * Features:
- *  - ZERO static JPG/PNG mascot images — backed by 60fps rigged SVG LeoMentorRig
+ *  - ZERO static JPG/PNG mascot images — backed by 60fps rigged SVG GrandmaMentorRig
  *  - Independent state machine (IDLE, SPEAKING, LISTENING_TRACING, CELEBRATING, ENCOURAGING_RETRY)
  *  - Real-time phoneme lip-sync via TTS onboundary + syllable amplitude envelope
- *  - Strict male/boy/neutral voice selection (excludes female voices) + cartoon EQ tuning
+ *  - Warm affectionate female storytelling voice pacing (pitch: 1.05, rate: 0.90)
  *  - Complete Bengali (incl. corrected ড/ঢ/স + ড়/ঢ়/ৎ/ং/ঃ/ঁ), Hindi & English Phonics
  *  - 26–30+ illustrated items each for Animals, Fruits & Vegetables, Birds & Insects, Vehicles, Colors
  *  - Strict single-language card display matching global app language
@@ -61,14 +61,22 @@
    * -------------------------------------------------------------------------- */
   const KidsLocale = {
     en: {
-      leoName: 'LEO FRIEND',
-      idle: 'Hi friend! Tap any card and let us learn together!',
-      quizIdle: 'Read carefully, friend! You have got this!',
-      correct: ['Yay! Awesome job, friend!', 'Super smart! Spot on!', 'Woohoo! You nailed it!', 'High five! Brilliant answer!'],
-      wrong: ['Almost there! Let us try again, friend!', 'No worries! Give it one more careful look!'],
-      tracePrompt: (ch) => `Trace "${ch}" following 1 → 2 → 3!`,
-      traceDone: (ch) => `Awesome! You traced "${ch}" perfectly!`,
-      traceRetry: 'Follow the dotted path carefully, friend!',
+      leoName: 'Grandma',
+      idle: 'Hello dear! Tap any card and let us learn together!',
+      quizIdle: 'Read carefully, sweetie! Grandma knows you can do it!',
+      correct: ['Oh wonderful! Well done, dear!', 'So clever! Grandma is proud of you!', 'Yay! Spot on, sweetie!', 'Bless you! Brilliant answer!'],
+      wrong: ['Almost there, dear! Let us try once more!', 'No worries, sweetie! Take another careful look!'],
+      tracePrompt: (ch) => `Draw "${ch}" completely, then tap Check!`,
+      traceDone: (ch) => `Oh marvelous! You wrote "${ch}" beautifully!`,
+      traceRetry: 'Almost there, dear! Cover all the dots including the top line!',
+      traceMode: 'Trace',
+      lookMode: 'Look & Draw',
+      checkDone: 'Check / Done',
+      eraser: 'Erase',
+      replay: 'Show',
+      refLabel: 'Reference',
+      meaningsLabel: 'Meanings',
+      otherLangs: 'More Languages',
       singAll: 'Sing All',
       singAllRange: (a, b) => `Sing All ${a}–${b}`,
       stop: 'Stop',
@@ -120,14 +128,22 @@
       tapToHear: 'Tap'
     },
     bn: {
-      leoName: 'লিও বন্ধু',
-      idle: 'হ্যালো বন্ধু! যেকোনো কার্ডে ট্যাপ করো, মজা করে শিখি!',
-      quizIdle: 'মন দিয়ে প্রশ্ন পড়ো বন্ধু! তুমি ঠিক পারবে!',
-      correct: ['বাহ! দারুণ হয়েছে সোনা!', 'একদম ঠিক! তুমি তো খুব বুদ্ধিমান!', 'সাবাশ! দারুণ পেরেছ!', 'হাই ফাইভ! অসাধারণ উত্তর!'],
-      wrong: ['উঁহু! আরেকবার চেষ্টা করো বন্ধু!', 'চিন্তা নেই, আরেকবার ভেবে দেখো!'],
-      tracePrompt: (ch) => `১ → ২ → ৩ দাগ মেনে "${ch}" লেখো!`,
-      traceDone: (ch) => `চমৎকার! "${ch}" লেখা একদম ঠিক হয়েছে!`,
-      traceRetry: 'দাগের ভেতর দিয়ে সুন্দর করে লেখো বন্ধু!',
+      leoName: 'দিদিমা',
+      idle: 'হ্যালো সোনা! যেকোনো কার্ডে ট্যাপ করো, চলো মজা করে শিখি!',
+      quizIdle: 'মন দিয়ে প্রশ্ন পড়ো সোনা! তুমি ঠিক পারবে!',
+      correct: ['বাহ! দারুণ হয়েছে সোনা!', 'একদম ঠিক! দিদিমার খুব ভালো লাগলো!', 'সাবাশ! তুমি তো খুব লক্ষ্মী!', 'অসাধারণ উত্তর! এভাবেই এগিয়ে চলো!'],
+      wrong: ['উঁহু! আরেকবার চেষ্টা করো সোনা!', 'চিন্তা নেই লক্ষ্মী, আরেকবার ভেবে দেখো!'],
+      tracePrompt: (ch) => `পুরো "${ch}" এঁকে "হয়ে গেছে" বোতামে ট্যাপ করো!`,
+      traceDone: (ch) => `বাহ! "${ch}" লেখা একদম সুন্দর হয়েছে!`,
+      traceRetry: 'আরেকটু বাকি আছে সোনা! মাত্রা ও সব দাগ ভালো করে ভরে নাও!',
+      traceMode: 'দাগ টানো',
+      lookMode: 'দেখে আঁকো',
+      checkDone: 'হয়ে গেছে',
+      eraser: 'ইরেজার',
+      replay: 'দেখাও',
+      refLabel: 'নমুনা',
+      meaningsLabel: 'অন্য ভাষা',
+      otherLangs: 'অন্যান্য ভাষা',
       singAll: 'ছন্দে সব শুনুন',
       singAllRange: (a, b) => `সব শুনুন ${a}–${b}`,
       stop: 'থামান',
@@ -179,14 +195,22 @@
       tapToHear: 'শুনুন'
     },
     hi: {
-      leoName: 'लियो दोस्त',
-      idle: 'नमस्ते दोस्त! किसी भी कार्ड पर टैप करो, साथ मिलकर सीखें!',
-      quizIdle: 'ध्यान से सवाल पढ़ो दोस्त! तुम बिल्कुल सही करोगे!',
-      correct: ['वाह! बहुत बढ़िया दोस्त!', 'बिल्कुल सही! तुम तो बहुत होशियार हो!', 'शाबाश! कमाल कर दिया!', 'शानदार जवाब! ऐसे ही बढ़ते रहो!'],
-      wrong: ['कोई बात नहीं! चलो फिर से कोशिश करें दोस्त!', 'एक बार और ध्यान से देखो, तुम कर लोगे!'],
-      tracePrompt: (ch) => `१ → २ → ३ बिंदु मिलाकर "${ch}" लिखो!`,
-      traceDone: (ch) => `वाह! तुमने "${ch}" बिल्कुल सही लिखा!`,
-      traceRetry: 'बिंदीदार रास्ते के अंदर सुंदर लिखो दोस्त!',
+      leoName: 'दादी माँ',
+      idle: 'नमस्ते बेटा! किसी भी कार्ड पर टैप करो, साथ मिलकर सीखें!',
+      quizIdle: 'ध्यान से सवाल पढ़ो बेटा! तुम ज़रूर सही करोगे!',
+      correct: ['वाह! बहुत बढ़िया बेटा!', 'बिल्कुल सही! दादी माँ को गर्व है!', 'शाबाश! कमाल कर दिया!', 'शानदार जवाब! ऐसे ही सीखते रहो!'],
+      wrong: ['कोई बात नहीं बेटा! फिर से कोशिश करो!', 'एक बार और ध्यान से देखो, तुम कर लोगे!'],
+      tracePrompt: (ch) => `पूरा "${ch}" लिखकर "हो गया" बटन दबाओ!`,
+      traceDone: (ch) => `वाह! तुमने "${ch}" बहुत सुंदर लिखा!`,
+      traceRetry: 'थोड़ा और बाकी है बेटा! ऊपर की रेखा और सभी बिंदु पूरे करो!',
+      traceMode: 'ट्रेस करो',
+      lookMode: 'देखकर बनाओ',
+      checkDone: 'हो गया',
+      eraser: 'रबड़',
+      replay: 'दिखाओ',
+      refLabel: 'नमूना',
+      meaningsLabel: 'अन्य भाषा',
+      otherLangs: 'अन्य भाषाएँ',
       singAll: 'सब एक साथ सुनो',
       singAllRange: (a, b) => `सब सुनाओ ${a}–${b}`,
       stop: 'रोको',
@@ -244,13 +268,13 @@
   }
 
   /* --------------------------------------------------------------------------
-   * True Rigged 3D-Shaded LEO FRIEND Mascot Controller (ZERO Static Images!)
+   * Animated 3D-Shaded Grandma Mentor Controller (দিদিমা / दादी माँ / Grandma)
    * -------------------------------------------------------------------------- */
   let _leoBubble = '';
   let _fallbackLipTimer = null;
 
   function rig() {
-    return root.LeoMentorRig || null;
+    return root.GrandmaMentorRig || root.LeoMentorRig || null;
   }
 
   const LeoMascot = {
@@ -393,12 +417,12 @@
       return `
         <section class="leo-banner-shell relative mx-3 mb-2 rounded-3xl p-2.5 flex items-center gap-3 overflow-hidden shrink-0 z-20">
           <div data-leo-fx="1" class="pointer-events-none absolute inset-0 overflow-hidden z-20"></div>
-          <button type="button" data-leo-wrap="1" onclick="LeoMascot.tapGreet()" aria-label="Leo Friend" class="relative rounded-2xl overflow-hidden shrink-0 border-2 border-amber-300/95 shadow-lg bg-gradient-to-b from-sky-400 to-blue-900 p-0 focus:outline-none" style="width:${px}px;height:${px}px;">
+          <button type="button" data-leo-wrap="1" onclick="LeoMascot.tapGreet()" aria-label="${esc(loc.leoName)}" class="relative rounded-2xl overflow-hidden shrink-0 border-2 border-amber-300/95 shadow-lg bg-gradient-to-b from-amber-300 to-rose-800 p-0 focus:outline-none" style="width:${px}px;height:${px}px;">
             ${svg}
           </button>
-          <div class="flex-1 min-w-0 bg-white/95 rounded-2xl p-2.5 shadow-md border border-sky-200 relative">
+          <div class="flex-1 min-w-0 bg-white/95 rounded-2xl p-2.5 shadow-md border border-amber-200 relative">
             <div class="flex items-center justify-between gap-1.5 mb-1">
-              <span class="font-display font-black text-[11px] tracking-wide text-blue-900 truncate">${esc(loc.leoName)}</span>
+              <span class="font-display font-black text-[12px] tracking-wide text-rose-900 truncate">${esc(loc.leoName)}</span>
               ${opts.showLangSwitch !== false ? `
                 <button type="button" onclick="SoundManager.click(); Router.navigate('lang-gate', { fromSwitch: true })" class="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 font-bold text-[10px] whitespace-nowrap shrink-0">
                   ${getGlobalLang() === 'bn' ? 'বাংলা' : getGlobalLang() === 'hi' ? 'हिंदी' : 'EN'}
@@ -434,44 +458,19 @@
   }
 
   /* --------------------------------------------------------------------------
-   * Strict Male / Cartoon Mentor Voice Engine (Excludes Female "Madam" Voices)
+   * Warm Affectionate Female Storytelling Voice Engine (Grandma / দিদিমা / दादी माँ)
+   * Pacing tuned to pitch: 1.05, rate: 0.90 across bn-IN, hi-IN, and en-IN.
    * -------------------------------------------------------------------------- */
-  const FEMALE_VOICE_PATTERNS = [
-    'female', 'woman', 'girl', 'kalpana', 'lekha', 'swara', 'heera', 'aditi',
-    'neerja', 'tanishaa', 'bashkar-f', 'kavya', 'priya', 'ananya', 'nisha',
-    'meera', 'raveena', 'veena', 'sunita', 'geeta', 'pooja', 'shreya',
-    'samantha', 'victoria', 'karen', 'moira', 'tessa', 'zira', 'aria', 'jenny',
-    'sonia', 'libby', 'mia', 'sara', 'anna', 'nina', 'wavenet-a', 'wavenet-c',
-    'wavenet-e', 'neural2-a', 'neural2-c', 'standard-a', 'standard-c', '-f', 'bn-in-x-bnf', 'hi-in-x-hif'
+  const WARM_FEMALE_VOICE_PATTERNS = [
+    'tanishaa', 'swara', 'kalpana', 'neerja', 'aditi', 'lekha', 'heera',
+    'kavya', 'priya', 'ananya', 'meera', 'raveena', 'veena', 'sunita',
+    'female', 'woman', 'samantha', 'aria', 'jenny', 'sonia', 'wavenet-a',
+    'wavenet-c', 'neural2-a', 'neural2-c', 'bn-in-x-bnf', 'hi-in-x-hif'
   ];
 
-  const MALE_VOICE_PATTERNS = [
-    'male', 'boy', 'man', 'rishi', 'hemant', 'madhur', 'prabhat', 'basant',
-    'bashkar', 'arjun', 'aarav', 'dev', 'rohan', 'raj', 'kabir', 'vikram',
-    'ravi', 'sanjay', 'daniel', 'alex', 'david', 'mark', 'george', 'guy',
-    'ryan', 'liam', 'wavenet-b', 'wavenet-d', 'neural2-b', 'neural2-d',
-    'standard-b', 'standard-d', 'bn-in-x-bnm', 'hi-in-x-him', 'en-in-x-enm'
-  ];
-
-  function isFemaleVoiceName(name) {
-    const vn = String(name || '').toLowerCase();
-    // Explicit bashkar-f exclusion while allowing male bashkar
-    if (vn.includes('bashkar-f')) return true;
-    return FEMALE_VOICE_PATTERNS.some((p) => {
-      if (p === '-f') return /\bf\b|-f\b|\(f\)/.test(vn);
-      return vn.includes(p);
-    });
-  }
-
-  function isMaleVoiceName(name) {
-    const vn = String(name || '').toLowerCase();
-    if (isFemaleVoiceName(vn)) return false;
-    return MALE_VOICE_PATTERNS.some((p) => vn.includes(p));
-  }
-
-  function pickMaleCartoonVoice(langCode) {
+  function pickWarmGrandmaVoice(langCode) {
     refreshVoices();
-    if (!_cachedVoices.length) return { voice: null, isFemaleFallback: false };
+    if (!_cachedVoices.length) return { voice: null };
     const target = String(langCode || 'en-IN').toLowerCase();
     const prefix = target.slice(0, 2);
 
@@ -479,11 +478,7 @@
       const vl = (v.lang || '').toLowerCase();
       return vl === target || vl.startsWith(prefix);
     });
-    if (!matching.length) return { voice: null, isFemaleFallback: false };
-
-    // Strictly exclude female voices first
-    const nonFemale = matching.filter((v) => !isFemaleVoiceName(v.name));
-    const pool = nonFemale.length ? nonFemale : matching;
+    if (!matching.length) return { voice: null };
 
     const score = (v) => {
       const vl = (v.lang || '').toLowerCase();
@@ -491,29 +486,22 @@
       let s = 0;
       if (vl === target) s += 100;
       else if (vl.startsWith(prefix)) s += 55;
-
-      // Strong priority for male / cartoon youth voices
-      if (isMaleVoiceName(vn)) s += 120;
-      if (vn.includes('rishi') || vn.includes('hemant') || vn.includes('madhur') || vn.includes('prabhat') || vn.includes('basant')) s += 45;
-      if (vn.includes('natural') || vn.includes('neural')) s += 30;
-      if (vn.includes('wavenet') || vn.includes('enhanced') || vn.includes('premium')) s += 24;
-      if (vn.includes('online') || v.localService === false) s += 12;
-      if (vn.includes('google')) s += 16;
-      if (vn.includes('microsoft')) s += 14;
-      if (isFemaleVoiceName(vn)) s -= 200;
+      if (WARM_FEMALE_VOICE_PATTERNS.some((p) => vn.includes(p))) s += 90;
+      if (vn.includes('natural') || vn.includes('neural')) s += 42;
+      if (vn.includes('wavenet') || vn.includes('enhanced') || vn.includes('premium')) s += 32;
+      if (vn.includes('google')) s += 24;
+      if (vn.includes('microsoft')) s += 18;
+      if (v.localService === false || vn.includes('online')) s += 12;
       return s;
     };
 
-    let best = pool[0];
+    let best = matching[0];
     let bestScore = -9999;
-    for (const v of pool) {
+    for (const v of matching) {
       const sc = score(v);
       if (sc > bestScore) { bestScore = sc; best = v; }
     }
-    return {
-      voice: best,
-      isFemaleFallback: nonFemale.length === 0 && isFemaleVoiceName(best && best.name)
-    };
+    return { voice: best };
   }
 
   function splitLongText(text, maxLen = 200) {
@@ -671,12 +659,9 @@
 
       const mySpeak = ++_speakToken;
       const langCode = langCodeFromKey(langHint);
-      const isRhythm = Boolean(opts.rhythm);
-      // Exact Male/Cartoon Mentor acoustic shaping:
-      // Kids Rhymes: pitch 1.08, rate 0.93 (energetic boy/cartoon cub)
-      // Quizzes & Facts: pitch 0.96, rate 0.98 (warm friendly male mentor)
-      const baseRate = opts.rate != null ? opts.rate : (isRhythm ? 0.93 : 0.98);
-      const basePitch = opts.pitch != null ? opts.pitch : (isRhythm ? 1.08 : 0.96);
+      // Warm, affectionate female storytelling voice pacing across bn-IN, hi-IN, en-IN
+      const baseRate = opts.rate != null ? opts.rate : 0.90;
+      const basePitch = opts.pitch != null ? opts.pitch : 1.05;
 
       const cleanText = String(text)
         .replace(/<[^>]*>/g, ' ')
@@ -686,7 +671,7 @@
 
       if (!cleanText) return false;
 
-      if (opts.chime !== false) this.chime(isRhythm ? 'rhythm' : (opts.chime || 'tap'));
+      if (opts.chime !== false) this.chime(opts.rhythm ? 'rhythm' : (opts.chime || 'tap'));
       if (root.HapticManager && opts.haptic !== false) root.HapticManager.trigger(10);
 
       // Mouth/jaw lip-sync runs independently of facial expression mood (CELEBRATING / ENCOURAGING_RETRY)
@@ -707,7 +692,6 @@
           const TTS = root.Capacitor.Plugins.TextToSpeech;
           if (!opts.keepQueue) await TTS.stop().catch(() => {});
           if (mySpeak !== _speakToken) return false;
-          const nativePitch = Math.max(0.75, Math.min(1.25, basePitch));
           const chunks = splitLongText(cleanText, 240);
           for (const chunk of chunks) {
             if (mySpeak !== _speakToken) break;
@@ -716,7 +700,7 @@
               text: chunk,
               lang: langCode,
               rate: baseRate,
-              pitch: nativePitch,
+              pitch: basePitch,
               volume: 1.0,
               category: 'ambient'
             });
@@ -726,14 +710,10 @@
         }
       } catch (e) {}
 
-      // 2. Web SpeechSynthesis with STRICT Male/Cartoon voice filter + onboundary lip-sync
+      // 2. Web SpeechSynthesis with warm female storytelling voice + onboundary lip-sync
       const chunks = splitLongText(cleanText, 200);
-      const picked = pickMaleCartoonVoice(langCode);
+      const picked = pickWarmGrandmaVoice(langCode);
       const voice = picked.voice;
-      // Subtle downward formant pitch shift only when device provides female-only fallback voice
-      const effectivePitch = picked.isFemaleFallback
-        ? Math.max(0.74, basePitch - 0.16)
-        : basePitch;
 
       if (!('speechSynthesis' in root) || typeof SpeechSynthesisUtterance === 'undefined') {
         await new Promise((r) => setTimeout(r, Math.min(2800, Math.max(900, cleanText.length * 48))));
@@ -757,12 +737,12 @@
             clearTimeout(timer);
             resolve(ok);
           };
-          const timer = setTimeout(() => cleanup(true), Math.min(40000, Math.max(5000, chunk.length * 175)));
+          const timer = setTimeout(() => cleanup(true), Math.min(42000, Math.max(5000, chunk.length * 185)));
           try {
             const utter = new SpeechSynthesisUtterance(chunk);
             utter.lang = langCode;
             utter.rate = baseRate;
-            utter.pitch = effectivePitch;
+            utter.pitch = basePitch;
             utter.volume = 1.0;
             if (voice) utter.voice = voice;
             utter.onstart = () => {
@@ -775,7 +755,6 @@
             };
             utter.onend = () => cleanup(true);
             utter.onerror = () => cleanup(false);
-            // Fix Android/Chrome WebView 15s pause bug on longer phrases
             keepAlive = setInterval(() => {
               try { if (root.speechSynthesis.paused) root.speechSynthesis.resume(); } catch (e) {}
             }, 4500);
@@ -792,11 +771,10 @@
 
     getSelectedVoiceInfo(langHint) {
       const lc = langCodeFromKey(langHint);
-      const picked = pickMaleCartoonVoice(lc);
+      const picked = pickWarmGrandmaVoice(lc);
       return {
         lang: lc,
-        name: picked.voice ? picked.voice.name : null,
-        isFemaleFallback: picked.isFemaleFallback
+        name: picked.voice ? picked.voice.name : null
       };
     },
 
@@ -1171,7 +1149,7 @@
     { hex: '#F8FAFC', en: 'White', bn: 'সাদা', hi: 'सफ़ेद', speakEn: 'White, pure like fluffy clouds!', speakBn: 'সাদা, তুলোর মতো মেঘের রঙ!', speakHi: 'सफ़ेद, बादलों और दूध जैसा रंग!' },
     { hex: '#6B7280', en: 'Grey', bn: 'ধূসর', hi: 'स्लेटी', speakEn: 'Grey, soft like a rain cloud!', speakBn: 'ধূসর, বৃষ্টির মেঘের মতো রঙ!', speakHi: 'स्लेटी, बारिश के बादल जैसा रंग!' },
     { hex: '#38BDF8', en: 'Sky Blue', bn: 'আকাশি', hi: 'आसमानी', speakEn: 'Sky blue, bright like a sunny morning!', speakBn: 'আকাশি, রোদেলা সকালের আকাশ!', speakHi: 'आसमानी, सुबह के आकाश जैसा रंग!' },
-    { hex: '#1E3A8A', en: 'Navy Blue', bn: 'গাঢ় নীল', hi: 'गहरा नीला', speakEn: 'Navy blue, like Leo’s cool varsity jacket!', speakBn: 'গাঢ় নীল, লিওর সুন্দর জ্যাকেটের রঙ!', speakHi: 'गहरा नीला, लियो की जैकेट जैसा रंग!' },
+    { hex: '#1E3A8A', en: 'Navy Blue', bn: 'গাঢ় নীল', hi: 'गहरा नीला', speakEn: 'Navy blue, deep like the evening sky!', speakBn: 'গাঢ় নীল, সন্ধ্যার আকাশের মতো সুন্দর রঙ!', speakHi: 'गहरा नीला, शाम के आसमान जैसा रंग!' },
     { hex: '#FFD700', en: 'Golden', bn: 'সোনালি', hi: 'सुनहरा', speakEn: 'Golden, sparkling like a bright star!', speakBn: 'সোনালি, ঝকঝকে তারার মতো রঙ!', speakHi: 'सुनहरा, चमकते तारे जैसा रंग!' },
     { hex: '#CBD5E1', en: 'Silver', bn: 'রুপোলি', hi: 'चाँदी जैसा', speakEn: 'Silver, shiny like the gentle moon!', speakBn: 'রুপোলি, চাঁদের আলোর মতো রঙ!', speakHi: 'चाँदी जैसा, चंदा मामा जैसा चमकदार!' },
     { hex: '#7F1D1D', en: 'Maroon', bn: 'মেরুন', hi: 'मैरून', speakEn: 'Maroon, rich dark red color!', speakBn: 'মেরুন, গাঢ় লালচে সুন্দর রঙ!', speakHi: 'मैरून, गहरा लाल रंग!' },
@@ -1244,19 +1222,23 @@
     en: englishPhonics.map((x) => x.char).concat(['1', '2', '3', '4', '5', '6', '7', '8', '9', '0'])
   };
 
-  function getTracePhrase(ch, langKey) {
+  function getTraceMeta(ch, langKey) {
     const k = langKey || getGlobalLang();
     if (k === 'bn') {
       const m = [...bengaliSwar, ...bengaliByanjon].find((x) => x.char === ch);
-      if (m) return m.speak;
+      if (m) return m;
     } else if (k === 'hi') {
       const m = [...hindiSwar, ...hindiVyanjan].find((x) => x.char === ch);
-      if (m) return m.speak;
+      if (m) return m;
     } else {
       const m = englishPhonics.find((x) => x.char === ch);
-      if (m) return m.speak;
+      if (m) return m;
     }
-    return ch;
+    return { char: ch, word: ch, icon: '✏️', speak: ch };
+  }
+
+  function getTracePhrase(ch, langKey) {
+    return getTraceMeta(ch, langKey).speak;
   }
 
   const RhythmKidsData = {
@@ -1272,6 +1254,7 @@
     colorsList,
     wordPuzzlesByLang,
     traceCharsByLang,
+    getTraceMeta,
     getTracePhrase,
     formatTablePhrase,
     toBnDigits
@@ -1362,13 +1345,90 @@
       `;
     },
 
+    getPrimaryAlphabetTab(langKey) {
+      const k = langKey || getGlobalLang();
+      if (k === 'hi') return 'hi_swar';
+      if (k === 'en') return 'en_phonics';
+      return 'swar';
+    },
+
+    getShowTranslations() {
+      try {
+        const v = root.localStorage && root.localStorage.getItem('bc_show_translations');
+        if (v === '0' || v === 'false') return false;
+        return true; // Default ON: primary word prominent + small subtle other-language meanings underneath
+      } catch (e) {
+        return true;
+      }
+    },
+
+    toggleTranslations() {
+      const next = !this.getShowTranslations();
+      try {
+        if (root.localStorage) root.localStorage.setItem('bc_show_translations', next ? '1' : '0');
+      } catch (e) {}
+      if (root.SoundManager && root.SoundManager.click) root.SoundManager.click();
+      if (root.UIRenderer && root.UIRenderer.renderScreen) {
+        root.UIRenderer.renderScreen('kids-arena');
+      }
+      return next;
+    },
+
     /**
-     * Strict single-language card display for Animals (30), Fruits & Veg (30),
-     * Birds & Insects (26), Vehicles (26), and Colors (26).
+     * Reorders Kids Learning tabs dynamically so the selected global language
+     * alphabet ALWAYS comes FIRST, core activities follow, and other-language
+     * alphabets appear cleanly at the END as optional secondary tabs.
+     */
+    getOrderedKidsTabs(langKey) {
+      const g = langKey || getGlobalLang();
+      const loc = kt(g);
+      const bnTabs = [
+        { id: 'swar', label: loc.tabSwar },
+        { id: 'byanjon', label: loc.tabByanjon },
+        { id: 'chora', label: loc.tabChora }
+      ];
+      const hiTabs = [
+        { id: 'hi_swar', label: loc.tabHiSwar },
+        { id: 'hi_vyanjan', label: loc.tabHiVyanjan }
+      ];
+      const enTabs = [
+        { id: 'en_phonics', label: loc.tabEnPhonics }
+      ];
+      const coreTabs = [
+        { id: 'numbers', label: loc.tabNumbers },
+        { id: 'namta', label: loc.tabNamta },
+        { id: 'animals', label: loc.tabAnimals },
+        { id: 'fruits', label: loc.tabFruitsVeg },
+        { id: 'birds', label: loc.tabBirdsInsects },
+        { id: 'vehicles', label: loc.tabVehicles },
+        { id: 'colors', label: loc.tabColors },
+        { id: 'tracing', label: loc.tabTracing },
+        { id: 'balloon', label: loc.tabBalloon },
+        { id: 'shadow', label: loc.tabShadow },
+        { id: 'odd', label: loc.tabOdd },
+        { id: 'counting', label: loc.tabCounting },
+        { id: 'word', label: loc.tabWord }
+      ];
+
+      if (g === 'hi') {
+        return { primary: hiTabs, core: coreTabs, secondary: [...enTabs, ...bnTabs] };
+      }
+      if (g === 'en') {
+        return { primary: enTabs, core: coreTabs, secondary: [...hiTabs, ...bnTabs] };
+      }
+      return { primary: bnTabs, core: coreTabs, secondary: [...hiTabs, ...enTabs] };
+    },
+
+    /**
+     * Primary-first card display for Animals (30), Fruits & Veg (30),
+     * Birds & Insects (26), Vehicles (26), and Colors (26):
+     * Selected language word prominently on top + optional small translations
+     * in the other two languages underneath (toggleable, saved in localStorage).
      */
     renderWorldTab(kind = 'animals') {
       const g = getGlobalLang();
       const loc = kt(g);
+      const showSub = this.getShowTranslations();
       const langCode = g === 'bn' ? 'bn-IN' : g === 'hi' ? 'hi-IN' : 'en-IN';
       let items = animalsList;
       let title = loc.animalsTitle;
@@ -1385,10 +1445,20 @@
 
       return `
         ${this.renderReciteBar(reciteList, langCode, title)}
+        <div class="flex justify-end mb-2">
+          <button type="button" onclick="RhythmKidsUI.toggleTranslations()" class="px-2.5 py-1 rounded-full text-[10px] font-bold border transition ${showSub ? 'bg-amber-400/20 border-amber-300/60 text-amber-200' : 'bg-white/10 border-white/20 text-slate-300'}">
+            🌐 ${esc(loc.meaningsLabel)}: ${showSub ? 'ON' : 'OFF'}
+          </button>
+        </div>
         <div class="grid grid-cols-2 gap-2.5">
           ${items.map((it, i) => {
             const label = g === 'bn' ? it.bn : g === 'hi' ? it.hi : it.en;
             const speakTxt = g === 'bn' ? it.speakBn : g === 'hi' ? it.speakHi : it.speakEn;
+            const otherLine = g === 'bn'
+              ? `${it.en} · ${it.hi}`
+              : g === 'hi'
+                ? `${it.en} · ${it.bn}`
+                : `${it.bn} · ${it.hi}`;
             const visual = kind === 'colors'
               ? `<div class="w-16 h-16 rounded-2xl border-2 border-white/80 shadow-lg my-1.5" style="background:${it.hex};"></div>`
               : `<div class="text-5xl my-1.5">${it.icon}</div>`;
@@ -1399,6 +1469,7 @@
                 </div>
                 ${visual}
                 <div class="text-sm font-black text-white leading-snug">${esc(label)}</div>
+                ${showSub ? `<div class="text-[10px] font-semibold text-amber-200/80 leading-tight mt-0.5 truncate max-w-full">${esc(otherLine)}</div>` : ''}
               </button>
             `;
           }).join('')}
@@ -1410,6 +1481,7 @@
   root.KidsLocale = KidsLocale;
   root.kt = kt;
   root.getGlobalLang = getGlobalLang;
+  root.GrandmaMascot = LeoMascot;
   root.LeoMascot = LeoMascot;
   root.VoiceEngine = VoiceEngine;
   root.RhythmKidsData = RhythmKidsData;

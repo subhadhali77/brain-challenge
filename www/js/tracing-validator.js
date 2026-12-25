@@ -1,42 +1,34 @@
 /**
- * Brain Challenge — Strict Multi-Waypoint Handwriting Tracing Validator
- * Prevents fake praise on random scribbles or off-path touches:
- *  - Builds an offscreen pixel mask of the exact target glyph (280×230)
- *  - Enforces ordered stroke checkpoints (Step 1 → Step 2 → Step 3) along the actual skeleton
- *  - Requires >= 78% stroke accuracy inside the dotted path tolerance + all 3 checkpoints
- *  - Off-path / stray strokes render in soft coral red
- *  - Incomplete/off-path attempts trigger LEO ENCOURAGING_RETRY head-shake + localized voice
- *  - Successful completion triggers CELEBRATING clapping + confetti + complete letter rhyme
+ * Brain Challenge — Dense Multi-Checkpoint Tracing & "Look & Draw" Engine
+ * Fixes premature auto-complete bug (e.g., locking after 3 touches on 'ঈ'):
+ *  - Builds an exact offscreen pixel skeleton mask (280×230) of the target letter
+ *  - Distributes 8–10 checkpoints covering the ENTIRE letter (top matra, curves, stems, tail)
+ *  - NEVER locks the canvas mid-stroke while the user's finger is still drawing
+ *  - Kids can freely lift their finger between strokes (e.g., body → curve → top matra)
+ *  - Supports BOTH "Trace" (dotted guide) and "Look & Draw" (freehand practice alongside Reference Box)
+ *  - Includes Clear, Eraser toggle, animated Step-by-Step Replay, and explicit "Check / হয়ে গেছে" button
+ *  - Auto-completes ONLY after pointer lift when ALL checkpoints + dense coverage (>=85%) + accuracy (>=76%) are satisfied
  */
 (function (root) {
   'use strict';
 
-  const MIN_ACCURACY = 78;
-  const PATH_TOLERANCE_PX = 21; // generous for kids' fingers, strict enough to catch scribbles
-  const WAYPOINT_RADIUS_PX = 34;
-  const MIN_ONPATH_POINTS = 18;
+  const MIN_ACCURACY = 74;
+  const AUTO_MIN_ACCURACY = 76;
+  const AUTO_MIN_COVERAGE = 0.85;
+  const MANUAL_MIN_COVERAGE = 0.72;
+  const PATH_TOLERANCE_PX = 22;
+  const CHECKPOINT_HIT_RADIUS = 24;
   const FONT_SPEC = 'bold 156px "Hind Siliguri", "Plus Jakarta Sans", sans-serif';
 
-  // Curated pedagogical 3-step ordered checkpoints (normalized 0..1 inside 280x230 canvas)
-  const CURATED_WAYPOINTS = {
-    'অ': [[0.42, 0.30], [0.50, 0.56], [0.68, 0.52]],
-    'আ': [[0.34, 0.30], [0.50, 0.56], [0.74, 0.48]],
-    'ই': [[0.38, 0.28], [0.50, 0.54], [0.62, 0.72]],
-    'ক': [[0.34, 0.30], [0.52, 0.52], [0.69, 0.54]],
-    'খ': [[0.38, 0.30], [0.48, 0.60], [0.66, 0.46]],
-    'গ': [[0.36, 0.36], [0.52, 0.60], [0.68, 0.42]],
-    'স': [[0.34, 0.30], [0.50, 0.58], [0.68, 0.50]],
-    'A': [[0.50, 0.22], [0.34, 0.68], [0.66, 0.68]],
-    'B': [[0.36, 0.24], [0.58, 0.38], [0.56, 0.68]],
-    'C': [[0.64, 0.30], [0.36, 0.52], [0.64, 0.72]],
-    'O': [[0.50, 0.24], [0.34, 0.52], [0.66, 0.52]],
-    'S': [[0.62, 0.28], [0.50, 0.52], [0.38, 0.72]],
-    'अ': [[0.34, 0.34], [0.52, 0.56], [0.68, 0.44]],
-    'आ': [[0.30, 0.34], [0.54, 0.56], [0.74, 0.46]],
-    'क': [[0.34, 0.34], [0.50, 0.56], [0.68, 0.52]]
-  };
-
   let _active = null;
+  let _replayTimer = null;
+
+  function stopReplay() {
+    if (_replayTimer) {
+      clearInterval(_replayTimer);
+      _replayTimer = null;
+    }
+  }
 
   function buildGlyphMask(ch, width, height) {
     const off = document.createElement('canvas');
@@ -47,24 +39,29 @@
     octx.font = FONT_SPEC;
     octx.textAlign = 'center';
     octx.textBaseline = 'middle';
-    // Fill slightly expanded silhouette + stroke so tolerance accurately covers the dotted letter
-    octx.lineWidth = 10;
+    octx.lineWidth = 6;
     octx.strokeStyle = '#ffffff';
     octx.fillStyle = '#ffffff';
-    octx.fillText(ch, width / 2, height / 2 + 8);
-    octx.strokeText(ch, width / 2, height / 2 + 8);
+    octx.fillText(ch, width / 2, height / 2 + 10);
+    octx.strokeText(ch, width / 2, height / 2 + 10);
     const img = octx.getImageData(0, 0, width, height).data;
 
-    // Extract sparse skeleton points (step 4px for fast nearest-distance lookup)
+    // Sparse skeleton samples spanning the entire letter (step 5px)
     const skeleton = [];
-    for (let y = 8; y < height - 8; y += 4) {
-      for (let x = 8; x < width - 8; x += 4) {
-        const a = img[(y * width + x) * 4 + 3];
-        if (a > 120) skeleton.push({ x, y });
+    let minX = width, maxX = 0, minY = height, maxY = 0;
+    for (let y = 6; y < height - 6; y += 5) {
+      for (let x = 6; x < width - 6; x += 5) {
+        if (img[(y * width + x) * 4 + 3] > 110) {
+          skeleton.push({ x, y, hit: false });
+          if (x < minX) minX = x;
+          if (x > maxX) maxX = x;
+          if (y < minY) minY = y;
+          if (y > maxY) maxY = y;
+        }
       }
     }
 
-    // Build wide tolerance hit-mask (fast O(1) distance check on every touchmove)
+    // Wide tolerance hit-mask for fast O(1) on-path checks
     const hit = document.createElement('canvas');
     hit.width = width;
     hit.height = height;
@@ -77,165 +74,398 @@
     hctx.lineCap = 'round';
     hctx.strokeStyle = '#ffffff';
     hctx.fillStyle = '#ffffff';
-    hctx.strokeText(ch, width / 2, height / 2 + 8);
-    hctx.fillText(ch, width / 2, height / 2 + 8);
+    hctx.strokeText(ch, width / 2, height / 2 + 10);
+    hctx.fillText(ch, width / 2, height / 2 + 10);
     const hitData = hctx.getImageData(0, 0, width, height).data;
 
-    // Build 3 ordered waypoints snapped directly onto actual skeleton pixels
-    const waypoints = deriveWaypoints(ch, skeleton, width, height);
-    return { hitData, width, height, skeleton, waypoints };
+    // Distribute 10 checkpoints across the ENTIRE glyph (top matra/crown, curves, mid, bottom tail!)
+    const checkpoints = buildDistributedCheckpoints(skeleton, minX, maxX, minY, maxY, 10);
+    return { hitData, width, height, skeleton, checkpoints, bounds: { minX, maxX, minY, maxY } };
   }
 
-  function snapToNearest(tx, ty, skeleton) {
-    if (!skeleton.length) return { x: tx, y: ty };
-    let best = skeleton[0];
-    let bestD = Infinity;
-    for (let i = 0; i < skeleton.length; i++) {
-      const p = skeleton[i];
-      const dx = p.x - tx;
-      const dy = p.y - ty;
-      const d = dx * dx + dy * dy;
-      if (d < bestD) { bestD = d; best = p; }
-    }
-    return { x: best.x, y: best.y };
-  }
+  function buildDistributedCheckpoints(skeleton, minX, maxX, minY, maxY, targetCount = 10) {
+    if (!skeleton.length) return [];
+    const bw = Math.max(10, maxX - minX);
+    const bh = Math.max(10, maxY - minY);
+    const chosen = [];
+    const minSepSq = Math.pow(Math.min(bw, bh) * 0.21, 2);
 
-  function deriveWaypoints(ch, skeleton, width, height) {
-    if (CURATED_WAYPOINTS[ch]) {
-      return CURATED_WAYPOINTS[ch].map(([nx, ny]) => snapToNearest(nx * width, ny * height, skeleton));
+    // Divide bounding box into 4 rows × 3 cols and pick one representative ink point per occupied cell,
+    // ensuring top matra / upper horn ('ঈ'!) AND bottom curve / tail are ALWAYS represented!
+    const rows = 4;
+    const cols = 3;
+    const cellCandidates = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const cx = minX + ((c + 0.5) / cols) * bw;
+        const cy = minY + ((r + 0.5) / rows) * bh;
+        let best = null;
+        let bestD = Infinity;
+        for (let i = 0; i < skeleton.length; i++) {
+          const p = skeleton[i];
+          const inRow = p.y >= minY + (r / rows) * bh && p.y <= minY + ((r + 1) / rows) * bh + 1;
+          const inCol = p.x >= minX + (c / cols) * bw && p.x <= minX + ((c + 1) / cols) * bw + 1;
+          if (!inRow || !inCol) continue;
+          const d = (p.x - cx) * (p.x - cx) + (p.y - cy) * (p.y - cy);
+          if (d < bestD) { bestD = d; best = p; }
+        }
+        if (best) cellCandidates.push({ x: best.x, y: best.y, r, c });
+      }
     }
-    if (skeleton.length < 3) {
-      return [
-        { x: width * 0.36, y: height * 0.34 },
-        { x: width * 0.50, y: height * 0.54 },
-        { x: width * 0.64, y: height * 0.66 }
-      ];
+
+    // Order top-to-bottom, left-to-right (natural handwriting feel: top matra/crown → body → tail)
+    for (const pt of cellCandidates) {
+      if (chosen.length >= targetCount) break;
+      const tooClose = chosen.some((k) => {
+        const dx = k.x - pt.x;
+        const dy = k.y - pt.y;
+        return dx * dx + dy * dy < minSepSq;
+      });
+      if (!tooClose) chosen.push({ x: pt.x, y: pt.y, hit: false });
     }
-    // Derive 3 well-separated checkpoints along reading order (top-left → middle → bottom/right)
-    let minX = width, maxX = 0, minY = height, maxY = 0;
-    for (const p of skeleton) {
-      if (p.x < minX) minX = p.x;
-      if (p.x > maxX) maxX = p.x;
-      if (p.y < minY) minY = p.y;
-      if (p.y > maxY) maxY = p.y;
+
+    // Ensure at least 8 distributed checkpoints using farthest-point sampling if glyph is narrow
+    let guard = 0;
+    while (chosen.length < Math.min(8, skeleton.length) && guard < 30) {
+      guard++;
+      let farPt = null;
+      let maxMinD = -1;
+      for (let i = 0; i < skeleton.length; i += 2) {
+        const p = skeleton[i];
+        let minD = Infinity;
+        for (const k of chosen) {
+          const d = (k.x - p.x) * (k.x - p.x) + (k.y - p.y) * (k.y - p.y);
+          if (d < minD) minD = d;
+        }
+        if (minD > maxMinD) { maxMinD = minD; farPt = p; }
+      }
+      if (farPt) chosen.push({ x: farPt.x, y: farPt.y, hit: false });
+      else break;
     }
-    const targets = [
-      [minX + (maxX - minX) * 0.22, minY + (maxY - minY) * 0.20],
-      [minX + (maxX - minX) * 0.50, minY + (maxY - minY) * 0.55],
-      [minX + (maxX - minX) * 0.78, minY + (maxY - minY) * 0.68]
-    ];
-    return targets.map(([tx, ty]) => snapToNearest(tx, ty, skeleton));
+
+    return chosen;
   }
 
   function isOnPath(mask, x, y) {
     const ix = Math.round(x);
     const iy = Math.round(y);
     if (ix < 0 || iy < 0 || ix >= mask.width || iy >= mask.height) return false;
-    return mask.hitData[(iy * mask.width + ix) * 4 + 3] > 80;
+    return mask.hitData[(iy * mask.width + ix) * 4 + 3] > 75;
+  }
+
+  function markCoverage(state, x, y) {
+    const rSq = 24 * 24;
+    const sk = state.mask.skeleton;
+    for (let i = 0; i < sk.length; i++) {
+      if (sk[i].hit) continue;
+      const dx = sk[i].x - x;
+      const dy = sk[i].y - y;
+      if (dx * dx + dy * dy <= rSq) sk[i].hit = true;
+    }
+    const cps = state.mask.checkpoints;
+    const cpSq = CHECKPOINT_HIT_RADIUS * CHECKPOINT_HIT_RADIUS;
+    for (let i = 0; i < cps.length; i++) {
+      if (cps[i].hit) continue;
+      const dx = cps[i].x - x;
+      const dy = cps[i].y - y;
+      if (dx * dx + dy * dy <= cpSq) cps[i].hit = true;
+    }
+  }
+
+  function computeStats(state) {
+    const totalPts = state.strokes.reduce((acc, s) => acc + s.pts.length, 0);
+    const validPts = state.strokes.reduce((acc, s) => acc + s.pts.filter((p) => p.valid).length, 0);
+    const accuracy = totalPts > 0 ? Math.round((validPts / totalPts) * 100) : 0;
+
+    const sk = state.mask.skeleton;
+    const skHit = sk.filter((p) => p.hit).length;
+    const coverage = sk.length > 0 ? skHit / sk.length : 0;
+
+    const cps = state.mask.checkpoints;
+    const cpHit = cps.filter((p) => p.hit).length;
+
+    return {
+      totalPts,
+      accuracy,
+      coverage,
+      coveragePct: Math.round(coverage * 100),
+      cpHit,
+      cpTotal: cps.length
+    };
   }
 
   function renderBoard(state) {
-    const { ctx, width, height, ch, mask, segments, nextStep, completed, pulseMissed } = state;
+    const { ctx, width, height, ch, mask, strokes, mode, completed, replayIdx, showHintOverlay } = state;
     ctx.clearRect(0, 0, width, height);
 
-    // Subtle soft grid guidance
+    // Subtle practice notebook guidelines (top matra line, mid, baseline)
     ctx.save();
-    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
     ctx.lineWidth = 1;
+    ctx.setLineDash([4, 6]);
     ctx.beginPath();
-    ctx.moveTo(width / 2, 12); ctx.lineTo(width / 2, height - 12);
-    ctx.moveTo(14, height / 2 + 8); ctx.lineTo(width - 14, height / 2 + 8);
+    ctx.moveTo(14, height * 0.28); ctx.lineTo(width - 14, height * 0.28);
+    ctx.moveTo(14, height * 0.56); ctx.lineTo(width - 14, height * 0.56);
+    ctx.moveTo(14, height * 0.80); ctx.lineTo(width - 14, height * 0.80);
     ctx.stroke();
-    ctx.restore();
-
-    // Dotted target letter skeleton
-    ctx.save();
-    ctx.font = FONT_SPEC;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.setLineDash([8, 8]);
-    ctx.lineWidth = completed ? 5 : 4;
-    ctx.strokeStyle = completed ? 'rgba(52, 211, 153, 0.95)' : 'rgba(56, 189, 248, 0.65)';
-    ctx.strokeText(ch, width / 2, height / 2 + 8);
     ctx.setLineDash([]);
     ctx.restore();
 
-    // Draw recorded user strokes (gold/cyan for valid path, soft coral red for stray off-path!)
-    for (let i = 0; i < segments.length; i++) {
-      const seg = segments[i];
+    // Guide letter (always shown in Trace mode; lightly shown in Look & Draw only after pressing Check hint or on completion)
+    if (mode === 'trace' || showHintOverlay || completed) {
       ctx.save();
-      ctx.beginPath();
-      ctx.moveTo(seg.x1, seg.y1);
-      ctx.lineTo(seg.x2, seg.y2);
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      if (seg.valid) {
-        ctx.lineWidth = 13;
-        ctx.strokeStyle = completed ? '#34D399' : '#FFD700';
-        ctx.shadowColor = completed ? '#34D399' : '#00F0FF';
-        ctx.shadowBlur = 10;
-      } else {
-        ctx.lineWidth = 10;
-        ctx.strokeStyle = 'rgba(248, 113, 113, 0.88)';
-        ctx.shadowColor = '#EF4444';
-        ctx.shadowBlur = 8;
-      }
-      ctx.stroke();
+      ctx.font = FONT_SPEC;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.setLineDash([7, 7]);
+      ctx.lineWidth = completed ? 5 : 4;
+      ctx.strokeStyle = completed
+        ? 'rgba(52, 211, 153, 0.95)'
+        : showHintOverlay
+          ? 'rgba(251, 191, 36, 0.42)'
+          : 'rgba(56, 189, 248, 0.62)';
+      ctx.strokeText(ch, width / 2, height / 2 + 10);
+      ctx.setLineDash([]);
       ctx.restore();
     }
 
-    // Draw ordered numbered waypoints (Step 1 → Step 2 → Step 3)
-    mask.waypoints.forEach((wp, idx) => {
-      const isDone = completed || idx < nextStep;
-      const isCurrent = !completed && idx === nextStep;
-      ctx.save();
-      if (isCurrent) {
+    // Checkpoints (tiny dots spanning entire letter: matra, curves, tail — emerald when covered, amber when missed)
+    if (mode === 'trace' || showHintOverlay) {
+      mask.checkpoints.forEach((cp, idx) => {
+        ctx.save();
+        const activeReplay = replayIdx === idx;
         ctx.beginPath();
-        ctx.arc(wp.x, wp.y, pulseMissed ? 17 : 15, 0, Math.PI * 2);
-        ctx.fillStyle = pulseMissed ? 'rgba(248, 113, 113, 0.35)' : 'rgba(56, 189, 248, 0.28)';
+        ctx.arc(cp.x, cp.y, activeReplay ? 10 : cp.hit ? 5 : 4.2, 0, Math.PI * 2);
+        ctx.fillStyle = activeReplay
+          ? '#FDE047'
+          : (completed || cp.hit)
+            ? '#34D399'
+            : showHintOverlay
+              ? 'rgba(248, 113, 113, 0.88)'
+              : 'rgba(250, 204, 21, 0.72)';
         ctx.fill();
-      }
-      ctx.beginPath();
-      ctx.arc(wp.x, wp.y, 11, 0, Math.PI * 2);
-      ctx.fillStyle = isDone ? '#10B981' : isCurrent ? '#FACC15' : 'rgba(15, 23, 42, 0.86)';
-      ctx.strokeStyle = isDone ? '#D1FAE5' : isCurrent ? '#FFFFFF' : 'rgba(56, 189, 248, 0.8)';
-      ctx.lineWidth = 2;
-      ctx.fill();
-      ctx.stroke();
+        if (activeReplay) {
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+    }
 
-      ctx.fillStyle = isDone ? '#052E16' : isCurrent ? '#0F172A' : '#E0F2FE';
-      ctx.font = 'bold 11px "Plus Jakarta Sans", sans-serif';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(isDone ? '✓' : String(idx + 1), wp.x, wp.y + 0.5);
-      ctx.restore();
-    });
+    // User strokes (never erase valid strokes while drawing!)
+    for (let s = 0; s < strokes.length; s++) {
+      const pts = strokes[s].pts;
+      if (pts.length < 2) {
+        if (pts.length === 1) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(pts[0].x, pts[0].y, 6, 0, Math.PI * 2);
+          ctx.fillStyle = pts[0].valid ? '#FFD700' : 'rgba(248,113,113,0.85)';
+          ctx.fill();
+          ctx.restore();
+        }
+        continue;
+      }
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1];
+        const b = pts[i];
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.lineWidth = 12;
+        if (completed) {
+          ctx.strokeStyle = '#34D399';
+          ctx.shadowColor = '#34D399';
+          ctx.shadowBlur = 9;
+        } else if (mode === 'look' || b.valid) {
+          ctx.strokeStyle = '#FFD700';
+          ctx.shadowColor = '#00F0FF';
+          ctx.shadowBlur = 8;
+        } else {
+          ctx.strokeStyle = 'rgba(248, 113, 113, 0.88)';
+          ctx.shadowColor = '#EF4444';
+          ctx.shadowBlur = 6;
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
   }
 
   function updateMetricsUi(state) {
+    const stats = computeStats(state);
     const stepEl = document.getElementById('kids-trace-steps');
     const accEl = document.getElementById('kids-trace-accuracy');
-    const acc = state.totalPts > 0 ? Math.round((state.onPathPts / state.totalPts) * 100) : 0;
     if (stepEl) {
-      stepEl.textContent = state.completed
-        ? '✓ 1 → 2 → 3'
-        : `Step ${Math.min(state.nextStep + 1, 3)} / 3`;
+      stepEl.textContent = `${stats.cpHit}/${stats.cpTotal} · ${stats.coveragePct}%`;
     }
     if (accEl) {
-      accEl.textContent = `${acc}%`;
-      accEl.className = acc >= MIN_ACCURACY
+      accEl.textContent = `${stats.accuracy}%`;
+      accEl.className = stats.accuracy >= MIN_ACCURACY
         ? 'font-black text-emerald-300 tabular-nums'
-        : state.totalPts > 0
-          ? 'font-black text-rose-300 tabular-nums'
+        : stats.totalPts > 0
+          ? 'font-black text-amber-300 tabular-nums'
           : 'font-bold text-slate-300 tabular-nums';
     }
-    return acc;
+    return stats;
+  }
+
+  function eraseAt(state, x, y) {
+    const rSq = 20 * 20;
+    const nextStrokes = [];
+    for (const s of state.strokes) {
+      let chunk = [];
+      for (const p of s.pts) {
+        const dx = p.x - x;
+        const dy = p.y - y;
+        if (dx * dx + dy * dy <= rSq) {
+          if (chunk.length) { nextStrokes.push({ pts: chunk }); chunk = []; }
+        } else {
+          chunk.push(p);
+        }
+      }
+      if (chunk.length) nextStrokes.push({ pts: chunk });
+    }
+    state.strokes = nextStrokes;
+
+    // Recompute skeleton/checkpoint coverage from remaining strokes
+    state.mask.skeleton.forEach((p) => { p.hit = false; });
+    state.mask.checkpoints.forEach((c) => { c.hit = false; });
+    state.strokes.forEach((s) => s.pts.forEach((p) => {
+      if (p.valid) markCoverage(state, p.x, p.y);
+    }));
+  }
+
+  function finishSuccess(state, stats) {
+    if (state.completed) return;
+    state.completed = true;
+    state.showHintOverlay = false;
+    state.replayIdx = -1;
+    stopReplay();
+    renderBoard(state);
+    updateMetricsUi(state);
+    if (typeof state.onComplete === 'function') {
+      state.onComplete({ accuracy: stats.accuracy, coverage: stats.coveragePct });
+    }
+  }
+
+  function feedbackIncomplete(state, stats) {
+    state.showHintOverlay = true;
+    renderBoard(state);
+    const loc = state.loc;
+    const msg = (loc && loc.traceRetry) || 'Follow the dotted path carefully, dear!';
+    const stEl = document.getElementById('kids-trace-status');
+    if (stEl) stEl.textContent = `${msg} (${stats.cpHit}/${stats.cpTotal})`;
+    if (root.VoiceEngine && root.VoiceEngine.chime) root.VoiceEngine.chime('retry');
+    if (root.LeoMascot) root.LeoMascot.reactWrong(msg);
+    const lc = state.lang === 'bn' ? 'bn-IN' : state.lang === 'hi' ? 'hi-IN' : 'en-IN';
+    if (root.VoiceEngine && root.VoiceEngine.isEnabled()) {
+      root.VoiceEngine.speak(msg, lc, { rhythm: true, preserveMood: true, chime: false });
+    }
   }
 
   const TracingValidator = {
     MIN_ACCURACY,
+    mode: 'trace', // 'trace' | 'look'
+
+    setMode(newMode) {
+      this.mode = newMode === 'look' ? 'look' : 'trace';
+      if (_active) {
+        _active.mode = this.mode;
+        _active.showHintOverlay = false;
+        renderBoard(_active);
+      }
+      document.querySelectorAll('[data-trace-mode]').forEach((btn) => {
+        const active = btn.getAttribute('data-trace-mode') === this.mode;
+        btn.className = active
+          ? 'flex-1 py-1.5 rounded-xl text-[11px] font-black bg-amber-400 text-slate-950 shadow'
+          : 'flex-1 py-1.5 rounded-xl text-[11px] font-bold glass-card text-sky-100';
+      });
+    },
+
+    toggleEraser() {
+      if (!_active) return false;
+      _active.tool = _active.tool === 'eraser' ? 'pen' : 'eraser';
+      const btn = document.getElementById('kids-eraser-btn');
+      if (btn) {
+        btn.className = _active.tool === 'eraser'
+          ? 'btn-3d py-2 rounded-xl text-[11px] font-black bg-rose-500 text-white border border-rose-300'
+          : 'btn-3d glass-card py-2 rounded-xl text-[11px] font-bold text-rose-200';
+      }
+      return _active.tool === 'eraser';
+    },
+
+    clear() {
+      stopReplay();
+      if (!_active) return;
+      _active.strokes = [];
+      _active.completed = false;
+      _active.showHintOverlay = false;
+      _active.replayIdx = -1;
+      _active.tool = 'pen';
+      _active.mask.skeleton.forEach((p) => { p.hit = false; });
+      _active.mask.checkpoints.forEach((c) => { c.hit = false; });
+      const btn = document.getElementById('kids-eraser-btn');
+      if (btn) btn.className = 'btn-3d glass-card py-2 rounded-xl text-[11px] font-bold text-rose-200';
+      const stEl = document.getElementById('kids-trace-status');
+      if (stEl) stEl.textContent = _active.loc ? _active.loc.tracePrompt(_active.ch) : `Trace "${_active.ch}"`;
+      updateMetricsUi(_active);
+      renderBoard(_active);
+      if (root.LeoMascot && root.LeoMascot.reactListening) {
+        root.LeoMascot.reactListening(_active.loc ? _active.loc.tracePrompt(_active.ch) : null);
+      }
+    },
+
+    // Animated step-by-step replay along all 10 checkpoints (top matra → curves → tail)
+    replay() {
+      stopReplay();
+      if (!_active) return;
+      const state = _active;
+      const cps = state.mask.checkpoints;
+      if (!cps.length) return;
+      state.replayIdx = 0;
+      state.showHintOverlay = true;
+      renderBoard(state);
+      if (root.VoiceEngine && root.VoiceEngine.chime) root.VoiceEngine.chime('tap');
+      _replayTimer = setInterval(() => {
+        if (!_active || _active !== state) { stopReplay(); return; }
+        state.replayIdx += 1;
+        if (state.replayIdx >= cps.length) {
+          stopReplay();
+          state.replayIdx = -1;
+          state.showHintOverlay = false;
+        } else if (root.VoiceEngine && root.VoiceEngine.chime) {
+          root.VoiceEngine.chime('tap');
+        }
+        renderBoard(state);
+      }, 360);
+    },
+
+    // Explicit "Check / হয়ে গেছে" button verification
+    checkNow() {
+      if (!_active || _active.completed) return;
+      const stats = computeStats(_active);
+      const minCov = _active.mode === 'look' ? 0.55 : MANUAL_MIN_COVERAGE;
+      const minAcc = _active.mode === 'look' ? 58 : MIN_ACCURACY;
+      const minCpRatio = _active.mode === 'look' ? 0.6 : 0.88;
+      const ok = stats.totalPts >= 16
+        && stats.coverage >= minCov
+        && stats.accuracy >= minAcc
+        && stats.cpHit >= Math.ceil(stats.cpTotal * minCpRatio);
+
+      if (ok) {
+        finishSuccess(_active, stats);
+      } else {
+        feedbackIncomplete(_active, stats);
+      }
+    },
 
     mount(canvas, ch, opts = {}) {
+      stopReplay();
       if (!canvas) return;
       const ctx = canvas.getContext('2d');
       const width = canvas.width;
@@ -253,28 +483,23 @@
         lang,
         loc,
         mask,
-        segments: [],
-        nextStep: 0,
-        totalPts: 0,
-        onPathPts: 0,
-        offPathPts: 0,
+        mode: this.mode || 'trace',
+        tool: 'pen',
+        strokes: [],
+        currentStroke: null,
         isDrawing: false,
-        lastPt: null,
         completed: false,
-        pulseMissed: false,
+        showHintOverlay: false,
+        replayIdx: -1,
         onComplete: opts.onComplete || null
       };
       _active = state;
 
-      // Reset status & progress UI cleanly on every new letter
       const statusEl = document.getElementById('kids-trace-status');
-      if (statusEl) {
-        statusEl.textContent = loc ? loc.tracePrompt(ch) : `Trace "${ch}"`;
-      }
+      if (statusEl) statusEl.textContent = loc ? loc.tracePrompt(ch) : `Trace "${ch}"`;
       updateMetricsUi(state);
       renderBoard(state);
 
-      // Put LEO in attentive LISTENING_TRACING state (pointing paw toward canvas)
       if (root.LeoMascot && root.LeoMascot.reactListening) {
         root.LeoMascot.reactListening(loc ? loc.tracePrompt(ch) : `Trace "${ch}"`);
       }
@@ -288,33 +513,24 @@
         };
       };
 
-      const checkWaypointAdvance = (p) => {
-        if (state.nextStep >= state.mask.waypoints.length) return;
-        const wp = state.mask.waypoints[state.nextStep];
-        const dx = p.x - wp.x;
-        const dy = p.y - wp.y;
-        if (dx * dx + dy * dy <= WAYPOINT_RADIUS_PX * WAYPOINT_RADIUS_PX) {
-          state.nextStep += 1;
-          state.pulseMissed = false;
-          if (root.VoiceEngine && root.VoiceEngine.chime) root.VoiceEngine.chime('tap');
-        }
-      };
-
       const start = (e) => {
         if (state.completed) return;
         e.preventDefault();
+        stopReplay();
+        state.replayIdx = -1;
         state.isDrawing = true;
-        state.pulseMissed = false;
+        state.showHintOverlay = false;
         const p = getPos(e);
-        state.lastPt = p;
-        const valid = isOnPath(state.mask, p.x, p.y);
-        state.totalPts += 1;
-        if (valid) {
-          state.onPathPts += 1;
-          checkWaypointAdvance(p);
-        } else {
-          state.offPathPts += 1;
+        if (state.tool === 'eraser') {
+          eraseAt(state, p.x, p.y);
+          updateMetricsUi(state);
+          renderBoard(state);
+          return;
         }
+        const valid = isOnPath(state.mask, p.x, p.y);
+        state.currentStroke = { pts: [{ x: p.x, y: p.y, valid }] };
+        state.strokes.push(state.currentStroke);
+        if (valid) markCoverage(state, p.x, p.y);
         updateMetricsUi(state);
         renderBoard(state);
       };
@@ -323,20 +539,19 @@
         if (!state.isDrawing || state.completed) return;
         e.preventDefault();
         const p = getPos(e);
-        if (!state.lastPt) { state.lastPt = p; return; }
-        const dist = Math.hypot(p.x - state.lastPt.x, p.y - state.lastPt.y);
-        if (dist < 2.2) return;
-
-        const valid = isOnPath(state.mask, p.x, p.y);
-        state.segments.push({ x1: state.lastPt.x, y1: state.lastPt.y, x2: p.x, y2: p.y, valid });
-        state.lastPt = p;
-        state.totalPts += 1;
-        if (valid) {
-          state.onPathPts += 1;
-          checkWaypointAdvance(p);
-        } else {
-          state.offPathPts += 1;
+        if (state.tool === 'eraser') {
+          eraseAt(state, p.x, p.y);
+          updateMetricsUi(state);
+          renderBoard(state);
+          return;
         }
+        if (!state.currentStroke) return;
+        const prev = state.currentStroke.pts[state.currentStroke.pts.length - 1];
+        if (prev && Math.hypot(p.x - prev.x, p.y - prev.y) < 2.2) return;
+        const valid = isOnPath(state.mask, p.x, p.y);
+        state.currentStroke.pts.push({ x: p.x, y: p.y, valid });
+        if (valid) markCoverage(state, p.x, p.y);
+        // NEVER auto-complete mid-stroke while the user's finger is still on screen!
         updateMetricsUi(state);
         renderBoard(state);
       };
@@ -344,38 +559,21 @@
       const end = () => {
         if (!state.isDrawing || state.completed) return;
         state.isDrawing = false;
-        state.lastPt = null;
-        if (state.totalPts < 4) return;
+        state.currentStroke = null;
+        if (state.tool === 'eraser') return;
 
-        const acc = updateMetricsUi(state);
-        const allStepsHit = state.nextStep >= state.mask.waypoints.length;
-        const enoughStroke = state.onPathPts >= MIN_ONPATH_POINTS;
-
-        if (allStepsHit && enoughStroke && acc >= MIN_ACCURACY) {
-          state.completed = true;
-          state.pulseMissed = false;
-          renderBoard(state);
-          updateMetricsUi(state);
-          if (typeof state.onComplete === 'function') state.onComplete({ accuracy: acc });
-          return;
+        // Auto-complete ONLY after finger lift when ALL checkpoints + full letter coverage + accuracy are met!
+        const stats = computeStats(state);
+        if (
+          state.mode === 'trace'
+          && stats.cpTotal >= 6
+          && stats.cpHit === stats.cpTotal
+          && stats.coverage >= AUTO_MIN_COVERAGE
+          && stats.accuracy >= AUTO_MIN_ACCURACY
+        ) {
+          finishSuccess(state, stats);
         }
-
-        // Strict validation: reject random scribbles, off-path strokes, or early lifts!
-        const severeOffPath = state.offPathPts > 4 && acc < MIN_ACCURACY;
-        const liftedAfterAttempt = state.totalPts >= 12;
-        if (severeOffPath || (liftedAfterAttempt && (!allStepsHit || acc < MIN_ACCURACY))) {
-          state.pulseMissed = true;
-          renderBoard(state);
-          const retryMsg = (state.loc && state.loc.traceRetry) || 'Follow the dotted path carefully, friend!';
-          const statusEl2 = document.getElementById('kids-trace-status');
-          if (statusEl2) statusEl2.textContent = retryMsg;
-          if (root.VoiceEngine && root.VoiceEngine.chime) root.VoiceEngine.chime('retry');
-          if (root.LeoMascot) root.LeoMascot.reactWrong(retryMsg);
-          const lc = state.lang === 'bn' ? 'bn-IN' : state.lang === 'hi' ? 'hi-IN' : 'en-IN';
-          if (root.VoiceEngine && root.VoiceEngine.isEnabled()) {
-            root.VoiceEngine.speak(retryMsg, lc, { rhythm: true, preserveMood: true, chime: false });
-          }
-        }
+        // Otherwise stay quietly unlocked so the child can finish drawing top matra / remaining curves!
       };
 
       canvas.onmousedown = start;
