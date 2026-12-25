@@ -1,9 +1,10 @@
 /**
- * Brain Challenge — HD 3D LEO FRIEND Mascot, Neural Voice Engine & Massive Kids Pack
+ * Brain Challenge — Rigged 3D-Shaded LEO FRIEND, Male Cartoon Voice Engine & Massive Kids Pack
  * Features:
- *  - 5 Preloaded 3D Pixar-style LEO expression portraits (idle, talking, happy, encourage, celebrate)
- *  - Real-time lip-sync & emotional animations synced to TTS playback
- *  - Neural/natural voice selection & exact cadence tuning (Kids: pitch 1.12 / rate 0.91, Quiz: 1.0 / 0.98)
+ *  - ZERO static JPG/PNG mascot images — backed by 60fps rigged SVG LeoMentorRig
+ *  - Independent state machine (IDLE, SPEAKING, LISTENING_TRACING, CELEBRATING, ENCOURAGING_RETRY)
+ *  - Real-time phoneme lip-sync via TTS onboundary + syllable amplitude envelope
+ *  - Strict male/boy/neutral voice selection (excludes female voices) + cartoon EQ tuning
  *  - Complete Bengali (incl. corrected ড/ঢ/স + ড়/ঢ়/ৎ/ং/ঃ/ঁ), Hindi & English Phonics
  *  - 26–30+ illustrated items each for Animals, Fruits & Vegetables, Birds & Insects, Vehicles, Colors
  *  - Strict single-language card display matching global app language
@@ -65,8 +66,9 @@
       quizIdle: 'Read carefully, friend! You have got this!',
       correct: ['Yay! Awesome job, friend!', 'Super smart! Spot on!', 'Woohoo! You nailed it!', 'High five! Brilliant answer!'],
       wrong: ['Almost there! Let us try again, friend!', 'No worries! Give it one more careful look!'],
-      tracePrompt: (ch) => `Trace "${ch}" smoothly with your finger!`,
+      tracePrompt: (ch) => `Trace "${ch}" following 1 → 2 → 3!`,
       traceDone: (ch) => `Awesome! You traced "${ch}" perfectly!`,
+      traceRetry: 'Follow the dotted path carefully, friend!',
       singAll: 'Sing All',
       singAllRange: (a, b) => `Sing All ${a}–${b}`,
       stop: 'Stop',
@@ -123,8 +125,9 @@
       quizIdle: 'মন দিয়ে প্রশ্ন পড়ো বন্ধু! তুমি ঠিক পারবে!',
       correct: ['বাহ! দারুণ হয়েছে সোনা!', 'একদম ঠিক! তুমি তো খুব বুদ্ধিমান!', 'সাবাশ! দারুণ পেরেছ!', 'হাই ফাইভ! অসাধারণ উত্তর!'],
       wrong: ['উঁহু! আরেকবার চেষ্টা করো বন্ধু!', 'চিন্তা নেই, আরেকবার ভেবে দেখো!'],
-      tracePrompt: (ch) => `আঙুল বুলিয়ে "${ch}" সুন্দর করে লেখো!`,
+      tracePrompt: (ch) => `১ → ২ → ৩ দাগ মেনে "${ch}" লেখো!`,
       traceDone: (ch) => `চমৎকার! "${ch}" লেখা একদম ঠিক হয়েছে!`,
+      traceRetry: 'দাগের ভেতর দিয়ে সুন্দর করে লেখো বন্ধু!',
       singAll: 'ছন্দে সব শুনুন',
       singAllRange: (a, b) => `সব শুনুন ${a}–${b}`,
       stop: 'থামান',
@@ -181,8 +184,9 @@
       quizIdle: 'ध्यान से सवाल पढ़ो दोस्त! तुम बिल्कुल सही करोगे!',
       correct: ['वाह! बहुत बढ़िया दोस्त!', 'बिल्कुल सही! तुम तो बहुत होशियार हो!', 'शाबाश! कमाल कर दिया!', 'शानदार जवाब! ऐसे ही बढ़ते रहो!'],
       wrong: ['कोई बात नहीं! चलो फिर से कोशिश करें दोस्त!', 'एक बार और ध्यान से देखो, तुम कर लोगे!'],
-      tracePrompt: (ch) => `अपनी उंगली से "${ch}" सुंदर लिखो!`,
+      tracePrompt: (ch) => `१ → २ → ३ बिंदु मिलाकर "${ch}" लिखो!`,
       traceDone: (ch) => `वाह! तुमने "${ch}" बिल्कुल सही लिखा!`,
+      traceRetry: 'बिंदीदार रास्ते के अंदर सुंदर लिखो दोस्त!',
       singAll: 'सब एक साथ सुनो',
       singAllRange: (a, b) => `सब सुनाओ ${a}–${b}`,
       stop: 'रोको',
@@ -240,55 +244,31 @@
   }
 
   /* --------------------------------------------------------------------------
-   * 3D Pixar-Style LEO FRIEND Mascot Controller (HD Preloaded Expression System)
+   * True Rigged 3D-Shaded LEO FRIEND Mascot Controller (ZERO Static Images!)
    * -------------------------------------------------------------------------- */
-  const LEO_FRAMES = {
-    idle: 'assets/leo/leo_idle.jpg',
-    talking: 'assets/leo/leo_talking.jpg',
-    happy: 'assets/leo/leo_happy.jpg',
-    encourage: 'assets/leo/leo_encourage.jpg',
-    celebrate: 'assets/leo/leo_celebrate.jpg'
-  };
-
-  let _leoState = 'idle';
   let _leoBubble = '';
-  let _lipSyncTimer = null;
-  let _lipOpen = false;
-  let _reactResetTimer = null;
-  let _confettiTimer = null;
+  let _fallbackLipTimer = null;
 
-  // Preload all 5 HD 3D LEO portraits immediately for instant zero-flicker swaps
-  if (typeof Image !== 'undefined') {
-    Object.values(LEO_FRAMES).forEach((src) => {
-      try {
-        const img = new Image();
-        img.src = src;
-      } catch (e) {}
-    });
+  function rig() {
+    return root.LeoMentorRig || null;
   }
 
   const LeoMascot = {
-    frames: LEO_FRAMES,
+    STATES: {
+      IDLE: 'IDLE',
+      SPEAKING: 'SPEAKING',
+      LISTENING_TRACING: 'LISTENING_TRACING',
+      CELEBRATING: 'CELEBRATING',
+      ENCOURAGING_RETRY: 'ENCOURAGING_RETRY'
+    },
 
-    getState() { return _leoState; },
+    getState() {
+      return rig() ? rig().getState() : 'IDLE';
+    },
 
     getBubble() {
       if (_leoBubble) return _leoBubble;
       return kt().idle;
-    },
-
-    _applyFrame(frameKey, animClass) {
-      const imgs = document.querySelectorAll('[data-leo-img]');
-      const wraps = document.querySelectorAll('[data-leo-wrap]');
-      const src = LEO_FRAMES[frameKey] || LEO_FRAMES.idle;
-      imgs.forEach((img) => {
-        if (img.getAttribute('src') !== src) img.setAttribute('src', src);
-      });
-      wraps.forEach((w) => {
-        w.classList.remove('leo-breath', 'leo-talk-pulse', 'leo-jump-happy', 'leo-tilt-encourage', 'leo-celebrate-jump');
-        void w.offsetWidth;
-        w.classList.add(animClass || 'leo-breath');
-      });
     },
 
     setBubble(text) {
@@ -299,134 +279,122 @@
     },
 
     setState(state, bubbleText = null, durationMs = 0) {
-      if (_reactResetTimer) { clearTimeout(_reactResetTimer); _reactResetTimer = null; }
-      _leoState = state;
       if (bubbleText) this.setBubble(bubbleText);
-
-      const animMap = {
-        idle: 'leo-breath',
-        talking: 'leo-talk-pulse',
-        happy: 'leo-jump-happy',
-        encourage: 'leo-tilt-encourage',
-        celebrate: 'leo-celebrate-jump'
-      };
-      this._applyFrame(state, animMap[state] || 'leo-breath');
-
-      if (state === 'celebrate' || state === 'happy') {
-        this.spawnBurst(state === 'celebrate' ? 'confetti' : 'stars');
-      }
-
-      if (durationMs > 0) {
-        _reactResetTimer = setTimeout(() => {
-          this.stopLipSync();
-          _leoState = 'idle';
-          this._applyFrame('idle', 'leo-breath');
-        }, durationMs);
+      const r = rig();
+      if (r) {
+        r.setState(state, durationMs);
+        const up = String(state || '').toUpperCase();
+        if (up === 'CELEBRATING' || up === 'CELEBRATE' || up === 'HAPPY') {
+          r.spawnBurst(up === 'HAPPY' ? 'stars' : 'confetti');
+        }
       }
     },
 
-    startLipSync(bubbleText = null) {
+    startLipSync(bubbleText = null, spokenText = '') {
       if (bubbleText) this.setBubble(bubbleText);
-      if (_lipSyncTimer) clearInterval(_lipSyncTimer);
-      _leoState = 'talking';
-      _lipOpen = true;
-      this._applyFrame('talking', 'leo-talk-pulse');
-      // Alternate idle (closed smile) & talking (open syllable mouth) rhythmically
-      _lipSyncTimer = setInterval(() => {
-        _lipOpen = !_lipOpen;
-        const src = _lipOpen ? LEO_FRAMES.talking : LEO_FRAMES.idle;
-        document.querySelectorAll('[data-leo-img]').forEach((img) => {
-          if (img.getAttribute('src') !== src) img.setAttribute('src', src);
-        });
-      }, 190);
+      const r = rig();
+      if (r) {
+        r.beginSpeech(spokenText || bubbleText || '');
+      }
+      if (_fallbackLipTimer) clearTimeout(_fallbackLipTimer);
     },
 
-    stopLipSync(restoreState = 'idle') {
-      if (_lipSyncTimer) {
-        clearInterval(_lipSyncTimer);
-        _lipSyncTimer = null;
+    notifyBoundary(charIndex, text) {
+      const r = rig();
+      if (r) r.notifyBoundary(charIndex, text);
+    },
+
+    stopLipSync(restoreState = 'IDLE') {
+      if (_fallbackLipTimer) {
+        clearTimeout(_fallbackLipTimer);
+        _fallbackLipTimer = null;
       }
-      if (restoreState === 'idle') {
-        _leoState = 'idle';
-        this._applyFrame('idle', 'leo-breath');
+      const r = rig();
+      if (r) {
+        r.endSpeech();
+        if (restoreState && String(restoreState).toUpperCase() !== 'KEEP') {
+          const cur = r.getState();
+          // Only override back to IDLE if not currently holding a celebration/retry reaction
+          if (restoreState === 'IDLE' && (cur === 'SPEAKING' || cur === 'IDLE')) {
+            r.setState('IDLE');
+          } else if (restoreState !== 'IDLE') {
+            r.setState(restoreState);
+          }
+        }
       }
     },
 
     reactCorrect(customMsg) {
       const pool = kt().correct;
       const msg = customMsg || pool[Math.floor(Math.random() * pool.length)];
-      this.stopLipSync('happy');
-      this.setState('happy', msg, 2400);
+      this.setState('CELEBRATING', msg, 2500);
       return msg;
+    },
+
+    reactHappy(customMsg) {
+      return this.reactCorrect(customMsg);
     },
 
     reactWrong(customMsg) {
       const pool = kt().wrong;
       const msg = customMsg || pool[Math.floor(Math.random() * pool.length)];
-      this.stopLipSync('encourage');
-      this.setState('encourage', msg, 2600);
+      this.setState('ENCOURAGING_RETRY', msg, 2600);
       return msg;
     },
 
+    reactListening(customMsg) {
+      this.setState('LISTENING_TRACING', customMsg || null, 0);
+    },
+
     reactCelebrate(customMsg) {
-      this.stopLipSync('celebrate');
-      this.setState('celebrate', customMsg || kt().correct[0], 3200);
+      this.setState('CELEBRATING', customMsg || kt().correct[0], 3400);
     },
 
     spawnBurst(kind = 'stars') {
-      const hosts = document.querySelectorAll('[data-leo-fx]');
-      if (!hosts.length) return;
-      const symbols = kind === 'confetti' ? ['🎉', '⭐', '✨', '🎊', '💫'] : ['⭐', '✨', '💫'];
-      const colors = ['#FFD700', '#38BDF8', '#F472B6', '#34D399', '#A78BFA'];
-      hosts.forEach((host) => {
-        host.innerHTML = '';
-        for (let i = 0; i < (kind === 'confetti' ? 14 : 8); i++) {
-          const sp = document.createElement('span');
-          sp.className = 'leo-fx-dot';
-          sp.textContent = symbols[i % symbols.length];
-          sp.style.left = `${10 + Math.random() * 80}%`;
-          sp.style.top = `${15 + Math.random() * 65}%`;
-          sp.style.color = colors[i % colors.length];
-          sp.style.animationDelay = `${(Math.random() * 0.28).toFixed(2)}s`;
-          host.appendChild(sp);
-        }
-      });
-      if (_confettiTimer) clearTimeout(_confettiTimer);
-      _confettiTimer = setTimeout(() => {
-        document.querySelectorAll('[data-leo-fx]').forEach((h) => { h.innerHTML = ''; });
-      }, 1500);
+      const r = rig();
+      if (r) r.spawnBurst(kind);
     },
 
     tapGreet() {
       const msg = kt().idle;
-      this.setState('happy', msg, 1800);
+      this.setState('CELEBRATING', msg, 2000);
       if (root.VoiceEngine && root.VoiceEngine.isEnabled()) {
-        root.VoiceEngine.speak(msg, null, { rhythm: true, haptic: true });
+        root.VoiceEngine.speak(msg, null, { rhythm: true, haptic: true, preserveMood: true });
       }
     },
 
     /**
-     * Renders the prominent sticky 3D LEO FRIEND card.
+     * Renders a standalone rigged 3D-shaded LEO SVG frame (for Onboarding, Age Gate,
+     * Home Hero, Answer Feedback Modal, and Level Complete).
+     */
+    renderRig(sizePx = 96, stateOverride = null, extraClass = '') {
+      const r = rig();
+      if (r && stateOverride) r.setState(stateOverride, 0);
+      const svg = r ? r.renderRig(sizePx, extraClass) : '';
+      return `
+        <div data-leo-wrap="1" class="relative shrink-0 rounded-2xl overflow-hidden border-2 border-amber-300/90 shadow-lg bg-gradient-to-b from-sky-400 to-blue-900" style="width:${sizePx}px;height:${sizePx}px;">
+          ${svg}
+        </div>
+      `;
+    },
+
+    /**
+     * Renders the prominent sticky rigged 3D-shaded LEO FRIEND card.
      * @param {Object} opts { compact, bubble, showLangSwitch }
      */
     renderBanner(opts = {}) {
       const compact = Boolean(opts.compact);
       const loc = kt();
-      const src = LEO_FRAMES[_leoState] || LEO_FRAMES.idle;
       const text = opts.bubble || _leoBubble || (compact ? loc.quizIdle : loc.idle);
-      const sizeCls = compact ? 'w-[82px] h-[82px]' : 'w-[104px] h-[104px]';
-      const animCls =
-        _leoState === 'talking' ? 'leo-talk-pulse'
-          : _leoState === 'happy' ? 'leo-jump-happy'
-            : _leoState === 'encourage' ? 'leo-tilt-encourage'
-              : _leoState === 'celebrate' ? 'leo-celebrate-jump'
-                : 'leo-breath';
+      const px = compact ? 84 : 108;
+      const r = rig();
+      const svg = r ? r.renderRig(px) : '';
 
       return `
         <section class="leo-banner-shell relative mx-3 mb-2 rounded-3xl p-2.5 flex items-center gap-3 overflow-hidden shrink-0 z-20">
           <div data-leo-fx="1" class="pointer-events-none absolute inset-0 overflow-hidden z-20"></div>
-          <button type="button" data-leo-wrap="1" onclick="LeoMascot.tapGreet()" aria-label="Leo Friend" class="relative ${sizeCls} rounded-2xl overflow-hidden shrink-0 border-2 border-amber-300/90 shadow-lg bg-gradient-to-b from-sky-400 to-blue-700 ${animCls}">
-            <img data-leo-img="1" src="${src}" alt="LEO FRIEND" class="w-full h-full object-cover object-top" />
+          <button type="button" data-leo-wrap="1" onclick="LeoMascot.tapGreet()" aria-label="Leo Friend" class="relative rounded-2xl overflow-hidden shrink-0 border-2 border-amber-300/95 shadow-lg bg-gradient-to-b from-sky-400 to-blue-900 p-0 focus:outline-none" style="width:${px}px;height:${px}px;">
+            ${svg}
           </button>
           <div class="flex-1 min-w-0 bg-white/95 rounded-2xl p-2.5 shadow-md border border-sky-200 relative">
             <div class="flex items-center justify-between gap-1.5 mb-1">
@@ -465,11 +433,57 @@
     try { root.speechSynthesis.onvoiceschanged = refreshVoices; } catch (e) {}
   }
 
-  function pickBestNeuralVoice(langCode) {
+  /* --------------------------------------------------------------------------
+   * Strict Male / Cartoon Mentor Voice Engine (Excludes Female "Madam" Voices)
+   * -------------------------------------------------------------------------- */
+  const FEMALE_VOICE_PATTERNS = [
+    'female', 'woman', 'girl', 'kalpana', 'lekha', 'swara', 'heera', 'aditi',
+    'neerja', 'tanishaa', 'bashkar-f', 'kavya', 'priya', 'ananya', 'nisha',
+    'meera', 'raveena', 'veena', 'sunita', 'geeta', 'pooja', 'shreya',
+    'samantha', 'victoria', 'karen', 'moira', 'tessa', 'zira', 'aria', 'jenny',
+    'sonia', 'libby', 'mia', 'sara', 'anna', 'nina', 'wavenet-a', 'wavenet-c',
+    'wavenet-e', 'neural2-a', 'neural2-c', 'standard-a', 'standard-c', '-f', 'bn-in-x-bnf', 'hi-in-x-hif'
+  ];
+
+  const MALE_VOICE_PATTERNS = [
+    'male', 'boy', 'man', 'rishi', 'hemant', 'madhur', 'prabhat', 'basant',
+    'bashkar', 'arjun', 'aarav', 'dev', 'rohan', 'raj', 'kabir', 'vikram',
+    'ravi', 'sanjay', 'daniel', 'alex', 'david', 'mark', 'george', 'guy',
+    'ryan', 'liam', 'wavenet-b', 'wavenet-d', 'neural2-b', 'neural2-d',
+    'standard-b', 'standard-d', 'bn-in-x-bnm', 'hi-in-x-him', 'en-in-x-enm'
+  ];
+
+  function isFemaleVoiceName(name) {
+    const vn = String(name || '').toLowerCase();
+    // Explicit bashkar-f exclusion while allowing male bashkar
+    if (vn.includes('bashkar-f')) return true;
+    return FEMALE_VOICE_PATTERNS.some((p) => {
+      if (p === '-f') return /\bf\b|-f\b|\(f\)/.test(vn);
+      return vn.includes(p);
+    });
+  }
+
+  function isMaleVoiceName(name) {
+    const vn = String(name || '').toLowerCase();
+    if (isFemaleVoiceName(vn)) return false;
+    return MALE_VOICE_PATTERNS.some((p) => vn.includes(p));
+  }
+
+  function pickMaleCartoonVoice(langCode) {
     refreshVoices();
-    if (!_cachedVoices.length) return null;
-    const target = langCode.toLowerCase();
+    if (!_cachedVoices.length) return { voice: null, isFemaleFallback: false };
+    const target = String(langCode || 'en-IN').toLowerCase();
     const prefix = target.slice(0, 2);
+
+    const matching = _cachedVoices.filter((v) => {
+      const vl = (v.lang || '').toLowerCase();
+      return vl === target || vl.startsWith(prefix);
+    });
+    if (!matching.length) return { voice: null, isFemaleFallback: false };
+
+    // Strictly exclude female voices first
+    const nonFemale = matching.filter((v) => !isFemaleVoiceName(v.name));
+    const pool = nonFemale.length ? nonFemale : matching;
 
     const score = (v) => {
       const vl = (v.lang || '').toLowerCase();
@@ -477,27 +491,29 @@
       let s = 0;
       if (vl === target) s += 100;
       else if (vl.startsWith(prefix)) s += 55;
-      else return -1;
 
-      if (vn.includes('natural')) s += 45;
-      if (vn.includes('neural')) s += 45;
-      if (vn.includes('wavenet')) s += 40;
-      if (vn.includes('online')) s += 30;
-      if (vn.includes('enhanced') || vn.includes('premium')) s += 28;
-      if (vn.includes('google')) s += 25;
-      if (vn.includes('microsoft')) s += 15;
-      if (v.localService === false) s += 10;
-      if (vn.includes('female') || vn.includes('tanishaa') || vn.includes('bashkar') || vn.includes('swara') || vn.includes('neerja') || vn.includes('kavya') || vn.includes('priya')) s += 12;
+      // Strong priority for male / cartoon youth voices
+      if (isMaleVoiceName(vn)) s += 120;
+      if (vn.includes('rishi') || vn.includes('hemant') || vn.includes('madhur') || vn.includes('prabhat') || vn.includes('basant')) s += 45;
+      if (vn.includes('natural') || vn.includes('neural')) s += 30;
+      if (vn.includes('wavenet') || vn.includes('enhanced') || vn.includes('premium')) s += 24;
+      if (vn.includes('online') || v.localService === false) s += 12;
+      if (vn.includes('google')) s += 16;
+      if (vn.includes('microsoft')) s += 14;
+      if (isFemaleVoiceName(vn)) s -= 200;
       return s;
     };
 
-    let best = null;
-    let bestScore = -1;
-    for (const v of _cachedVoices) {
+    let best = pool[0];
+    let bestScore = -9999;
+    for (const v of pool) {
       const sc = score(v);
       if (sc > bestScore) { bestScore = sc; best = v; }
     }
-    return best;
+    return {
+      voice: best,
+      isFemaleFallback: nonFemale.length === 0 && isFemaleVoiceName(best && best.name)
+    };
   }
 
   function splitLongText(text, maxLen = 200) {
@@ -577,20 +593,50 @@
       return `<button type="button" data-voice-toggle="1" data-compact="${compact ? '1' : '0'}" aria-pressed="${enabled ? 'true' : 'false'}" onclick="VoiceEngine.toggle()" class="${cls}">${enabled ? '<span>🔊</span><span>ON</span>' : '<span>🔇</span><span>OFF</span>'}</button>`;
     },
 
+    // Warm Web Audio API cartoon mentor chimes (low-pass filtered, cozy marimba timbre)
     chime(style = 'tap') {
       try {
-        if (!root.SoundManager) return;
+        const AudioCtx = root.AudioContext || root.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!root.__leoAudioCtx) root.__leoAudioCtx = new AudioCtx();
+        const ctx = root.__leoAudioCtx;
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+        const playWarmNote = (freq, startDelay, dur, vol = 0.08) => {
+          const t0 = ctx.currentTime + startDelay;
+          const osc = ctx.createOscillator();
+          const filter = ctx.createBiquadFilter();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, t0);
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(1650, t0);
+          filter.Q.setValueAtTime(1.1, t0);
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + dur + 0.03);
+        };
+
         if (style === 'rhythm') {
-          root.SoundManager.playTone(523.25, 0.08, 'triangle', 0);
-          root.SoundManager.playTone(659.25, 0.09, 'sine', 0.06);
-        } else if (style === 'happy') {
-          root.SoundManager.playTone(587.33, 0.08, 'triangle', 0);
-          root.SoundManager.playTone(783.99, 0.12, 'sine', 0.07);
+          playWarmNote(392.0, 0, 0.14, 0.08);   // G4
+          playWarmNote(523.25, 0.07, 0.18, 0.09); // C5
+        } else if (style === 'happy' || style === 'celebrate') {
+          playWarmNote(523.25, 0, 0.12, 0.08);
+          playWarmNote(659.25, 0.07, 0.14, 0.08);
+          playWarmNote(783.99, 0.14, 0.22, 0.09);
+        } else if (style === 'retry') {
+          playWarmNote(329.63, 0, 0.14, 0.07);   // gentle E4
+          playWarmNote(293.66, 0.10, 0.18, 0.06); // soft D4
         } else if (style === 'fact') {
-          root.SoundManager.playTone(659.25, 0.08, 'sine', 0);
-          root.SoundManager.playTone(880, 0.14, 'triangle', 0.07);
+          playWarmNote(440.0, 0, 0.12, 0.07);
+          playWarmNote(587.33, 0.08, 0.18, 0.08);
         } else {
-          root.SoundManager.playTone(587.3, 0.05, 'sine', 0);
+          playWarmNote(493.88, 0, 0.08, 0.06);
         }
       } catch (e) {}
     },
@@ -626,11 +672,11 @@
       const mySpeak = ++_speakToken;
       const langCode = langCodeFromKey(langHint);
       const isRhythm = Boolean(opts.rhythm);
-      // Exact requested cadence tuning:
-      // Kids Rhymes: pitch 1.12, rate 0.90-0.92 (warm melodic sing-song)
-      // Adult Quiz/Facts: pitch 1.0, rate 0.98 (crisp clear mentor)
-      const rate = opts.rate != null ? opts.rate : (isRhythm ? 0.91 : 0.98);
-      const pitch = opts.pitch != null ? opts.pitch : (isRhythm ? 1.12 : 1.0);
+      // Exact Male/Cartoon Mentor acoustic shaping:
+      // Kids Rhymes: pitch 1.08, rate 0.93 (energetic boy/cartoon cub)
+      // Quizzes & Facts: pitch 0.96, rate 0.98 (warm friendly male mentor)
+      const baseRate = opts.rate != null ? opts.rate : (isRhythm ? 0.93 : 0.98);
+      const basePitch = opts.pitch != null ? opts.pitch : (isRhythm ? 1.08 : 0.96);
 
       const cleanText = String(text)
         .replace(/<[^>]*>/g, ' ')
@@ -643,14 +689,15 @@
       if (opts.chime !== false) this.chime(isRhythm ? 'rhythm' : (opts.chime || 'tap'));
       if (root.HapticManager && opts.haptic !== false) root.HapticManager.trigger(10);
 
-      // Sync 3D LEO lip-sync with exact spoken phrase
+      // Mouth/jaw lip-sync runs independently of facial expression mood (CELEBRATING / ENCOURAGING_RETRY)
       const keepMood = opts.preserveMood === true;
-      if (!keepMood) LeoMascot.startLipSync(displayBubble);
-      else if (displayBubble) LeoMascot.setBubble(displayBubble);
+      if (displayBubble) LeoMascot.setBubble(displayBubble);
+      if (!keepMood) LeoMascot.setState('SPEAKING');
+      LeoMascot.startLipSync(null, cleanText);
 
       const finish = () => {
-        if (mySpeak === _speakToken && !keepMood) {
-          LeoMascot.stopLipSync('idle');
+        if (mySpeak === _speakToken) {
+          LeoMascot.stopLipSync(keepMood ? 'KEEP' : 'IDLE');
         }
       };
 
@@ -660,14 +707,16 @@
           const TTS = root.Capacitor.Plugins.TextToSpeech;
           if (!opts.keepQueue) await TTS.stop().catch(() => {});
           if (mySpeak !== _speakToken) return false;
+          const nativePitch = Math.max(0.75, Math.min(1.25, basePitch));
           const chunks = splitLongText(cleanText, 240);
           for (const chunk of chunks) {
             if (mySpeak !== _speakToken) break;
+            LeoMascot.startLipSync(null, chunk);
             await TTS.speak({
               text: chunk,
               lang: langCode,
-              rate,
-              pitch,
+              rate: baseRate,
+              pitch: nativePitch,
               volume: 1.0,
               category: 'ambient'
             });
@@ -677,12 +726,17 @@
         }
       } catch (e) {}
 
-      // 2. Web SpeechSynthesis with best Neural/Natural voice + zero truncation keepalive
+      // 2. Web SpeechSynthesis with STRICT Male/Cartoon voice filter + onboundary lip-sync
       const chunks = splitLongText(cleanText, 200);
-      const voice = pickBestNeuralVoice(langCode);
+      const picked = pickMaleCartoonVoice(langCode);
+      const voice = picked.voice;
+      // Subtle downward formant pitch shift only when device provides female-only fallback voice
+      const effectivePitch = picked.isFemaleFallback
+        ? Math.max(0.74, basePitch - 0.16)
+        : basePitch;
 
       if (!('speechSynthesis' in root) || typeof SpeechSynthesisUtterance === 'undefined') {
-        await new Promise((r) => setTimeout(r, Math.min(2600, Math.max(900, cleanText.length * 45))));
+        await new Promise((r) => setTimeout(r, Math.min(2800, Math.max(900, cleanText.length * 48))));
         finish();
         return false;
       }
@@ -703,20 +757,28 @@
             clearTimeout(timer);
             resolve(ok);
           };
-          const timer = setTimeout(() => cleanup(true), Math.min(35000, Math.max(4500, chunk.length * 165)));
+          const timer = setTimeout(() => cleanup(true), Math.min(40000, Math.max(5000, chunk.length * 175)));
           try {
             const utter = new SpeechSynthesisUtterance(chunk);
             utter.lang = langCode;
-            utter.rate = rate;
-            utter.pitch = pitch;
+            utter.rate = baseRate;
+            utter.pitch = effectivePitch;
             utter.volume = 1.0;
             if (voice) utter.voice = voice;
+            utter.onstart = () => {
+              if (mySpeak === _speakToken) LeoMascot.startLipSync(null, chunk);
+            };
+            utter.onboundary = (ev) => {
+              if (mySpeak === _speakToken && ev && typeof ev.charIndex === 'number') {
+                LeoMascot.notifyBoundary(ev.charIndex, chunk);
+              }
+            };
             utter.onend = () => cleanup(true);
             utter.onerror = () => cleanup(false);
             // Fix Android/Chrome WebView 15s pause bug on longer phrases
             keepAlive = setInterval(() => {
               try { if (root.speechSynthesis.paused) root.speechSynthesis.resume(); } catch (e) {}
-            }, 5000);
+            }, 4500);
             root.speechSynthesis.speak(utter);
           } catch (e) {
             cleanup(false);
@@ -726,6 +788,16 @@
 
       finish();
       return true;
+    },
+
+    getSelectedVoiceInfo(langHint) {
+      const lc = langCodeFromKey(langHint);
+      const picked = pickMaleCartoonVoice(lc);
+      return {
+        lang: lc,
+        name: picked.voice ? picked.voice.name : null,
+        isFemaleFallback: picked.isFemaleFallback
+      };
     },
 
     async reciteSequence(items, langHint) {
