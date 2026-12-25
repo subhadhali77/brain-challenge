@@ -101,8 +101,12 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      padding-bottom: 54px;
+      padding-bottom: 58px;
       box-shadow: 0 0 60px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(157, 78, 221, 0.28);
+    }
+    /* Guarantee 84px bottom clearance on every scrollable view above AdMob banner */
+    #screen-container .overflow-y-auto {
+      padding-bottom: 84px !important;
     }
 
     .glass-card {
@@ -177,6 +181,59 @@
 
     @keyframes screenEnter { 0% { opacity: 0; transform: translateY(14px); } 100% { opacity: 1; transform: translateY(0); } }
     .screen-transition { animation: screenEnter 0.25s ease-out forwards; }
+
+    /* HD 3D LEO FRIEND Mascot Banner & Action-Synced Animations */
+    .leo-banner-shell {
+      background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 42%, #38BDF8 100%);
+      border: 1.5px solid rgba(255, 215, 0, 0.65);
+      box-shadow: 0 10px 26px rgba(14, 165, 233, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+    @keyframes leoBreath {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-3px) scale(1.02); }
+    }
+    @keyframes leoTalkPulse {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.05) rotate(-1.5deg); }
+      75% { transform: scale(1.04) rotate(1.5deg); }
+    }
+    @keyframes leoJumpHappy {
+      0% { transform: scale(1) translateY(0); }
+      30% { transform: scale(1.1) translateY(-10px) rotate(-3deg); }
+      60% { transform: scale(1.06) translateY(-2px) rotate(2deg); }
+      100% { transform: scale(1) translateY(0) rotate(0deg); }
+    }
+    @keyframes leoTiltEncourage {
+      0%, 100% { transform: rotate(0deg); }
+      35% { transform: rotate(-5deg) translateY(2px); }
+      70% { transform: rotate(3deg); }
+    }
+    @keyframes leoCelebrateJump {
+      0% { transform: scale(1) translateY(0); }
+      25% { transform: scale(1.13) translateY(-12px) rotate(-4deg); }
+      55% { transform: scale(1.1) translateY(-8px) rotate(4deg); }
+      80% { transform: scale(1.04) translateY(-2px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+    @keyframes leoFxFloat {
+      0% { opacity: 0; transform: translateY(10px) scale(0.5); }
+      30% { opacity: 1; }
+      100% { opacity: 0; transform: translateY(-38px) scale(1.15) rotate(24deg); }
+    }
+    .leo-breath { animation: leoBreath 2.8s ease-in-out infinite; }
+    .leo-talk-pulse { animation: leoTalkPulse 0.38s ease-in-out infinite; }
+    .leo-jump-happy { animation: leoJumpHappy 0.65s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .leo-tilt-encourage { animation: leoTiltEncourage 0.7s ease-in-out; }
+    .leo-celebrate-jump { animation: leoCelebrateJump 0.9s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .leo-fx-dot {
+      position: absolute;
+      font-size: 16px;
+      animation: leoFxFloat 1.1s ease-out forwards;
+      pointer-events: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .leo-breath, .leo-talk-pulse, .leo-jump-happy, .leo-tilt-encourage, .leo-celebrate-jump { animation: none !important; }
+    }
   </style>
 
   <style>
@@ -289,18 +346,62 @@
         quizCategories: 'QUIZ CATEGORIES', viewAll: 'View All (15) ➔', selectCategory: 'Select Category',
         leaderboard: 'Leaderboard', profile: 'Player Profile',
         wallet: 'Rewards & Wallet', nextQuestion: 'NEXT QUESTION ➔', seeResults: 'SEE RESULTS 🏆',
-        levelComplete: 'LEVEL COMPLETE!', nextLevel: 'NEXT LEVEL', home: '🏠 Home',
-        brilliant: 'BRILLIANT!', notQuite: 'NOT QUITE!', correctAns: 'Correct Answer:'
+        levelComplete: 'LEVEL COMPLETE!', nextLevel: 'NEXT LEVEL', home: 'Home',
+        brilliant: 'BRILLIANT!', notQuite: 'NOT QUITE!', correctAns: 'Correct Answer:',
+        heroKicker: 'ENDLESS KNOWLEDGE & QUIZ', heroSub: 'Kids Learning · Test Exam · 3D Memory',
+        kidsSafe: 'KIDS SAFE', verified18: '18+ VERIFIED', dailyBonus: 'Daily Bonus',
+        checkedIn: 'Checked In', streak: 'Streak', days: 'Days', bonusBoost: 'Bonus Boost',
+        today: 'Today', store: 'STORE', listen: 'Listen', speakFact: 'Speak Fact',
+        didYouKnow: 'Did You Know?', practice: 'PRACTICE', tryAgain: 'Try Again',
+        allLevels: 'All Levels (Replay)', levelFailed: 'Try Again',
+        practiceComplete: 'Practice Complete!', practiceOver: 'Practice Over',
+        needPass: 'Need 60% to pass', kidsLearningTitle: 'Kids Learning',
+        examArenaTitle: 'Test Exam Arena', examScorecard: 'Exam Scorecard',
+        examRule: 'Score at least 60% to pass and earn bonus coins!',
+        passed: 'PASSED!', keepPracticing: 'KEEP PRACTICING', timeTaken: 'Time Taken',
+        scoreLabel: 'Score', passMsg: 'Congratulations! Awesome performance.',
+        failMsg: 'Review once and try again — you will ace it!',
+        sectionBreakdown: 'Section Breakdown', takeMiniQuiz: 'Finish Reading? Take Mini Quiz',
+        ageTitle: 'How old are you?',
+        ageSub: 'Select your age group to tailor learning and safe ads.',
+        under18Title: 'Under 18 (Kids Safe)', under18Sub: 'Kids learning, mini-games & safe ads',
+        plus18Title: '18+ (Full Arena)', plus18Sub: 'All quizzes, mock tests & reward store',
+        soundFx: 'Sound Effects', voiceReader: 'Voice Reader (Kids & Quiz)',
+        ageMode: 'Age Mode', language: 'Language', fairPlayTerms: 'Terms, Fair Play & Privacy',
+        freshQs: 'Fresh Qs', extraCoinsBtn: 'Watch Video for 2X Coins',
+        langTitle: 'Select Your Language', langSaved: 'Language updated!'
       },
       'বাংলা (Bengali)': {
-        playNow: 'কুইজ খেলুন ▶', memoryArena: 'মেমোরি গেম 🧩', kidsArena: 'ছোটদের পড়াশোনা 📚', testExam: 'টেস্ট পরীক্ষা 📝',
+        playNow: 'কুইজ খেলুন ▶', memoryArena: 'মেমোরি গেম 🧩', kidsArena: 'ছোটদের পড়াশোনা 📚', testExam: 'টেস্ট পরীক্ষা 📝',
         rewards: 'রিওয়ার্ড', ranks: 'র‍্যাঙ্কিং', refer: 'ইনভাইট',
         settings: 'সেটিংস', redeemStore: 'রিওয়ার্ড স্টোর', referEarnTitle: 'ইনভাইট বোনাস',
         quizCategories: 'কুইজ ক্যাটাগরি', viewAll: 'সব দেখুন (১৫টি) ➔', selectCategory: 'ক্যাটাগরি বেছে নিন',
         leaderboard: 'লিডারবোর্ড', profile: 'প্রোফাইল',
         wallet: 'রিওয়ার্ড ও ওয়ালেট', nextQuestion: 'পরবর্তী প্রশ্ন ➔', seeResults: 'ফলাফল দেখুন 🏆',
-        levelComplete: 'লেভেল সম্পন্ন!', nextLevel: 'পরবর্তী লেভেল', home: '🏠 হোম',
-        brilliant: 'দারুণ উত্তর!', notQuite: 'ভুল উত্তর!', correctAns: 'সঠিক উত্তর:'
+        levelComplete: 'লেভেল সম্পন্ন!', nextLevel: 'পরবর্তী লেভেল', home: 'হোম',
+        brilliant: 'দারুণ উত্তর!', notQuite: 'ভুল উত্তর!', correctAns: 'সঠিক উত্তর:',
+        heroKicker: 'অসীম জ্ঞান ও কুইজ', heroSub: 'ছোটদের পড়াশোনা · টেস্ট পরীক্ষা · মেমোরি গেম',
+        kidsSafe: 'কিডস সেফ', verified18: '১৮+ ভেরিফায়েড', dailyBonus: 'ডেইলি বোনাস',
+        checkedIn: 'নেওয়া হয়েছে', streak: 'ধারা', days: 'দিন', bonusBoost: 'বোনাস বুস্ট',
+        today: 'আজ', store: 'স্টোর', listen: 'শুনুন', speakFact: 'তথ্য শুনুন',
+        didYouKnow: 'তুমি কি জানো?', practice: 'অনুশীলন', tryAgain: 'আবার চেষ্টা করো',
+        allLevels: 'সব লেভেল (রিপ্লে)', levelFailed: 'আবার চেষ্টা করো',
+        practiceComplete: 'অনুশীলন সম্পন্ন!', practiceOver: 'অনুশীলন শেষ',
+        needPass: 'পাস করতে ৬০% দরকার', kidsLearningTitle: 'ছোটদের পড়াশোনা',
+        examArenaTitle: 'টেস্ট পরীক্ষা', examScorecard: 'পরীক্ষার ফলাফল',
+        examRule: 'কমপক্ষে ৬০% সঠিক উত্তর দিলে পাস ও বোনাস কয়েন পাবে!',
+        passed: 'পাস!', keepPracticing: 'আরও অনুশীলন করো', timeTaken: 'মোট সময়',
+        scoreLabel: 'স্কোর', passMsg: 'অভিনন্দন! দারুণ পারফরম্যান্স।',
+        failMsg: 'আরেকবার দেখে চেষ্টা করো — সাফল্য আসবেই!',
+        sectionBreakdown: 'বিষয়ভিত্তিক ফলাফল', takeMiniQuiz: 'পড়া শেষ? মিনি কুইজ দাও',
+        ageTitle: 'আপনার বয়স কত?',
+        ageSub: 'সঠিক পড়াশোনা ও নিরাপদ বিজ্ঞাপনের জন্য বয়স বেছে নিন।',
+        under18Title: '১৮ বছরের নিচে', under18Sub: 'ছোটদের পড়াশোনা, মিনি-গেম ও নিরাপদ বিজ্ঞাপন',
+        plus18Title: '১৮ বছর বা তার বেশি', plus18Sub: 'সব কুইজ, মক টেস্ট ও রিওয়ার্ড স্টোর',
+        soundFx: 'সাউন্ড এফেক্ট', voiceReader: 'ভয়েস রিডার (ছোট ও কুইজ)',
+        ageMode: 'বয়স মোড', language: 'ভাষা', fairPlayTerms: 'নিয়মাবলি ও প্রাইভেসি',
+        freshQs: 'নতুন প্রশ্ন', extraCoinsBtn: '২× কয়েনের জন্য ভিডিও দেখুন',
+        langTitle: 'ভাষা নির্বাচন করুন', langSaved: 'ভাষা পরিবর্তন হয়েছে!'
       },
       'हिन्दी (Hindi)': {
         playNow: 'क्विज़ खेलें ▶', memoryArena: 'मेमोरी गेम 🧩', kidsArena: 'बच्चों की पढ़ाई 📚', testExam: 'टेस्ट परीक्षा 📝',
@@ -309,8 +410,30 @@
         quizCategories: 'क्विज़ श्रेणियां', viewAll: 'सभी देखें (15) ➔', selectCategory: 'श्रेणी चुनें',
         leaderboard: 'लीडरबोर्ड', profile: 'प्रोफ़ाइल',
         wallet: 'रिवॉर्ड और वॉलेट', nextQuestion: 'अगला प्रश्न ➔', seeResults: 'परिणाम देखें 🏆',
-        levelComplete: 'लेवल पूरा हुआ!', nextLevel: 'अगला लेवल', home: '🏠 होम',
-        brilliant: 'शानदार!', notQuite: 'गलत जवाब!', correctAns: 'सही उत्तर:'
+        levelComplete: 'लेवल पूरा हुआ!', nextLevel: 'अगला लेवल', home: 'होम',
+        brilliant: 'शानदार!', notQuite: 'गलत जवाब!', correctAns: 'सही उत्तर:',
+        heroKicker: 'असीमित ज्ञान और क्विज़', heroSub: 'बच्चों की पढ़ाई · टेस्ट परीक्षा · मेमोरी गेम',
+        kidsSafe: 'किड्स सेफ़', verified18: '18+ सत्यापित', dailyBonus: 'डेली बोनस',
+        checkedIn: 'ले लिया गया', streak: 'लगातार', days: 'दिन', bonusBoost: 'बोनस बूस्ट',
+        today: 'आज', store: 'स्टोर', listen: 'सुनो', speakFact: 'रोचक तथ्य सुनो',
+        didYouKnow: 'क्या आप जानते हैं?', practice: 'अभ्यास', tryAgain: 'फिर कोशिश करें',
+        allLevels: 'सभी लेवल (रिप्ले)', levelFailed: 'फिर कोशिश करें',
+        practiceComplete: 'अभ्यास पूरा हुआ!', practiceOver: 'अभ्यास समाप्त',
+        needPass: 'पास होने के लिए 60% चाहिए', kidsLearningTitle: 'बच्चों की पढ़ाई',
+        examArenaTitle: 'टेस्ट परीक्षा', examScorecard: 'परीक्षा स्कोरकार्ड',
+        examRule: 'कम से कम 60% सही उत्तर देने पर पास और बोनस कॉइन मिलेंगे!',
+        passed: 'पास!', keepPracticing: 'अभ्यास जारी रखें', timeTaken: 'कुल समय',
+        scoreLabel: 'स्कोर', passMsg: 'बधाई हो! बहुत बढ़िया प्रदर्शन।',
+        failMsg: 'एक बार फिर अभ्यास करें — सफलता ज़रूर मिलेगी!',
+        sectionBreakdown: 'विषयवार परिणाम', takeMiniQuiz: 'पढ़ाई पूरी? मिनी क्विज़ दो',
+        ageTitle: 'आपकी उम्र क्या है?',
+        ageSub: 'सही पढ़ाई और सुरक्षित विज्ञापनों के लिए उम्र चुनें।',
+        under18Title: '18 वर्ष से कम', under18Sub: 'बच्चों की पढ़ाई, मिनी-गेम और सुरक्षित विज्ञापन',
+        plus18Title: '18 वर्ष या अधिक', plus18Sub: 'सभी क्विज़, मॉक टेस्ट और रिवॉर्ड स्टोर',
+        soundFx: 'साउंड इफ़ेक्ट्स', voiceReader: 'वॉइस रीडर (बच्चे और क्विज़)',
+        ageMode: 'उम्र मोड', language: 'भाषा', fairPlayTerms: 'नियम और गोपनीयता',
+        freshQs: 'नए प्रश्न', extraCoinsBtn: '2X कॉइन के लिए वीडियो देखें',
+        langTitle: 'भाषा चुनें', langSaved: 'भाषा बदल गई!'
       }
     };
 
@@ -639,7 +762,9 @@
 
         this.listenRedeemHistory();
         if (window.QuizPlusEngine) QuizPlusEngine.syncLiveQuestions().catch(() => {});
-        if (!StateStore.state.settings.ageGroup) {
+        if (!StateStore.state.settings.languageSelected) {
+          Router.navigate('lang-gate', {}, true);
+        } else if (!StateStore.state.settings.ageGroup) {
           Router.navigate('age-gate', {}, true);
         } else {
           Router.navigate('home', {}, true);
@@ -1158,22 +1283,53 @@
         if (tabId === 'tracing') setTimeout(() => this.initTracingCanvas(), 60);
       },
 
+      // Complete Bengali Swaraborno + Byanjonborno (with corrected ড/ঢ/স + ড়/ঢ়/ৎ/ং/ঃ/ঁ)
+      getTraceChars() {
+        const g = window.getGlobalLang ? getGlobalLang() : 'bn';
+        if (window.RhythmKidsData && RhythmKidsData.traceCharsByLang[g]) {
+          return RhythmKidsData.traceCharsByLang[g];
+        }
+        return this.traceChars;
+      },
+
+      switchNamtaTable(newBase) {
+        const clamped = Math.max(1, Math.min(20, Number(newBase) || 1));
+        this.namtaBase = clamped;
+        if (window.VoiceEngine) VoiceEngine.stop();
+        UIRenderer.renderScreen('kids-arena');
+        // Always reset scroll view to × 1 when switching tables
+        const scroller = document.getElementById('kids-scroll-body');
+        if (scroller) scroller.scrollTop = 0;
+      },
+
       initTracingCanvas() {
         const canvas = document.getElementById('kids-trace-canvas');
         if (!canvas) return;
         const ctx = canvas.getContext('2d');
-        const char = this.traceChars[this.traceIdx];
+        const chars = this.getTraceChars();
+        if (this.traceIdx >= chars.length) this.traceIdx = 0;
+        const char = chars[this.traceIdx];
+        const g = window.getGlobalLang ? getGlobalLang() : 'bn';
+        const loc = window.kt ? kt(g) : null;
         this.strokePoints = 0;
         this.traceCelebrated = false;
 
+        // Always reset tracing status banner immediately to current letter
+        const statusEl = document.getElementById('kids-trace-status');
+        if (statusEl) {
+          statusEl.textContent = loc ? loc.tracePrompt(char) : `Trace "${char}"`;
+        }
+        const countEl = document.getElementById('kids-trace-count');
+        if (countEl) countEl.textContent = `${this.traceIdx + 1} / ${chars.length}`;
+
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.font = 'bold 165px "Hind Siliguri", sans-serif';
+        ctx.font = 'bold 156px "Hind Siliguri", "Plus Jakarta Sans", sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.setLineDash([8, 8]);
         ctx.lineWidth = 4;
-        ctx.strokeStyle = 'rgba(0, 240, 255, 0.55)';
-        ctx.strokeText(char, canvas.width / 2, canvas.height / 2 + 10);
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.6)';
+        ctx.strokeText(char, canvas.width / 2, canvas.height / 2 + 8);
         ctx.setLineDash([]);
 
         const getPos = (e) => {
@@ -1211,8 +1367,16 @@
           if (this.strokePoints > 25 && !this.traceCelebrated) {
             this.traceCelebrated = true;
             SoundManager.correct();
-            this.speak(`দারুণ হয়েছে! এটি ${char}`, true);
-            UIRenderer.showToast(`⭐ চমৎকার! "${char}" লেখা সম্পন্ন!`, '✍️', 'border-royalGold');
+            const phrase = window.RhythmKidsData ? RhythmKidsData.getTracePhrase(char, g) : char;
+            const doneMsg = loc ? loc.traceDone(char) : `Great job tracing ${char}!`;
+            const st = document.getElementById('kids-trace-status');
+            if (st) st.textContent = doneMsg;
+            if (window.LeoMascot) LeoMascot.reactCelebrate(doneMsg);
+            const lc = g === 'bn' ? 'bn-IN' : g === 'hi' ? 'hi-IN' : 'en-IN';
+            if (window.VoiceEngine && VoiceEngine.isEnabled()) {
+              VoiceEngine.speak(`${doneMsg} ${phrase}`, lc, { rhythm: true, preserveMood: true });
+            }
+            UIRenderer.showToast(doneMsg, '🎉', 'border-royalGold');
           }
         };
 
@@ -1225,78 +1389,125 @@
       },
 
       prevTraceChar() {
-        this.traceIdx = (this.traceIdx - 1 + this.traceChars.length) % this.traceChars.length;
+        if (window.VoiceEngine) VoiceEngine.stop();
+        const chars = this.getTraceChars();
+        this.traceIdx = (this.traceIdx - 1 + chars.length) % chars.length;
+        this.traceCelebrated = false;
         UIRenderer.renderScreen('kids-arena');
         setTimeout(() => {
           this.initTracingCanvas();
-          this.speak(this.traceChars[this.traceIdx], true);
-        }, 50);
+          const g = window.getGlobalLang ? getGlobalLang() : 'bn';
+          const lc = g === 'bn' ? 'bn-IN' : g === 'hi' ? 'hi-IN' : 'en-IN';
+          const ch = chars[this.traceIdx];
+          const phrase = window.RhythmKidsData ? RhythmKidsData.getTracePhrase(ch, g) : ch;
+          this.speak(phrase, lc);
+        }, 60);
       },
 
       nextTraceChar() {
-        this.traceIdx = (this.traceIdx + 1) % this.traceChars.length;
+        if (window.VoiceEngine) VoiceEngine.stop();
+        const chars = this.getTraceChars();
+        this.traceIdx = (this.traceIdx + 1) % chars.length;
+        this.traceCelebrated = false;
         UIRenderer.renderScreen('kids-arena');
         setTimeout(() => {
           this.initTracingCanvas();
-          this.speak(this.traceChars[this.traceIdx], true);
-        }, 50);
+          const g = window.getGlobalLang ? getGlobalLang() : 'bn';
+          const lc = g === 'bn' ? 'bn-IN' : g === 'hi' ? 'hi-IN' : 'en-IN';
+          const ch = chars[this.traceIdx];
+          const phrase = window.RhythmKidsData ? RhythmKidsData.getTracePhrase(ch, g) : ch;
+          this.speak(phrase, lc);
+        }, 60);
       },
 
       newBalloonRound() {
-        const pool = ['অ', 'আ', 'ই', 'ক', 'খ', 'গ', 'ঘ', '১', '২', '৩', '৪', '৫'];
+        const g = window.getGlobalLang ? getGlobalLang() : 'bn';
+        const pool = g === 'hi'
+          ? ['अ', 'आ', 'इ', 'क', 'ख', 'ग', 'घ', '१', '२', '३', '४', '५']
+          : g === 'en'
+            ? ['A', 'B', 'C', 'D', 'E', 'F', 'G', '1', '2', '3', '4', '5']
+            : ['অ', 'আ', 'ই', 'ক', 'খ', 'গ', 'ঘ', '১', '২', '৩', '৪', '৫'];
         const chosen = [...pool].sort(() => Math.random() - 0.5).slice(0, 6);
         this.balloonTarget = chosen[Math.floor(Math.random() * chosen.length)];
         const colors = ['from-pink-500 to-rose-700', 'from-cyan-400 to-blue-700', 'from-amber-400 to-orange-600', 'from-emerald-400 to-teal-700', 'from-purple-500 to-indigo-700', 'from-fuchsia-500 to-pink-700'];
         this.balloons = chosen.map((ch, idx) => ({ char: ch, color: colors[idx % colors.length], popped: false }));
-        setTimeout(() => this.speak(`${this.balloonTarget} বেলুনটি ফাটাও`, true), 200);
+        const lc = g === 'bn' ? 'bn-IN' : g === 'hi' ? 'hi-IN' : 'en-IN';
+        const prompt = window.kt ? kt(g).balloonPrompt(this.balloonTarget) : `Pop ${this.balloonTarget}`;
+        setTimeout(() => this.speak(prompt, lc), 180);
       },
 
       popBalloon(idx) {
         const b = this.balloons[idx];
         if (!b || b.popped) return;
+        const g = window.getGlobalLang ? getGlobalLang() : 'bn';
+        const lc = g === 'bn' ? 'bn-IN' : g === 'hi' ? 'hi-IN' : 'en-IN';
         if (b.char === this.balloonTarget) {
-          b.popped = true; SoundManager.playTone(150, 0.08, 'sawtooth', 0); SoundManager.playTone(90, 0.14, 'square', 0.03);
+          b.popped = true;
+          SoundManager.playTone(150, 0.08, 'sawtooth', 0);
           SoundManager.correct();
-          this.speak(`সাবাশ! এটি ${b.char}`, true);
-          UIRenderer.showToast(`🎈 দারুণ! সঠিক বেলুন "${b.char}" ফাটিয়েছ!`, '🎉', 'border-emerald-400');
+          const msg = window.LeoMascot ? LeoMascot.reactCorrect() : b.char;
+          if (window.VoiceEngine && VoiceEngine.isEnabled()) {
+            VoiceEngine.speak(`${msg} ${b.char}`, lc, { rhythm: true, preserveMood: true });
+          }
           UIRenderer.renderScreen('kids-arena');
-          setTimeout(() => { this.newBalloonRound(); UIRenderer.renderScreen('kids-arena'); }, 900);
+          setTimeout(() => { this.newBalloonRound(); UIRenderer.renderScreen('kids-arena'); }, 1100);
         } else {
           SoundManager.playTone(300, 0.15, 'sine');
-          this.speak(`এটি ${b.char}, আবার চেষ্টা করো`, true);
+          const msg = window.LeoMascot ? LeoMascot.reactWrong() : b.char;
+          if (window.VoiceEngine && VoiceEngine.isEnabled()) {
+            VoiceEngine.speak(msg, lc, { rhythm: true, preserveMood: true });
+          }
         }
       },
 
       newShadowRound() {
-        const shuffled = [...KidsData.shadowItems].sort(() => Math.random() - 0.5).slice(0, 4);
+        const g = window.getGlobalLang ? getGlobalLang() : 'bn';
+        const source = (window.RhythmKidsData && RhythmKidsData.animalsList)
+          ? RhythmKidsData.animalsList.slice(0, 12).map((a) => ({ icon: a.icon, name: g === 'bn' ? a.bn : g === 'hi' ? a.hi : a.en }))
+          : KidsData.shadowItems;
+        const shuffled = [...source].sort(() => Math.random() - 0.5).slice(0, 4);
         this.shadowTarget = shuffled[Math.floor(Math.random() * shuffled.length)];
         this.shadowChoices = shuffled;
       },
 
       pickShadow(icon) {
+        const g = window.getGlobalLang ? getGlobalLang() : 'bn';
+        const lc = g === 'bn' ? 'bn-IN' : g === 'hi' ? 'hi-IN' : 'en-IN';
         if (icon === this.shadowTarget.icon) {
           SoundManager.correct();
-          this.speak(`একদম ঠিক! এটি ${this.shadowTarget.name}`, true);
-          UIRenderer.showToast(`👤 সঠিক ছায়া মিলেছে: ${this.shadowTarget.name}!`, '⭐', 'border-electricCyan');
+          const msg = window.LeoMascot ? LeoMascot.reactCorrect(`${this.shadowTarget.name}!`) : this.shadowTarget.name;
+          if (window.VoiceEngine && VoiceEngine.isEnabled()) {
+            VoiceEngine.speak(msg, lc, { rhythm: true, preserveMood: true });
+          }
           this.newShadowRound();
           UIRenderer.renderScreen('kids-arena');
         } else {
           SoundManager.playTone(300, 0.15, 'sine');
-          this.speak('আবার ভালো করে ছায়াটি দেখো', true);
+          const msg = window.LeoMascot ? LeoMascot.reactWrong() : '';
+          if (window.VoiceEngine && VoiceEngine.isEnabled() && msg) {
+            VoiceEngine.speak(msg, lc, { rhythm: true, preserveMood: true });
+          }
         }
       },
 
       pickOdd(idx) {
         const grp = KidsData.oddGroups[this.oddIndex];
+        const g = window.getGlobalLang ? getGlobalLang() : 'bn';
+        const lc = g === 'bn' ? 'bn-IN' : g === 'hi' ? 'hi-IN' : 'en-IN';
         if (idx === grp.oddIdx) {
           SoundManager.correct();
-          this.speak(`দারুণ! ${grp.hint}`, true);
-          UIRenderer.showToast(`🔍 একদম সঠিক! ${grp.hint}`, '🎉', 'border-royalGold');
+          const msg = window.LeoMascot ? LeoMascot.reactCorrect() : '';
+          if (window.VoiceEngine && VoiceEngine.isEnabled() && msg) {
+            VoiceEngine.speak(msg, lc, { rhythm: true, preserveMood: true });
+          }
           this.oddIndex = (this.oddIndex + 1) % KidsData.oddGroups.length;
           UIRenderer.renderScreen('kids-arena');
         } else {
           SoundManager.playTone(300, 0.15, 'sine');
-          this.speak('এটি একই দলের, আলাদাটি খোঁজো', true);
+          const msg = window.LeoMascot ? LeoMascot.reactWrong() : '';
+          if (window.VoiceEngine && VoiceEngine.isEnabled() && msg) {
+            VoiceEngine.speak(msg, lc, { rhythm: true, preserveMood: true });
+          }
         }
       },
 
@@ -1311,42 +1522,84 @@
       },
 
       pickCount(val) {
+        const g = window.getGlobalLang ? getGlobalLang() : 'bn';
+        const lc = g === 'bn' ? 'bn-IN' : g === 'hi' ? 'hi-IN' : 'en-IN';
         if (val === this.countData.ans) {
           SoundManager.correct();
-          this.speak(`সাবাশ! মোট ${KidsData.toBnDigits(val)} টি`, true);
-          UIRenderer.showToast(`🍓 সঠিক উত্তর: ${KidsData.toBnDigits(val)} টি!`, '🎉', 'border-emerald-400');
+          const msg = window.LeoMascot ? LeoMascot.reactCorrect(`${val}!`) : String(val);
+          if (window.VoiceEngine && VoiceEngine.isEnabled()) {
+            VoiceEngine.speak(msg, lc, { rhythm: true, preserveMood: true });
+          }
           this.newCountingRound();
           UIRenderer.renderScreen('kids-arena');
         } else {
           SoundManager.playTone(300, 0.15, 'sine');
-          this.speak('আরেকবার গুনে দেখো সোনা', true);
+          const msg = window.LeoMascot ? LeoMascot.reactWrong() : '';
+          if (window.VoiceEngine && VoiceEngine.isEnabled() && msg) {
+            VoiceEngine.speak(msg, lc, { rhythm: true, preserveMood: true });
+          }
         }
       },
 
-      newWordRound() {
-        const item = KidsData.wordPuzzles[this.wordIdx];
-        this.wordBuilt = [];
-        const extra = ['ক', 'ম', 'র', 'ল', 'ন'][Math.floor(Math.random() * 5)];
-        this.wordShuffled = [...item.letters, extra].sort(() => Math.random() - 0.5);
+      getWordPool() {
+        const g = window.getGlobalLang ? getGlobalLang() : 'bn';
+        if (window.RhythmKidsData && RhythmKidsData.wordPuzzlesByLang[g]) {
+          return RhythmKidsData.wordPuzzlesByLang[g];
+        }
+        return { extraPool: ['ক', 'খ', 'গ', 'ন', 'প', 'ব', 'ম', 'র', 'স'], items: KidsData.wordPuzzles };
       },
 
-      tapWordLetter(ch) {
-        const target = KidsData.wordPuzzles[this.wordIdx];
+      // Bug Fix: Strictly UNIQUE option tiles (never [ল] [জ] [ল]!) & clean slot reset
+      newWordRound() {
+        const pool = this.getWordPool();
+        this.wordIdx = this.wordIdx % pool.items.length;
+        const item = pool.items[this.wordIdx];
+        this.wordBuilt = [];
+        this.wordUsedIndices = [];
+        const uniqueSet = new Set(item.letters);
+        const candidates = pool.extraPool.filter((ch) => !uniqueSet.has(ch)).sort(() => Math.random() - 0.5);
+        for (const c of candidates) {
+          if (uniqueSet.size >= item.letters.length + 2) break;
+          uniqueSet.add(c);
+        }
+        this.wordShuffled = Array.from(uniqueSet).sort(() => Math.random() - 0.5);
+      },
+
+      tapWordLetter(tileIdx) {
+        if (!this.wordUsedIndices) this.wordUsedIndices = [];
+        if (this.wordUsedIndices.includes(tileIdx)) return;
+        const ch = this.wordShuffled[tileIdx];
+        const pool = this.getWordPool();
+        const target = pool.items[this.wordIdx % pool.items.length];
         const nextExpected = target.letters[this.wordBuilt.length];
+        const g = window.getGlobalLang ? getGlobalLang() : 'bn';
+        const lc = g === 'bn' ? 'bn-IN' : g === 'hi' ? 'hi-IN' : 'en-IN';
         if (ch === nextExpected) {
           this.wordBuilt.push(ch);
+          this.wordUsedIndices.push(tileIdx);
           SoundManager.flip();
           if (this.wordBuilt.length === target.letters.length) {
             SoundManager.correct();
-            this.speak(`দারুণ! শব্দটি হলো ${target.word}`, true);
-            UIRenderer.showToast(`🧩 চমৎকার! "${target.word}" তৈরি হয়েছে!`, '🏆', 'border-royalGold');
-            this.wordIdx = (this.wordIdx + 1) % KidsData.wordPuzzles.length;
-            setTimeout(() => { this.newWordRound(); UIRenderer.renderScreen('kids-arena'); }, 750);
+            const msg = window.LeoMascot ? LeoMascot.reactCelebrate(`${target.word}!`) : target.word;
+            if (window.VoiceEngine && VoiceEngine.isEnabled()) {
+              VoiceEngine.speak(target.word, lc, { rhythm: true, preserveMood: true });
+            }
+            UIRenderer.showToast(msg, '🏆', 'border-royalGold');
+            UIRenderer.renderScreen('kids-arena');
+            setTimeout(() => {
+              this.wordIdx = (this.wordIdx + 1) % pool.items.length;
+              this.newWordRound();
+              UIRenderer.renderScreen('kids-arena');
+            }, 900);
+            return;
           }
           UIRenderer.renderScreen('kids-arena');
         } else {
           SoundManager.playTone(300, 0.15, 'sine');
-          this.speak('অন্য অক্ষরটি চেষ্টা করো', true);
+          const msg = window.LeoMascot ? LeoMascot.reactWrong() : '';
+          if (window.VoiceEngine && VoiceEngine.isEnabled() && msg) {
+            VoiceEngine.speak(msg, lc, { rhythm: true, preserveMood: true });
+          }
         }
       }
     };
@@ -1566,7 +1819,7 @@
       },
       lastPlayed: { categoryId: 'ca2026', level: 1 },
       walletHistory: [],
-      settings: { soundEnabled: true, vibrationEnabled: true, voiceEnabled: true, language: 'English', ageGroup: '' }
+      settings: { soundEnabled: true, vibrationEnabled: true, voiceEnabled: true, language: 'English', languageSelected: false, ageGroup: '' }
     };
 
     const StateStore = {
@@ -1578,8 +1831,9 @@
           if (!this.state.askedQuestions) this.state.askedQuestions = {};
           if (!this.state.answeredQuestionIds) this.state.answeredQuestionIds = {};
           if (!this.state.progress) this.state.progress = JSON.parse(JSON.stringify(DefaultState.progress));
-          if (!this.state.settings) this.state.settings = { soundEnabled: true, vibrationEnabled: true, voiceEnabled: true, language: 'English', ageGroup: '' };
+          if (!this.state.settings) this.state.settings = { soundEnabled: true, vibrationEnabled: true, voiceEnabled: true, language: 'English', languageSelected: false, ageGroup: '' };
           if (typeof this.state.settings.voiceEnabled !== 'boolean') this.state.settings.voiceEnabled = true;
+          if (typeof this.state.settings.languageSelected !== 'boolean') this.state.settings.languageSelected = false;
         } catch (e) { this.state = JSON.parse(JSON.stringify(DefaultState)); }
       },
       save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(this.state)); } catch (e) {} },
@@ -1682,7 +1936,7 @@
         const qObj = this.questions[this.currentIndex];
         if (!qObj || !window.VoiceEngine || !VoiceEngine.isEnabled()) return;
         const txt = qObj.qRaw || qObj.q;
-        VoiceEngine.speak(txt, null, { rate: 0.94, pitch: 1.05, chime: 'tap', haptic: false });
+        VoiceEngine.speak(txt, null, { rhythm: false, rate: 0.98, pitch: 1.0, chime: 'tap', haptic: false });
       },
 
       startTimer() {
@@ -1730,10 +1984,14 @@
             explanationRaw: qObj.expRaw || qObj.exp || '',
             isLast: this.currentIndex >= this.questions.length - 1
           });
-          if (window.VoiceEngine && VoiceEngine.isEnabled() && (qObj.expRaw || qObj.exp)) {
-            VoiceEngine.speak(qObj.expRaw || qObj.exp, null, { rate: 0.95, pitch: 1.06, chime: 'fact', haptic: false });
+          if (window.LeoMascot) {
+            if (isCorrect) LeoMascot.reactCorrect(t('brilliant'));
+            else LeoMascot.reactWrong(t('notQuite'));
           }
-        }, 300);
+          if (window.VoiceEngine && VoiceEngine.isEnabled() && (qObj.expRaw || qObj.exp)) {
+            VoiceEngine.speak(qObj.expRaw || qObj.exp, null, { rhythm: false, rate: 0.98, pitch: 1.0, chime: 'fact', haptic: false, preserveMood: true });
+          }
+        }, 280);
       },
 
       nextQuestion() {
@@ -1841,7 +2099,7 @@
       speakCurrent() {
         const q = this.questions[this.index];
         if (!q || !window.VoiceEngine || !VoiceEngine.isEnabled()) return;
-        VoiceEngine.speak(q.speak || q.qRaw || q.q, this.subject === 'competitive' ? null : 'bn-IN', { rate: 0.94, pitch: 1.05, haptic: false });
+        VoiceEngine.speak(q.speak || q.qRaw || q.q, this.subject === 'competitive' ? null : 'bn-IN', { rhythm: false, rate: 0.98, pitch: 1.0, haptic: false });
       },
 
       buildQuestions(subject) {
@@ -2188,6 +2446,7 @@
         switch (screen) {
           case 'splash': c.innerHTML = this.screenSplash(); break;
           case 'login': c.innerHTML = this.screenLogin(params); break;
+          case 'lang-gate': c.innerHTML = this.screenLanguageGate(params); break;
           case 'age-gate': c.innerHTML = this.screenAgeGate(); break;
           case 'home': c.innerHTML = this.screenHome(); break;
           case 'kids-arena': c.innerHTML = this.screenKidsArena(); break;
@@ -2251,27 +2510,106 @@
         `;
       },
 
+      screenLanguageGate(params = {}) {
+        const curLang = StateStore.state.settings.language || 'English';
+        const fromSwitch = Boolean(params && params.fromSwitch);
+        const langs = [
+          { id: 'বাংলা (Bengali)', native: 'বাংলা', sub: 'Bengali · বাংলা ছন্দ ও কুইজ', icon: '🇧🇩' },
+          { id: 'हिन्दी (Hindi)', native: 'हिंदी', sub: 'Hindi · हिंदी कविता और क्विज़', icon: '🇮🇳' },
+          { id: 'English', native: 'English', sub: 'Phonics, Rhymes & Global Quizzes', icon: '🌐' }
+        ];
+        return `
+          <div class="flex-1 flex flex-col justify-center p-5 text-center screen-transition overflow-y-auto no-scrollbar">
+            <div class="w-28 h-28 mx-auto rounded-3xl overflow-hidden border-2 border-amber-300 shadow-xl bg-gradient-to-b from-sky-400 to-blue-700 leo-breath mb-4">
+              <img src="assets/leo/leo_idle.jpg" alt="LEO FRIEND" class="w-full h-full object-cover object-top" />
+            </div>
+            <h1 class="font-display font-black text-lg text-white leading-snug">Select Your Language</h1>
+            <p class="text-xs font-bold text-electricCyan mt-0.5">ভাষা নির্বাচন করুন · भाषा चुनें</p>
+
+            <div class="w-full max-w-[360px] mx-auto space-y-3 mt-5">
+              ${langs.map((l) => {
+                const active = curLang === l.id;
+                return `
+                  <button type="button" onclick="UIRenderer.selectAppLanguage('${l.id}', ${fromSwitch})" class="btn-3d w-full rounded-3xl p-4 flex items-center gap-4 text-left border-2 ${active ? 'bg-gradient-to-r from-blue-600/80 to-cyan-500/40 border-amber-300 shadow-lg' : 'glass-card border-white/20'}">
+                    <div class="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center text-2xl shrink-0">${l.icon}</div>
+                    <div class="flex-1 min-w-0">
+                      <div class="font-display font-black text-lg text-white">${l.native}</div>
+                      <div class="text-[11px] text-sky-100/90 truncate">${l.sub}</div>
+                    </div>
+                    <span class="text-amber-300 font-black text-lg">➔</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+
+            ${fromSwitch ? `
+              <button type="button" onclick="Router.goBack()" class="mt-5 mx-auto px-5 py-2 rounded-full bg-white/10 text-xs font-bold text-white border border-white/20">← Back</button>
+            ` : ''}
+          </div>
+        `;
+      },
+
+      selectAppLanguage(langId, fromSwitch = false) {
+        if (!StateStore.state.settings) StateStore.state.settings = {};
+        StateStore.state.settings.language = langId;
+        StateStore.state.settings.languageSelected = true;
+        StateStore.save();
+        SoundManager.click();
+
+        const g = window.getGlobalLang ? getGlobalLang() : 'en';
+        KidsEngine.numberLang = g === 'bn' ? 'bn' : 'en';
+        KidsEngine.namtaLang = g;
+        KidsEngine.traceIdx = 0;
+        KidsEngine.wordIdx = 0;
+        KidsEngine.newWordRound();
+        if (window.LeoMascot) {
+          LeoMascot.setBubble(window.kt ? kt(g).idle : '');
+          LeoMascot.reactHappy ? LeoMascot.reactHappy() : LeoMascot.reactCorrect();
+        }
+        if (window.VoiceEngine && VoiceEngine.isEnabled()) {
+          const lc = g === 'bn' ? 'bn-IN' : g === 'hi' ? 'hi-IN' : 'en-IN';
+          const greet = g === 'bn'
+            ? 'হ্যালো বন্ধু! আমি লিও! চলো বাংলায় মজা করে শিখি!'
+            : g === 'hi'
+              ? 'नमस्ते दोस्त! मैं लियो हूँ! चलो हिंदी में मज़े से सीखें!'
+              : 'Hi friend! I am Leo! Let us learn and play in English!';
+          VoiceEngine.speak(greet, lc, { rhythm: true });
+        }
+        this.showToast(t('langSaved'), '🌐', 'border-electricCyan');
+        if (fromSwitch === 'stay') {
+          UIRenderer.renderScreen(Router.currentScreen || 'settings');
+        } else if (fromSwitch) {
+          Router.goBack();
+        } else if (!StateStore.state.settings.ageGroup) {
+          Router.navigate('age-gate', {}, true);
+        } else {
+          Router.navigate('home', {}, true);
+        }
+      },
+
       screenAgeGate() {
         return `
           <div class="flex-1 flex flex-col items-center justify-center p-6 text-center screen-transition">
-            <div class="w-20 h-20 rounded-3xl glass-card border-2 border-royalGold/60 flex items-center justify-center text-4xl animate-float mb-4">🎂</div>
-            <h1 class="font-display font-black text-xl text-white">আপনার বয়স কত?</h1>
-            <p class="mt-1 text-xs text-purple-200 max-w-[300px]">Select your age group so we can customize the learning experience and child-safe ads.</p>
+            <div class="w-24 h-24 rounded-3xl overflow-hidden border-2 border-amber-300 shadow-lg leo-breath mb-4 bg-gradient-to-b from-sky-400 to-blue-700">
+              <img src="assets/leo/leo_idle.jpg" alt="LEO FRIEND" class="w-full h-full object-cover object-top" />
+            </div>
+            <h1 class="font-display font-black text-xl text-white">${t('ageTitle')}</h1>
+            <p class="mt-1 text-xs text-purple-200 max-w-[300px]">${t('ageSub')}</p>
 
             <div class="w-full max-w-[330px] space-y-3 mt-6">
               <button onclick="UIRenderer.selectAgeGroup('under18')" class="btn-3d w-full glass-card rounded-3xl p-4 border-2 border-electricCyan/60 flex items-center gap-4 text-left">
                 <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-700 flex items-center justify-center text-2xl shrink-0">🧸</div>
                 <div>
-                  <div class="font-bold text-sm text-white">১৮ বছরের নিচে (Under 18)</div>
-                  <div class="text-[11px] text-electricCyan">ছোটদের পড়াশোনা, মিনি-গেম ও নিরাপদ বিজ্ঞাপন</div>
+                  <div class="font-bold text-sm text-white">${t('under18Title')}</div>
+                  <div class="text-[11px] text-electricCyan">${t('under18Sub')}</div>
                 </div>
               </button>
 
               <button onclick="UIRenderer.selectAgeGroup('18plus')" class="btn-3d w-full glass-card rounded-3xl p-4 border-2 border-neonPink/60 flex items-center gap-4 text-left">
                 <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-500 to-purple-700 flex items-center justify-center text-2xl shrink-0">🎓</div>
                 <div>
-                  <div class="font-bold text-sm text-white">১৮ বছর বা তার বেশি (18+)</div>
-                  <div class="text-[11px] text-pink-200">সব কুইজ, মেমোরি চ্যালেঞ্জ ও রিওয়ার্ড স্টোর</div>
+                  <div class="font-bold text-sm text-white">${t('plus18Title')}</div>
+                  <div class="text-[11px] text-pink-200">${t('plus18Sub')}</div>
                 </div>
               </button>
             </div>
@@ -2308,25 +2646,29 @@
         const dailyAdsUsed = StateStore.state.dailyAdDate === today ? (StateStore.state.dailyAdCount || 0) : 0;
         const isKids = AdMobEngine.isChildUser();
 
+        const curG = window.getGlobalLang ? getGlobalLang() : 'en';
+        const langChipLabel = curG === 'bn' ? 'বাংলা' : curG === 'hi' ? 'हिंदी' : 'EN';
         return `
           <div class="flex-1 flex flex-col overflow-hidden screen-transition">
             <header class="px-4 pt-4 pb-2 flex items-center justify-between gap-2 shrink-0">
-              <button onclick="SoundManager.click(); Router.navigate('profile')" class="btn-3d flex items-center gap-2.5 glass-card pr-3.5 pl-1.5 py-1.5 rounded-full">
-                <div class="w-9 h-9 rounded-full bg-gradient-to-br ${avatar.bg} flex items-center justify-center text-lg">${avatar.emoji}</div>
-                <div class="text-left">
-                  <div class="text-xs font-bold text-white truncate max-w-[90px]">${player.name}</div>
-                  <div class="text-[10px] font-display text-electricCyan">${isKids ? '🧸 KIDS SAFE' : '🟢 18+ VERIFIED'}</div>
+              <button onclick="SoundManager.click(); Router.navigate('profile')" class="btn-3d flex items-center gap-2 glass-card pr-3 pl-1.5 py-1.5 rounded-full min-w-0">
+                <div class="w-9 h-9 rounded-full bg-gradient-to-br ${avatar.bg} flex items-center justify-center text-lg shrink-0">${avatar.emoji}</div>
+                <div class="text-left min-w-0">
+                  <div class="text-xs font-bold text-white truncate max-w-[78px]">${player.name}</div>
+                  <div class="text-[9px] font-display text-electricCyan whitespace-nowrap">${isKids ? t('kidsSafe') : t('verified18')}</div>
                 </div>
               </button>
 
               <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="SoundManager.click(); Router.navigate('lang-gate', { fromSwitch: true })" aria-label="Change Language" title="Language" class="btn-3d h-9 px-2.5 rounded-full glass-card border border-amber-300/60 flex items-center justify-center text-amber-200 text-[11px] font-bold whitespace-nowrap">
+                  ${langChipLabel}
+                </button>
                 <button onclick="SoundManager.click(); UIRenderer.shareApp()" aria-label="Share App" title="Share App & Refer Code" class="btn-3d w-9 h-9 rounded-full glass-card border border-electricCyan/50 flex items-center justify-center text-electricCyan text-sm">
                   <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
                 </button>
-                <button onclick="SoundManager.click(); Router.navigate('wallet')" class="btn-3d flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-royal/90 border border-royalGold/50">
+                <button onclick="SoundManager.click(); Router.navigate('wallet')" class="btn-3d flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-royal/90 border border-royalGold/50">
                   <span class="text-sm">🪙</span>
                   <span class="font-display font-bold text-xs text-royalGold">${player.coins.toLocaleString()}</span>
-                  <span class="px-1.5 py-0.5 rounded-full bg-royalGold text-void text-[9px] font-black">STORE</span>
                 </button>
               </div>
             </header>
@@ -2335,11 +2677,13 @@
               <section class="rounded-3xl p-4 border border-neonPink/40 bg-gradient-to-br from-[#2B125A] via-[#1B0D42] to-[#12092E] shadow-neon-purple">
                 <div class="flex items-center justify-between gap-3">
                   <div>
-                    <span class="px-2.5 py-0.5 rounded-full bg-electricCyan/15 border border-electricCyan/40 text-[10px] font-display font-bold text-electricCyan">⚡ ENDLESS KNOWLEDGE & QUIZ</span>
-                    <h2 class="font-display font-black text-xl text-white mt-1.5">BRAIN <span class="text-neonPink">CHALLENGE</span></h2>
-                    <p class="text-[11px] text-purple-200/80 mt-0.5">Kids Mini-Games • Test Exam • 3D Memory</p>
+                    <div class="text-[10px] font-display font-bold text-electricCyan tracking-wide">${t('heroKicker')}</div>
+                    <h2 class="font-display font-black text-xl text-white mt-1">BRAIN <span class="text-neonPink">CHALLENGE</span></h2>
+                    <p class="text-[11px] text-purple-200/80 mt-0.5">${t('heroSub')}</p>
                   </div>
-                  <div class="w-14 h-14 rounded-2xl bg-white/5 border border-white/15 flex items-center justify-center text-3xl animate-float">🧠</div>
+                  <div class="w-16 h-16 rounded-2xl overflow-hidden border-2 border-amber-300/80 bg-gradient-to-b from-sky-400 to-blue-700 shrink-0 leo-breath">
+                    <img src="assets/leo/leo_idle.jpg" alt="LEO" class="w-full h-full object-cover object-top" />
+                  </div>
                 </div>
                 <div class="grid grid-cols-2 gap-2.5 mt-3.5">
                   <button onclick="SoundManager.click(); KidsEngine.switchTab(KidsEngine.activeTab); Router.navigate('kids-arena')" class="btn-3d btn-3d-gold py-3 rounded-2xl font-display font-black text-xs tracking-wider uppercase text-void">
@@ -2362,16 +2706,16 @@
               <div class="grid grid-cols-2 gap-2.5">
                 <button id="daily-checkin-btn" onclick="UIRenderer.claimDailyCheckIn(this)" ${checkedInToday ? 'disabled' : ''} class="btn-3d glass-card rounded-2xl p-3 border ${checkedInToday ? 'border-white/10 opacity-70' : 'border-royalGold/60'} flex items-center justify-between text-left">
                   <div>
-                    <div class="font-bold text-xs text-white">${checkedInToday ? '✓ Checked In' : '📅 Daily Bonus'}</div>
-                    <div class="text-[10px] text-royalGold">Streak: ${StateStore.state.streakDays || 0} Days</div>
+                    <div class="font-bold text-xs text-white">${checkedInToday ? '✓ ' + t('checkedIn') : '📅 ' + t('dailyBonus')}</div>
+                    <div class="text-[10px] text-royalGold">${t('streak')}: ${StateStore.state.streakDays || 0} ${t('days')}</div>
                   </div>
                   <span class="px-2 py-1 rounded-lg ${checkedInToday ? 'bg-white/10 text-purple-300' : 'bg-royalGold text-void'} font-display font-black text-[10px]">+${ECONOMY.DAILY_CHECKIN_COINS}</span>
                 </button>
 
                 <button onclick="UIRenderer.watchVideoForCoins()" class="btn-3d glass-card rounded-2xl p-3 border-emerald-400/50 bg-gradient-to-r from-emerald-500/15 to-teal-900/30 flex items-center justify-between text-left">
                   <div>
-                    <div class="font-bold text-xs text-white">🎬 Bonus Boost</div>
-                    <div class="text-[10px] text-emerald-300">Today: ${dailyAdsUsed}/${ECONOMY.DAILY_AD_LIMIT}</div>
+                    <div class="font-bold text-xs text-white">🎬 ${t('bonusBoost')}</div>
+                    <div class="text-[10px] text-emerald-300">${t('today')}: ${dailyAdsUsed}/${ECONOMY.DAILY_AD_LIMIT}</div>
                   </div>
                   <span class="px-2 py-1 rounded-lg bg-emerald-400 text-void font-display font-black text-[10px]">+${ECONOMY.COINS_PER_REWARDED_AD} 🪙</span>
                 </button>
@@ -2420,59 +2764,45 @@
 
       /* ---------------- KIDS LEARNING & 6 COGNITIVE MINI-GAMES ---------------- */
       screenKidsArena() {
+        const g = window.getGlobalLang ? getGlobalLang() : 'en';
+        const loc = window.kt ? kt(g) : null;
         const tab = KidsEngine.activeTab;
         const tabs = [
-          { id: 'swar', label: 'অ আ ই ঈ' },
-          { id: 'byanjon', label: 'ক খ গ ঘ' },
-          { id: 'chora', label: 'একে চন্দ্র' },
-          { id: 'hi_swar', label: 'अ आ (हिंदी)' },
-          { id: 'hi_vyanjan', label: 'क ख (हिंदी)' },
-          { id: 'en_phonics', label: 'A–Z Phonics' },
-          { id: 'numbers', label: '১ ২ ৩...∞' },
-          { id: 'namta', label: 'নামতা ×' },
-          { id: 'animals', label: '🦁 প্রাণী' },
-          { id: 'fruits', label: '🥭 ফল' },
-          { id: 'tracing', label: '✍️ আঁকা' },
-          { id: 'balloon', label: '🎈 বেলুন' },
-          { id: 'shadow', label: '👤 ছায়া' },
-          { id: 'odd', label: '🔍 আলাদা' },
-          { id: 'counting', label: '🍓 গণনা' },
-          { id: 'word', label: '🧩 শব্দ' }
+          { id: 'swar', label: loc ? loc.tabSwar : 'অ আ' },
+          { id: 'byanjon', label: loc ? loc.tabByanjon : 'ক খ' },
+          { id: 'chora', label: loc ? loc.tabChora : 'Rhyme' },
+          { id: 'hi_swar', label: loc ? loc.tabHiSwar : 'अ आ' },
+          { id: 'hi_vyanjan', label: loc ? loc.tabHiVyanjan : 'क ख' },
+          { id: 'en_phonics', label: loc ? loc.tabEnPhonics : 'A–Z' },
+          { id: 'numbers', label: loc ? loc.tabNumbers : '1 2 3' },
+          { id: 'namta', label: loc ? loc.tabNamta : 'Tables' },
+          { id: 'animals', label: loc ? loc.tabAnimals : 'Animals' },
+          { id: 'fruits', label: loc ? loc.tabFruitsVeg : 'Fruits & Veg' },
+          { id: 'birds', label: loc ? loc.tabBirdsInsects : 'Birds & Insects' },
+          { id: 'vehicles', label: loc ? loc.tabVehicles : 'Vehicles' },
+          { id: 'colors', label: loc ? loc.tabColors : 'Colors' },
+          { id: 'tracing', label: loc ? loc.tabTracing : 'Trace' },
+          { id: 'balloon', label: loc ? loc.tabBalloon : 'Balloons' },
+          { id: 'shadow', label: loc ? loc.tabShadow : 'Shadow' },
+          { id: 'odd', label: loc ? loc.tabOdd : 'Odd One' },
+          { id: 'counting', label: loc ? loc.tabCounting : 'Count' },
+          { id: 'word', label: loc ? loc.tabWord : 'Build Word' }
         ];
 
         let bodyHtml = '';
 
         if (tab === 'swar' || tab === 'byanjon') {
-          const items = tab === 'swar' ? KidsData.swaraborno : KidsData.byanjonborno;
-          const reciteItems = items.map((it, i) => ({ id: `bn-${tab}-${i}`, text: it.speak, lang: 'bn-IN' }));
-          const reciteBar = window.RhythmKidsUI
-            ? RhythmKidsUI.renderReciteBar(reciteItems, 'bn-IN', tab === 'swar' ? 'স্বরবর্ণ ছন্দ (Rhymes)' : 'ব্যঞ্জনবর্ণ ছন্দ (Rhymes)')
-            : '';
-          bodyHtml = `
-            ${reciteBar}
-            <div class="grid grid-cols-2 gap-2.5">
-              ${items.map((it, i) => `
-                <button id="bn-${tab}-${i}" onclick="KidsEngine.tapCard(this, '${it.speak}', 'bn-IN')" class="btn-3d glass-card rounded-2xl p-3.5 border-electricCyan/35 flex flex-col items-center text-center">
-                  <div class="flex items-center justify-between w-full">
-                    <span class="text-2xl">${it.icon}</span>
-                    <span class="text-xs text-electricCyan">🔊</span>
-                  </div>
-                  <div class="font-display font-black text-4xl text-royalGold my-1">${it.char}</div>
-                  <div class="text-xs font-bold text-white leading-snug">${it.word}</div>
-                </button>
-              `).join('')}
-            </div>
-          `;
+          bodyHtml = window.RhythmKidsUI ? RhythmKidsUI.renderBengaliTab(tab) : '';
         } else if (tab === 'chora') {
           const reciteItems = KidsData.choraNumbers.map((it, i) => ({ id: `bn-chora-${i}`, text: it.speak, lang: 'bn-IN' }));
           const reciteBar = window.RhythmKidsUI
-            ? RhythmKidsUI.renderReciteBar(reciteItems, 'bn-IN', 'একে চন্দ্র ছড়া (Rhymes)')
+            ? RhythmKidsUI.renderReciteBar(reciteItems, 'bn-IN', loc ? loc.reciteChora : 'Chora')
             : '';
           bodyHtml = `
             ${reciteBar}
             <div class="grid grid-cols-2 gap-2.5">
               ${KidsData.choraNumbers.map((it, i) => `
-                <button id="bn-chora-${i}" onclick="KidsEngine.tapCard(this, '${it.speak}', 'bn-IN')" class="btn-3d glass-card rounded-2xl p-4 border-neonPink/40 flex flex-col items-center text-center">
+                <button id="bn-chora-${i}" onclick="KidsEngine.tapCard(this, '${it.speak}', 'bn-IN')" class="btn-3d glass-card rounded-2xl p-4 border border-neonPink/40 flex flex-col items-center text-center">
                   <div class="text-3xl mb-1">${it.icon}</div>
                   <div class="font-display font-black text-3xl text-electricCyan">${it.num}</div>
                   <div class="text-sm font-bold text-royalGold mt-1">${it.title}</div>
@@ -2484,72 +2814,73 @@
           bodyHtml = window.RhythmKidsUI ? RhythmKidsUI.renderHindiTab(tab === 'hi_swar' ? 'swar' : 'vyanjan') : '';
         } else if (tab === 'en_phonics') {
           bodyHtml = window.RhythmKidsUI ? RhythmKidsUI.renderEnglishPhonicsTab() : '';
-        } else if (tab === 'animals' || tab === 'fruits') {
+        } else if (tab === 'animals' || tab === 'fruits' || tab === 'birds' || tab === 'vehicles' || tab === 'colors') {
           bodyHtml = window.RhythmKidsUI ? RhythmKidsUI.renderWorldTab(tab) : '';
         } else if (tab === 'numbers') {
           const start = KidsEngine.numberPage * 50 + 1;
           const end = start + 49;
-          const isBn = KidsEngine.numberLang === 'bn';
+          const isBn = g === 'bn';
+          const lc = g === 'bn' ? 'bn-IN' : g === 'hi' ? 'hi-IN' : 'en-IN';
           const nums = Array.from({ length: 50 }, (_, i) => start + i);
-          const reciteItems = nums.slice(0, 20).map((n, i) => ({ id: `kids-num-${i}`, text: String(n), lang: isBn ? 'bn-IN' : 'en-IN' }));
+          const reciteItems = nums.map((n, i) => ({ id: `kids-num-${i}`, text: String(n), lang: lc }));
+          const rangeText = isBn ? `${KidsData.toBnDigits(start)}–${KidsData.toBnDigits(end)}` : `${start}–${end}`;
+          const btnLabel = loc ? loc.singAllRange(isBn ? KidsData.toBnDigits(start) : start, isBn ? KidsData.toBnDigits(end) : end) : `Sing All ${rangeText}`;
           const reciteBar = window.RhythmKidsUI
-            ? RhythmKidsUI.renderReciteBar(reciteItems, isBn ? 'bn-IN' : 'en-IN', isBn ? `সংখ্যা ছন্দ (${KidsData.toBnDigits(start)}–${KidsData.toBnDigits(start + 19)})` : `Count Aloud (${start}–${start + 19})`)
+            ? RhythmKidsUI.renderReciteBar(reciteItems, lc, loc ? loc.numbersTitle(isBn ? KidsData.toBnDigits(start) : start, isBn ? KidsData.toBnDigits(end) : end) : `Numbers ${rangeText}`, btnLabel)
             : '';
           bodyHtml = `
             <div class="space-y-3">
               ${reciteBar}
-              <div class="flex items-center justify-between gap-2 glass-card rounded-2xl p-2.5 border-electricCyan/40">
-                <button onclick="if(KidsEngine.numberPage>0){KidsEngine.numberPage--; UIRenderer.renderScreen('kids-arena');}" ${KidsEngine.numberPage === 0 ? 'disabled' : ''} class="px-3 py-1.5 rounded-xl bg-white/10 text-xs font-bold text-white disabled:opacity-35">◀ আগে</button>
-                <div class="text-center">
-                  <div class="font-display font-black text-xs text-electricCyan">${isBn ? KidsData.toBnDigits(start) + ' - ' + KidsData.toBnDigits(end) : start + ' - ' + end}</div>
-                  <button onclick="KidsEngine.numberLang = KidsEngine.numberLang === 'bn' ? 'en' : 'bn'; UIRenderer.renderScreen('kids-arena');" class="text-[10px] underline text-royalGold mt-0.5">
-                    ${isBn ? 'Switch to 1, 2, 3 (English)' : 'বাংলা ১, ২, ৩ দেখুন'}
-                  </button>
-                </div>
-                <button onclick="KidsEngine.numberPage++; UIRenderer.renderScreen('kids-arena');" class="px-3 py-1.5 rounded-xl bg-electricCyan text-void text-xs font-black">আরও ➔</button>
+              <div class="flex items-center justify-between gap-2 glass-card rounded-2xl p-2.5 border border-electricCyan/40">
+                <button onclick="if(KidsEngine.numberPage>0){KidsEngine.numberPage--; UIRenderer.renderScreen('kids-arena'); document.getElementById('kids-scroll-body').scrollTop=0;}" ${KidsEngine.numberPage === 0 ? 'disabled' : ''} class="px-3 py-2 rounded-xl bg-white/10 text-xs font-bold text-white disabled:opacity-35">◀ ${loc ? loc.prev : 'Prev'}</button>
+                <div class="font-display font-black text-sm text-electricCyan">${rangeText}</div>
+                <button onclick="KidsEngine.numberPage++; UIRenderer.renderScreen('kids-arena'); document.getElementById('kids-scroll-body').scrollTop=0;" class="px-3 py-2 rounded-xl bg-electricCyan text-void text-xs font-black">${loc ? loc.more : 'More'} ➔</button>
               </div>
               <div class="grid grid-cols-5 gap-2">
                 ${nums.map((n, i) => {
                   const disp = isBn ? KidsData.toBnDigits(n) : String(n);
-                  return `<button id="kids-num-${i}" onclick="KidsEngine.tapCard(this, '${n}', '${isBn ? 'bn-IN' : 'en-IN'}')" class="btn-3d glass-card rounded-xl py-3 flex items-center justify-center font-display font-black text-base text-white border-vividPurple/40">${disp}</button>`;
+                  return `<button id="kids-num-${i}" onclick="KidsEngine.tapCard(this, '${n}', '${lc}')" class="btn-3d glass-card rounded-xl py-3 flex items-center justify-center font-display font-black text-base text-white border border-vividPurple/40">${disp}</button>`;
                 }).join('')}
               </div>
             </div>
           `;
         } else if (tab === 'namta') {
-          const base = KidsEngine.namtaBase;
-          const isBn = KidsEngine.namtaLang === 'bn';
+          const base = Math.max(1, Math.min(20, KidsEngine.namtaBase || 2));
+          KidsEngine.namtaBase = base;
+          const isBn = g === 'bn';
+          const lc = g === 'bn' ? 'bn-IN' : g === 'hi' ? 'hi-IN' : 'en-IN';
           const mults = Array.from({ length: 10 }, (_, i) => i + 1);
           const reciteItems = mults.map(m => ({
             id: `namta-row-${m}`,
-            text: isBn ? `${base} গুণ ${m} সমান ${base * m}` : `${base} times ${m} is ${base * m}`,
-            lang: isBn ? 'bn-IN' : 'en-IN'
+            text: window.RhythmKidsData ? RhythmKidsData.formatTablePhrase(base, m, g) : `${base} times ${m} is ${base * m}`,
+            lang: lc
           }));
+          const baseDisp = isBn ? KidsData.toBnDigits(base) : String(base);
           const reciteBar = window.RhythmKidsUI
-            ? RhythmKidsUI.renderReciteBar(reciteItems, isBn ? 'bn-IN' : 'en-IN', isBn ? `${KidsData.toBnDigits(base)}-এর নামতা ছন্দ` : `Table of ${base} Song`)
+            ? RhythmKidsUI.renderReciteBar(reciteItems, lc, loc ? loc.tableSongTitle(baseDisp) : `Table of ${base}`)
             : '';
           bodyHtml = `
             <div class="space-y-3">
               ${reciteBar}
-              <div class="flex items-center justify-between glass-card rounded-2xl p-3 border-royalGold/50">
-                <button onclick="if(KidsEngine.namtaBase>1){KidsEngine.namtaBase--; UIRenderer.renderScreen('kids-arena');}" class="w-9 h-9 rounded-xl bg-white/10 font-bold text-white">−</button>
-                <div class="text-center">
-                  <div class="font-display font-black text-sm text-royalGold">${isBn ? KidsData.toBnDigits(base) + '-এর ঘরের নামতা' : 'Table of ' + base}</div>
-                  <button onclick="KidsEngine.namtaLang = KidsEngine.namtaLang === 'bn' ? 'en' : 'bn'; UIRenderer.renderScreen('kids-arena');" class="text-[10px] underline text-electricCyan">
-                    ${isBn ? 'Switch to English Table' : 'বাংলা নামতা দেখুন'}
-                  </button>
-                </div>
-                <button onclick="KidsEngine.namtaBase++; UIRenderer.renderScreen('kids-arena');" class="w-9 h-9 rounded-xl bg-royalGold text-void font-black">+</button>
+              <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+                ${Array.from({ length: 20 }, (_, i) => i + 1).map(n => `
+                  <button onclick="KidsEngine.switchNamtaTable(${n})" class="px-3 py-1.5 rounded-xl font-display font-black text-xs shrink-0 ${base === n ? 'bg-royalGold text-void' : 'glass-card text-purple-200'}">${isBn ? KidsData.toBnDigits(n) : n}</button>
+                `).join('')}
+              </div>
+              <div class="flex items-center justify-between glass-card rounded-2xl p-3 border border-royalGold/50">
+                <button onclick="KidsEngine.switchNamtaTable(${base - 1})" ${base <= 1 ? 'disabled' : ''} class="w-10 h-10 rounded-xl bg-white/10 font-bold text-white disabled:opacity-35">−</button>
+                <div class="font-display font-black text-sm text-royalGold">${loc ? loc.tableTitle(baseDisp) : `Table of ${base}`}</div>
+                <button onclick="KidsEngine.switchNamtaTable(${base + 1})" ${base >= 20 ? 'disabled' : ''} class="w-10 h-10 rounded-xl bg-royalGold text-void font-black disabled:opacity-35">+</button>
               </div>
               <div class="space-y-2">
                 ${mults.map(m => {
                   const prod = base * m;
                   const lineText = isBn ? `${KidsData.toBnDigits(base)} × ${KidsData.toBnDigits(m)} = ${KidsData.toBnDigits(prod)}` : `${base} × ${m} = ${prod}`;
-                  const speakText = isBn ? `${base} গুণ ${m} সমান ${prod}` : `${base} times ${m} is ${prod}`;
+                  const speakText = window.RhythmKidsData ? RhythmKidsData.formatTablePhrase(base, m, g) : `${base} times ${m} is ${prod}`;
                   return `
-                    <button id="namta-row-${m}" onclick="KidsEngine.tapCard(this, '${speakText}', '${isBn ? 'bn-IN' : 'en-IN'}')" class="btn-3d w-full glass-card rounded-2xl px-4 py-3 flex items-center justify-between border-electricCyan/30">
-                      <span class="font-display font-black text-lg text-white">${lineText}</span>
-                      <span class="text-sm text-electricCyan">🔊 শুনুন</span>
+                    <button id="namta-row-${m}" onclick="KidsEngine.tapCard(this, '${speakText}', '${lc}')" class="btn-3d w-full glass-card rounded-2xl px-4 py-3 flex items-center justify-between border border-electricCyan/30">
+                      <span class="font-display font-black text-lg text-white tabular-nums">${lineText}</span>
+                      <span class="text-xs font-bold text-electricCyan">🔊 ${loc ? loc.tapToHear : 'Tap'}</span>
                     </button>
                   `;
                 }).join('')}
@@ -2557,27 +2888,31 @@
             </div>
           `;
         } else if (tab === 'tracing') {
-          const ch = KidsEngine.traceChars[KidsEngine.traceIdx];
+          const chars = KidsEngine.getTraceChars();
+          if (KidsEngine.traceIdx >= chars.length) KidsEngine.traceIdx = 0;
+          const ch = chars[KidsEngine.traceIdx];
           bodyHtml = `
-            <div class="glass-card rounded-3xl p-4 text-center border-electricCyan/50 space-y-3">
-              <div class="flex items-center justify-between text-xs font-bold text-electricCyan">
-                <span>✍️ আঙুল বুলিয়ে "${ch}" লেখো!</span>
-                <span class="text-royalGold">${KidsEngine.traceIdx + 1} / ${KidsEngine.traceChars.length}</span>
+            <div class="glass-card rounded-3xl p-4 text-center border border-electricCyan/50 space-y-3">
+              <div class="flex items-center justify-between gap-2 text-xs font-bold text-electricCyan">
+                <span id="kids-trace-status" class="text-left truncate">${loc ? loc.tracePrompt(ch) : `Trace "${ch}"`}</span>
+                <span id="kids-trace-count" class="text-royalGold shrink-0 tabular-nums">${KidsEngine.traceIdx + 1} / ${chars.length}</span>
               </div>
               <canvas id="kids-trace-canvas" width="280" height="230" class="mx-auto rounded-2xl bg-void/90 border-2 border-dashed border-royalGold/50 touch-none"></canvas>
               <div class="grid grid-cols-3 gap-2">
-                <button onclick="KidsEngine.prevTraceChar()" class="btn-3d glass-card py-2.5 rounded-xl text-xs font-bold text-white">◀ আগে</button>
-                <button onclick="KidsEngine.initTracingCanvas()" class="btn-3d glass-card py-2.5 rounded-xl text-xs font-bold text-royalGold">🔄 মুছুন</button>
-                <button onclick="KidsEngine.nextTraceChar()" class="btn-3d btn-3d-cyan py-2.5 rounded-xl text-xs font-black text-void">পরে ➔</button>
+                <button onclick="KidsEngine.prevTraceChar()" class="btn-3d glass-card py-2.5 rounded-xl text-xs font-bold text-white">◀ ${loc ? loc.prev : 'Prev'}</button>
+                <button onclick="KidsEngine.initTracingCanvas()" class="btn-3d glass-card py-2.5 rounded-xl text-xs font-bold text-royalGold">🔄 ${loc ? loc.reset : 'Clear'}</button>
+                <button onclick="KidsEngine.nextTraceChar()" class="btn-3d btn-3d-cyan py-2.5 rounded-xl text-xs font-black text-void">${loc ? loc.next : 'Next'} ➔</button>
               </div>
             </div>
           `;
         } else if (tab === 'balloon') {
+          const lc = g === 'bn' ? 'bn-IN' : g === 'hi' ? 'hi-IN' : 'en-IN';
+          const bPrompt = loc ? loc.balloonPrompt(KidsEngine.balloonTarget) : `Pop ${KidsEngine.balloonTarget}`;
           bodyHtml = `
-            <div class="glass-card rounded-3xl p-4 text-center border-neonPink/50 space-y-4">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-purple-200">🎈 সঠিক বেলুনটি ফাটাও:</span>
-                <button onclick="KidsEngine.speak('${KidsEngine.balloonTarget} বেলুনটি ফাটাও', true)" class="px-3 py-1 rounded-full bg-electricCyan/20 text-electricCyan text-xs font-bold">🔊 শুনুন (${KidsEngine.balloonTarget})</button>
+            <div class="glass-card rounded-3xl p-4 text-center border border-neonPink/50 space-y-4">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-purple-100 truncate">${bPrompt}</span>
+                <button onclick="KidsEngine.speak('${bPrompt.replace(/'/g, "\\'")}', '${lc}')" class="px-3 py-1.5 rounded-full bg-electricCyan/20 text-electricCyan text-xs font-bold shrink-0">🔊 ${loc ? loc.listen : 'Listen'}</button>
               </div>
               <div class="grid grid-cols-3 gap-3 py-2">
                 ${KidsEngine.balloons.map((b, i) => `
@@ -2591,14 +2926,14 @@
         } else if (tab === 'shadow') {
           const tgt = KidsEngine.shadowTarget || KidsData.shadowItems[0];
           bodyHtml = `
-            <div class="glass-card rounded-3xl p-5 text-center border-electricCyan/50 space-y-4">
-              <div class="text-xs font-bold text-electricCyan">👤 এই কালো ছায়াটি কার? নিচে থেকে বেছে নাও:</div>
+            <div class="glass-card rounded-3xl p-5 text-center border border-electricCyan/50 space-y-4">
+              <div class="text-xs font-bold text-electricCyan">${loc ? loc.shadowPrompt : 'Whose shadow is this?'}</div>
               <div class="w-28 h-28 mx-auto rounded-3xl bg-void/90 border border-white/20 flex items-center justify-center text-6xl" style="filter: brightness(0) invert(0.18) drop-shadow(0 0 8px #00F0FF);">
                 ${tgt.icon}
               </div>
               <div class="grid grid-cols-2 gap-3 pt-2">
                 ${KidsEngine.shadowChoices.map(c => `
-                  <button onclick="KidsEngine.pickShadow('${c.icon}')" class="btn-3d glass-card rounded-2xl p-3.5 flex flex-col items-center gap-1 border-royalGold/40">
+                  <button onclick="KidsEngine.pickShadow('${c.icon}')" class="btn-3d glass-card rounded-2xl p-3.5 flex flex-col items-center gap-1 border border-royalGold/40">
                     <span class="text-4xl">${c.icon}</span>
                     <span class="text-xs font-bold text-white">${c.name}</span>
                   </button>
@@ -2609,11 +2944,11 @@
         } else if (tab === 'odd') {
           const grp = KidsData.oddGroups[KidsEngine.oddIndex];
           bodyHtml = `
-            <div class="glass-card rounded-3xl p-5 text-center border-royalGold/50 space-y-4">
-              <div class="text-xs font-bold text-royalGold">🔍 ৪টি ছবির মধ্যে কোনটি আলাদা? ট্যাপ করো:</div>
+            <div class="glass-card rounded-3xl p-5 text-center border border-royalGold/50 space-y-4">
+              <div class="text-xs font-bold text-royalGold">${loc ? loc.oddPrompt : 'Which one is different?'}</div>
               <div class="grid grid-cols-2 gap-3">
                 ${grp.items.map((ico, idx) => `
-                  <button onclick="KidsEngine.pickOdd(${idx})" class="btn-3d glass-card rounded-3xl p-6 text-5xl flex items-center justify-center border-vividPurple/50">
+                  <button onclick="KidsEngine.pickOdd(${idx})" class="btn-3d glass-card rounded-3xl p-6 text-5xl flex items-center justify-center border border-vividPurple/50">
                     ${ico}
                   </button>
                 `).join('')}
@@ -2623,8 +2958,8 @@
         } else if (tab === 'counting') {
           const cd = KidsEngine.countData;
           bodyHtml = `
-            <div class="glass-card rounded-3xl p-5 text-center border-emerald-400/50 space-y-4">
-              <div class="text-xs font-bold text-emerald-300">🍓 সবগুলো গুনে বলো মোট কয়টি হলো?</div>
+            <div class="glass-card rounded-3xl p-5 text-center border border-emerald-400/50 space-y-4">
+              <div class="text-xs font-bold text-emerald-300">${loc ? loc.countPrompt : 'Count them all!'}</div>
               <div class="p-4 rounded-2xl bg-void/80 border border-white/15 flex items-center justify-center gap-3 flex-wrap">
                 <span class="text-3xl tracking-widest">${cd.icon.repeat(cd.a)}</span>
                 <span class="font-display font-black text-2xl text-royalGold">+</span>
@@ -2632,18 +2967,20 @@
               </div>
               <div class="grid grid-cols-2 gap-3">
                 ${cd.opts.map(v => `
-                  <button onclick="KidsEngine.pickCount(${v})" class="btn-3d glass-card rounded-2xl py-3.5 font-display font-black text-2xl text-white border-electricCyan/40">
-                    ${KidsData.toBnDigits(v)}
+                  <button onclick="KidsEngine.pickCount(${v})" class="btn-3d glass-card rounded-2xl py-3.5 font-display font-black text-2xl text-white border border-electricCyan/40">
+                    ${g === 'bn' ? KidsData.toBnDigits(v) : v}
                   </button>
                 `).join('')}
               </div>
             </div>
           `;
         } else if (tab === 'word') {
-          const wp = KidsData.wordPuzzles[KidsEngine.wordIdx];
+          const pool = KidsEngine.getWordPool();
+          const wp = pool.items[KidsEngine.wordIdx % pool.items.length];
+          const used = KidsEngine.wordUsedIndices || [];
           bodyHtml = `
-            <div class="glass-card rounded-3xl p-5 text-center border-neonPink/50 space-y-4">
-              <div class="text-xs font-bold text-neonPink">🧩 ছবিটি দেখে নিচের অক্ষর সাজিয়ে শব্দ বানাও:</div>
+            <div class="glass-card rounded-3xl p-5 text-center border border-neonPink/50 space-y-4">
+              <div class="text-xs font-bold text-neonPink">${loc ? loc.wordPrompt : 'Build the word:'}</div>
               <div class="text-6xl animate-float">${wp.icon}</div>
               <div class="flex justify-center gap-2">
                 ${wp.letters.map((_, i) => `
@@ -2652,9 +2989,9 @@
                   </div>
                 `).join('')}
               </div>
-              <div class="flex justify-center gap-3 pt-2">
-                ${KidsEngine.wordShuffled.map(ch => `
-                  <button onclick="KidsEngine.tapWordLetter('${ch}')" class="btn-3d btn-3d-cyan w-14 h-14 rounded-2xl font-display font-black text-2xl text-void">
+              <div class="flex justify-center flex-wrap gap-2.5 pt-2">
+                ${KidsEngine.wordShuffled.map((ch, idx) => `
+                  <button onclick="KidsEngine.tapWordLetter(${idx})" ${used.includes(idx) ? 'disabled' : ''} class="btn-3d ${used.includes(idx) ? 'bg-white/10 text-white/30' : 'btn-3d-cyan text-void'} w-14 h-14 rounded-2xl font-display font-black text-2xl disabled:opacity-40">
                     ${ch}
                   </button>
                 `).join('')}
@@ -2665,10 +3002,10 @@
 
         return `
           <div class="flex-1 flex flex-col overflow-hidden screen-transition">
-            <header class="flex items-center justify-between gap-2 px-4 pt-4 pb-2.5 shrink-0 z-20">
+            <header class="flex items-center justify-between gap-2 px-3 pt-3 pb-2 shrink-0 z-20">
               <div class="flex items-center gap-2 min-w-0">
                 <button onclick="if(window.VoiceEngine) VoiceEngine.stop(); Router.goBack()" class="btn-3d w-9 h-9 rounded-xl glass-card flex items-center justify-center text-white shrink-0">←</button>
-                <h1 class="font-display font-extrabold text-sm uppercase truncate text-white">Kids Learning</h1>
+                <h1 class="font-display font-extrabold text-sm truncate text-white">${t('kidsLearningTitle')}</h1>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
                 ${window.VoiceEngine ? VoiceEngine.renderToggleBtn(true) : ''}
@@ -2679,18 +3016,21 @@
               </div>
             </header>
 
-            <div class="px-4 pb-2 flex gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+            <!-- Sticky High-Definition 3D LEO FRIEND Mascot Card -->
+            ${window.LeoMascot ? LeoMascot.renderBanner({ compact: false }) : ''}
+
+            <div class="px-3 pb-2 flex gap-1.5 overflow-x-auto no-scrollbar shrink-0">
               ${tabs.map(tb => `
-                <button onclick="SoundManager.click(); KidsEngine.switchTab('${tb.id}');" class="px-3 py-2 rounded-xl font-bold text-xs whitespace-nowrap ${tab === tb.id ? 'bg-electricCyan text-void font-black' : 'glass-card text-purple-200'}">
+                <button onclick="SoundManager.click(); KidsEngine.switchTab('${tb.id}');" class="px-3 py-2 rounded-xl font-bold text-xs whitespace-nowrap shrink-0 ${tab === tb.id ? 'bg-electricCyan text-void font-black' : 'glass-card text-purple-100'}">
                   ${tb.label}
                 </button>
               `).join('')}
             </div>
 
-            <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 pt-1">
+            <div id="kids-scroll-body" class="flex-1 overflow-y-auto no-scrollbar px-3 pb-[84px] pt-1">
               ${bodyHtml}
-              <button onclick="SoundManager.click(); Router.navigate('exam-hub');" class="btn-3d btn-3d-pink w-full mt-4 py-3.5 rounded-2xl font-display font-black text-xs text-white uppercase">
-                📝 পড়া শেষ! এবার টেস্ট পরীক্ষা দিন ➔
+              <button onclick="if(window.VoiceEngine) VoiceEngine.stop(); SoundManager.click(); Router.navigate('exam-hub');" class="btn-3d btn-3d-pink w-full mt-4 py-3.5 rounded-2xl font-display font-black text-xs text-white">
+                ${t('takeMiniQuiz')} ➔
               </button>
             </div>
           </div>
@@ -2699,20 +3039,34 @@
 
       /* ---------------- TEST EXAM SCREENS ---------------- */
       screenExamHub() {
-        const subjects = [
-          { id: 'competitive', title: '🏆 Competitive Exam Mock Test', sub: '2026 CA • India Polity • Science • Math • Logic (15 Q • 5 min)', icon: '🎯', color: 'from-rose-500 to-fuchsia-700' },
+        const g = window.getGlobalLang ? getGlobalLang() : 'en';
+        const subjects = g === 'bn' ? [
+          { id: 'competitive', title: 'প্রতিযোগিতামূলক মক টেস্ট', sub: '২০২৬ সাম্প্রতিক · ইতিহাস · বিজ্ঞান · অঙ্ক (১৫টি প্রশ্ন · ৫ মিনিট)', icon: '🎯', color: 'from-rose-500 to-fuchsia-700' },
           { id: 'bangla', title: 'বাংলা বর্ণমালা পরীক্ষা', sub: 'অ আ ই ঈ ও ক খ গ ঘ চেনার টেস্ট', icon: '🔤', color: 'from-pink-500 to-purple-700' },
           { id: 'namta', title: 'নামতা ও অঙ্ক পরীক্ষা', sub: '১ থেকে ১২ ঘরের নামতা যাচাই', icon: '✖️', color: 'from-amber-400 to-orange-600' },
           { id: 'gk', title: 'সাধারণ জ্ঞান পরীক্ষা', sub: 'বিজ্ঞান, ইতিহাস, ভূগোল ও প্রাণীজগৎ', icon: '🌍', color: 'from-cyan-400 to-blue-700' },
-          { id: 'mixed', title: 'সম্পূর্ণ মেগা টেস্ট (All-in-One)', sub: 'সব বিষয় মিলিয়ে ১০ নম্বরের পরীক্ষা', icon: '🎓', color: 'from-emerald-400 to-teal-700' }
+          { id: 'mixed', title: 'সম্পূর্ণ মেগা টেস্ট', sub: 'সব বিষয় মিলিয়ে ১০ নম্বরের পরীক্ষা', icon: '🎓', color: 'from-emerald-400 to-teal-700' }
+        ] : g === 'hi' ? [
+          { id: 'competitive', title: 'प्रतियोगी परीक्षा मॉक टेस्ट', sub: '2026 करेंट अफेयर्स · राजव्यवस्था · विज्ञान · गणित (15 प्रश्न · 5 मिनट)', icon: '🎯', color: 'from-rose-500 to-fuchsia-700' },
+          { id: 'bangla', title: 'बंगाली वर्णमाला परीक्षण', sub: 'अक्षर पहचान अभ्यास टेस्ट', icon: '🔤', color: 'from-pink-500 to-purple-700' },
+          { id: 'namta', title: 'पहाड़े और गणित टेस्ट', sub: '1 से 12 तक पहाड़ों का अभ्यास', icon: '✖️', color: 'from-amber-400 to-orange-600' },
+          { id: 'gk', title: 'सामान्य ज्ञान परीक्षा', sub: 'विज्ञान, इतिहास, भूगोल और जीव जगत', icon: '🌍', color: 'from-cyan-400 to-blue-700' },
+          { id: 'mixed', title: 'संपूर्ण मेगा टेस्ट', sub: 'सभी विषयों के 10 प्रश्नों का टेस्ट', icon: '🎓', color: 'from-emerald-400 to-teal-700' }
+        ] : [
+          { id: 'competitive', title: 'Competitive Exam Mock Test', sub: '2026 CA · India Polity · Science · Math (15 Q · 5 min)', icon: '🎯', color: 'from-rose-500 to-fuchsia-700' },
+          { id: 'bangla', title: 'Alphabet Recognition Test', sub: 'Practice identifying letters & sounds', icon: '🔤', color: 'from-pink-500 to-purple-700' },
+          { id: 'namta', title: 'Tables & Math Test', sub: 'Practice multiplication tables 1 to 12', icon: '✖️', color: 'from-amber-400 to-orange-600' },
+          { id: 'gk', title: 'General Knowledge Test', sub: 'Science, history, geography & nature', icon: '🌍', color: 'from-cyan-400 to-blue-700' },
+          { id: 'mixed', title: 'Full Mega Test', sub: '10 mixed questions across subjects', icon: '🎓', color: 'from-emerald-400 to-teal-700' }
         ];
 
         return `
           <div class="flex-1 flex flex-col overflow-hidden screen-transition">
-            ${this.renderTopBar({ title: 'Test Exam Arena 📝' })}
+            ${this.renderTopBar({ title: t('examArenaTitle') })}
+            ${window.LeoMascot ? LeoMascot.renderBanner({ compact: true }) : ''}
             <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3">
-              <div class="glass-card rounded-2xl p-3.5 border-electricCyan/40 text-xs text-purple-100 flex items-center justify-between gap-2">
-                <div>🎓 <b>পরীক্ষার নিয়ম:</b> কমপক্ষে <b>৬০% সঠিক উত্তর</b> দিলে <b>PASS</b> সার্টিফিকেট ও বোনাস কয়েন পাবেন!</div>
+              <div class="glass-card rounded-2xl p-3.5 border border-electricCyan/40 text-xs text-purple-100 flex items-center justify-between gap-2">
+                <div>${t('examRule')}</div>
                 ${window.VoiceEngine ? VoiceEngine.renderToggleBtn(true) : ''}
               </div>
               ${subjects.map(s => `
@@ -2737,29 +3091,32 @@
         const mins = Math.floor(Math.max(0, ex.timeLeft) / 60);
         const secs = Math.max(0, ex.timeLeft) % 60;
         return `
-          <div class="flex-1 flex flex-col justify-between p-4 overflow-hidden screen-transition">
-            <div class="flex items-center justify-between gap-2">
-              <button onclick="ExamEngine.stopTimer(); Router.goBack()" class="btn-3d w-9 h-9 rounded-xl glass-card flex items-center justify-center text-white shrink-0">✕</button>
-              <span class="font-display font-bold text-xs text-electricCyan">Q ${ex.index + 1} / ${ex.questions.length}</span>
+          <div class="flex-1 flex flex-col justify-between overflow-hidden screen-transition">
+            <div class="px-4 pt-3 pb-2 flex items-center justify-between gap-2 shrink-0">
+              <button onclick="ExamEngine.stopTimer(); if(window.VoiceEngine) VoiceEngine.stop(); Router.goBack()" class="btn-3d w-9 h-9 rounded-xl glass-card flex items-center justify-center text-white shrink-0">✕</button>
+              <span class="font-display font-bold text-xs text-electricCyan tabular-nums">${ex.index + 1} / ${ex.questions.length}</span>
               <div class="flex items-center gap-1.5">
-                ${ex.totalTime > 0 ? `<span id="exam-timer-text" class="px-2 py-1 rounded-lg bg-rose-500/20 border border-rose-400/50 font-display font-black text-xs text-rose-200">${mins}:${String(secs).padStart(2, '0')}</span>` : ''}
+                ${ex.totalTime > 0 ? `<span id="exam-timer-text" class="px-2 py-1 rounded-lg bg-rose-500/20 border border-rose-400/50 font-display font-black text-xs text-rose-200 tabular-nums">${mins}:${String(secs).padStart(2, '0')}</span>` : ''}
                 ${window.VoiceEngine ? VoiceEngine.renderToggleBtn(true) : ''}
               </div>
             </div>
 
-            <div class="my-3 glass-card rounded-3xl p-5 border-2 border-vividPurple/50 text-center">
-              ${qObj.subjectLabel ? `<div class="text-[10px] font-display text-amber-300 mb-1 uppercase">${qObj.subjectLabel}</div>` : ''}
-              <h2 class="text-lg font-bold text-white leading-snug">${qObj.q}</h2>
-              <button onclick="ExamEngine.speakCurrent()" class="mt-2 px-3 py-1 rounded-full bg-electricCyan/20 text-electricCyan text-xs font-bold">🔊 প্রশ্ন শুনুন / Read Aloud</button>
-            </div>
+            ${window.LeoMascot ? LeoMascot.renderBanner({ compact: true, bubble: qObj.subjectLabel || undefined }) : ''}
 
-            <div class="space-y-2.5 flex-1 flex flex-col justify-center">
-              ${qObj.options.map((opt, idx) => `
-                <button onclick="ExamEngine.submitOption(${idx})" class="btn-3d w-full glass-card rounded-2xl p-3.5 flex items-center gap-3 text-left">
-                  <span class="w-8 h-8 rounded-xl bg-vividPurple font-display font-black text-xs flex items-center justify-center shrink-0">${letters[idx]}</span>
-                  <span class="font-bold text-base text-white flex-1">${opt}</span>
-                </button>
-              `).join('')}
+            <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-[84px] space-y-3">
+              <div class="glass-card rounded-3xl p-4 border-2 border-vividPurple/50 text-center">
+                ${qObj.subjectLabel ? `<div class="text-[10px] font-display text-amber-300 mb-1">${qObj.subjectLabel}</div>` : ''}
+                <h2 class="text-base font-bold text-white leading-snug">${qObj.q}</h2>
+                <button onclick="ExamEngine.speakCurrent()" class="mt-2.5 px-3 py-1.5 rounded-full bg-electricCyan/20 text-electricCyan text-xs font-bold">🔊 ${t('listen')}</button>
+              </div>
+              <div class="space-y-2.5">
+                ${qObj.options.map((opt, idx) => `
+                  <button onclick="ExamEngine.submitOption(${idx})" class="btn-3d w-full glass-card rounded-2xl p-3.5 flex items-center gap-3 text-left">
+                    <span class="w-8 h-8 rounded-xl bg-vividPurple font-display font-black text-xs flex items-center justify-center shrink-0">${letters[idx]}</span>
+                    <span class="font-bold text-sm text-white flex-1">${opt}</span>
+                  </button>
+                `).join('')}
+              </div>
             </div>
           </div>
         `;
@@ -2777,31 +3134,35 @@
         });
         const statKeys = Object.keys(subjectStats);
 
+        if (window.LeoMascot) {
+          if (passed) LeoMascot.reactCelebrate(t('passMsg'));
+          else LeoMascot.reactWrong(t('failMsg'));
+        }
+
         return `
           <div class="flex-1 flex flex-col overflow-hidden screen-transition">
-            ${this.renderTopBar({ title: 'Exam Scorecard', showBack: false })}
+            ${this.renderTopBar({ title: t('examScorecard'), showBack: false })}
+            ${window.LeoMascot ? LeoMascot.renderBanner({ compact: true, bubble: passed ? t('passMsg') : t('failMsg') }) : ''}
             <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4">
               <div class="glass-card rounded-3xl p-5 text-center border-2 ${passed ? 'border-emerald-400 bg-emerald-500/15' : 'border-rose-500 bg-rose-500/15'}">
                 <div class="text-5xl mb-2">${passed ? '🏆' : '📖'}</div>
                 <div class="font-display font-black text-2xl ${passed ? 'text-emerald-300' : 'text-rose-300'}">
-                  ${passed ? 'PASSED!' : 'KEEP PRACTICING'}
+                  ${passed ? t('passed') : t('keepPracticing')}
                 </div>
-                <div class="text-sm font-bold text-white mt-1">Score: ${correctCount} / ${total} (${pct}%)</div>
-                ${elapsedSec ? `<div class="text-[11px] text-cyan-200 mt-0.5">⏱ Time Taken: ${Math.floor(elapsedSec / 60)}m ${elapsedSec % 60}s</div>` : ''}
-                <p class="text-xs text-purple-200 mt-1">
-                  ${passed ? 'অভিনন্দন! দারুণ পারফরম্যান্স।' : 'আরেকবার রিভিশন দিয়ে চেষ্টা করুন — সাফল্য আসবেই!'}
-                </p>
+                <div class="text-sm font-bold text-white mt-1">${t('scoreLabel')}: ${correctCount} / ${total} (${pct}%)</div>
+                ${elapsedSec ? `<div class="text-[11px] text-cyan-200 mt-0.5">⏱ ${t('timeTaken')}: ${Math.floor(elapsedSec / 60)}m ${elapsedSec % 60}s</div>` : ''}
+                <p class="text-xs text-purple-200 mt-1">${passed ? t('passMsg') : t('failMsg')}</p>
               </div>
 
               ${statKeys.length > 1 ? `
-                <div class="glass-card rounded-2xl p-3 space-y-2 border-electricCyan/35">
-                  <div class="font-display font-bold text-[10px] uppercase text-electricCyan">📊 Section Breakdown</div>
+                <div class="glass-card rounded-2xl p-3 space-y-2 border border-electricCyan/35">
+                  <div class="font-display font-bold text-[10px] text-electricCyan">${t('sectionBreakdown')}</div>
                   ${statKeys.map((k) => {
                     const st = subjectStats[k];
                     const p = Math.round((st.ok / st.total) * 100);
                     return `
                       <div class="space-y-1">
-                        <div class="flex justify-between text-[11px] font-bold text-white"><span>${k}</span><span>${st.ok}/${st.total} (${p}%)</span></div>
+                        <div class="flex justify-between text-[11px] font-bold text-white"><span>${k}</span><span class="tabular-nums">${st.ok}/${st.total} (${p}%)</span></div>
                         <div class="h-1.5 rounded-full bg-void overflow-hidden"><div class="h-full ${p >= 60 ? 'bg-emerald-400' : 'bg-rose-400'}" style="width:${p}%"></div></div>
                       </div>
                     `;
@@ -3235,37 +3596,41 @@
         const qObj = gp.questions[gp.currentIndex];
         const letters = ['A', 'B', 'C', 'D'];
         return `
-          <div class="flex-1 flex flex-col justify-between p-4 overflow-hidden screen-transition">
-            <div class="space-y-2">
+          <div class="flex-1 flex flex-col justify-between overflow-hidden screen-transition">
+            <div class="px-4 pt-3 pb-2 space-y-2 shrink-0">
               <div class="flex items-center justify-between gap-2">
                 <button onclick="GameplayEngine.cleanup(); Router.goBack()" class="btn-3d w-9 h-9 rounded-xl glass-card flex items-center justify-center text-white shrink-0">✕</button>
-                <span class="font-display font-bold text-xs text-white">Q ${gp.currentIndex + 1}/${gp.questions.length} ${gp.isReplay ? '• PRACTICE' : ''}</span>
+                <span class="font-display font-bold text-xs text-white tabular-nums">${gp.currentIndex + 1}/${gp.questions.length} ${gp.isReplay ? '· ' + t('practice') : ''}</span>
                 <div class="flex items-center gap-1.5">
                   ${window.VoiceEngine ? VoiceEngine.renderToggleBtn(true) : ''}
-                  <span class="font-display font-black text-xs text-electricCyan">⚡ ${gp.score}</span>
+                  <span class="font-display font-black text-xs text-electricCyan tabular-nums">⚡ ${gp.score}</span>
                 </div>
               </div>
               <div class="flex items-center gap-2">
                 <div class="flex-1 h-2 rounded-full bg-void overflow-hidden"><div id="gp-timer-bar" class="h-full bg-electricCyan transition-all duration-300" style="width:100%"></div></div>
-                <span id="gp-timer-text" class="font-display font-bold text-xs text-electricCyan">${gp.timeLeft}s</span>
+                <span id="gp-timer-text" class="font-display font-bold text-xs text-electricCyan tabular-nums">${gp.timeLeft}s</span>
               </div>
             </div>
 
-            <div class="my-3 glass-card rounded-3xl p-5 border border-vividPurple/50">
-              <div class="flex items-center justify-between mb-1">
-                <div class="text-[10px] font-display text-purple-300">${this.getCatTitle(cat)} • LEVEL ${gp.level}</div>
-                <button onclick="GameplayEngine.speakCurrentQuestion()" class="px-2 py-0.5 rounded-full bg-electricCyan/20 text-electricCyan text-[10px] font-bold">🔊 Listen</button>
-              </div>
-              <h2 class="text-base font-bold text-white leading-snug">${qObj.q}</h2>
-            </div>
+            ${window.LeoMascot ? LeoMascot.renderBanner({ compact: true, bubble: this.getCatTitle(cat) }) : ''}
 
-            <div class="space-y-2.5 flex-1 flex flex-col justify-center">
-              ${qObj.options.map((opt, idx) => `
-                <button onclick="GameplayEngine.handleAnswer(${idx})" class="btn-3d w-full glass-card rounded-2xl p-3.5 flex items-center gap-3 text-left">
-                  <span class="w-8 h-8 rounded-xl bg-vividPurple font-display font-black text-xs flex items-center justify-center shrink-0">${letters[idx]}</span>
-                  <span class="font-semibold text-sm text-white flex-1">${opt}</span>
-                </button>
-              `).join('')}
+            <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-[84px] space-y-3">
+              <div class="glass-card rounded-3xl p-4 border border-vividPurple/50">
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <div class="text-[10px] font-display text-purple-300 truncate">${this.getCatTitle(cat)} · LVL ${gp.level}</div>
+                  <button onclick="GameplayEngine.speakCurrentQuestion()" class="px-2.5 py-1 rounded-full bg-electricCyan/20 text-electricCyan text-[10px] font-bold shrink-0">🔊 ${t('listen')}</button>
+                </div>
+                <h2 class="text-base font-bold text-white leading-snug">${qObj.q}</h2>
+              </div>
+
+              <div class="space-y-2.5">
+                ${qObj.options.map((opt, idx) => `
+                  <button onclick="GameplayEngine.handleAnswer(${idx})" class="btn-3d w-full glass-card rounded-2xl p-3.5 flex items-center gap-3 text-left">
+                    <span class="w-8 h-8 rounded-xl bg-vividPurple font-display font-black text-xs flex items-center justify-center shrink-0">${letters[idx]}</span>
+                    <span class="font-semibold text-sm text-white flex-1">${opt}</span>
+                  </button>
+                `).join('')}
+              </div>
             </div>
           </div>
         `;
@@ -3275,20 +3640,24 @@
         const modal = document.getElementById('modal-container');
         if (!modal) return;
         window.__lastFactText = explanationRaw || explanation || '';
+        const leoImg = isCorrect ? 'assets/leo/leo_happy.jpg' : 'assets/leo/leo_encourage.jpg';
+        const leoAnim = isCorrect ? 'leo-jump-happy' : 'leo-tilt-encourage';
         modal.innerHTML = `
           <div class="fixed inset-0 z-50 bg-void/85 backdrop-blur-md flex items-center justify-center p-4 screen-transition">
-            <div class="w-full max-w-[390px] glass-card rounded-3xl p-6 border-2 ${isCorrect ? 'border-emerald-400' : 'border-rose-500'} text-center">
-              <div class="text-4xl mb-2">${isCorrect ? '🎉' : '💡'}</div>
+            <div class="w-full max-w-[390px] glass-card rounded-3xl p-5 border-2 ${isCorrect ? 'border-emerald-400' : 'border-rose-500'} text-center">
+              <div class="w-24 h-24 mx-auto rounded-2xl overflow-hidden border-2 border-amber-300 shadow-lg mb-2.5 bg-gradient-to-b from-sky-400 to-blue-700 ${leoAnim}">
+                <img src="${leoImg}" alt="LEO FRIEND" class="w-full h-full object-cover object-top" />
+              </div>
               <h3 class="font-display font-black text-lg ${isCorrect ? 'text-emerald-300' : 'text-rose-300'}">${isCorrect ? t('brilliant') : t('notQuite')}</h3>
               ${!isCorrect ? `<div class="mt-1 text-xs text-emerald-300 font-bold">${t('correctAns')} ${correctOption}</div>` : ''}
               <div class="mt-3 p-3 rounded-2xl bg-void/70 border border-amber-400/30 text-left space-y-1.5">
-                <div class="flex items-center justify-between">
-                  <span class="text-[10px] font-display font-bold text-amber-300 uppercase">💡 Did You Know?</span>
-                  <button onclick="if(window.VoiceEngine) VoiceEngine.speak(window.__lastFactText, null, { force: true, chime: 'fact' })" class="px-2 py-0.5 rounded-full bg-white/10 text-[10px] font-bold text-cyan-200">🔊 Hear</button>
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[10px] font-display font-bold text-amber-300">💡 ${t('didYouKnow')}</span>
+                  <button onclick="if(window.VoiceEngine) VoiceEngine.speak(window.__lastFactText, null, { force: true, rhythm: false, rate: 0.98, pitch: 1.0, chime: 'fact' })" class="px-2.5 py-1 rounded-full bg-white/10 text-[10px] font-bold text-cyan-200 shrink-0">🔊 ${t('speakFact')}</button>
                 </div>
                 <p class="text-xs text-purple-100 leading-relaxed">${explanation}</p>
               </div>
-              <button onclick="GameplayEngine.nextQuestion()" class="btn-3d ${isCorrect ? 'btn-3d-cyan text-void' : 'btn-3d-pink text-white'} w-full mt-4 py-3 rounded-2xl font-display font-black text-xs uppercase">
+              <button onclick="GameplayEngine.nextQuestion()" class="btn-3d ${isCorrect ? 'btn-3d-cyan text-void' : 'btn-3d-pink text-white'} w-full mt-4 py-3.5 rounded-2xl font-display font-black text-xs">
                 ${isLast ? t('seeResults') : t('nextQuestion')}
               </button>
             </div>
@@ -3298,25 +3667,29 @@
 
       screenLevelComplete({ categoryId, level, score, accuracy, stars, coinsChange, passed, isReplay }) {
         const nextLevel = (level || 1) + 1;
+        const leoImg = passed ? 'assets/leo/leo_celebrate.jpg' : 'assets/leo/leo_encourage.jpg';
         return `
-          <div class="flex-1 flex flex-col items-center justify-center p-6 text-center space-y-4 screen-transition">
-            <h1 class="font-display font-black text-2xl ${passed ? 'text-white' : 'text-rose-300'}">${isReplay ? (passed ? 'PRACTICE COMPLETE!' : 'PRACTICE OVER') : (passed ? t('levelComplete') : 'LEVEL FAILED')}</h1>
-            <div class="text-5xl text-royalGold">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+          <div class="flex-1 flex flex-col items-center justify-center p-6 pb-[84px] text-center space-y-3.5 overflow-y-auto no-scrollbar screen-transition">
+            <div class="w-28 h-28 rounded-3xl overflow-hidden border-2 border-amber-300 shadow-xl bg-gradient-to-b from-sky-400 to-blue-700 ${passed ? 'leo-celebrate-jump' : 'leo-tilt-encourage'}">
+              <img src="${leoImg}" alt="LEO FRIEND" class="w-full h-full object-cover object-top" />
+            </div>
+            <h1 class="font-display font-black text-2xl ${passed ? 'text-white' : 'text-rose-300'}">${isReplay ? (passed ? t('practiceComplete') : t('practiceOver')) : (passed ? t('levelComplete') : t('levelFailed'))}</h1>
+            <div class="text-4xl text-royalGold">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
             <div class="w-full glass-card rounded-3xl p-4 space-y-2 ${passed ? 'border-electricCyan/40' : 'border-rose-500/50'}">
-              <div class="text-sm font-bold text-white">Score: ${score} • Accuracy: ${accuracy}%</div>
+              <div class="text-sm font-bold text-white tabular-nums">${t('scoreLabel')}: ${score} · ${accuracy}%</div>
               ${passed ? `
-                <div class="font-display font-black text-lg text-royalGold">+${coinsChange} 🪙 ${isReplay ? 'Practice Bonus!' : 'Credited!'}</div>
+                <div class="font-display font-black text-lg text-royalGold">+${coinsChange} 🪙</div>
                 ${!isReplay ? `
                   <button onclick="UIRenderer.doubleLevelCoins(${coinsChange}, this)" class="btn-3d btn-3d-gold w-full py-2.5 rounded-xl font-display font-black text-xs text-void mt-2">
-                    🎬 WATCH VIDEO FOR 2X GAME COINS (+${coinsChange} 🪙)
+                    🎬 ${t('extraCoinsBtn')} (+${coinsChange} 🪙)
                   </button>
                 ` : ''}
               ` : `
-                <div class="font-display font-black text-base text-rose-300">${coinsChange < 0 ? `${coinsChange} 🪙 Small Penalty` : '0 🪙 (Practice)'} (Need 60% to pass)</div>
+                <div class="font-display font-black text-sm text-rose-300">${coinsChange < 0 ? `${coinsChange} 🪙` : '0 🪙'} (${t('needPass')})</div>
               `}
             </div>
-            <button onclick="GameplayEngine.start('${categoryId}', ${passed ? nextLevel : level})" class="btn-3d btn-3d-pink w-full py-3.5 rounded-2xl font-display font-black text-sm text-white">${passed ? t('nextLevel') + ' (Fresh Qs) ➔' : '🔄 TRY AGAIN'}</button>
-            <button onclick="Router.navigate('levels', { categoryId: '${categoryId}' })" class="btn-3d glass-card w-full py-2.5 rounded-2xl font-bold text-xs text-amber-300">📋 All Levels (Replay)</button>
+            <button onclick="GameplayEngine.start('${categoryId}', ${passed ? nextLevel : level})" class="btn-3d btn-3d-pink w-full py-3.5 rounded-2xl font-display font-black text-sm text-white">${passed ? `${t('nextLevel')} (${t('freshQs')}) ➔` : `🔄 ${t('tryAgain')}`}</button>
+            <button onclick="Router.navigate('levels', { categoryId: '${categoryId}' })" class="btn-3d glass-card w-full py-2.5 rounded-2xl font-bold text-xs text-amber-300">${t('allLevels')}</button>
             <button onclick="Router.navigate('home')" class="btn-3d glass-card w-full py-3 rounded-2xl font-bold text-xs text-electricCyan">${t('home')}</button>
           </div>
         `;
@@ -3389,30 +3762,30 @@
             ${this.renderTopBar({ title: t('settings') })}
             <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3">
               <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
-                <span class="font-bold text-sm text-white">🔊 Sound Effects</span>
-                <button onclick="StateStore.state.settings.soundEnabled=!StateStore.state.settings.soundEnabled; StateStore.save(); SoundManager.click(); UIRenderer.renderScreen('settings');" class="px-3 py-1 rounded-full text-xs font-bold ${s.soundEnabled ? 'bg-electricCyan text-void' : 'bg-white/15 text-white'}">${s.soundEnabled ? 'ON' : 'OFF'}</button>
+                <span class="font-bold text-sm text-white">🔊 ${t('soundFx')}</span>
+                <button onclick="StateStore.state.settings.soundEnabled=!StateStore.state.settings.soundEnabled; StateStore.save(); SoundManager.click(); UIRenderer.renderScreen('settings');" class="px-3 py-1.5 rounded-full text-xs font-bold ${s.soundEnabled ? 'bg-electricCyan text-void' : 'bg-white/15 text-white'}">${s.soundEnabled ? 'ON' : 'OFF'}</button>
               </div>
               <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
-                <span class="font-bold text-sm text-white">🎙️ Voice Reader (Kids & Quiz)</span>
+                <span class="font-bold text-sm text-white">🎙️ ${t('voiceReader')}</span>
                 ${window.VoiceEngine ? VoiceEngine.renderToggleBtn(false) : ''}
               </div>
               <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
-                <span class="font-bold text-sm text-white">🎂 Age Mode</span>
+                <span class="font-bold text-sm text-white">🎂 ${t('ageMode')}</span>
                 <select onchange="FirebaseBackend.saveAgeGroup(this.value).then(()=>UIRenderer.renderScreen('settings'))" class="bg-void border border-white/20 rounded-xl px-3 py-1.5 text-xs font-bold text-royalGold">
-                  <option value="under18" ${s.ageGroup === 'under18' ? 'selected' : ''}>Under 18 (Kids Safe)</option>
-                  <option value="18plus" ${s.ageGroup !== 'under18' ? 'selected' : ''}>18+ (Full Arena)</option>
+                  <option value="under18" ${s.ageGroup === 'under18' ? 'selected' : ''}>${t('under18Title')}</option>
+                  <option value="18plus" ${s.ageGroup !== 'under18' ? 'selected' : ''}>${t('plus18Title')}</option>
                 </select>
               </div>
               <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
-                <span class="font-bold text-sm text-white">🌐 Language</span>
-                <select onchange="StateStore.state.settings.language=this.value; StateStore.save(); SoundManager.click(); UIRenderer.renderScreen('settings');" class="bg-void border border-white/20 rounded-xl px-3 py-1.5 text-xs font-bold text-electricCyan">
+                <span class="font-bold text-sm text-white">🌐 ${t('language')}</span>
+                <select onchange="UIRenderer.selectAppLanguage(this.value, 'stay')" class="bg-void border border-white/20 rounded-xl px-3 py-1.5 text-xs font-bold text-electricCyan">
                   <option value="English" ${s.language === 'English' ? 'selected' : ''}>English</option>
                   <option value="বাংলা (Bengali)" ${s.language === 'বাংলা (Bengali)' ? 'selected' : ''}>বাংলা (Bengali)</option>
                   <option value="हिन्दी (Hindi)" ${s.language === 'हिन्दी (Hindi)' ? 'selected' : ''}>हिन्दी (Hindi)</option>
                 </select>
               </div>
               <button onclick="Router.navigate('terms')" class="btn-3d w-full glass-card rounded-2xl p-4 flex items-center justify-between text-left border-electricCyan/30">
-                <span class="font-bold text-sm text-electricCyan">📜 Terms, Fair Play & Privacy</span>
+                <span class="font-bold text-sm text-electricCyan">📜 ${t('fairPlayTerms')}</span>
                 <span class="text-white">➔</span>
               </button>
             </div>
@@ -3517,354 +3890,7 @@
     setTimeout(() => { if (window.checkAndPromptBengaliVoice) window.checkAndPromptBengaliVoice(); }, 4500);
   </script>
 
-<style>
-  @keyframes mascotBob { 0%, 100% { transform: translateY(0px) rotate(-2deg); } 50% { transform: translateY(-6px) rotate(2deg); } }
-  @keyframes mascotJump { 0% { transform: scale(1) translateY(0); } 40% { transform: scale(1.16) translateY(-16px); } 70% { transform: scale(0.95) translateY(0); } 100% { transform: scale(1) translateY(0); } }
-  @keyframes mouthTalk { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1.25); } }
-  .mascot-idle { animation: mascotBob 2.2s ease-in-out infinite; }
-  .mascot-cheer { animation: mascotJump 0.65s cubic-bezier(0.34, 1.56, 0.64, 1); }
-  .mascot-talking .mascot-mouth { animation: mouthTalk 0.22s infinite ease-in-out; transform-origin: center; }
-  .sunny-park-bg {
-    background: linear-gradient(180deg, #38BDF8 0%, #7DD3FC 48%, #86EFAC 49%, #22C55E 100%);
-    box-shadow: inset 0 0 30px rgba(255,255,255,0.35);
-  }
-  .kid-white-card {
-    background: #FFFFFF;
-    color: #0F172A;
-    border: 3px solid #38BDF8;
-    box-shadow: 0 6px 0 #0284C7, 0 10px 20px rgba(0,0,0,0.18);
-  }
-</style>
-
-<script>
-(function() {
-  const BN_NUMS = ['শূন্য','এক','দুই','তিন','চার','পাঁচ','ছয়','সাত','আট','নয়','দশ','এগারো','বারো','তেরো','চৌদ্দ','পনেরো','ষোলো','সতেরো','আঠারো','উনিশ','বিশ'];
-  const MULT_WORDS = {1:'এক্কে',2:'দুগুণে',3:'তিনে',4:'চারে',5:'পাঁচে',6:'ছয়ে',7:'সাতে',8:'আটে',9:'নয়ে',10:'দশে'};
-  const PRAISE_BN = ['বাহ! দারুণ হয়েছে সোনা!', 'একদম ঠিক! তুমি তো খুব বুদ্ধিমান!', 'সাবাশ! খুব সুন্দর পেরেছ!', 'দারুণ! চলো পরেরটা দেখি!'];
-  const PRAISE_EN = ['Yay! Awesome job!', 'Super smart! You did it!', 'Woohoo! Spot on!', 'Great job, buddy!'];
-  const TRY_BN = ['উঁহু! আরেকবার ভেবে দেখো তো!', 'চিন্তা নেই, আবার চেষ্টা করো!'];
-  const TRY_EN = ['Oops! Let us try again!', 'Almost! Give it another try!'];
-
-  const COLOR_ITEMS = [
-    { icon: '🐬', nameBn: 'নীল ডলফিন', nameEn: 'Blue Dolphin', colorId: 'blue', colorNameBn: 'নীল রঙ', colorNameEn: 'Blue', hex: '#3B82F6' },
-    { icon: '🍃', nameBn: 'সবুজ পাতা', nameEn: 'Green Leaf', colorId: 'green', colorNameBn: 'সবুজ রঙ', colorNameEn: 'Green', hex: '#22C55E' },
-    { icon: '🍓', nameBn: 'লাল স্ট্রবেরি', nameEn: 'Red Strawberry', colorId: 'red', colorNameBn: 'লাল রঙ', colorNameEn: 'Red', hex: '#EF4444' },
-    { icon: '🐙', nameBn: 'গোলাপি অক্টোপাস', nameEn: 'Pink Octopus', colorId: 'pink', colorNameBn: 'গোলাপি রঙ', colorNameEn: 'Pink', hex: '#EC4899' },
-    { icon: '🍌', nameBn: 'হলুদ কলা', nameEn: 'Yellow Banana', colorId: 'yellow', colorNameBn: 'হলুদ রঙ', colorNameEn: 'Yellow', hex: '#EAB308' },
-    { icon: '🍊', nameBn: 'কমলালেবু', nameEn: 'Orange', colorId: 'orange', colorNameBn: 'কমলা রঙ', colorNameEn: 'Orange', hex: '#F97316' }
-  ];
-
-  const ABC_CARDS = [
-    { l: 'A', w: 'Apple', bn: 'আপেল', i: '🍎' }, { l: 'B', w: 'Ball', bn: 'বল', i: '⚽' },
-    { l: 'C', w: 'Cat', bn: 'বিড়াল', i: '🐱' }, { l: 'D', w: 'Dog', bn: 'কুকুর', i: '🐶' },
-    { l: 'E', w: 'Elephant', bn: 'হাতি', i: '🐘' }, { l: 'F', w: 'Fish', bn: 'মাছ', i: '🐟' },
-    { l: 'G', w: 'Grapes', bn: 'আঙুর', i: '🍇' }, { l: 'H', w: 'Hen', bn: 'মুরগি', i: '🐔' },
-    { l: 'I', w: 'Ice Cream', bn: 'আইসক্রিম', i: '🍦' }, { l: 'J', w: 'Jug', bn: 'জগ', i: '🏺' },
-    { l: 'K', w: 'Kite', bn: 'ঘুড়ি', i: '🪁' }, { l: 'L', w: 'Lion', bn: 'সিংহ', i: '🦁' },
-    { l: 'M', w: 'Mango', bn: 'আম', i: '🥭' }, { l: 'N', w: 'Nest', bn: 'পাখির বাসা', i: '🪺' },
-    { l: 'O', w: 'Orange', bn: 'কমলালেবু', i: '🍊' }, { l: 'P', w: 'Parrot', bn: 'টিয়াপাখি', i: '🦜' },
-    { l: 'Q', w: 'Queen', bn: 'রানি', i: '👑' }, { l: 'R', w: 'Rabbit', bn: 'খরগোশ', i: '🐰' },
-    { l: 'S', w: 'Sun', bn: 'সূর্য', i: '☀️' }, { l: 'T', w: 'Tiger', bn: 'বাঘ', i: '🐯' },
-    { l: 'U', w: 'Umbrella', bn: 'ছাতা', i: '☂️' }, { l: 'V', w: 'Van', bn: 'গাড়ি', i: '🚐' },
-    { l: 'W', w: 'Watch', bn: 'ঘড়ি', i: '⌚' }, { l: 'X', w: 'X-mas Tree', bn: 'ক্রিসমাস ট্রি', i: '🎄' },
-    { l: 'Y', w: 'Yak', bn: 'চমরী গাই', i: '🐂' }, { l: 'Z', w: 'Zebra', bn: 'জেব্রা', i: '🦓' }
-  ];
-
-  function bnToEnNum(str) {
-    const map = {'০':'0','১':'1','২':'2','৩':'3','৪':'4','৫':'5','৬':'6','৭':'7','৮':'8','৯':'9'};
-    return parseInt(String(str).replace(/[০-৯]/g, d => map[d]), 10);
-  }
-
-  function formatRhythmicNamta(text, isBn) {
-    let clean = String(text).replace(/,/g, '... ').replace(/—/g, '... ');
-    if (isBn) {
-      const m = clean.match(/([০-৯0-9]+)\s*(?:গুণ|গুন|×|x|\*)\s*([০-৯0-9]+)\s*(?:সমান|=)?\s*([০-৯0-9]+)/);
-      if (m) {
-        const n = bnToEnNum(m[1]), mult = bnToEnNum(m[2]), ans = bnToEnNum(m[3]);
-        return `${BN_NUMS[n] || n} ${MULT_WORDS[mult] || mult}... ${ans}!`;
-      }
-    } else {
-      const m = clean.match(/(\d+)\s*(?:times|×|x|\*)\s*(\d+)\s*(?:is|=)?\s*(\d+)/i);
-      if (m) return `${m[1]} times ${m[2]} are... ${m[3]}!`;
-    }
-    return clean;
-  }
-
-  window.MascotCompanion = {
-    lang: 'bn',
-    speechToken: 0,
-    isLocked: false,
-    bubbleTextBn: 'হ্যালো বন্ধু! চলো মজা করে শিখি!',
-    bubbleTextEn: 'Hi friend! Let us play and learn!',
-    colorRound: null,
-
-    setTalking(active, customBubble) {
-      const el = document.getElementById('lion-mascot-wrap');
-      const bbl = document.getElementById('mascot-speech-bubble');
-      if (customBubble && bbl) bbl.textContent = customBubble;
-      if (!el) return;
-      if (active) el.classList.add('mascot-talking');
-      else el.classList.remove('mascot-talking');
-    },
-
-    cheer(customBubble) {
-      const el = document.getElementById('lion-mascot-wrap');
-      const bbl = document.getElementById('mascot-speech-bubble');
-      if (customBubble && bbl) bbl.textContent = customBubble;
-      if (el) {
-        el.classList.remove('mascot-cheer');
-        void el.offsetWidth;
-        el.classList.add('mascot-cheer');
-      }
-    },
-
-    async speakStrict(text, langHint = true, bubbleOverride = null) {
-      const token = ++this.speechToken;
-      const langCode = langHint === 'hi-IN' || langHint === 'hi' ? 'hi-IN'
-        : (langHint === 'en-IN' || langHint === 'en' || langHint === false ? 'en-IN' : 'bn-IN');
-      const isBn = langCode === 'bn-IN';
-      const spoken = langCode === 'hi-IN' ? String(text).replace(/,/g, '... ') : formatRhythmicNamta(text, isBn);
-      this.setTalking(true, bubbleOverride || spoken);
-
-      if (window.VoiceEngine && !VoiceEngine.isEnabled()) {
-        VoiceEngine.chime('tap');
-        setTimeout(() => { if (token === this.speechToken) this.setTalking(false); }, 450);
-        return false;
-      }
-
-      try {
-        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech) {
-          const TTS = window.Capacitor.Plugins.TextToSpeech;
-          await TTS.stop().catch(() => {});
-          if (token !== this.speechToken) return;
-          await TTS.speak({
-            text: spoken,
-            lang: langCode,
-            rate: isBn ? 0.88 : 0.92,
-            pitch: 1.28,
-            volume: 1.0,
-            category: 'ambient'
-          });
-        } else if ('speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
-          await new Promise((resolve) => {
-            if (token !== this.speechToken) return resolve();
-            const u = new SpeechSynthesisUtterance(spoken);
-            u.lang = langCode;
-            u.rate = isBn ? 0.88 : 0.92;
-            u.pitch = 1.28;
-            u.onend = resolve;
-            u.onerror = resolve;
-            window.speechSynthesis.speak(u);
-          });
-        }
-      } catch (e) {} finally {
-        if (token === this.speechToken) this.setTalking(false);
-      }
-    },
-
-    newColorRound() {
-      const pool = [...COLOR_ITEMS].sort(() => Math.random() - 0.5).slice(0, 4);
-      const target = pool[Math.floor(Math.random() * pool.length)];
-      const choices = [...pool].sort(() => Math.random() - 0.5);
-      this.colorRound = { target, choices };
-      this.isLocked = false;
-      const isBn = this.lang === 'bn';
-      const prompt = isBn ? `${target.nameBn}-এর রঙ কোনটি? নিচে ট্যাপ করো!` : `Tap the ${target.colorNameEn} color for ${target.nameEn}!`;
-      setTimeout(() => this.speakStrict(prompt, isBn, prompt), 180);
-    },
-
-    async pickColor(colorId) {
-      if (this.isLocked || !this.colorRound) return;
-      const isBn = this.lang === 'bn';
-      const tgt = this.colorRound.target;
-      if (colorId === tgt.colorId) {
-        this.isLocked = true;
-        SoundManager.correct();
-        const praise = isBn ? PRAISE_BN[Math.floor(Math.random() * PRAISE_BN.length)] : PRAISE_EN[Math.floor(Math.random() * PRAISE_EN.length)];
-        const msg = isBn ? `${praise} এটি ${tgt.colorNameBn}!` : `${praise} That is ${tgt.colorNameEn}!`;
-        this.cheer(msg);
-        await this.speakStrict(msg, isBn, msg);
-        if (KidsEngine.activeTab === 'colormatch') {
-          this.newColorRound();
-          UIRenderer.renderScreen('kids-arena');
-        }
-      } else {
-        SoundManager.incorrect();
-        const retry = isBn ? TRY_BN[Math.floor(Math.random() * TRY_BN.length)] : TRY_EN[Math.floor(Math.random() * TRY_EN.length)];
-        await this.speakStrict(retry, isBn, retry);
-      }
-    },
-
-    renderMascotHeader() {
-      const isBn = this.lang === 'bn';
-      const defaultMsg = isBn ? this.bubbleTextBn : this.bubbleTextEn;
-      return `
-        <div class="mx-4 mb-2 rounded-3xl sunny-park-bg p-3 border-2 border-white/70 shadow-lg flex items-center gap-3 relative overflow-hidden">
-          <div id="lion-mascot-wrap" onclick="MascotCompanion.speakStrict(document.getElementById('mascot-speech-bubble').textContent, MascotCompanion.lang==='bn')" class="mascot-idle w-16 h-16 shrink-0 cursor-pointer select-none">
-            <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md">
-              <circle cx="60" cy="60" r="46" fill="#D97706" stroke="#92400E" stroke-width="3"/>
-              <circle cx="30" cy="30" r="13" fill="#F59E0B" stroke="#92400E" stroke-width="2.5"/>
-              <circle cx="90" cy="30" r="13" fill="#F59E0B" stroke="#92400E" stroke-width="2.5"/>
-              <circle cx="60" cy="63" r="35" fill="#FBBF24"/>
-              <circle cx="47" cy="56" r="6" fill="#0F172A"/><circle cx="49" cy="54" r="2" fill="#FFF"/>
-              <circle cx="73" cy="56" r="6" fill="#0F172A"/><circle cx="75" cy="54" r="2" fill="#FFF"/>
-              <polygon points="54,67 66,67 60,74" fill="#EF4444"/>
-              <ellipse class="mascot-mouth" cx="60" cy="82" rx="9" ry="5" fill="#991B1B"/>
-            </svg>
-          </div>
-          <div class="flex-1 bg-white/95 rounded-2xl p-2.5 shadow border-2 border-sky-400 relative">
-            <div class="flex items-center justify-between mb-0.5">
-              <span class="text-[10px] font-black uppercase text-sky-600">🦁 LEO FRIEND</span>
-              <button onclick="MascotCompanion.lang = MascotCompanion.lang==='bn'?'en':'bn'; KidsEngine.numberLang=MascotCompanion.lang; KidsEngine.namtaLang=MascotCompanion.lang; if(KidsEngine.activeTab==='colormatch') MascotCompanion.newColorRound(); UIRenderer.renderScreen('kids-arena');" class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black text-[10px]">
-                ${isBn ? 'বাংলা / EN' : 'EN / বাংলা'}
-              </button>
-            </div>
-            <div id="mascot-speech-bubble" class="text-xs font-bold text-slate-900 leading-snug">${defaultMsg}</div>
-          </div>
-        </div>
-      `;
-    }
-  };
-
-  // Patch KidsEngine & UIRenderer safely once loaded
-  const syncPatch = setInterval(() => {
-    if (window.KidsEngine && window.UIRenderer && !window.KidsEngine._syncedMascot) {
-      window.KidsEngine.speak = function(text, langHint = true) {
-        if (window.VoiceEngine && !VoiceEngine.isEnabled()) {
-          VoiceEngine.chime('tap');
-          return false;
-        }
-        SoundManager.playTone(587.3, 0.05, 'sine', 0);
-        HapticManager.trigger(12);
-        return MascotCompanion.speakStrict(text, langHint, text);
-      };
-
-      const origSwitchTab = window.KidsEngine.switchTab.bind(window.KidsEngine);
-      window.KidsEngine.switchTab = function(tabId) {
-        if (window.VoiceEngine) VoiceEngine.stop();
-        MascotCompanion.isLocked = false;
-        if (tabId === 'colormatch') {
-          this.activeTab = 'colormatch';
-          MascotCompanion.newColorRound();
-          UIRenderer.renderScreen('kids-arena');
-          return;
-        }
-        origSwitchTab(tabId);
-      };
-
-      // Synced Balloon Round (no voice overlap)
-      window.KidsEngine.popBalloon = async function(idx) {
-        if (MascotCompanion.isLocked) return;
-        const b = this.balloons[idx];
-        if (!b || b.popped) return;
-        const isBn = MascotCompanion.lang === 'bn';
-        if (b.char === this.balloonTarget) {
-          MascotCompanion.isLocked = true;
-          b.popped = true;
-          SoundManager.correct();
-          UIRenderer.renderScreen('kids-arena');
-          const praise = isBn ? `${PRAISE_BN[0]} এটি ${b.char}` : `${PRAISE_EN[0]} That is ${b.char}`;
-          MascotCompanion.cheer(praise);
-          await MascotCompanion.speakStrict(praise, isBn, praise);
-          MascotCompanion.isLocked = false;
-          this.newBalloonRound();
-          UIRenderer.renderScreen('kids-arena');
-        } else {
-          SoundManager.incorrect();
-          const msg = isBn ? `এটি ${b.char}, ${this.balloonTarget} বেলুনটি খোঁজো!` : `That is ${b.char}, find ${this.balloonTarget}!`;
-          await MascotCompanion.speakStrict(msg, isBn, msg);
-        }
-      };
-
-      // Synced Shadow Round
-      window.KidsEngine.pickShadow = async function(icon) {
-        if (MascotCompanion.isLocked) return;
-        const isBn = MascotCompanion.lang === 'bn';
-        if (icon === this.shadowTarget.icon) {
-          MascotCompanion.isLocked = true;
-          SoundManager.correct();
-          const msg = isBn ? `একদম ঠিক! এটি ${this.shadowTarget.name}` : `Correct! That is ${this.shadowTarget.name}`;
-          MascotCompanion.cheer(msg);
-          await MascotCompanion.speakStrict(msg, isBn, msg);
-          MascotCompanion.isLocked = false;
-          this.newShadowRound();
-          UIRenderer.renderScreen('kids-arena');
-        } else {
-          SoundManager.incorrect();
-          const retry = isBn ? TRY_BN[0] : TRY_EN[0];
-          await MascotCompanion.speakStrict(retry, isBn, retry);
-        }
-      };
-
-      // Inject Mascot Header, ABC Tab & Color Match Tab into screenKidsArena
-      const origKidsScreen = window.UIRenderer.screenKidsArena.bind(window.UIRenderer);
-      window.UIRenderer.screenKidsArena = function() {
-        let html = origKidsScreen();
-        // Add ABC & Color Match pills right after Swaraborno tab
-        html = html.replace(
-          `<button onclick="SoundManager.click(); KidsEngine.switchTab('swar');"`,
-          `<button onclick="SoundManager.click(); KidsEngine.switchTab('abc');" class="px-3 py-2 rounded-xl font-bold text-xs whitespace-nowrap ${KidsEngine.activeTab === 'abc' ? 'bg-amber-400 text-slate-950 font-black' : 'glass-card text-amber-200'}">🔤 ABC</button>
-           <button onclick="SoundManager.click(); KidsEngine.switchTab('colormatch');" class="px-3 py-2 rounded-xl font-bold text-xs whitespace-nowrap ${KidsEngine.activeTab === 'colormatch' ? 'bg-pink-500 text-white font-black' : 'glass-card text-pink-200'}">🎨 রঙ মিলানো</button>
-           <button onclick="SoundManager.click(); KidsEngine.switchTab('swar');"`
-        );
-
-        // Insert Talking Lion Mascot above scroll body
-        html = html.replace(
-          `<div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 pt-1">`,
-          `${MascotCompanion.renderMascotHeader()}<div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 pt-1">`
-        );
-
-        if (KidsEngine.activeTab === 'abc') {
-          const abcBody = `
-            <div class="grid grid-cols-2 gap-2.5">
-              ${ABC_CARDS.map(it => `
-                <button onclick="KidsEngine.tapCard(this, '${it.l} for ${it.w}', false)" class="btn-3d kid-white-card rounded-2xl p-3.5 flex flex-col items-center text-center">
-                  <span class="text-4xl mb-1">${it.i}</span>
-                  <span class="font-display font-black text-3xl text-sky-600">${it.l}</span>
-                  <span class="font-bold text-sm text-slate-900 mt-0.5">${it.l} for ${it.w}</span>
-                  <span class="text-[11px] font-bold text-amber-600">(${it.bn})</span>
-                </button>
-              `).join('')}
-            </div>`;
-          html = html.replace(/<div class="flex-1 overflow-y-auto[\s\S]*?<button onclick="SoundManager\.click\(\); Router\.navigate\('exam-hub'\);"/,
-            `<div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 pt-1">${abcBody}<button onclick="SoundManager.click(); Router.navigate('exam-hub');"`);
-        }
-
-        if (KidsEngine.activeTab === 'colormatch' && MascotCompanion.colorRound) {
-          const cr = MascotCompanion.colorRound;
-          const isBn = MascotCompanion.lang === 'bn';
-          const cmBody = `
-            <div class="sunny-park-bg rounded-3xl p-4 border-2 border-white space-y-4 text-center">
-              <div onclick="KidsEngine.speak('${isBn ? cr.target.nameBn : cr.target.nameEn}', ${isBn})" class="kid-white-card w-32 h-32 mx-auto rounded-3xl flex flex-col items-center justify-center cursor-pointer">
-                <span class="text-6xl">${cr.target.icon}</span>
-                <span class="text-xs font-black text-slate-800 mt-1">${isBn ? cr.target.nameBn : cr.target.nameEn}</span>
-              </div>
-              <div class="text-xs font-black text-slate-950 bg-white/85 rounded-full py-1 px-3 inline-block">
-                ${isBn ? '🎨 সঠিক রঙের বক্সে ট্যাপ করো:' : '🎨 Tap the matching color box:'}
-              </div>
-              <div class="grid grid-cols-2 gap-3">
-                ${cr.choices.map(c => `
-                  <button onclick="MascotCompanion.pickColor('${c.colorId}')" style="background:${c.hex};" class="btn-3d h-20 rounded-2xl border-4 border-white shadow-lg flex items-center justify-center font-black text-white text-sm drop-shadow">
-                    ${isBn ? c.colorNameBn : c.colorNameEn}
-                  </button>
-                `).join('')}
-              </div>
-            </div>`;
-          html = html.replace(/<div class="flex-1 overflow-y-auto[\s\S]*?<button onclick="SoundManager\.click\(\); Router\.navigate\('exam-hub'\);"/,
-            `<div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 pt-1">${cmBody}<button onclick="SoundManager.click(); Router.navigate('exam-hub');"`);
-        }
-        return html;
-      };
-
-      window.KidsEngine._syncedMascot = true;
-      clearInterval(syncPatch);
-    }
-  }, 200);
-})();
-</script>
-
-<!-- Rhythmic Voice Learning (bn-IN / hi-IN / en-IN) & Expanded Unlimited Quiz Engine -->
+<!-- HD 3D LEO FRIEND Mascot, Neural Voice Learning & Unlimited Quiz Engine -->
 <script src="js/voice-and-kids.js"></script>
 <script src="js/quiz-engine-plus.js"></script>
 </body>
