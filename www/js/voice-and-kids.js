@@ -584,6 +584,13 @@
     // Warm Web Audio API cartoon mentor chimes (low-pass filtered, cozy marimba timbre)
     chime(style = 'tap') {
       try {
+        const s = (root.StateStore && root.StateStore.state && root.StateStore.state.settings) || {};
+        if (s.soundEnabled === false) return;
+        if (style === 'tap' && s.uiClicksEnabled === false) return;
+        if (style !== 'tap' && s.chimesEnabled === false) return;
+        const sfxVol = typeof s.sfxVolume === 'number' ? Math.max(0, Math.min(1, s.sfxVolume)) : 0.85;
+        if (sfxVol <= 0.01) return;
+
         const AudioCtx = root.AudioContext || root.webkitAudioContext;
         if (!AudioCtx) return;
         if (!root.__leoAudioCtx) root.__leoAudioCtx = new AudioCtx();
@@ -591,6 +598,7 @@
         if (ctx.state === 'suspended') ctx.resume().catch(() => {});
 
         const playWarmNote = (freq, startDelay, dur, vol = 0.08) => {
+          const scaledVol = Math.max(0.0002, vol * sfxVol);
           const t0 = ctx.currentTime + startDelay;
           const osc = ctx.createOscillator();
           const filter = ctx.createBiquadFilter();
@@ -601,7 +609,7 @@
           filter.frequency.setValueAtTime(1650, t0);
           filter.Q.setValueAtTime(1.1, t0);
           gain.gain.setValueAtTime(0.0001, t0);
-          gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.015);
+          gain.gain.exponentialRampToValueAtTime(scaledVol, t0 + 0.015);
           gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
           osc.connect(filter);
           filter.connect(gain);
@@ -659,8 +667,11 @@
 
       const mySpeak = ++_speakToken;
       const langCode = langCodeFromKey(langHint);
+      const audioPrefs = (root.StateStore && root.StateStore.state && root.StateStore.state.settings) || {};
+      const userRate = typeof audioPrefs.ttsRate === 'number' ? audioPrefs.ttsRate : 0.90;
+      const ttsVol = typeof audioPrefs.ttsVolume === 'number' ? Math.max(0, Math.min(1, audioPrefs.ttsVolume)) : 1.0;
       // Warm, affectionate female storytelling voice pacing across bn-IN, hi-IN, en-IN
-      const baseRate = opts.rate != null ? opts.rate : 0.90;
+      const baseRate = opts.rate != null ? opts.rate : userRate;
       const basePitch = opts.pitch != null ? opts.pitch : 1.05;
 
       const cleanText = String(text)
@@ -701,7 +712,7 @@
               lang: langCode,
               rate: baseRate,
               pitch: basePitch,
-              volume: 1.0,
+              volume: ttsVol,
               category: 'ambient'
             });
           }
@@ -743,7 +754,7 @@
             utter.lang = langCode;
             utter.rate = baseRate;
             utter.pitch = basePitch;
-            utter.volume = 1.0;
+            utter.volume = ttsVol;
             if (voice) utter.voice = voice;
             utter.onstart = () => {
               if (mySpeak === _speakToken) LeoMascot.startLipSync(null, chunk);
