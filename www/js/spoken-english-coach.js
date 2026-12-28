@@ -1,6 +1,6 @@
 /**
  * Brain Challenge — Progressive Spoken English Coach (54 Levels + Endless Practice)
- * Guided by the expressive 3D-shaded Female Mentor (Aunty / দিদিমা / आंटी) with female TTS.
+ * Guided by the clear, natural Brain Challenge Voice Engine (bn-IN / hi-IN / en-IN).
  *  - Teaches English using the user's selected native language (বাংলা / हिन्दी / English hints)
  *  - 3 Progressive Tiers: Kids Basics (1–18), Junior Learner (19–36), Advanced Fluent (37–54)
  *  - Instant Grammar & Mistake Feedback Card (Red ✕ error + explanation → Green ✓ correction)
@@ -37,7 +37,7 @@
   const UI_TEXT = {
     en: {
       title: 'Spoken English Coach',
-      sub: '54 Progressive Levels + Endless Practice with Aunty',
+      sub: '54 Progressive Levels + Endless Practice + 48 Grammar Rules',
       kidsTier: 'Kids Basics (1–18)',
       juniorTier: 'Junior Level (19–36)',
       advTier: 'Advanced Fluent (37–54)',
@@ -61,7 +61,7 @@
       correctLabel: 'Correct Sentence',
       yourLabel: 'Your Sentence',
       meaningLabel: 'Meaning',
-      sayPrompt: 'Say it aloud with Aunty:',
+      sayPrompt: 'Say it aloud clearly:',
       levelWord: 'Level',
       completed: 'Completed',
       clearWords: 'Clear',
@@ -69,7 +69,7 @@
     },
     bn: {
       title: 'স্পোকেন ইংলিশ কোচ',
-      sub: '৫৪টি ধাপ ও আনলিমিটেড প্র্যাকটিস — দিদিমা ও আন্টির সাথে',
+      sub: '৫৪টি ধাপ + আনলিমিটেড প্র্যাকটিস + ৪৮টি গ্রামার নিয়ম',
       kidsTier: 'কিডস বেসিক (১–১৮)',
       juniorTier: 'জুনিয়র লেভেল (১৯–৩৬)',
       advTier: 'অ্যাডভান্সড ফ্লুয়েন্ট (৩৭–৫৪)',
@@ -93,7 +93,7 @@
       correctLabel: 'সঠিক বাক্য',
       yourLabel: 'তোমার বাক্য',
       meaningLabel: 'বাংলা অর্থ',
-      sayPrompt: 'আন্টির সাথে জোরে বলো:',
+      sayPrompt: 'স্পষ্ট করে জোরে বলো:',
       levelWord: 'লেভেল',
       completed: 'সম্পন্ন',
       clearWords: 'মুছুন',
@@ -101,7 +101,7 @@
     },
     hi: {
       title: 'स्पोकन इंग्लिश कोच',
-      sub: '54 क्रमिक लेवल + अनलिमिटेड अभ्यास — आंटी के साथ',
+      sub: '54 क्रमिक लेवल + अनलिमिटेड अभ्यास + 48 ग्रामर नियम',
       kidsTier: 'किड्स बेसिक (1–18)',
       juniorTier: 'जूनियर लेवल (19–36)',
       advTier: 'एडवांस्ड फ्लुएंट (37–54)',
@@ -125,7 +125,7 @@
       correctLabel: 'सही वाक्य',
       yourLabel: 'तुम्हारा वाक्य',
       meaningLabel: 'हिंदी अर्थ',
-      sayPrompt: 'आंटी के साथ बोलकर दोहराओ:',
+      sayPrompt: 'साफ आवाज़ में बोलकर दोहराएं:',
       levelWord: 'लेवल',
       completed: 'पूरा हुआ',
       clearWords: 'साफ़ करो',
@@ -435,7 +435,7 @@
   function speakPhrase(text, rateOverride = null) {
     if (!root.VoiceEngine) return;
     const rate = rateOverride || (root.StateStore && root.StateStore.state.settings.ttsRate) || 0.90;
-    root.VoiceEngine.speak(text, 'en-IN', { rate, pitch: 1.05, rhythm: false, chime: 'tap' });
+    root.VoiceEngine.speak(text, 'en-IN', { rate, pitch: 0.96, rhythm: false, chime: 'tap' });
   }
 
   function toggleWord(idx) {
@@ -519,21 +519,17 @@
         _prog.unlockedLevel = Math.max(_prog.unlockedLevel, Math.min(LESSONS.length, _activeLesson.level + 1));
         _prog.streak = (_prog.streak || 0) + 1;
         saveProgress();
-        if (firstTime && root.BabyAvatarSystem) {
-          root.BabyAvatarSystem.gainGrowth({ health: 3, smartness: 8, xp: 14 });
-          if (_activeLesson.level % 3 === 0) {
-            await root.BabyAvatarSystem.openGiftChest(12, `Spoken English Lv.${_activeLesson.level} Chest`);
-          } else if (root.FirebaseBackend) {
-            await root.FirebaseBackend.awardCoinsSecurely(5, `Spoken English Lv.${_activeLesson.level}`, false, 30);
-          }
+        if (firstTime && root.AchievementSystem && root.AchievementSystem.recordWin) {
+          root.AchievementSystem.recordWin({ source: 'english', stars: _activeLesson.level % 3 === 0 ? 3 : 2, xp: 25 });
         }
-      } else if (root.BabyAvatarSystem) {
-        root.BabyAvatarSystem.gainGrowth({ health: 2, smartness: 4, xp: 8 });
+      } else if (root.AchievementSystem && root.AchievementSystem.recordWin) {
+        root.AchievementSystem.recordWin({ source: 'english', stars: 1, xp: 15 });
       }
-      if (root.BabyAvatarSystem) root.BabyAvatarSystem.auntyPraise(true);
+      if (root.AchievementSystem && root.AchievementSystem.spawnConfetti) {
+        root.AchievementSystem.spawnConfetti(26);
+      }
     } else {
       if (root.SoundManager) root.SoundManager.incorrect();
-      if (root.BabyAvatarSystem) root.BabyAvatarSystem.auntyScold(null, true);
     }
     if (root.UIRenderer) root.UIRenderer.renderScreen('spoken-english');
   }
@@ -545,13 +541,11 @@
     _grammarResult = res;
     if (res.ok) {
       if (root.SoundManager) root.SoundManager.correct();
-      if (root.BabyAvatarSystem) {
-        root.BabyAvatarSystem.gainGrowth({ smartness: 3, xp: 5 });
-        root.BabyAvatarSystem.auntyPraise(true);
+      if (root.AchievementSystem && root.AchievementSystem.recordWin) {
+        root.AchievementSystem.recordWin({ source: 'english', stars: 1, xp: 12 });
       }
     } else {
       if (root.SoundManager) root.SoundManager.incorrect();
-      if (root.BabyAvatarSystem) root.BabyAvatarSystem.auntyScold(ut().mistakeBanner, true);
     }
     if (root.UIRenderer) root.UIRenderer.renderScreen('spoken-english');
   }
@@ -612,13 +606,16 @@
     if (_view === 'grammar') {
       return `
         <div class="flex-1 flex flex-col overflow-hidden screen-transition">
-          <header class="flex items-center justify-between px-4 pt-4 pb-2 shrink-0">
-            <button onclick="SoundManager.click(); SpokenEnglishCoach.openHub()" class="btn-3d w-10 h-10 rounded-xl glass-card flex items-center justify-center text-white">←</button>
+          <header class="flex items-center justify-between gap-2 px-3 pt-3 pb-2 shrink-0 bg-slate-950/60 backdrop-blur-md border-b border-white/10">
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="SoundManager.click(); SpokenEnglishCoach.openHub()" class="btn-3d w-9 h-9 rounded-xl glass-card flex items-center justify-center text-white">←</button>
+              <button onclick="SoundManager.click(); Router.navigate('home')" aria-label="Home" class="btn-3d w-9 h-9 rounded-xl glass-card flex items-center justify-center text-white text-sm">🏠</button>
+            </div>
             <h1 class="font-display font-black text-sm text-white truncate">${esc(t.grammarLab)}</h1>
-            <button onclick="SoundManager.click(); Router.navigate('baby-hub')" class="btn-3d px-2.5 py-1.5 rounded-xl glass-card text-xs font-bold text-amber-200">👶</button>
+            <button onclick="SoundManager.click(); Router.navigate('trophies')" class="btn-3d px-2.5 py-1.5 rounded-xl bg-amber-400/20 border border-amber-300/40 text-xs font-black text-amber-200 tabular-nums">⭐ ${root.AchievementSystem ? root.AchievementSystem.getStars() : 0}</button>
           </header>
-          <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-[84px] space-y-3">
-            ${root.LeoMascot ? root.LeoMascot.renderBanner({ compact: true, bubble: t.grammarSub }) : ''}
+          <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-[84px] space-y-3 pt-2">
+            <div class="glossy-3d-card rounded-2xl p-3 text-xs font-medium text-indigo-100 border border-indigo-400/30">${esc(t.grammarSub)}</div>
             <div class="glossy-3d-card rounded-3xl p-4 space-y-3">
               <textarea id="se-grammar-input" rows="3" placeholder="e.g. I am eager to join in Sales" class="w-full rounded-2xl bg-black/45 border border-white/25 p-3 text-sm font-bold text-white">${_grammarResult ? esc(_grammarResult.original) : ''}</textarea>
               <div class="grid grid-cols-2 gap-2">
@@ -640,13 +637,16 @@
       const hasNext = L.level > 0 && L.level < LESSONS.length;
       return `
         <div class="flex-1 flex flex-col overflow-hidden screen-transition">
-          <header class="flex items-center justify-between px-4 pt-4 pb-2 shrink-0">
-            <button onclick="SoundManager.click(); SpokenEnglishCoach.openHub()" class="btn-3d w-10 h-10 rounded-xl glass-card flex items-center justify-center text-white">←</button>
+          <header class="flex items-center justify-between gap-2 px-3 pt-3 pb-2 shrink-0 bg-slate-950/60 backdrop-blur-md border-b border-white/10">
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="SoundManager.click(); SpokenEnglishCoach.openHub()" class="btn-3d w-9 h-9 rounded-xl glass-card flex items-center justify-center text-white">←</button>
+              <button onclick="SoundManager.click(); Router.navigate('home')" aria-label="Home" class="btn-3d w-9 h-9 rounded-xl glass-card flex items-center justify-center text-white text-sm">🏠</button>
+            </div>
             <h1 class="font-display font-black text-sm text-white truncate">${L.level > 0 ? `${esc(t.levelWord)} ${L.level}/54` : esc(t.endlessBtn)}</h1>
             <span class="text-[11px] font-bold text-amber-300 whitespace-nowrap">${esc(L.topic)}</span>
           </header>
-          <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-[84px] space-y-3">
-            ${root.LeoMascot ? root.LeoMascot.renderBanner({ compact: true, bubble: `${t.sayPrompt} ${L.en}` }) : ''}
+          <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-[84px] space-y-3 pt-2">
+            <div class="glossy-3d-card rounded-2xl p-2.5 px-3 text-xs font-semibold text-indigo-100 border border-indigo-400/30">${esc(t.sayPrompt)} <span class="text-white font-bold">${esc(L.en)}</span></div>
 
             <section class="glossy-3d-card rounded-3xl p-4 space-y-3 border-amber-300/60">
               <div class="text-center space-y-1">
@@ -719,8 +719,14 @@
     return `
       <div class="flex-1 flex flex-col overflow-hidden screen-transition">
         ${root.UIRenderer.renderTopBar({ title: t.title })}
-        <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-[84px] space-y-3.5">
-          ${root.LeoMascot ? root.LeoMascot.renderBanner({ compact: true, bubble: t.sub }) : ''}
+        <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-[84px] space-y-3.5 pt-2">
+          <div class="glossy-3d-card rounded-2xl p-3 flex items-center justify-between border border-indigo-400/30">
+            <div>
+              <div class="font-display font-black text-sm text-white">${esc(t.title)}</div>
+              <div class="text-[11px] text-indigo-100/80">${esc(t.sub)}</div>
+            </div>
+            <div class="text-2xl">🗣️</div>
+          </div>
 
           <div class="grid grid-cols-2 gap-2.5">
             <button type="button" onclick="SoundManager.click(); SpokenEnglishCoach.openGrammarLab()" class="btn-3d glossy-3d-card rounded-2xl p-3 text-left border-rose-400/60 bg-gradient-to-br from-rose-500/25 to-purple-900/60">

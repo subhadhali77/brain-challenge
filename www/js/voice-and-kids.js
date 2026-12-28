@@ -1,13 +1,11 @@
 /**
- * Brain Challenge — Animated 3D-Shaded Grandma Mentor (দিদিমা / दादी माँ / Grandma)
+ * Brain Challenge — Natural Voice Engine & 19-Tab Kids Learning System
  * Features:
- *  - ZERO static JPG/PNG mascot images — backed by 60fps rigged SVG GrandmaMentorRig
- *  - Independent state machine (IDLE, SPEAKING, LISTENING_TRACING, CELEBRATING, ENCOURAGING_RETRY)
- *  - Real-time phoneme lip-sync via TTS onboundary + syllable amplitude envelope
- *  - Warm affectionate female storytelling voice pacing (pitch: 1.05, rate: 0.90)
+ *  - Clean, modern Obsidian & Nebula tip banner (zero cartoon mascots)
+ *  - Natural, clear adult voice pacing (rate: 0.98, pitch: 0.96) across bn-IN, hi-IN, en-IN
  *  - Complete Bengali (incl. corrected ড/ঢ/স + ড়/ঢ়/ৎ/ং/ঃ/ঁ), Hindi & English Phonics
  *  - 26–30+ illustrated items each for Animals, Fruits & Vegetables, Birds & Insects, Vehicles, Colors
- *  - Strict single-language card display matching global app language
+ *  - Dynamic trilingual tab ordering & primary-first cards with toggleable translations
  */
 (function (root) {
   'use strict';
@@ -61,14 +59,14 @@
    * -------------------------------------------------------------------------- */
   const KidsLocale = {
     en: {
-      leoName: 'Grandma',
-      idle: 'Hello dear! Tap any card and let us learn together!',
-      quizIdle: 'Read carefully, sweetie! Grandma knows you can do it!',
-      correct: ['Oh wonderful! Well done, dear!', 'So clever! Grandma is proud of you!', 'Yay! Spot on, sweetie!', 'Bless you! Brilliant answer!'],
-      wrong: ['Almost there, dear! Let us try once more!', 'No worries, sweetie! Take another careful look!'],
+      leoName: 'Brain Coach',
+      idle: 'Tap any card to hear clear pronunciation and learn faster!',
+      quizIdle: 'Read carefully and pick the best answer!',
+      correct: ['Correct! Great job!', 'Spot on! Brilliant answer!', 'Awesome work! Keep it up!', 'Nailed it! Well done!'],
+      wrong: ['Not quite! Try again!', 'Good attempt! Check the right answer!'],
       tracePrompt: (ch) => `Draw "${ch}" completely, then tap Check!`,
-      traceDone: (ch) => `Oh marvelous! You wrote "${ch}" beautifully!`,
-      traceRetry: 'Almost there, dear! Cover all the dots including the top line!',
+      traceDone: (ch) => `Great job! You wrote "${ch}" cleanly!`,
+      traceRetry: 'Almost there! Cover all the dotted checkpoints!',
       traceMode: 'Trace',
       lookMode: 'Look & Draw',
       checkDone: 'Check / Done',
@@ -81,7 +79,6 @@
       singAllRange: (a, b) => `Sing All ${a}–${b}`,
       stop: 'Stop',
       listen: 'Listen',
-      speakFact: 'Speak Fact',
       takeQuiz: 'Finish Reading? Take Mini Quiz',
       prev: 'Prev',
       more: 'More',
@@ -97,7 +94,9 @@
       tabNamta: 'Tables 1–20',
       tabAnimals: 'Animals',
       tabFruitsVeg: 'Fruits & Veg',
-      tabBirdsInsects: 'Birds & Insects',
+      tabBirdsInsects: 'Birds',
+      tabSea: 'Sea Creatures',
+      tabInsects: 'Insects & Reptiles',
       tabVehicles: 'Vehicles',
       tabColors: 'Colors',
       tabTracing: 'Trace',
@@ -128,14 +127,14 @@
       tapToHear: 'Tap'
     },
     bn: {
-      leoName: 'দিদিমা',
-      idle: 'হ্যালো সোনা! যেকোনো কার্ডে ট্যাপ করো, চলো মজা করে শিখি!',
-      quizIdle: 'মন দিয়ে প্রশ্ন পড়ো সোনা! তুমি ঠিক পারবে!',
-      correct: ['বাহ! দারুণ হয়েছে সোনা!', 'একদম ঠিক! দিদিমার খুব ভালো লাগলো!', 'সাবাশ! তুমি তো খুব লক্ষ্মী!', 'অসাধারণ উত্তর! এভাবেই এগিয়ে চলো!'],
-      wrong: ['উঁহু! আরেকবার চেষ্টা করো সোনা!', 'চিন্তা নেই লক্ষ্মী, আরেকবার ভেবে দেখো!'],
+      leoName: 'ব্রেন কোচ',
+      idle: 'যেকোনো কার্ডে ট্যাপ করো এবং স্পষ্ট উচ্চারণ শুনে শেখো!',
+      quizIdle: 'মন দিয়ে প্রশ্ন পড়ো এবং সঠিক উত্তর বেছে নাও!',
+      correct: ['সঠিক উত্তর! দারুণ!', 'একদম ঠিক! অসাধারণ!', 'সাবাশ! দারুণ হয়েছে!', 'চমৎকার! এভাবেই এগিয়ে চলো!'],
+      wrong: ['ভুল হয়েছে, আরেকবার চেষ্টা করো!', 'কাছাকাছি গিয়েছিলে! সঠিক উত্তরটি দেখে নাও!'],
       tracePrompt: (ch) => `পুরো "${ch}" এঁকে "হয়ে গেছে" বোতামে ট্যাপ করো!`,
-      traceDone: (ch) => `বাহ! "${ch}" লেখা একদম সুন্দর হয়েছে!`,
-      traceRetry: 'আরেকটু বাকি আছে সোনা! মাত্রা ও সব দাগ ভালো করে ভরে নাও!',
+      traceDone: (ch) => `দারুণ! "${ch}" লেখা একদম সুন্দর হয়েছে!`,
+      traceRetry: 'আরেকটু বাকি আছে! মাত্রা ও সব দাগ ভালো করে ভরে নাও!',
       traceMode: 'দাগ টানো',
       lookMode: 'দেখে আঁকো',
       checkDone: 'হয়ে গেছে',
@@ -148,7 +147,6 @@
       singAllRange: (a, b) => `সব শুনুন ${a}–${b}`,
       stop: 'থামান',
       listen: 'শুনুন',
-      speakFact: 'তথ্য শুনুন',
       takeQuiz: 'পড়া শেষ? মিনি কুইজ দাও',
       prev: 'আগে',
       more: 'আরও',
@@ -164,7 +162,9 @@
       tabNamta: 'নামতা ১–২০',
       tabAnimals: 'প্রাণী',
       tabFruitsVeg: 'ফল ও সবজি',
-      tabBirdsInsects: 'পাখি ও পোকামাকড়',
+      tabBirdsInsects: 'পাখি',
+      tabSea: 'জলজ প্রাণী',
+      tabInsects: 'পোকামাকড় ও সরীসৃপ',
       tabVehicles: 'যানবাহন',
       tabColors: 'রঙ',
       tabTracing: 'আঁকা ও লেখা',
@@ -195,14 +195,14 @@
       tapToHear: 'শুনুন'
     },
     hi: {
-      leoName: 'दादी माँ',
-      idle: 'नमस्ते बेटा! किसी भी कार्ड पर टैप करो, साथ मिलकर सीखें!',
-      quizIdle: 'ध्यान से सवाल पढ़ो बेटा! तुम ज़रूर सही करोगे!',
-      correct: ['वाह! बहुत बढ़िया बेटा!', 'बिल्कुल सही! दादी माँ को गर्व है!', 'शाबाश! कमाल कर दिया!', 'शानदार जवाब! ऐसे ही सीखते रहो!'],
-      wrong: ['कोई बात नहीं बेटा! फिर से कोशिश करो!', 'एक बार और ध्यान से देखो, तुम कर लोगे!'],
+      leoName: 'ब्रेन कोच',
+      idle: 'किसी भी कार्ड पर टैप करें और स्पष्ट उच्चारण सुनकर सीखें!',
+      quizIdle: 'सवाल ध्यान से पढ़ें और सही उत्तर चुनें!',
+      correct: ['सही जवाब! बहुत बढ़िया!', 'बिल्कुल सही! शानदार!', 'शाबाश! कमाल कर दिया!', 'लाजवाब! ऐसे ही आगे बढ़ो!'],
+      wrong: ['गलत जवाब! फिर से कोशिश करें!', 'अच्छा प्रयास! सही उत्तर देखें!'],
       tracePrompt: (ch) => `पूरा "${ch}" लिखकर "हो गया" बटन दबाओ!`,
-      traceDone: (ch) => `वाह! तुमने "${ch}" बहुत सुंदर लिखा!`,
-      traceRetry: 'थोड़ा और बाकी है बेटा! ऊपर की रेखा और सभी बिंदु पूरे करो!',
+      traceDone: (ch) => `शानदार! तुमने "${ch}" बहुत साफ लिखा!`,
+      traceRetry: 'थोड़ा और बाकी है! ऊपर की रेखा और सभी बिंदु पूरे करो!',
       traceMode: 'ट्रेस करो',
       lookMode: 'देखकर बनाओ',
       checkDone: 'हो गया',
@@ -215,7 +215,6 @@
       singAllRange: (a, b) => `सब सुनाओ ${a}–${b}`,
       stop: 'रोको',
       listen: 'सुनो',
-      speakFact: 'रोचक तथ्य सुनो',
       takeQuiz: 'पढ़ाई पूरी? मिनी क्विज़ दो',
       prev: 'पीछे',
       more: 'और',
@@ -231,7 +230,9 @@
       tabNamta: 'पहाड़े 1–20',
       tabAnimals: 'जानवर',
       tabFruitsVeg: 'फल और सब्ज़ियाँ',
-      tabBirdsInsects: 'पक्षी और कीट',
+      tabBirdsInsects: 'पक्षी',
+      tabSea: 'समुद्री जीव',
+      tabInsects: 'कीट और सरीसृप',
       tabVehicles: 'वाहन',
       tabColors: 'रंग',
       tabTracing: 'लिखना सीखो',
@@ -268,13 +269,24 @@
   }
 
   /* --------------------------------------------------------------------------
-   * Animated 3D-Shaded Grandma Mentor Controller (দিদিমা / दादी माँ / Grandma)
+   * Clean Status & Tip Banner Controller (legacy LeoMascot export preserved)
+   * Zero cartoon mascots — renders a sleek Obsidian & Nebula spark badge strip
    * -------------------------------------------------------------------------- */
   let _leoBubble = '';
-  let _fallbackLipTimer = null;
+  let _coachState = 'IDLE';
 
-  function rig() {
-    return root.GrandmaMentorRig || root.LeoMentorRig || null;
+  function sparkBadgeSvg(sizePx = 44) {
+    return `<svg width="${sizePx}" height="${sizePx}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs>
+        <linearGradient id="bcCoachGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#38bdf8"/>
+          <stop offset="50%" stop-color="#6366f1"/>
+          <stop offset="100%" stop-color="#a855f7"/>
+        </linearGradient>
+      </defs>
+      <rect width="48" height="48" rx="14" fill="url(#bcCoachGrad)"/>
+      <path d="M24 9L27.9 19.6L39 21.1L30.8 28.4L33 39L24 33.4L15 39L17.2 28.4L9 21.1L20.1 19.6L24 9Z" fill="#fde047" stroke="#ffffff" stroke-width="1.5" stroke-linejoin="round"/>
+    </svg>`;
   }
 
   const LeoMascot = {
@@ -286,9 +298,7 @@
       ENCOURAGING_RETRY: 'ENCOURAGING_RETRY'
     },
 
-    getState() {
-      return rig() ? rig().getState() : 'IDLE';
-    },
+    getState() { return _coachState; },
 
     getBubble() {
       if (_leoBubble) return _leoBubble;
@@ -302,56 +312,32 @@
       });
     },
 
-    setState(state, bubbleText = null, durationMs = 0) {
+    setState(state, bubbleText = null) {
+      _coachState = String(state || 'IDLE').toUpperCase();
       if (bubbleText) this.setBubble(bubbleText);
-      const r = rig();
-      if (r) {
-        r.setState(state, durationMs);
-        const up = String(state || '').toUpperCase();
-        if (up === 'CELEBRATING' || up === 'CELEBRATE' || up === 'HAPPY') {
-          r.spawnBurst(up === 'HAPPY' ? 'stars' : 'confetti');
-        }
+      const isGood = _coachState === 'CELEBRATING' || _coachState === 'CELEBRATE' || _coachState === 'HAPPY';
+      if (isGood && root.AchievementSystem && root.AchievementSystem.spawnConfetti) {
+        root.AchievementSystem.spawnConfetti(22);
       }
     },
 
-    startLipSync(bubbleText = null, spokenText = '') {
+    startLipSync(bubbleText = null) {
       if (bubbleText) this.setBubble(bubbleText);
-      const r = rig();
-      if (r) {
-        r.beginSpeech(spokenText || bubbleText || '');
-      }
-      if (_fallbackLipTimer) clearTimeout(_fallbackLipTimer);
+      _coachState = 'SPEAKING';
     },
 
-    notifyBoundary(charIndex, text) {
-      const r = rig();
-      if (r) r.notifyBoundary(charIndex, text);
-    },
+    notifyBoundary() {},
 
     stopLipSync(restoreState = 'IDLE') {
-      if (_fallbackLipTimer) {
-        clearTimeout(_fallbackLipTimer);
-        _fallbackLipTimer = null;
-      }
-      const r = rig();
-      if (r) {
-        r.endSpeech();
-        if (restoreState && String(restoreState).toUpperCase() !== 'KEEP') {
-          const cur = r.getState();
-          // Only override back to IDLE if not currently holding a celebration/retry reaction
-          if (restoreState === 'IDLE' && (cur === 'SPEAKING' || cur === 'IDLE')) {
-            r.setState('IDLE');
-          } else if (restoreState !== 'IDLE') {
-            r.setState(restoreState);
-          }
-        }
+      if (restoreState && String(restoreState).toUpperCase() !== 'KEEP') {
+        _coachState = String(restoreState).toUpperCase();
       }
     },
 
     reactCorrect(customMsg) {
       const pool = kt().correct;
       const msg = customMsg || pool[Math.floor(Math.random() * pool.length)];
-      this.setState('CELEBRATING', msg, 2500);
+      this.setState('CELEBRATING', msg);
       return msg;
     },
 
@@ -362,74 +348,57 @@
     reactWrong(customMsg) {
       const pool = kt().wrong;
       const msg = customMsg || pool[Math.floor(Math.random() * pool.length)];
-      this.setState('ENCOURAGING_RETRY', msg, 2600);
+      this.setState('ENCOURAGING_RETRY', msg);
       return msg;
     },
 
     reactListening(customMsg) {
-      this.setState('LISTENING_TRACING', customMsg || null, 0);
+      this.setState('LISTENING_TRACING', customMsg || null);
     },
 
     reactCelebrate(customMsg) {
-      this.setState('CELEBRATING', customMsg || kt().correct[0], 3400);
+      this.setState('CELEBRATING', customMsg || kt().correct[0]);
     },
 
-    spawnBurst(kind = 'stars') {
-      const r = rig();
-      if (r) r.spawnBurst(kind);
+    spawnBurst() {
+      if (root.AchievementSystem && root.AchievementSystem.spawnConfetti) {
+        root.AchievementSystem.spawnConfetti(28);
+      }
     },
 
     tapGreet() {
       const msg = kt().idle;
-      this.setState('CELEBRATING', msg, 2000);
+      this.setBubble(msg);
       if (root.VoiceEngine && root.VoiceEngine.isEnabled()) {
-        root.VoiceEngine.speak(msg, null, { rhythm: true, haptic: true, preserveMood: true });
+        root.VoiceEngine.speak(msg, null, { chime: 'tap', haptic: true, preserveMood: true });
       }
     },
 
-    /**
-     * Renders a standalone rigged 3D-shaded LEO SVG frame (for Onboarding, Age Gate,
-     * Home Hero, Answer Feedback Modal, and Level Complete).
-     */
-    renderRig(sizePx = 96, stateOverride = null, extraClass = '') {
-      const r = rig();
-      if (r && stateOverride) r.setState(stateOverride, 0);
-      const svg = r ? r.renderRig(sizePx, extraClass) : '';
-      return `
-        <div data-leo-wrap="1" class="relative shrink-0 rounded-2xl overflow-hidden border-2 border-amber-300/90 shadow-lg bg-gradient-to-b from-sky-400 to-blue-900" style="width:${sizePx}px;height:${sizePx}px;">
-          ${svg}
-        </div>
-      `;
+    renderRig(sizePx = 56) {
+      return `<div class="relative shrink-0 rounded-2xl overflow-hidden shadow-md flex items-center justify-center" style="width:${sizePx}px;height:${sizePx}px;">${sparkBadgeSvg(sizePx)}</div>`;
     },
 
-    /**
-     * Renders the prominent sticky rigged 3D-shaded LEO FRIEND card.
-     * @param {Object} opts { compact, bubble, showLangSwitch }
-     */
     renderBanner(opts = {}) {
       const compact = Boolean(opts.compact);
       const loc = kt();
       const text = opts.bubble || _leoBubble || (compact ? loc.quizIdle : loc.idle);
-      const px = compact ? 84 : 108;
-      const r = rig();
-      const svg = r ? r.renderRig(px) : '';
+      const px = compact ? 38 : 44;
 
       return `
-        <section class="leo-banner-shell relative mx-3 mb-2 rounded-3xl p-2.5 flex items-center gap-3 overflow-hidden shrink-0 z-20">
-          <div data-leo-fx="1" class="pointer-events-none absolute inset-0 overflow-hidden z-20"></div>
-          <button type="button" data-leo-wrap="1" onclick="LeoMascot.tapGreet()" aria-label="${esc(loc.leoName)}" class="relative rounded-2xl overflow-hidden shrink-0 border-2 border-amber-300/95 shadow-lg bg-gradient-to-b from-amber-300 to-rose-800 p-0 focus:outline-none" style="width:${px}px;height:${px}px;">
-            ${svg}
+        <section class="relative mx-3 mb-2 rounded-2xl p-2.5 flex items-center gap-2.5 bg-slate-900/70 backdrop-blur-md border border-indigo-400/30 shadow-lg shrink-0 z-20">
+          <button type="button" onclick="LeoMascot.tapGreet()" aria-label="${esc(loc.leoName)}" class="rounded-xl overflow-hidden shrink-0 shadow focus:outline-none">
+            ${sparkBadgeSvg(px)}
           </button>
-          <div class="flex-1 min-w-0 bg-white/95 rounded-2xl p-2.5 shadow-md border border-amber-200 relative">
-            <div class="flex items-center justify-between gap-1.5 mb-1">
-              <span class="font-display font-black text-[12px] tracking-wide text-rose-900 truncate">${esc(loc.leoName)}</span>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-1.5 mb-0.5">
+              <span class="font-display font-bold text-[11px] tracking-wide text-indigo-200 truncate">${esc(loc.leoName)}</span>
               ${opts.showLangSwitch !== false ? `
-                <button type="button" onclick="SoundManager.click(); Router.navigate('lang-gate', { fromSwitch: true })" class="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 font-bold text-[10px] whitespace-nowrap shrink-0">
+                <button type="button" onclick="SoundManager.click(); Router.navigate('lang-gate', { fromSwitch: true })" class="px-2 py-0.5 rounded-lg bg-indigo-500/30 border border-indigo-300/40 text-indigo-100 font-bold text-[10px] whitespace-nowrap shrink-0">
                   ${getGlobalLang() === 'bn' ? 'বাংলা' : getGlobalLang() === 'hi' ? 'हिंदी' : 'EN'}
                 </button>
               ` : ''}
             </div>
-            <div data-leo-bubble="1" class="text-[12px] font-bold text-slate-900 leading-snug line-clamp-3">${esc(text)}</div>
+            <div data-leo-bubble="1" class="text-[11.5px] font-medium text-slate-100/95 leading-snug line-clamp-2">${esc(text)}</div>
           </div>
         </section>
       `;
@@ -458,17 +427,15 @@
   }
 
   /* --------------------------------------------------------------------------
-   * Warm Affectionate Female Storytelling Voice Engine (Grandma / দিদিমা / दादी माँ)
-   * Pacing tuned to pitch: 1.05, rate: 0.90 across bn-IN, hi-IN, and en-IN.
+   * Natural, Clear Adult Voice Engine (rate: 0.98, pitch: 0.96)
+   * Prefers high-quality Neural/Natural/WaveNet voices across bn-IN, hi-IN, en-IN.
    * -------------------------------------------------------------------------- */
-  const WARM_FEMALE_VOICE_PATTERNS = [
-    'tanishaa', 'swara', 'kalpana', 'neerja', 'aditi', 'lekha', 'heera',
-    'kavya', 'priya', 'ananya', 'meera', 'raveena', 'veena', 'sunita',
-    'female', 'woman', 'samantha', 'aria', 'jenny', 'sonia', 'wavenet-a',
-    'wavenet-c', 'neural2-a', 'neural2-c', 'bn-in-x-bnf', 'hi-in-x-hif'
+  const NATURAL_VOICE_PATTERNS = [
+    'natural', 'neural', 'wavenet', 'enhanced', 'premium', 'google',
+    'neerja', 'prabhat', 'swara', 'madhur', 'tanishaa', 'bashkar', 'aria', 'guy', 'jenny'
   ];
 
-  function pickWarmGrandmaVoice(langCode) {
+  function pickNaturalVoice(langCode) {
     refreshVoices();
     if (!_cachedVoices.length) return { voice: null };
     const target = String(langCode || 'en-IN').toLowerCase();
@@ -486,12 +453,12 @@
       let s = 0;
       if (vl === target) s += 100;
       else if (vl.startsWith(prefix)) s += 55;
-      if (WARM_FEMALE_VOICE_PATTERNS.some((p) => vn.includes(p))) s += 90;
-      if (vn.includes('natural') || vn.includes('neural')) s += 42;
-      if (vn.includes('wavenet') || vn.includes('enhanced') || vn.includes('premium')) s += 32;
+      if (NATURAL_VOICE_PATTERNS.some((p) => vn.includes(p))) s += 50;
+      if (vn.includes('natural') || vn.includes('neural')) s += 45;
+      if (vn.includes('wavenet') || vn.includes('enhanced') || vn.includes('premium')) s += 30;
       if (vn.includes('google')) s += 24;
       if (vn.includes('microsoft')) s += 18;
-      if (v.localService === false || vn.includes('online')) s += 12;
+      if (v.localService === false || vn.includes('online')) s += 15;
       return s;
     };
 
@@ -522,7 +489,61 @@
     return chunks.length ? chunks : [clean];
   }
 
+  const TTS_ACRONYMS = [
+    [/\bGSLV\s*Mk[-\s]*III\b/gi, 'G S L V Mark 3'],
+    [/\bLVM[-\s]*3\b/gi, 'L V M 3'],
+    [/\bISRO\b/gi, 'Iss-ro'],
+    [/\bNASA\b/gi, 'Naa-sa'],
+    [/\bUNESCO\b/gi, 'You-ness-co'],
+    [/\bUNICEF\b/gi, 'You-nee-seff'],
+    [/\bDNA\b/gi, 'D N A'],
+    [/\bRNA\b/gi, 'R N A'],
+    [/\bCPU\b/gi, 'C P U'],
+    [/\bRAM\b/gi, 'R A M'],
+    [/\bGDP\b/gi, 'G D P'],
+    [/\bWHO\b/g, 'W H O'],
+    [/\bRBI\b/gi, 'R B I'],
+    [/\bUPI\b/gi, 'U P I'],
+    [/\bGPS\b/gi, 'G P S'],
+    [/\bLED\b/gi, 'L E D'],
+    [/\bMRI\b/gi, 'M R I'],
+    [/\bHTML\b/gi, 'H T M L'],
+    [/\bPDF\b/gi, 'P D F'],
+    [/\bUSB\b/gi, 'U S B'],
+    [/\bOTP\b/gi, 'O T P'],
+    [/\bATM\b/gi, 'A T M'],
+    [/\bSIM\b/gi, 'S I M'],
+    [/\bSMS\b/gi, 'S M S'],
+    [/\bCEO\b/gi, 'C E O'],
+    [/\bAI\b/g, 'A I'],
+    [/\bEV\b/g, 'E V'],
+    [/\bPM\b/g, 'P M'],
+    [/\bCM\b/g, 'C M'],
+    [/\bUK\b/g, 'U K'],
+    [/\bUSA\b/g, 'U S A']
+  ];
+
+  function sanitizeForNaturalTTS(raw, langCode = 'en-IN') {
+    if (root.NaturalVoiceEngine && root.NaturalVoiceEngine.applyPhonetics) {
+      return root.NaturalVoiceEngine.applyPhonetics(raw, langCode);
+    }
+    const isIndic = /^bn|^hi/i.test(String(langCode || ''));
+    let s = String(raw || '')
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ')
+      .replace(/\s*[—–]\s*/g, ', ')
+      .replace(/\s*[?？]+\s*$/g, isIndic ? '।' : '.')
+      .replace(/[?？]+/g, isIndic ? '। ' : ', ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    for (const [re, rep] of TTS_ACRONYMS) {
+      s = s.replace(re, rep);
+    }
+    return s.replace(/\s+/g, ' ').trim();
+  }
+
   const VoiceEngine = {
+    sanitizeText: sanitizeForNaturalTTS,
     isEnabled() {
       try {
         const s = root.StateStore && root.StateStore.state && root.StateStore.state.settings;
@@ -642,6 +663,12 @@
       _speakToken += 1;
       _isReciting = false;
       LeoMascot.stopLipSync('idle');
+      if (root.HumanVoiceEngine && root.HumanVoiceEngine.stop) {
+        root.HumanVoiceEngine.stop();
+      }
+      if (root.NaturalVoiceEngine && root.NaturalVoiceEngine.stop) {
+        root.NaturalVoiceEngine.stop();
+      }
       try {
         if (root.Capacitor && root.Capacitor.Plugins && root.Capacitor.Plugins.TextToSpeech) {
           root.Capacitor.Plugins.TextToSpeech.stop().catch(() => {});
@@ -668,17 +695,13 @@
       const mySpeak = ++_speakToken;
       const langCode = langCodeFromKey(langHint);
       const audioPrefs = (root.StateStore && root.StateStore.state && root.StateStore.state.settings) || {};
-      const userRate = typeof audioPrefs.ttsRate === 'number' ? audioPrefs.ttsRate : 0.90;
+      const userRate = typeof audioPrefs.ttsRate === 'number' ? audioPrefs.ttsRate : 0.98;
       const ttsVol = typeof audioPrefs.ttsVolume === 'number' ? Math.max(0, Math.min(1, audioPrefs.ttsVolume)) : 1.0;
-      // Warm, affectionate female storytelling voice pacing across bn-IN, hi-IN, en-IN
+      // Calm, natural adult voice pacing across bn-IN, hi-IN, en-IN (no rising question pitch)
       const baseRate = opts.rate != null ? opts.rate : userRate;
-      const basePitch = opts.pitch != null ? opts.pitch : 1.05;
+      const basePitch = opts.pitch != null ? opts.pitch : 0.95;
 
-      const cleanText = String(text)
-        .replace(/<[^>]*>/g, ' ')
-        .replace(/\s*[—–]\s*/g, ', ')
-        .replace(/\s+/g, ' ')
-        .trim();
+      const cleanText = sanitizeForNaturalTTS(text, langCode);
 
       if (!cleanText) return false;
 
@@ -721,9 +744,9 @@
         }
       } catch (e) {}
 
-      // 2. Web SpeechSynthesis with warm female storytelling voice + onboundary lip-sync
+      // 2. Web SpeechSynthesis with natural adult voice
       const chunks = splitLongText(cleanText, 200);
-      const picked = pickWarmGrandmaVoice(langCode);
+      const picked = pickNaturalVoice(langCode);
       const voice = picked.voice;
 
       if (!('speechSynthesis' in root) || typeof SpeechSynthesisUtterance === 'undefined') {
@@ -782,7 +805,7 @@
 
     getSelectedVoiceInfo(langHint) {
       const lc = langCodeFromKey(langHint);
-      const picked = pickWarmGrandmaVoice(lc);
+      const picked = pickNaturalVoice(lc);
       return {
         lang: lc,
         name: picked.voice ? picked.voice.name : null
@@ -1366,10 +1389,10 @@
     getShowTranslations() {
       try {
         const v = root.localStorage && root.localStorage.getItem('bc_show_translations');
-        if (v === '0' || v === 'false') return false;
-        return true; // Default ON: primary word prominent + small subtle other-language meanings underneath
+        if (v === '1' || v === 'true') return true;
+        return false; // Default OFF for strict single-language purity
       } catch (e) {
-        return true;
+        return false;
       }
     },
 
@@ -1410,7 +1433,10 @@
         { id: 'namta', label: loc.tabNamta },
         { id: 'animals', label: loc.tabAnimals },
         { id: 'fruits', label: loc.tabFruitsVeg },
+        { id: 'flowers', label: g === 'bn' ? '🌸 ফুল' : g === 'hi' ? '🌸 फूल' : '🌸 Flowers' },
         { id: 'birds', label: loc.tabBirdsInsects },
+        { id: 'sea', label: loc.tabSea },
+        { id: 'insects', label: loc.tabInsects },
         { id: 'vehicles', label: loc.tabVehicles },
         { id: 'colors', label: loc.tabColors },
         { id: 'tracing', label: loc.tabTracing },
@@ -1437,6 +1463,9 @@
      * in the other two languages underneath (toggleable, saved in localStorage).
      */
     renderWorldTab(kind = 'animals') {
+      if (root.WorldCatalog && typeof root.WorldCatalog.renderCategory === 'function') {
+        return root.WorldCatalog.renderCategory(kind);
+      }
       const g = getGlobalLang();
       const loc = kt(g);
       const showSub = this.getShowTranslations();
@@ -1492,7 +1521,6 @@
   root.KidsLocale = KidsLocale;
   root.kt = kt;
   root.getGlobalLang = getGlobalLang;
-  root.GrandmaMascot = LeoMascot;
   root.LeoMascot = LeoMascot;
   root.VoiceEngine = VoiceEngine;
   root.RhythmKidsData = RhythmKidsData;

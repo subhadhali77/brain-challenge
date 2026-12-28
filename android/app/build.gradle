@@ -9,7 +9,7 @@ def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
     namespace = "com.subha.brainchallenge"
-    compileSdk = rootProject.ext.compileSdkVersion
+    compileSdk = 36
     defaultConfig {
         applicationId "com.subha.brainchallenge"
         minSdkVersion rootProject.ext.minSdkVersion

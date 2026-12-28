@@ -348,6 +348,9 @@
     stopReplay();
     renderBoard(state);
     updateMetricsUi(state);
+    if (root.AchievementSystem && root.AchievementSystem.recordWin) {
+      root.AchievementSystem.recordWin({ source: 'arcade', stars: 2, xp: 20 });
+    }
     if (typeof state.onComplete === 'function') {
       state.onComplete({ accuracy: stats.accuracy, coverage: stats.coveragePct });
     }
@@ -361,7 +364,6 @@
     const stEl = document.getElementById('kids-trace-status');
     if (stEl) stEl.textContent = `${msg} (${stats.cpHit}/${stats.cpTotal})`;
     if (root.VoiceEngine && root.VoiceEngine.chime) root.VoiceEngine.chime('retry');
-    if (root.LeoMascot) root.LeoMascot.reactWrong(msg);
     const lc = state.lang === 'bn' ? 'bn-IN' : state.lang === 'hi' ? 'hi-IN' : 'en-IN';
     if (root.VoiceEngine && root.VoiceEngine.isEnabled()) {
       root.VoiceEngine.speak(msg, lc, { rhythm: true, preserveMood: true, chime: false });
@@ -415,9 +417,6 @@
       if (stEl) stEl.textContent = _active.loc ? _active.loc.tracePrompt(_active.ch) : `Trace "${_active.ch}"`;
       updateMetricsUi(_active);
       renderBoard(_active);
-      if (root.LeoMascot && root.LeoMascot.reactListening) {
-        root.LeoMascot.reactListening(_active.loc ? _active.loc.tracePrompt(_active.ch) : null);
-      }
     },
 
     // Animated step-by-step replay along all 10 checkpoints (top matra → curves → tail)
@@ -499,10 +498,6 @@
       if (statusEl) statusEl.textContent = loc ? loc.tracePrompt(ch) : `Trace "${ch}"`;
       updateMetricsUi(state);
       renderBoard(state);
-
-      if (root.LeoMascot && root.LeoMascot.reactListening) {
-        root.LeoMascot.reactListening(loc ? loc.tracePrompt(ch) : `Trace "${ch}"`);
-      }
 
       const getPos = (e) => {
         const rect = canvas.getBoundingClientRect();

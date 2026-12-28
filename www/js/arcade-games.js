@@ -1,7 +1,7 @@
 /**
- * Brain Challenge — Glossy 3D Kids & Brain Arcade Hub (10 Playable Mini-Games)
- * Strictly child-safe & Google Play Families Policy compliant (zero gambling/betting, positive rewards only).
- * All games work 100% offline/online, award virtual coins + Baby Avatar growth XP, and use clean SVG/CSS visuals.
+ * Brain Challenge — Glossy 3D Brain & Kids Arcade Hub (18 Playable Mini-Games)
+ * Family-safe & endless procedural levels. Awards Golden Stars, Trophies, and Brain IQ XP.
+ * Zero real-money or gambling mechanics. 100% offline/online with crisp SVG & 60fps Canvas visuals.
  */
 (function (root) {
   'use strict';
@@ -41,67 +41,87 @@
     { id: 'kitchen-chef', icon: '👨‍🍳', grad: 'from-orange-400 via-amber-500 to-red-500', en: 'Yummy Kitchen Chef', bn: 'ইয়াম্মি কিচেন শেফ', hi: 'यम्मी किचन शेफ', subEn: 'Healthy plate orders', subBn: 'স্বাস্থ্যকর খাবার সাজাও', subHi: 'सेहतमंद थाली बनाओ' },
     { id: 'balloon-pop', icon: '🎈', grad: 'from-sky-400 via-violet-500 to-fuchsia-600', en: 'Magic Balloon Pop', bn: 'ম্যাজিক বেলুন পপ', hi: 'मैजिक बैलून पॉप', subEn: 'Pop letter & shape', subBn: 'সঠিক বেলুন ফাটাও', subHi: 'सही गुब्बारा फोड़ो' },
     { id: 'shape-jigsaw', icon: '🧩', grad: 'from-yellow-400 via-amber-500 to-indigo-600', en: 'Shape & Jigsaw', bn: 'শেপ ও জিগস', hi: 'शेप और जिगसॉ', subEn: 'Match 3D silhouettes', subBn: 'আকার দেখে বসাও', subHi: 'आकार से मिलाओ' },
-    { id: 'safari-memory', icon: '🦁', grad: 'from-teal-400 via-cyan-500 to-blue-700', en: 'Safari Memory Flip', bn: 'সাফারি মেমরি ফ্লিপ', hi: 'सफारी मेमोरी फ्लिप', subEn: 'Match glossy pairs', subBn: 'জোড়া খুঁজে বের করো', subHi: 'जोड़ी ढूँढ़ो' }
+    { id: 'matrix-flip', icon: '🃏', grad: 'from-cyan-400 via-teal-500 to-blue-700', en: 'Card Match Matrix (3D Flip)', bn: '৩ডি ফ্লিপ চ্যালেঞ্জ: কার্ড ম্যাচ ম্যাট্রিক্স', hi: '3D फ्लिप चैलेंज: कार्ड मैच मैट्रिक्स', subEn: '3D Flip Challenge · Match pairs fast', subBn: '৩ডি কার্ড উল্টে জোড়া খুঁজে বের করো', subHi: '3D कार्ड पलटकर सही जोड़ी मिलाओ' },
+    { id: 'word-rocket', icon: '🚀', grad: 'from-sky-400 via-indigo-500 to-violet-700', en: 'Word Spelling Rocket', bn: 'শব্দ রকেট বানান', hi: 'शब्द स्पेलिंग रॉकेट', subEn: 'Unscramble to launch', subBn: 'বানান মিলিয়ে রকেট ওড়াও', subHi: 'शब्द बनाकर रॉकेट उड़ाओ' },
+    { id: 'math-bridge', icon: '🌉', grad: 'from-amber-400 via-orange-500 to-rose-600', en: 'Math Bridge Builder', bn: 'গণিত সেতু নির্মাতা', hi: 'गणित पुल निर्माता', subEn: 'Solve +, −, × planks', subBn: 'অঙ্ক কষে সেতু গড়ো', subHi: '+, −, × हल कर पुल बनाओ' },
+    { id: 'flag-explorer', icon: '🧭', grad: 'from-emerald-400 via-cyan-500 to-blue-700', en: 'Flag & Map Explorer', bn: 'পতাকা ও মানচিত্র', hi: 'ध्वज और मानचित्र', subEn: 'Countries & capitals', subBn: 'দেশ, রাজ্য ও রাজধানী', subHi: 'देश, राज्य और राजधानी' },
+    { id: 'pattern-lock', icon: '🔐', grad: 'from-purple-500 via-fuchsia-500 to-pink-600', en: 'Pattern & Logic Lock', bn: 'প্যাটার্ন ও লজিক লক', hi: 'पैटर्न और लॉजिक लॉक', subEn: 'Crack sequence chests', subBn: 'যুক্তি মিলিয়ে তালা খোলো', subHi: 'क्रम सुलझाकर ताला खोलो' },
+    { id: 'sky-aviator', icon: '✈️', grad: 'from-sky-400 via-indigo-500 to-fuchsia-600', en: 'Sky Aviator Flight', bn: 'স্কাই অ্যাভিয়েটর ফ্লাইট', hi: 'स्काई एविएटर फ़्लाइट', subEn: 'Math boost & collect stars', subBn: 'অঙ্ক কষে স্টার বাড়াও', subHi: 'गणित बूस्ट से स्टार जीतो' },
+    { id: 'meteor-blaster', icon: '☄️', grad: 'from-cyan-400 via-violet-600 to-rose-600', en: 'Meteor Math Blaster', bn: 'উল্কা গণিত ব্লাস্টার', hi: 'मीटियर मैथ ब्लास्टर', subEn: 'Blast matching meteors', subBn: 'সঠিক সংখ্যার উল্কা ফাটাও', subHi: 'सही उल्का पर निशाना साधो' },
+    { id: 'merge-2048', icon: '🔢', grad: 'from-amber-400 via-pink-500 to-indigo-600', en: '2048 Number Merge', bn: '২০৪৮ নম্বর মার্জ', hi: '2048 नंबर मर्ज', subEn: 'Slide & double tiles', subBn: 'স্লাইড করে সংখ্যা বাড়াও', subHi: 'स्लाइड कर नंबर जोड़ो' },
+    { id: 'neural-pulse', icon: '⚡', grad: 'from-fuchsia-500 via-purple-600 to-indigo-700', en: 'Neural Pulse Sequence', bn: 'অডিও ও ভিজ্যুয়াল পালস: নিউরাল সিকোয়েন্স', hi: 'ऑडियो + विज़ुअल पल्स: न्यूरल सीक्वेंस', subEn: 'Audio + Visual Pulse memory test', subBn: 'শব্দ ও আলোর ছন্দ মনে রেখে ট্যাপ করো', subHi: 'आवाज़ और रोशनी का क्रम दोहराओ' }
   ];
 
   const UI = {
-    en: { hubTitle: 'Glossy 3D Arcade', hubSub: '10 Kid-Safe Brain & Fun Games · Zero Betting · Endless Levels', play: 'Play', lv: 'Lv', win: 'Level Cleared!', nextLv: 'Next Level', retry: 'Play Again', backHub: 'All Games', hint: 'Hint', hearts: 'Hearts', score: 'Score', moves: 'Moves' },
-    bn: { hubTitle: 'গ্লসি ৩ডি আর্কেড', hubSub: '১০টি শিশু-নিরাপদ মজার গেম · জিরো বেটিং · আনলিমিটেড লেভেল', play: 'খেলো', lv: 'লেভেল', win: 'দারুণ জিতেছ!', nextLv: 'পরবর্তী লেভেল', retry: 'আবার খেলো', backHub: 'সব গেম', hint: 'হিন্ট', hearts: 'লাইফ', score: 'স্কোর', moves: 'চাল' },
-    hi: { hubTitle: 'ग्लॉसी 3D आर्केड', hubSub: '10 बच्चों के लिए सुरक्षित गेम · अनलिमिटेड लेवल', play: 'खेलो', lv: 'लेवल', win: 'शाबाश! जीत गए!', nextLv: 'अगला लेवल', retry: 'फिर खेलो', backHub: 'सभी गेम', hint: 'हिंट', hearts: 'दिल', score: 'स्कोर', moves: 'चाल' }
+    en: { hubTitle: '18-Game Brain Arcade', hubSub: '18 Endless Educational & Memory Games · Earn Stars & Trophies', play: 'Play', lv: 'Lv', win: 'Stage Cleared!', nextLv: 'Next Stage', retry: 'Play Again', backHub: 'All Games', home: 'Home', hint: 'Hint', hearts: 'Lives', score: 'Score', moves: 'Moves' },
+    bn: { hubTitle: '১৮টি ব্রেন আর্কেড গেম', hubSub: '১৮টি আনলিমিটেড শিক্ষামূলক ও মেমোরি গেম · স্টার ও ট্রফি জেতো', play: 'খেলো', lv: 'লেভেল', win: 'দারুণ জিতেছ!', nextLv: 'পরবর্তী লেভেল', retry: 'আবার খেলো', backHub: 'সব গেম', home: 'হোম', hint: 'হিন্ট', hearts: 'লাইফ', score: 'স্কোর', moves: 'চাল' },
+    hi: { hubTitle: '18-गेम ब्रेन आर्केड', hubSub: '18 अनलिमिटेड शैक्षिक व मेमोरी गेम · स्टार और ट्रॉफी जीतें', play: 'खेलो', lv: 'लेवल', win: 'शाबाश! जीत गए!', nextLv: 'अगला लेवल', retry: 'फिर खेलो', backHub: 'सभी गेम', home: 'होम', hint: 'हिंट', hearts: 'दिल', score: 'स्कोर', moves: 'चाल' }
   };
   function ui() { return UI[getLang()] || UI.en; }
 
   let _activeGame = null;
   let _timer = null;
+  let _rafId = null;
 
   function clearTimers() {
     if (_timer) { clearInterval(_timer); _timer = null; }
+    if (_rafId) { cancelAnimationFrame(_rafId); _rafId = null; }
     if (typeof cleanupJigDrag === 'function') cleanupJigDrag();
   }
 
-  function rewardWin(gameId, coins = 6, smart = 5, health = 2, xp = 12) {
+  let _lastWinInfo = { stars: 2, xp: 20 };
+
+  function rewardWin(gameId, stars = 2, _legacy1 = 0, _legacy2 = 0, xp = 20) {
     bumpLv(gameId);
+    const earnedStars = stars >= 3 ? 3 : stars <= 1 ? 1 : (stars > 4 ? 3 : stars);
+    const earnedXp = Math.max(15, xp > 60 ? 35 : xp);
+    _lastWinInfo = { stars: earnedStars, xp: earnedXp };
     if (root.SoundManager && root.SoundManager.celebrate) root.SoundManager.celebrate();
-    else if (root.SoundManager) root.SoundManager.coin();
-    if (root.BabyAvatarSystem) {
-      root.BabyAvatarSystem.gainGrowth({ health, smartness: smart, xp });
-      root.BabyAvatarSystem.auntyPraise(true);
+    else if (root.SoundManager && root.SoundManager.correct) root.SoundManager.correct();
+    if (root.AchievementSystem && root.AchievementSystem.recordWin) {
+      root.AchievementSystem.recordWin({ source: 'arcade', stars: earnedStars, xp: earnedXp });
     }
-    if (root.FirebaseBackend && root.FirebaseBackend.awardCoinsSecurely) {
-      root.FirebaseBackend.awardCoinsSecurely(coins, `Arcade Win: ${gameId}`, false, coins * 8);
-    } else if (root.StateStore) {
-      root.StateStore.addCoinsLocal(coins, `Arcade Win: ${gameId}`);
+    if (root.AchievementSystem && root.AchievementSystem.spawnConfetti) {
+      root.AchievementSystem.spawnConfetti(32);
     }
   }
 
   function oopsFeedback() {
-    if (root.SoundManager) root.SoundManager.incorrect();
+    if (root.SoundManager && root.SoundManager.incorrect) root.SoundManager.incorrect();
     if (root.HapticManager) root.HapticManager.trigger([40, 25, 40]);
-    if (root.BabyAvatarSystem) root.BabyAvatarSystem.auntyScold(null, false);
+  }
+
+  function getStarsCount() {
+    return (root.AchievementSystem && root.AchievementSystem.getStars) ? root.AchievementSystem.getStars() : 0;
   }
 
   function gameHeader(game, extra = '') {
     const t = ui();
     const title = game[getLang()] || game.en;
     return `
-      <header class="flex items-center justify-between gap-2 px-3.5 pt-3.5 pb-2 shrink-0">
-        <button type="button" onclick="SoundManager.click(); ArcadeGames.openHub()" class="btn-3d w-10 h-10 rounded-xl glass-card flex items-center justify-center text-white shrink-0">←</button>
+      <header class="flex items-center justify-between gap-2 px-3 pt-3 pb-2 shrink-0 bg-slate-950/60 backdrop-blur-md border-b border-white/10">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="SoundManager.click(); ArcadeGames.openHub()" aria-label="${esc(t.backHub)}" class="btn-3d w-9 h-9 rounded-xl glass-card flex items-center justify-center text-white text-base">←</button>
+          <button type="button" onclick="SoundManager.click(); ArcadeGames.clearTimers(); Router.navigate('home')" aria-label="${esc(t.home)}" class="btn-3d w-9 h-9 rounded-xl glass-card flex items-center justify-center text-white text-sm">🏠</button>
+        </div>
         <div class="min-w-0 text-center flex-1">
-          <h1 class="font-display font-black text-sm text-white truncate">${game.icon} ${esc(title)}</h1>
+          <h1 class="font-display font-black text-[13px] text-white truncate">${game.icon} ${esc(title)}</h1>
           <div class="text-[10px] font-bold text-amber-300 tabular-nums">${esc(t.lv)} ${getLv(game.id)}</div>
         </div>
-        <div class="shrink-0">${extra || `<span class="text-xs font-bold text-cyan-200">🪙 ${((root.StateStore && root.StateStore.state.player.coins) || 0)}</span>`}</div>
+        <div class="shrink-0">${extra || `<button type="button" onclick="SoundManager.click(); ArcadeGames.clearTimers(); Router.navigate('trophies')" class="px-2.5 py-1 rounded-xl bg-amber-400/20 border border-amber-300/40 text-xs font-black text-amber-200 tabular-nums">⭐ ${getStarsCount()}</button>`}</div>
       </header>
     `;
   }
 
   function winBanner(gameId, msg = null) {
     const t = ui();
+    const starRow = '⭐'.repeat(_lastWinInfo.stars) + '☆'.repeat(Math.max(0, 3 - _lastWinInfo.stars));
     return `
-      <div class="glossy-3d-card rounded-3xl p-4 text-center space-y-2.5 border-2 border-emerald-400">
+      <div class="glossy-3d-card rounded-3xl p-4 text-center space-y-2.5 border-2 border-emerald-400/80 bg-emerald-950/40">
         <div class="text-4xl">🏆</div>
         <div class="font-display font-black text-base text-emerald-300">${esc(msg || t.win)}</div>
-        <div class="text-xs font-bold text-amber-200">+6 🪙 · +5 🧠 · +12 XP</div>
+        <div class="text-lg tracking-wider">${starRow}</div>
+        <div class="text-xs font-bold text-amber-200">+${_lastWinInfo.stars} ⭐ · +${_lastWinInfo.xp} IQ XP</div>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" onclick="ArcadeGames.openHub()" class="btn-3d glass-card py-2.5 rounded-xl font-bold text-xs text-white">${esc(t.backHub)}</button>
           <button type="button" onclick="ArcadeGames.launch('${gameId}')" class="btn-3d btn-3d-gold py-2.5 rounded-xl font-display font-black text-xs text-void">${esc(t.nextLv)} →</button>
@@ -583,7 +603,7 @@
       ${gameHeader(game)}
       <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-[84px] space-y-3">
         <div class="glossy-3d-card rounded-3xl p-4 text-center space-y-3">
-          <div class="text-xs font-bold text-amber-200">Aunty ordered this healthy plate in order:</div>
+          <div class="text-xs font-bold text-amber-200">Build this healthy plate in order:</div>
           <div class="flex justify-center gap-2 text-3xl bg-black/30 rounded-2xl py-2.5">${_chef.order.map((x, i) => `<span class="${i < _chef.plate.length ? 'opacity-30' : ''}">${x}</span>`).join('')}</div>
           <div class="text-xs font-bold text-emerald-300">Your Plate:</div>
           <div class="min-h-[54px] rounded-full bg-white/15 border-2 border-amber-300/60 flex items-center justify-center gap-2 text-3xl">${_chef.plate.join('') || '🍽️'}</div>
@@ -801,6 +821,1273 @@
   }
 
   /* --------------------------------------------------------------------------
+   * GAME 11: Word Builder & Spelling Rocket (শব্দ রকেট বানান)
+   * -------------------------------------------------------------------------- */
+  const WORD_BANK = [
+    { w: 'APPLE', clue: 'A crisp red or green orchard fruit', bn: 'আপেল', hi: 'सेब', icon: '🍎' },
+    { w: 'TIGER', clue: 'Striped wild big cat of India', bn: 'বাঘ', hi: 'बाघ', icon: '🐅' },
+    { w: 'LOTUS', clue: 'National flower of India', bn: 'পদ্ম', hi: 'कमल', icon: '🪷' },
+    { w: 'RIVER', clue: 'Flowing stream of fresh water', bn: 'নদী', hi: 'नदी', icon: '🌊' },
+    { w: 'TRAIN', clue: 'Moves fast on steel tracks', bn: 'ট্রেন', hi: 'रेलगाड़ी', icon: '🚆' },
+    { w: 'CLOUD', clue: 'Floats in the sky and brings rain', bn: 'মেঘ', hi: 'बादल', icon: '☁️' },
+    { w: 'MUSIC', clue: 'Harmony of songs and melody', bn: 'সঙ্গীত', hi: 'संगीत', icon: '🎵' },
+    { w: 'EARTH', clue: 'Our blue home planet', bn: 'পৃথিবী', hi: 'पृथ्वी', icon: '🌍' },
+    { w: 'BRAIN', clue: 'Control center for thinking', bn: 'মস্তিষ্ক', hi: 'मस्तिष्क', icon: '🧠' },
+    { w: 'SOLAR', clue: 'Energy that comes from the Sun', bn: 'সৌর', hi: 'सौर', icon: '☀️' },
+    { w: 'OCEAN', clue: 'Vast body of salty blue water', bn: 'মহাসাগর', hi: 'महासागर', icon: '🌊' },
+    { w: 'PLANT', clue: 'Green living thing that makes oxygen', bn: 'উদ্ভিদ', hi: 'पौधा', icon: '🌱' },
+    { w: 'CLOCK', clue: 'Shows hours, minutes, and seconds', bn: 'ঘড়ি', hi: 'घड़ी', icon: '⏰' },
+    { w: 'STAR', clue: 'Shines brightly in the night sky', bn: 'তারা', hi: 'तारा', icon: '⭐' },
+    { w: 'LIGHT', clue: 'Travels fastest across the universe', bn: 'আলো', hi: 'प्रकाश', icon: '💡' },
+    { w: 'BRIDGE', clue: 'Connects two sides over a river', bn: 'সেতু', hi: 'पुल', icon: '🌉' },
+    { w: 'PLANET', clue: 'Orbits around a star like the Sun', bn: 'গ্রহ', hi: 'ग्रह', icon: '🪐' },
+    { w: 'FOREST', clue: 'Dense land full of tall trees', bn: 'বন', hi: 'जंगल', icon: '🌲' },
+    { w: 'ROCKET', clue: 'Flies astronauts into space', bn: 'রকেট', hi: 'रॉकेट', icon: '🚀' },
+    { w: 'GALAXY', clue: 'Giant group of billions of stars', bn: 'ছায়াপথ', hi: 'आकाशगंगा', icon: '🌌' },
+    { w: 'FRIEND', clue: 'Someone who helps and supports you', bn: 'বন্ধু', hi: 'दोस्त', icon: '🤝' },
+    { w: 'PUZZLE', clue: 'Fun brain challenge to solve', bn: 'ধাঁধা', hi: 'पहेली', icon: '🧩' },
+    { w: 'ENERGY', clue: 'Power needed to do work', bn: 'শক্তি', hi: 'ऊर्जा', icon: '⚡' },
+    { w: 'NATURE', clue: 'Trees, rivers, hills, and wildlife', bn: 'প্রকৃতি', hi: 'प्रकृति', icon: '🌿' }
+  ];
+
+  let _rocket = { word: '', clue: '', bn: '', hi: '', icon: '', pool: [], picked: [], status: 'play', round: 1, totalRounds: 3, streak: 0 };
+
+  function shuffleArr(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function loadRocketWord() {
+    const lv = getLv('word-rocket');
+    const idx = ((lv - 1) * 3 + (_rocket.round - 1) + Math.floor(Math.random() * WORD_BANK.length)) % WORD_BANK.length;
+    const item = WORD_BANK[idx];
+    const chars = item.w.split('').map((ch, i) => ({ id: i, ch, used: false }));
+    let scrambled = shuffleArr(chars);
+    if (scrambled.map((c) => c.ch).join('') === item.w && scrambled.length > 2) scrambled = scrambled.reverse();
+    _rocket.word = item.w;
+    _rocket.clue = item.clue;
+    _rocket.bn = item.bn;
+    _rocket.hi = item.hi;
+    _rocket.icon = item.icon;
+    _rocket.pool = scrambled;
+    _rocket.picked = [];
+  }
+
+  function initWordRocket() {
+    _rocket = { word: '', clue: '', bn: '', hi: '', icon: '', pool: [], picked: [], status: 'play', round: 1, totalRounds: 3, streak: 0 };
+    loadRocketWord();
+  }
+
+  function rocketPick(poolId) {
+    if (_rocket.status !== 'play') return;
+    const tile = _rocket.pool.find((c) => c.id === poolId);
+    if (!tile || tile.used) return;
+    tile.used = true;
+    _rocket.picked.push(tile);
+    if (root.SoundManager) root.SoundManager.playTone(460 + _rocket.picked.length * 45, 0.08, 'triangle');
+    if (_rocket.picked.length === _rocket.word.length) {
+      const built = _rocket.picked.map((t) => t.ch).join('');
+      if (built === _rocket.word) {
+        _rocket.streak += 1;
+        if (root.VoiceEngine && root.VoiceEngine.isEnabled()) {
+          root.VoiceEngine.speak(_rocket.word, 'en-IN', { chime: 'happy' });
+        }
+        if (_rocket.round >= _rocket.totalRounds) {
+          _rocket.status = 'win';
+          rewardWin('word-rocket', 3, 0, 0, 28);
+        } else {
+          _rocket.status = 'launch';
+          redraw();
+          setTimeout(() => {
+            if (_activeGame !== 'word-rocket') return;
+            _rocket.round += 1;
+            _rocket.status = 'play';
+            loadRocketWord();
+            redraw();
+          }, 950);
+          return;
+        }
+      } else {
+        oopsFeedback();
+        _rocket.status = 'wrong';
+        redraw();
+        setTimeout(() => {
+          if (_activeGame !== 'word-rocket') return;
+          _rocket.pool.forEach((c) => { c.used = false; });
+          _rocket.picked = [];
+          _rocket.status = 'play';
+          redraw();
+        }, 650);
+        return;
+      }
+    }
+    redraw();
+  }
+
+  function rocketUndo() {
+    if (_rocket.status !== 'play' || !_rocket.picked.length) return;
+    const last = _rocket.picked.pop();
+    last.used = false;
+    if (root.SoundManager) root.SoundManager.click();
+    redraw();
+  }
+
+  function rocketHint() {
+    if (_rocket.status !== 'play') return;
+    const nextIdx = _rocket.picked.length;
+    if (nextIdx >= _rocket.word.length) return;
+    const need = _rocket.word[nextIdx];
+    const match = _rocket.pool.find((c) => !c.used && c.ch === need);
+    if (match) rocketPick(match.id);
+  }
+
+  function renderWordRocket(game) {
+    const lang = getLang();
+    const clueLine = lang === 'bn' ? `${_rocket.bn} · ${_rocket.clue}` : lang === 'hi' ? `${_rocket.hi} · ${_rocket.clue}` : _rocket.clue;
+    const fuelPct = Math.round((_rocket.picked.length / Math.max(1, _rocket.word.length)) * 100);
+    const launchClass = (_rocket.status === 'launch' || _rocket.status === 'win') ? '-translate-y-4 scale-110' : '';
+    return `
+      ${gameHeader(game, `<span class="text-xs font-black text-sky-200 tabular-nums">${_rocket.round}/${_rocket.totalRounds}</span>`)}
+      <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-[84px] space-y-3">
+        <div class="glossy-3d-card rounded-3xl p-4 text-center space-y-2.5">
+          <div class="flex items-center justify-center gap-3">
+            <div class="transition-transform duration-500 ${launchClass}">
+              <svg width="64" height="64" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <path d="M32 6C42 16 44 30 44 42H20C20 30 22 16 32 6Z" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2.5"/>
+                <circle cx="32" cy="26" r="6" fill="#0ea5e9" stroke="#ffffff" stroke-width="2"/>
+                <path d="M20 36L12 46L20 44Z" fill="#f43f5e"/>
+                <path d="M44 36L52 46L44 44Z" fill="#f43f5e"/>
+                <path d="M26 44L32 58L38 44Z" fill="${fuelPct >= 100 ? '#facc15' : '#fb923c'}"/>
+              </svg>
+            </div>
+            <div class="text-left min-w-0 flex-1">
+              <div class="text-2xl">${_rocket.icon}</div>
+              <div class="text-xs font-bold text-sky-100 leading-snug">${esc(clueLine)}</div>
+              <div class="mt-1.5 h-2 rounded-full bg-white/10 overflow-hidden">
+                <div class="h-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all" style="width:${fuelPct}%"></div>
+              </div>
+            </div>
+          </div>
+          <div class="flex items-center justify-center gap-1.5 pt-2 flex-wrap">
+            ${_rocket.word.split('').map((_, i) => {
+              const ch = _rocket.picked[i] ? _rocket.picked[i].ch : '';
+              const border = _rocket.status === 'wrong' ? 'border-rose-400 bg-rose-500/25' : (_rocket.status === 'launch' || _rocket.status === 'win') ? 'border-emerald-400 bg-emerald-500/25' : ch ? 'border-sky-300 bg-sky-500/25' : 'border-white/25 bg-black/25';
+              return `<div class="w-10 h-12 rounded-xl border-2 ${border} flex items-center justify-center font-display font-black text-xl text-white">${esc(ch)}</div>`;
+            }).join('')}
+          </div>
+          <div class="flex items-center justify-center gap-2 pt-1">
+            <button type="button" onclick="ArcadeGames.rocketUndo()" class="btn-3d px-3 py-1.5 rounded-xl glass-card text-xs font-bold text-slate-100">⌫ Undo</button>
+            <button type="button" onclick="ArcadeGames.rocketHint()" class="btn-3d px-3 py-1.5 rounded-xl bg-amber-400 text-void text-xs font-black">💡 Hint</button>
+            <button type="button" onclick="VoiceEngine.speak('${esc(_rocket.word)}','en-IN')" class="btn-3d px-3 py-1.5 rounded-xl glass-card text-xs font-bold text-sky-200">🔊 Hear</button>
+          </div>
+        </div>
+        <div class="flex flex-wrap justify-center gap-2">
+          ${_rocket.pool.map((c) => `
+            <button type="button" ${c.used ? 'disabled' : ''} onclick="ArcadeGames.rocketPick(${c.id})" class="btn-3d w-12 h-12 rounded-2xl font-display font-black text-xl border-2 transition ${c.used ? 'bg-white/5 border-white/10 text-white/20 scale-95' : 'bg-gradient-to-br from-indigo-500 to-violet-700 border-indigo-300/70 text-white shadow-lg'}">
+              ${esc(c.ch)}
+            </button>
+          `).join('')}
+        </div>
+        ${_rocket.status === 'win' ? winBanner('word-rocket', 'Rocket Launched!') : ''}
+      </div>
+    `;
+  }
+
+  /* --------------------------------------------------------------------------
+   * GAME 12: Math Bridge Builder (গণিত সেতু নির্মাতা)
+   * -------------------------------------------------------------------------- */
+  let _bridge = { step: 0, total: 5, lives: 3, q: '', ans: 0, opts: [], status: 'play' };
+
+  function makeBridgeQ() {
+    const lv = getLv('math-bridge');
+    const ops = lv === 1 ? ['+', '−'] : ['+', '−', '×'];
+    const op = ops[Math.floor(Math.random() * ops.length)];
+    const cap = Math.min(30, 8 + lv * 3);
+    let a = 2 + Math.floor(Math.random() * cap);
+    let b = 2 + Math.floor(Math.random() * (op === '×' ? Math.min(12, 4 + lv) : cap));
+    let ans = 0;
+    if (op === '+') ans = a + b;
+    else if (op === '−') { if (a < b) [a, b] = [b, a]; ans = a - b; }
+    else { a = 2 + Math.floor(Math.random() * Math.min(12, 4 + lv)); ans = a * b; }
+    const set = new Set([ans]);
+    while (set.size < 4) {
+      const delta = (Math.floor(Math.random() * 5) + 1) * (Math.random() < 0.5 ? -1 : 1);
+      const v = Math.max(0, ans + delta);
+      if (v !== ans) set.add(v);
+    }
+    _bridge.q = `${a} ${op} ${b} = ?`;
+    _bridge.ans = ans;
+    _bridge.opts = shuffleArr(Array.from(set));
+  }
+
+  function initMathBridge() {
+    _bridge = { step: 0, total: 5, lives: 3, q: '', ans: 0, opts: [], status: 'play' };
+    makeBridgeQ();
+  }
+
+  function bridgePick(val) {
+    if (_bridge.status !== 'play') return;
+    if (val === _bridge.ans) {
+      if (root.SoundManager) root.SoundManager.playTone(540 + _bridge.step * 65, 0.1, 'triangle');
+      _bridge.step += 1;
+      if (_bridge.step >= _bridge.total) {
+        _bridge.status = 'win';
+        rewardWin('math-bridge', _bridge.lives === 3 ? 3 : 2, 0, 0, 26);
+      } else {
+        makeBridgeQ();
+      }
+    } else {
+      oopsFeedback();
+      _bridge.lives -= 1;
+      if (_bridge.lives <= 0) _bridge.status = 'lose';
+    }
+    redraw();
+  }
+
+  function renderMathBridge(game) {
+    return `
+      ${gameHeader(game, `<span class="text-xs font-bold text-rose-300">${'❤️'.repeat(_bridge.lives)}${'🖤'.repeat(3 - _bridge.lives)}</span>`)}
+      <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-[84px] space-y-3">
+        <div class="glossy-3d-card rounded-3xl p-4 space-y-3">
+          <div class="relative rounded-2xl bg-gradient-to-b from-sky-900/80 to-indigo-950/90 border border-sky-400/30 p-3 overflow-hidden">
+            <div class="flex items-end justify-between gap-1 h-20">
+              <div class="text-2xl pb-1">🏕️</div>
+              <div class="flex-1 flex items-end gap-1 pb-2">
+                ${Array.from({ length: _bridge.total }, (_, i) => {
+                  const built = i < _bridge.step;
+                  const here = i === _bridge.step - 1;
+                  return `<div class="flex-1 flex flex-col items-center gap-1">
+                    ${here ? `<span class="text-lg">🧭</span>` : ''}
+                    <div class="w-full h-3.5 rounded-md border ${built ? 'bg-gradient-to-r from-amber-400 to-orange-500 border-amber-200 shadow' : 'bg-white/10 border-dashed border-white/25'}"></div>
+                  </div>`;
+                }).join('')}
+              </div>
+              <div class="text-2xl pb-1">${_bridge.step >= _bridge.total ? '✨' : '🎁'}</div>
+            </div>
+            <div class="mt-1 h-2 rounded-full bg-cyan-500/40"></div>
+          </div>
+          <div class="text-center font-display font-black text-3xl text-white tabular-nums py-2">${esc(_bridge.q)}</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            ${_bridge.opts.map((v) => `
+              <button type="button" onclick="ArcadeGames.bridgePick(${v})" class="btn-3d py-3.5 rounded-2xl bg-gradient-to-br from-amber-400 to-orange-600 border border-amber-200/70 font-display font-black text-2xl text-slate-950 shadow-lg tabular-nums">
+                ${v}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+        ${_bridge.status === 'win' ? winBanner('math-bridge', 'Bridge Completed!') : ''}
+        ${_bridge.status === 'lose' ? `<div class="glossy-3d-card rounded-2xl p-4 text-center space-y-2 border border-rose-400"><div class="font-bold text-rose-200">Bridge collapsed! Try again!</div><button type="button" onclick="ArcadeGames.launch('math-bridge')" class="btn-3d btn-3d-gold px-5 py-2 rounded-xl font-black text-xs text-void">Retry</button></div>` : ''}
+      </div>
+    `;
+  }
+
+  /* --------------------------------------------------------------------------
+   * GAME 13: Flag & Map Explorer (পতাকা ও মানচিত্র)
+   * -------------------------------------------------------------------------- */
+  const FLAG_DATA = [
+    { name: 'India', bn: 'ভারত', hi: 'भारत', cap: 'New Delhi', colors: ['#FF9933', '#FFFFFF', '#138808'], dir: 'h', emblem: 'circle:#000080' },
+    { name: 'Japan', bn: 'জাপান', hi: 'जापान', cap: 'Tokyo', colors: ['#FFFFFF', '#FFFFFF', '#FFFFFF'], dir: 'h', emblem: 'disc:#BC002D' },
+    { name: 'Bangladesh', bn: 'বাংলাদেশ', hi: 'बांग्लादेश', cap: 'Dhaka', colors: ['#006A4E', '#006A4E', '#006A4E'], dir: 'h', emblem: 'disc:#F42A41' },
+    { name: 'France', bn: 'ফ্রান্স', hi: 'फ्रांस', cap: 'Paris', colors: ['#0055A4', '#FFFFFF', '#EF4135'], dir: 'v', emblem: '' },
+    { name: 'Italy', bn: 'ইতালি', hi: 'इटली', cap: 'Rome', colors: ['#009246', '#FFFFFF', '#CE2B37'], dir: 'v', emblem: '' },
+    { name: 'Germany', bn: 'জার্মানি', hi: 'जर्मनी', cap: 'Berlin', colors: ['#111827', '#DD0000', '#FFCE00'], dir: 'h', emblem: '' },
+    { name: 'Ireland', bn: 'আয়ারল্যান্ড', hi: 'आयरलैंड', cap: 'Dublin', colors: ['#169B62', '#FFFFFF', '#FF883E'], dir: 'v', emblem: '' },
+    { name: 'Netherlands', bn: 'নেদারল্যান্ডস', hi: 'नीदरलैंड्स', cap: 'Amsterdam', colors: ['#AE1C28', '#FFFFFF', '#21468B'], dir: 'h', emblem: '' },
+    { name: 'Ukraine', bn: 'ইউক্রেন', hi: 'यूक्रेन', cap: 'Kyiv', colors: ['#0057B7', '#0057B7', '#FFD700'], dir: 'h', emblem: '' },
+    { name: 'Russia', bn: 'রাশিয়া', hi: 'रूस', cap: 'Moscow', colors: ['#FFFFFF', '#0039A6', '#D52B1E'], dir: 'h', emblem: '' },
+    { name: 'Belgium', bn: 'বেলজিয়াম', hi: 'बेल्जियम', cap: 'Brussels', colors: ['#111827', '#FAE042', '#ED2939'], dir: 'v', emblem: '' },
+    { name: 'Hungary', bn: 'হাঙ্গেরি', hi: 'हंगरी', cap: 'Budapest', colors: ['#CD2A3E', '#FFFFFF', '#436F4D'], dir: 'h', emblem: '' }
+  ];
+
+  let _flag = { round: 1, total: 5, score: 0, item: null, opts: [], status: 'play', feedback: null };
+
+  function renderFlagSvg(f) {
+    const rects = f.dir === 'v'
+      ? f.colors.map((c, i) => `<rect x="${i * 40}" y="0" width="40" height="72" fill="${c}"/>`).join('')
+      : f.colors.map((c, i) => `<rect x="0" y="${i * 24}" width="120" height="24" fill="${c}"/>`).join('');
+    let emb = '';
+    if (f.emblem.startsWith('disc:')) {
+      emb = `<circle cx="56" cy="36" r="16" fill="${f.emblem.split(':')[1]}"/>`;
+    } else if (f.emblem.startsWith('circle:')) {
+      emb = `<circle cx="60" cy="36" r="9.5" fill="none" stroke="${f.emblem.split(':')[1]}" stroke-width="2.5"/><circle cx="60" cy="36" r="2.2" fill="${f.emblem.split(':')[1]}"/>`;
+    }
+    return `<svg viewBox="0 0 120 72" class="w-48 h-28 rounded-2xl shadow-xl border-2 border-white/60 mx-auto" xmlns="http://www.w3.org/2000/svg">${rects}${emb}</svg>`;
+  }
+
+  function loadFlagRound() {
+    const target = FLAG_DATA[Math.floor(Math.random() * FLAG_DATA.length)];
+    const pool = shuffleArr(FLAG_DATA.filter((f) => f.name !== target.name)).slice(0, 3);
+    _flag.item = target;
+    _flag.opts = shuffleArr([target, ...pool]);
+    _flag.feedback = null;
+  }
+
+  function initFlagExplorer() {
+    _flag = { round: 1, total: 5, score: 0, item: null, opts: [], status: 'play', feedback: null };
+    loadFlagRound();
+  }
+
+  function flagPick(name) {
+    if (_flag.status !== 'play' || _flag.feedback) return;
+    const ok = name === _flag.item.name;
+    _flag.feedback = { picked: name, ok };
+    if (ok) {
+      _flag.score += 1;
+      if (root.SoundManager && root.SoundManager.correct) root.SoundManager.correct();
+    } else {
+      oopsFeedback();
+    }
+    redraw();
+    setTimeout(() => {
+      if (_activeGame !== 'flag-explorer') return;
+      if (_flag.round >= _flag.total) {
+        _flag.status = 'win';
+        rewardWin('flag-explorer', _flag.score >= 4 ? 3 : 2, 0, 0, 26);
+      } else {
+        _flag.round += 1;
+        loadFlagRound();
+      }
+      redraw();
+    }, 650);
+  }
+
+  function renderFlagExplorer(game) {
+    const lang = getLang();
+    const labelOf = (f) => lang === 'bn' ? f.bn : lang === 'hi' ? f.hi : f.name;
+    return `
+      ${gameHeader(game, `<span class="text-xs font-black text-emerald-200 tabular-nums">${_flag.round}/${_flag.total}</span>`)}
+      <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-[84px] space-y-3">
+        <div class="glossy-3d-card rounded-3xl p-4 text-center space-y-3">
+          <div class="text-xs font-bold text-cyan-200">${lang === 'bn' ? 'এই পতাকাটি কোন দেশের?' : lang === 'hi' ? 'यह ध्वज किस देश का है?' : 'Which country does this flag belong to?'}</div>
+          ${_flag.item ? renderFlagSvg(_flag.item) : ''}
+          ${_flag.item ? `<div class="text-[11px] font-semibold text-amber-200/90">Capital: ${esc(_flag.item.cap)}</div>` : ''}
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            ${_flag.opts.map((o) => {
+              let cls = 'glass-card border-white/25 text-white';
+              if (_flag.feedback) {
+                if (o.name === _flag.item.name) cls = 'bg-emerald-500/35 border-emerald-300 text-white';
+                else if (o.name === _flag.feedback.picked) cls = 'bg-rose-500/35 border-rose-300 text-white';
+              }
+              return `<button type="button" onclick="ArcadeGames.flagPick('${esc(o.name)}')" class="btn-3d py-3 px-2 rounded-2xl border-2 font-bold text-sm ${cls}">${esc(labelOf(o))}</button>`;
+            }).join('')}
+          </div>
+        </div>
+        ${_flag.status === 'win' ? winBanner('flag-explorer', `Score: ${_flag.score}/${_flag.total}!`) : ''}
+      </div>
+    `;
+  }
+
+  /* --------------------------------------------------------------------------
+   * GAME 14: Pattern & Logic Lock (প্যাটার্ন ও লজিক লক)
+   * -------------------------------------------------------------------------- */
+  let _pat = { round: 1, total: 4, seq: [], ans: '', opts: [], hint: '', status: 'play' };
+
+  function makePatternRound() {
+    const lv = getLv('pattern-lock');
+    const kind = (_pat.round + lv) % 3;
+    if (kind === 0) {
+      const start = 1 + Math.floor(Math.random() * 8);
+      const step = 2 + Math.floor(Math.random() * Math.min(7, 2 + lv));
+      const nums = [start, start + step, start + step * 2, start + step * 3];
+      const ans = String(start + step * 4);
+      const opts = new Set([ans, String(start + step * 4 + step), String(start + step * 4 - 1), String(start + step * 3 + 1)]);
+      _pat.seq = nums.map(String);
+      _pat.ans = ans;
+      _pat.opts = shuffleArr(Array.from(opts)).slice(0, 4);
+      _pat.hint = `+${step} each step`;
+    } else if (kind === 1) {
+      const base = 1 + Math.floor(Math.random() * 4);
+      const seq = [base, base * 2, base * 4, base * 8];
+      const ans = String(base * 16);
+      const opts = new Set([ans, String(base * 12), String(base * 14), String(base * 18)]);
+      _pat.seq = seq.map(String);
+      _pat.ans = ans;
+      _pat.opts = shuffleArr(Array.from(opts)).slice(0, 4);
+      _pat.hint = 'Doubles every step (×2)';
+    } else {
+      const sets = [
+        ['🔵', '🟡', '🔵', '🟡', '🔵'],
+        ['▲', '◆', '●', '▲', '◆'],
+        ['🌙', '⭐', '☀️', '🌙', '⭐'],
+        ['🟥', '🟦', '🟩', '🟥', '🟦']
+      ];
+      const pick = sets[Math.floor(Math.random() * sets.length)];
+      _pat.seq = pick.slice(0, 4);
+      _pat.ans = pick[4];
+      const uniq = Array.from(new Set([...pick, '🟣', '🔶']));
+      _pat.opts = shuffleArr([_pat.ans, ...uniq.filter((x) => x !== _pat.ans).slice(0, 3)]);
+      _pat.hint = 'Repeating visual sequence';
+    }
+  }
+
+  function initPatternLock() {
+    _pat = { round: 1, total: 4, seq: [], ans: '', opts: [], hint: '', status: 'play' };
+    makePatternRound();
+  }
+
+  function patternPick(val) {
+    if (_pat.status !== 'play') return;
+    if (String(val) === String(_pat.ans)) {
+      if (root.SoundManager && root.SoundManager.correct) root.SoundManager.correct();
+      if (_pat.round >= _pat.total) {
+        _pat.status = 'win';
+        rewardWin('pattern-lock', 3, 0, 0, 30);
+      } else {
+        _pat.round += 1;
+        makePatternRound();
+      }
+    } else {
+      oopsFeedback();
+    }
+    redraw();
+  }
+
+  function renderPatternLock(game) {
+    return `
+      ${gameHeader(game, `<span class="text-xs font-black text-fuchsia-200 tabular-nums">${_pat.round}/${_pat.total}</span>`)}
+      <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-[84px] space-y-3">
+        <div class="glossy-3d-card rounded-3xl p-4 text-center space-y-3">
+          <div class="text-xs font-bold text-fuchsia-200">Crack the sequence to unlock the chest!</div>
+          <div class="flex items-center justify-center gap-2 flex-wrap py-2">
+            ${_pat.seq.map((s) => `<div class="w-12 h-12 rounded-2xl bg-indigo-500/30 border-2 border-indigo-300/60 flex items-center justify-center font-display font-black text-xl text-white">${esc(s)}</div>`).join('')}
+            <div class="w-12 h-12 rounded-2xl bg-amber-400/25 border-2 border-dashed border-amber-300 flex items-center justify-center font-display font-black text-xl text-amber-200">?</div>
+          </div>
+          <div class="text-[11px] font-semibold text-slate-300">Rule clue: ${esc(_pat.hint)}</div>
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            ${_pat.opts.map((o) => `<button type="button" onclick="ArcadeGames.patternPick('${esc(o)}')" class="btn-3d py-3.5 rounded-2xl bg-gradient-to-br from-fuchsia-500 to-purple-700 border border-fuchsia-200/60 font-display font-black text-xl text-white shadow-lg">${esc(o)}</button>`).join('')}
+          </div>
+        </div>
+        ${_pat.status === 'win' ? winBanner('pattern-lock', 'Chest Unlocked!') : ''}
+      </div>
+    `;
+  }
+
+  /* --------------------------------------------------------------------------
+   * GAME 15: Sky Aviator — Math & Reflex Flight (60fps Canvas, 100% Educational)
+   * Take off down a neon runway into parallax clouds. Solve mental-math boosts
+   * to trigger supersonic speed & collect Stars before turbulence ends the flight.
+   * Zero real-money or betting mechanics — awards educational Stars & IQ XP only.
+   * -------------------------------------------------------------------------- */
+  let _avi = {
+    phase: 'ready', // ready | flying | banked | turb
+    mult: 1.0,
+    turbAt: 4.5,
+    altitude: 0,
+    speed: 0,
+    t: 0,
+    boostFlash: 0,
+    math: null,
+    solvedCount: 0,
+    collectedStars: 0,
+    particles: [],
+    rings: [],
+    stars: [],
+    clouds: [],
+    lastTs: 0
+  };
+
+  function makeQuickMath(lv) {
+    const ops = lv >= 3 ? ['+', '-', '×'] : ['+', '-'];
+    const op = ops[Math.floor(Math.random() * ops.length)];
+    let a, b, ans;
+    if (op === '+') { a = 4 + Math.floor(Math.random() * (10 + lv * 3)); b = 3 + Math.floor(Math.random() * (9 + lv * 2)); ans = a + b; }
+    else if (op === '-') { a = 12 + Math.floor(Math.random() * (12 + lv * 3)); b = 2 + Math.floor(Math.random() * Math.min(a - 1, 10 + lv)); ans = a - b; }
+    else { a = 2 + Math.floor(Math.random() * Math.min(10, 5 + lv)); b = 2 + Math.floor(Math.random() * 9); ans = a * b; }
+    const set = new Set([ans]);
+    while (set.size < 3) {
+      const off = (Math.floor(Math.random() * 5) + 1) * (Math.random() < 0.5 ? 1 : -1);
+      if (ans + off >= 0) set.add(ans + off);
+    }
+    return { q: `${a} ${op} ${b}`, ans, opts: [...set].sort(() => Math.random() - 0.5) };
+  }
+
+  function initSkyAviator() {
+    const lv = getLv('sky-aviator');
+    _avi = {
+      phase: 'ready',
+      mult: 1.0,
+      turbAt: 2.3 + Math.random() * 6.0 + Math.min(2.5, lv * 0.25),
+      altitude: 0,
+      speed: 0,
+      t: 0,
+      boostFlash: 0,
+      math: makeQuickMath(lv),
+      solvedCount: 0,
+      collectedStars: 0,
+      particles: [],
+      rings: [],
+      stars: Array.from({ length: 34 }, () => ({ x: Math.random(), y: Math.random() * 0.78, s: 1 + Math.random() * 2, tw: Math.random() * 6.28 })),
+      clouds: Array.from({ length: 8 }, (_, i) => ({ x: (i / 8) * 1.25, y: 0.22 + Math.random() * 0.55, w: 60 + Math.random() * 70, spd: 0.08 + Math.random() * 0.14 })),
+      lastTs: 0
+    };
+  }
+
+  function aviStart() {
+    if (_avi.phase !== 'ready') return;
+    _avi.phase = 'flying';
+    _avi.t = 0;
+    _avi.mult = 1.0;
+    _avi.boostFlash = 0.6;
+    if (root.SoundManager) root.SoundManager.playTone(440, 0.14, 'triangle');
+    redraw();
+    setTimeout(startAviatorLoop, 30);
+  }
+
+  function aviAnswerMath(val) {
+    if (_avi.phase !== 'flying' || !_avi.math) return;
+    if (Number(val) === _avi.math.ans) {
+      _avi.solvedCount += 1;
+      _avi.mult = Math.min(12.0, Number((_avi.mult + 0.65).toFixed(2)));
+      _avi.turbAt += 1.4; // reward skill with extra smooth sky!
+      _avi.boostFlash = 1.0;
+      _avi.rings.push({ r: 10, alpha: 1 });
+      if (root.SoundManager) root.SoundManager.correct();
+      if (root.HapticManager) root.HapticManager.trigger(16);
+      _avi.math = makeQuickMath(getLv('sky-aviator') + _avi.solvedCount);
+      const qEl = document.getElementById('avi-math-box');
+      if (qEl) qEl.innerHTML = renderAviMathInner();
+    } else {
+      oopsFeedback();
+      _avi.math = makeQuickMath(getLv('sky-aviator'));
+      const qEl = document.getElementById('avi-math-box');
+      if (qEl) qEl.innerHTML = renderAviMathInner();
+    }
+  }
+
+  function aviCollect() {
+    if (_avi.phase !== 'flying') return;
+    _avi.phase = 'banked';
+    const earned = Math.max(1, Math.min(3, Math.floor(_avi.mult >= 4 ? 3 : _avi.mult >= 2 ? 2 : 1)));
+    const xp = Math.round(15 + _avi.mult * 4 + _avi.solvedCount * 5);
+    _avi.collectedStars = earned;
+    rewardWin('sky-aviator', earned, 0, 0, xp);
+    if (_rafId) { cancelAnimationFrame(_rafId); _rafId = null; }
+    redraw();
+  }
+
+  function renderAviMathInner() {
+    if (!_avi.math) return '';
+    return `
+      <div class="text-[10px] font-bold text-cyan-200 uppercase tracking-wider">⚡ Boost Math (+0.65x)</div>
+      <div class="flex items-center justify-between gap-2 mt-1">
+        <div class="font-display font-black text-base text-white whitespace-nowrap">${esc(_avi.math.q)} = ?</div>
+        <div class="flex gap-1.5">
+          ${_avi.math.opts.map((o) => `<button type="button" onclick="ArcadeGames.aviAnswerMath(${o})" class="btn-3d px-3.5 py-2 rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-600 text-white font-display font-black text-sm border border-white/40">${o}</button>`).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function startAviatorLoop() {
+    const cvs = document.getElementById('aviator-canvas');
+    if (!cvs || _activeGame !== 'sky-aviator') return;
+    if (_rafId) { cancelAnimationFrame(_rafId); _rafId = null; }
+    const dpr = Math.min(2, root.devicePixelRatio || 1);
+    const rect = cvs.getBoundingClientRect();
+    const W = Math.max(280, Math.round(rect.width || 340));
+    const H = Math.max(220, Math.round(rect.height || 260));
+    cvs.width = W * dpr;
+    cvs.height = H * dpr;
+    const ctx = cvs.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    _avi.lastTs = performance.now();
+
+    function drawFrame(now) {
+      if (_activeGame !== 'sky-aviator') return;
+      const dt = Math.min(0.05, Math.max(0.008, (now - _avi.lastTs) / 1000));
+      _avi.lastTs = now;
+
+      if (_avi.phase === 'flying') {
+        _avi.t += dt;
+        _avi.mult = Number((_avi.mult + dt * (0.28 + _avi.t * 0.045)).toFixed(2));
+        _avi.altitude = Math.min(1, _avi.t / 4.2);
+        _avi.boostFlash = Math.max(0, _avi.boostFlash - dt * 1.8);
+        if (_avi.mult >= _avi.turbAt) {
+          _avi.phase = 'turb';
+          oopsFeedback();
+          if (_rafId) { cancelAnimationFrame(_rafId); _rafId = null; }
+          redraw();
+          return;
+        }
+        const mEl = document.getElementById('avi-mult-lbl');
+        if (mEl) mEl.textContent = `${_avi.mult.toFixed(2)}x`;
+      }
+
+      // Sky gradient shifts from deep obsidian night to cosmic nebula with altitude
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, _avi.boostFlash > 0.2 ? '#1e1b4b' : '#090b22');
+      sky.addColorStop(0.55, _avi.phase === 'turb' ? '#4c1d3d' : '#1e1b4b');
+      sky.addColorStop(1, '#312e81');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      // Twinkling stars
+      _avi.stars.forEach((st) => {
+        if (_avi.phase === 'flying') {
+          st.x -= dt * (0.08 + _avi.altitude * 0.25);
+          if (st.x < 0) { st.x = 1.02; st.y = Math.random() * 0.78; }
+        }
+        const alpha = 0.45 + 0.55 * Math.sin(now / 320 + st.tw);
+        ctx.fillStyle = `rgba(224,242,254,${alpha.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(st.x * W, st.y * H, st.s, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Parallax clouds
+      _avi.clouds.forEach((cl) => {
+        if (_avi.phase === 'flying') {
+          cl.x -= dt * cl.spd * (1 + _avi.altitude * 1.4);
+          if (cl.x < -0.35) { cl.x = 1.15; cl.y = 0.22 + Math.random() * 0.55; }
+        }
+        const cx = cl.x * W, cy = cl.y * H;
+        ctx.fillStyle = 'rgba(199,210,254,0.16)';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy, cl.w * 0.5, 16, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx - cl.w * 0.2, cy - 8, cl.w * 0.28, 12, 0, 0, Math.PI * 2);
+        ctx.ellipse(cx + cl.w * 0.2, cy - 6, cl.w * 0.25, 11, 0, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Glowing runway (slides down on takeoff)
+      const rwY = H - 30 + _avi.altitude * 95;
+      if (rwY < H + 30) {
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(0, rwY, W, 38);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, rwY); ctx.lineTo(W, rwY); ctx.stroke();
+        ctx.fillStyle = '#fde047';
+        const dashOff = _avi.phase === 'flying' ? (now * 0.45) % 42 : 0;
+        for (let x = -42; x < W + 42; x += 42) {
+          ctx.fillRect(x - dashOff, rwY + 14, 22, 4);
+        }
+      }
+
+      // Flight curve & jet coordinates
+      const jx = _avi.phase === 'ready' ? 54 : Math.min(W * 0.72, 54 + _avi.altitude * (W * 0.54));
+      const bob = _avi.phase === 'flying' ? Math.sin(now / 260) * 6 : 0;
+      const jy = _avi.phase === 'ready' ? H - 46 : Math.max(58, H - 56 - Math.pow(_avi.altitude, 0.85) * (H - 125)) + bob;
+
+      // Glowing flight arc trail
+      if (_avi.phase !== 'ready') {
+        const arcGrad = ctx.createLinearGradient(0, H - 30, jx, jy);
+        arcGrad.addColorStop(0, 'rgba(56,189,248,0.05)');
+        arcGrad.addColorStop(0.6, 'rgba(168,85,247,0.45)');
+        arcGrad.addColorStop(1, 'rgba(250,204,21,0.92)');
+        ctx.strokeStyle = arcGrad;
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(20, H - 36);
+        ctx.quadraticCurveTo(jx * 0.45, H - 36, jx - 16, jy + 4);
+        ctx.stroke();
+      }
+
+      // Supersonic shockwave rings
+      _avi.rings = _avi.rings.filter((rg) => rg.alpha > 0.04);
+      _avi.rings.forEach((rg) => {
+        rg.r += dt * 165;
+        rg.alpha -= dt * 1.4;
+        ctx.strokeStyle = `rgba(56,189,248,${rg.alpha.toFixed(2)})`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(jx, jy, rg.r, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+
+      // Afterburner particles
+      if (_avi.phase === 'flying') {
+        _avi.particles.push({
+          x: jx - 24, y: jy + 2 + (Math.random() - 0.5) * 4,
+          vx: -90 - Math.random() * 90 - _avi.boostFlash * 80,
+          vy: (Math.random() - 0.5) * 28,
+          r: 3 + Math.random() * 4 + _avi.boostFlash * 3,
+          life: 0.45,
+          col: _avi.boostFlash > 0.2 ? '#38bdf8' : (Math.random() < 0.5 ? '#f59e0b' : '#f43f5e')
+        });
+      }
+      _avi.particles = _avi.particles.filter((p) => p.life > 0);
+      _avi.particles.forEach((p) => {
+        p.life -= dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        ctx.globalAlpha = Math.max(0, p.life / 0.45);
+        ctx.fillStyle = p.col;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      // Sleek Neon Jet Vector Graphic
+      ctx.save();
+      ctx.translate(jx, jy);
+      ctx.rotate(_avi.phase === 'ready' ? 0 : -0.22 + Math.sin(now / 380) * 0.04);
+      // Jet shadow glow
+      ctx.shadowColor = _avi.boostFlash > 0.2 ? '#38bdf8' : '#a855f7';
+      ctx.shadowBlur = 16;
+      // Fuselage
+      ctx.fillStyle = '#f8fafc';
+      ctx.beginPath();
+      ctx.moveTo(28, 0);
+      ctx.quadraticCurveTo(10, -10, -24, -4);
+      ctx.lineTo(-28, 4);
+      ctx.quadraticCurveTo(8, 10, 28, 0);
+      ctx.closePath();
+      ctx.fill();
+      // Wing
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.moveTo(-2, 0); ctx.lineTo(-16, -15); ctx.lineTo(-8, 0); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(-2, 2); ctx.lineTo(-15, 13); ctx.lineTo(-7, 2); ctx.closePath(); ctx.fill();
+      // Tail fin
+      ctx.fillStyle = '#f43f5e';
+      ctx.beginPath(); ctx.moveTo(-18, -3); ctx.lineTo(-28, -14); ctx.lineTo(-25, 2); ctx.closePath(); ctx.fill();
+      // Cockpit glass
+      ctx.fillStyle = '#0ea5e9';
+      ctx.beginPath(); ctx.ellipse(10, -2, 8, 3.6, -0.1, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.restore();
+
+      // Big centered multiplier readout
+      ctx.textAlign = 'center';
+      ctx.font = '900 42px Orbitron, sans-serif';
+      ctx.fillStyle = _avi.phase === 'turb' ? '#fb7185' : _avi.phase === 'banked' ? '#34d399' : '#fde047';
+      ctx.fillText(`${_avi.mult.toFixed(2)}x`, W * 0.5, 52);
+      ctx.font = '700 11px sans-serif';
+      ctx.fillStyle = '#e0e7ff';
+      const statusTxt = _avi.phase === 'ready' ? 'READY FOR TAKEOFF' : _avi.phase === 'flying' ? 'STAR MULTIPLIER CLIMBING' : _avi.phase === 'banked' ? 'STARS COLLECTED!' : 'TURBULENCE! FLY AGAIN';
+      ctx.fillText(statusTxt, W * 0.5, 70);
+
+      if (_avi.phase === 'flying' || _avi.phase === 'ready') {
+        _rafId = requestAnimationFrame(drawFrame);
+      }
+    }
+    _rafId = requestAnimationFrame(drawFrame);
+  }
+
+  function renderSkyAviator(game) {
+    const t = ui();
+    setTimeout(startAviatorLoop, 40);
+    return `
+      ${gameHeader(game, `<span id="avi-mult-lbl" class="px-2.5 py-1 rounded-xl bg-amber-400/20 border border-amber-300/50 text-xs font-display font-black text-amber-200 tabular-nums">${_avi.mult.toFixed(2)}x</span>`)}
+      <div class="flex-1 overflow-y-auto no-scrollbar px-3.5 pb-[84px] space-y-2.5 pt-2">
+        <div class="rounded-3xl overflow-hidden border-2 border-indigo-400/45 shadow-2xl bg-slate-950">
+          <canvas id="aviator-canvas" class="w-full block" style="height:245px;"></canvas>
+        </div>
+
+        ${_avi.phase === 'ready' ? `
+          <div class="glossy-3d-card rounded-2xl p-3 text-center space-y-2">
+            <div class="text-xs font-semibold text-indigo-100">Launch your jet, solve quick mental math for supersonic boosts, and tap <b>Collect Stars</b> before turbulence hits! (100% educational star points)</div>
+            <button type="button" onclick="ArcadeGames.aviStart()" class="btn-3d btn-3d-cyan w-full py-3.5 rounded-2xl font-display font-black text-sm text-void uppercase">🚀 Launch Flight</button>
+          </div>
+        ` : ''}
+
+        ${_avi.phase === 'flying' ? `
+          <div id="avi-math-box" class="glossy-3d-card rounded-2xl p-3 border border-cyan-400/45">${renderAviMathInner()}</div>
+          <button type="button" onclick="ArcadeGames.aviCollect()" class="btn-3d btn-3d-gold w-full py-3.5 rounded-2xl font-display font-black text-sm text-void uppercase shadow-xl">⭐ Collect Stars (${_avi.mult.toFixed(2)}x)</button>
+        ` : ''}
+
+        ${_avi.phase === 'banked' ? winBanner('sky-aviator', `Landed Safely at ${_avi.mult.toFixed(2)}x!`) : ''}
+
+        ${_avi.phase === 'turb' ? `
+          <div class="glossy-3d-card rounded-3xl p-4 text-center space-y-2.5 border-2 border-rose-400">
+            <div class="text-3xl">🌪️</div>
+            <div class="font-display font-black text-sm text-rose-200">Turbulence at ${_avi.mult.toFixed(2)}x!</div>
+            <div class="text-[11px] text-slate-200">Solve boost math faster or tap Collect Stars earlier next flight!</div>
+            <button type="button" onclick="ArcadeGames.launch('sky-aviator')" class="btn-3d btn-3d-pink w-full py-3 rounded-xl font-display font-black text-xs text-white uppercase">${esc(t.retry)}</button>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  /* --------------------------------------------------------------------------
+   * GAME 16: Space Meteor Math Blaster (60fps Canvas Arcade Shooter)
+   * Pilot a neon starfighter and blast the meteor matching the equation!
+   * -------------------------------------------------------------------------- */
+  let _met = {
+    status: 'play', // play | win | lose
+    shield: 3,
+    score: 0,
+    goal: 8,
+    hits: 0,
+    shipX: 0.5,
+    eq: null,
+    meteors: [],
+    lasers: [],
+    sparks: [],
+    lastTs: 0,
+    wave: 1
+  };
+
+  function spawnMeteorWave() {
+    const lv = getLv('meteor-blaster') + Math.floor(_met.hits / 3);
+    const eq = makeQuickMath(lv);
+    _met.eq = eq;
+    // Always 4 meteors across the sky, one exact answer
+    const vals = new Set([eq.ans]);
+    while (vals.size < 4) {
+      const off = (Math.floor(Math.random() * 6) + 1) * (Math.random() < 0.5 ? 1 : -1);
+      if (eq.ans + off >= 0) vals.add(eq.ans + off);
+    }
+    const arr = [...vals].sort(() => Math.random() - 0.5);
+    const lanes = [0.14, 0.38, 0.62, 0.86];
+    const baseSpd = 0.095 + Math.min(0.11, lv * 0.012);
+    _met.meteors = arr.map((v, i) => ({
+      val: v,
+      x: lanes[i],
+      y: -0.05 - Math.random() * 0.22,
+      r: 22,
+      spd: baseSpd * (0.9 + Math.random() * 0.25),
+      rot: Math.random() * Math.PI * 2,
+      hit: false
+    }));
+    const eqEl = document.getElementById('met-eq');
+    if (eqEl) eqEl.textContent = `${eq.q} = ?`;
+  }
+
+  function initMeteorBlaster() {
+    const lv = getLv('meteor-blaster');
+    _met = {
+      status: 'play',
+      shield: 3,
+      score: 0,
+      goal: 6 + Math.min(6, lv),
+      hits: 0,
+      shipX: 0.5,
+      eq: null,
+      meteors: [],
+      lasers: [],
+      sparks: [],
+      lastTs: 0,
+      wave: 1
+    };
+    spawnMeteorWave();
+  }
+
+  function metTapCanvas(clientX, clientY) {
+    if (_met.status !== 'play') return;
+    const cvs = document.getElementById('meteor-canvas');
+    if (!cvs) return;
+    const rect = cvs.getBoundingClientRect();
+    const nx = (clientX - rect.left) / rect.width;
+    const ny = (clientY - rect.top) / rect.height;
+    _met.shipX = Math.max(0.08, Math.min(0.92, nx));
+    // Aim straight at tapped meteor if tapped near one, else fire straight up
+    let targetX = _met.shipX;
+    for (const m of _met.meteors) {
+      if (Math.abs(m.x - nx) < 0.13 && Math.abs(m.y - ny) < 0.16) {
+        targetX = m.x;
+        _met.shipX = m.x;
+        break;
+      }
+    }
+    _met.lasers.push({ x: targetX, y: 0.84, vy: -1.45 });
+    if (root.SoundManager) root.SoundManager.playTone(720, 0.06, 'sawtooth');
+  }
+
+  function explodeMeteor(W, H, m, good) {
+    const col = good ? '#34d399' : '#fb7185';
+    for (let i = 0; i < 16; i++) {
+      const ang = (i / 16) * Math.PI * 2;
+      const sp = 55 + Math.random() * 90;
+      _met.sparks.push({ x: m.x * W, y: m.y * H, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r: 3 + Math.random() * 3, life: 0.45, col });
+    }
+  }
+
+  function startMeteorLoop() {
+    const cvs = document.getElementById('meteor-canvas');
+    if (!cvs || _activeGame !== 'meteor-blaster') return;
+    if (_rafId) { cancelAnimationFrame(_rafId); _rafId = null; }
+    const dpr = Math.min(2, root.devicePixelRatio || 1);
+    const rect = cvs.getBoundingClientRect();
+    const W = Math.max(280, Math.round(rect.width || 340));
+    const H = Math.max(280, Math.round(rect.height || 310));
+    cvs.width = W * dpr;
+    cvs.height = H * dpr;
+    const ctx = cvs.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    _met.lastTs = performance.now();
+
+    function frame(now) {
+      if (_activeGame !== 'meteor-blaster') return;
+      const dt = Math.min(0.05, Math.max(0.008, (now - _met.lastTs) / 1000));
+      _met.lastTs = now;
+
+      // Space backdrop
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#020617');
+      bg.addColorStop(0.65, '#17153b');
+      bg.addColorStop(1, '#0f172a');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Subtle starfield
+      for (let i = 0; i < 24; i++) {
+        const sx = ((i * 73) % 100) * 0.01 * W;
+        const sy = (((i * 41 + now * 0.025) % 100)) * 0.01 * H;
+        ctx.fillStyle = 'rgba(186,230,253,0.45)';
+        ctx.fillRect(sx, sy, 2, 2);
+      }
+
+      // Shield line
+      ctx.strokeStyle = _met.shield > 1 ? 'rgba(56,189,248,0.65)' : 'rgba(251,113,133,0.85)';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(0, H * 0.80); ctx.lineTo(W, H * 0.80); ctx.stroke();
+
+      if (_met.status === 'play') {
+        // Move lasers & check hits
+        let hitCorrect = false;
+        _met.lasers = _met.lasers.filter((l) => l.y > -0.05);
+        for (let li = _met.lasers.length - 1; li >= 0; li--) {
+          const l = _met.lasers[li];
+          l.y += l.vy * dt;
+          for (const m of _met.meteors) {
+            if (m.hit) continue;
+            if (Math.hypot((l.x - m.x) * W, (l.y - m.y) * H) < m.r + 8) {
+              m.hit = true;
+              _met.lasers.splice(li, 1);
+              if (m.val === _met.eq.ans) {
+                explodeMeteor(W, H, m, true);
+                _met.hits += 1;
+                _met.score += 100;
+                if (root.SoundManager) root.SoundManager.correct();
+                const scEl = document.getElementById('met-score');
+                if (scEl) scEl.textContent = `${_met.hits}/${_met.goal}`;
+                if (_met.hits >= _met.goal) {
+                  _met.status = 'win';
+                  rewardWin('meteor-blaster', _met.shield >= 3 ? 3 : 2, 0, 0, 28);
+                  if (_rafId) { cancelAnimationFrame(_rafId); _rafId = null; }
+                  redraw();
+                  return;
+                }
+                hitCorrect = true;
+              } else {
+                explodeMeteor(W, H, m, false);
+                _met.shield -= 1;
+                oopsFeedback();
+                const shEl = document.getElementById('met-shield');
+                if (shEl) shEl.textContent = '🛡️'.repeat(Math.max(0, _met.shield));
+                if (_met.shield <= 0) {
+                  _met.status = 'lose';
+                  if (_rafId) { cancelAnimationFrame(_rafId); _rafId = null; }
+                  redraw();
+                  return;
+                }
+              }
+              break;
+            }
+          }
+        }
+        if (hitCorrect) spawnMeteorWave();
+
+        // Update meteors
+        for (const m of _met.meteors) {
+          if (m.hit) continue;
+          m.y += m.spd * dt;
+          m.rot += dt * 1.1;
+          if (m.y >= 0.78) {
+            m.hit = true;
+            if (m.val === _met.eq.ans) {
+              _met.shield -= 1;
+              oopsFeedback();
+              const shEl = document.getElementById('met-shield');
+              if (shEl) shEl.textContent = '🛡️'.repeat(Math.max(0, _met.shield));
+              if (_met.shield <= 0) {
+                _met.status = 'lose';
+                if (_rafId) { cancelAnimationFrame(_rafId); _rafId = null; }
+                redraw();
+                return;
+              }
+              spawnMeteorWave();
+              break;
+            }
+          }
+        }
+      }
+
+      // Draw meteors
+      for (const m of _met.meteors) {
+        if (m.hit) continue;
+        const mx = m.x * W, my = m.y * H;
+        ctx.save();
+        ctx.translate(mx, my);
+        ctx.fillStyle = '#334155';
+        ctx.strokeStyle = '#a855f7';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(0, 0, m.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#fde047';
+        ctx.font = '900 16px Orbitron, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(m.val), 0, 1);
+        ctx.restore();
+      }
+
+      // Draw lasers
+      ctx.fillStyle = '#38bdf8';
+      _met.lasers.forEach((l) => {
+        ctx.fillRect(l.x * W - 2.5, l.y * H - 14, 5, 22);
+      });
+
+      // Draw sparks
+      _met.sparks = _met.sparks.filter((p) => p.life > 0);
+      _met.sparks.forEach((p) => {
+        p.life -= dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        ctx.globalAlpha = Math.max(0, p.life / 0.45);
+        ctx.fillStyle = p.col;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      // Draw Starfighter
+      const sx = _met.shipX * W, sy = H * 0.90;
+      ctx.save();
+      ctx.translate(sx, sy);
+      ctx.shadowColor = '#38bdf8';
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = '#e0f2fe';
+      ctx.beginPath();
+      ctx.moveTo(0, -18);
+      ctx.lineTo(16, 12);
+      ctx.lineTo(0, 5);
+      ctx.lineTo(-16, 12);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath(); ctx.arc(0, -2, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.restore();
+
+      if (_met.status === 'play') {
+        _rafId = requestAnimationFrame(frame);
+      }
+    }
+    _rafId = requestAnimationFrame(frame);
+  }
+
+  function renderMeteorBlaster(game) {
+    const t = ui();
+    setTimeout(startMeteorLoop, 40);
+    return `
+      ${gameHeader(game, `<span id="met-shield" class="text-xs">${'🛡️'.repeat(Math.max(0, _met.shield))}</span>`)}
+      <div class="flex-1 overflow-y-auto no-scrollbar px-3.5 pb-[84px] space-y-2.5 pt-2">
+        <div class="glossy-3d-card rounded-2xl px-4 py-2.5 flex items-center justify-between border border-cyan-400/45">
+          <div>
+            <div class="text-[10px] font-bold text-cyan-200 uppercase">Target Equation</div>
+            <div id="met-eq" class="font-display font-black text-xl text-amber-300">${_met.eq ? esc(_met.eq.q + ' = ?') : ''}</div>
+          </div>
+          <div class="text-right">
+            <div class="text-[10px] font-bold text-slate-300 uppercase">Blasted</div>
+            <div id="met-score" class="font-display font-black text-lg text-emerald-300 tabular-nums">${_met.hits}/${_met.goal}</div>
+          </div>
+        </div>
+        <div class="rounded-3xl overflow-hidden border-2 border-purple-400/45 shadow-2xl bg-slate-950 touch-none">
+          <canvas id="meteor-canvas" onpointerdown="ArcadeGames.metTapCanvas(event.clientX, event.clientY)" class="w-full block cursor-crosshair" style="height:310px;"></canvas>
+        </div>
+        <div class="text-center text-[11px] font-semibold text-indigo-200">Tap any meteor matching the equation to blast it!</div>
+        ${_met.status === 'win' ? winBanner('meteor-blaster', 'Shield Defended! Mission Clear!') : ''}
+        ${_met.status === 'lose' ? `
+          <div class="glossy-3d-card rounded-3xl p-4 text-center space-y-2 border-2 border-rose-400">
+            <div class="text-3xl">💥</div>
+            <div class="font-display font-black text-sm text-rose-200">Shield Depleted! You blasted ${_met.hits} meteors.</div>
+            <button type="button" onclick="ArcadeGames.launch('meteor-blaster')" class="btn-3d btn-3d-pink w-full py-2.5 rounded-xl font-black text-xs text-white">${esc(t.retry)}</button>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  /* --------------------------------------------------------------------------
+   * GAME 17: 2048 Brain Number Merge (Smooth Sliding Tiles + Undo + Best Score)
+   * -------------------------------------------------------------------------- */
+  const BEST_2048_KEY = 'bc_2048_best';
+  let _g2048 = { grid: [], score: 0, best: 0, prevGrid: null, prevScore: 0, wonMilestone: false, over: false, ptrX: 0, ptrY: 0 };
+
+  function loadBest2048() {
+    try { return Number(localStorage.getItem(BEST_2048_KEY) || 0) || 0; } catch (e) { return 0; }
+  }
+  function saveBest2048(v) {
+    try { localStorage.setItem(BEST_2048_KEY, String(v)); } catch (e) {}
+  }
+
+  function add2048Tile(grid) {
+    const empty = [];
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (!grid[r][c]) empty.push([r, c]);
+    if (!empty.length) return;
+    const [r, c] = empty[Math.floor(Math.random() * empty.length)];
+    grid[r][c] = Math.random() < 0.88 ? 2 : 4;
+  }
+
+  function init2048() {
+    const grid = Array.from({ length: 4 }, () => [0, 0, 0, 0]);
+    add2048Tile(grid);
+    add2048Tile(grid);
+    _g2048 = { grid, score: 0, best: loadBest2048(), prevGrid: null, prevScore: 0, wonMilestone: false, over: false, ptrX: 0, ptrY: 0 };
+  }
+
+  function slideLine(arr) {
+    const nz = arr.filter((x) => x > 0);
+    let gained = 0;
+    const out = [];
+    for (let i = 0; i < nz.length; i++) {
+      if (i + 1 < nz.length && nz[i] === nz[i + 1]) {
+        const v = nz[i] * 2;
+        out.push(v);
+        gained += v;
+        i++;
+      } else {
+        out.push(nz[i]);
+      }
+    }
+    while (out.length < 4) out.push(0);
+    return { out, gained };
+  }
+
+  function canMove2048(g) {
+    for (let r = 0; r < 4; r++) {
+      for (let c = 0; c < 4; c++) {
+        if (!g[r][c]) return true;
+        if (c < 3 && g[r][c] === g[r][c + 1]) return true;
+        if (r < 3 && g[r][c] === g[r + 1][c]) return true;
+      }
+    }
+    return false;
+  }
+
+  function mergeMove(dir) {
+    if (_g2048.over) return;
+    const oldSnap = _g2048.grid.map((r) => [...r]);
+    const oldScore = _g2048.score;
+    const g = _g2048.grid.map((r) => [...r]);
+    let changed = false;
+    let gained = 0;
+
+    if (dir === 'left' || dir === 'right') {
+      for (let r = 0; r < 4; r++) {
+        const src = dir === 'right' ? [...g[r]].reverse() : [...g[r]];
+        const res = slideLine(src);
+        const finalRow = dir === 'right' ? res.out.reverse() : res.out;
+        if (finalRow.some((v, i) => v !== g[r][i])) changed = true;
+        g[r] = finalRow;
+        gained += res.gained;
+      }
+    } else {
+      for (let c = 0; c < 4; c++) {
+        const col = [g[0][c], g[1][c], g[2][c], g[3][c]];
+        const src = dir === 'down' ? col.reverse() : col;
+        const res = slideLine(src);
+        const finalCol = dir === 'down' ? res.out.reverse() : res.out;
+        for (let r = 0; r < 4; r++) {
+          if (finalCol[r] !== g[r][c]) changed = true;
+          g[r][c] = finalCol[r];
+        }
+        gained += res.gained;
+      }
+    }
+
+    if (!changed) return;
+    _g2048.prevGrid = oldSnap;
+    _g2048.prevScore = oldScore;
+    _g2048.grid = g;
+    _g2048.score += gained;
+    if (_g2048.score > _g2048.best) {
+      _g2048.best = _g2048.score;
+      saveBest2048(_g2048.best);
+    }
+    add2048Tile(_g2048.grid);
+    if (root.SoundManager) root.SoundManager.playTone(gained > 0 ? 520 : 320, 0.06, 'triangle');
+
+    const maxTile = Math.max(..._g2048.grid.flat());
+    if (maxTile >= 128 && !_g2048.wonMilestone) {
+      _g2048.wonMilestone = true;
+      rewardWin('merge-2048', maxTile >= 512 ? 3 : 2, 0, 0, 26);
+    }
+    _g2048.over = !canMove2048(_g2048.grid);
+    redraw();
+  }
+
+  function mergeUndo() {
+    if (!_g2048.prevGrid) return;
+    _g2048.grid = _g2048.prevGrid;
+    _g2048.score = _g2048.prevScore;
+    _g2048.prevGrid = null;
+    _g2048.over = false;
+    if (root.SoundManager) root.SoundManager.click();
+    redraw();
+  }
+
+  function mergePointerDown(x, y) { _g2048.ptrX = x; _g2048.ptrY = y; }
+  function mergePointerUp(x, y) {
+    const dx = x - _g2048.ptrX, dy = y - _g2048.ptrY;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 26) return;
+    if (Math.abs(dx) > Math.abs(dy)) mergeMove(dx > 0 ? 'right' : 'left');
+    else mergeMove(dy > 0 ? 'down' : 'up');
+  }
+
+  function tileClass(v) {
+    if (!v) return 'bg-slate-900/60 border-white/10 text-transparent';
+    if (v === 2) return 'bg-gradient-to-br from-slate-600 to-slate-800 border-slate-400/50 text-white';
+    if (v === 4) return 'bg-gradient-to-br from-sky-500 to-blue-700 border-sky-300/60 text-white';
+    if (v === 8) return 'bg-gradient-to-br from-cyan-400 to-teal-600 border-cyan-200/70 text-slate-950';
+    if (v === 16) return 'bg-gradient-to-br from-emerald-400 to-green-600 border-emerald-200/70 text-slate-950';
+    if (v === 32) return 'bg-gradient-to-br from-amber-400 to-orange-600 border-amber-200/80 text-slate-950';
+    if (v === 64) return 'bg-gradient-to-br from-rose-500 to-pink-700 border-rose-200/80 text-white';
+    if (v === 128) return 'bg-gradient-to-br from-fuchsia-500 to-purple-700 border-fuchsia-200/90 text-white';
+    if (v === 256) return 'bg-gradient-to-br from-indigo-400 to-violet-700 border-indigo-200/90 text-white';
+    return 'bg-gradient-to-br from-yellow-300 via-amber-400 to-rose-500 border-white text-slate-950 shadow-lg';
+  }
+
+  function render2048(game) {
+    const t = ui();
+    return `
+      ${gameHeader(game, `<span class="px-2.5 py-1 rounded-xl bg-amber-400/20 border border-amber-300/50 text-xs font-display font-black text-amber-200 tabular-nums">${_g2048.score}</span>`)}
+      <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-[84px] space-y-3 pt-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="glass-card rounded-2xl px-3.5 py-1.5 text-center flex-1">
+            <div class="text-[9px] font-bold text-slate-300 uppercase">Score</div>
+            <div class="font-display font-black text-sm text-cyan-300 tabular-nums">${_g2048.score}</div>
+          </div>
+          <div class="glass-card rounded-2xl px-3.5 py-1.5 text-center flex-1">
+            <div class="text-[9px] font-bold text-slate-300 uppercase">Best</div>
+            <div class="font-display font-black text-sm text-amber-300 tabular-nums">${_g2048.best}</div>
+          </div>
+          <button type="button" onclick="ArcadeGames.mergeUndo()" ${!_g2048.prevGrid ? 'disabled' : ''} class="btn-3d glass-card px-3 py-2.5 rounded-2xl text-xs font-bold text-white disabled:opacity-35">↩ Undo</button>
+          <button type="button" onclick="ArcadeGames.launch('merge-2048')" class="btn-3d glass-card px-3 py-2.5 rounded-2xl text-xs font-bold text-amber-200">🔄</button>
+        </div>
+
+        <div onpointerdown="ArcadeGames.mergePointerDown(event.clientX,event.clientY)" onpointerup="ArcadeGames.mergePointerUp(event.clientX,event.clientY)" class="glossy-3d-card rounded-3xl p-2.5 mx-auto touch-none select-none" style="max-width:340px;">
+          <div class="grid grid-cols-4 gap-2">
+            ${_g2048.grid.flat().map((v) => `
+              <div class="aspect-square rounded-2xl border-2 flex items-center justify-center font-display font-black transition-all duration-150 ${v >= 1024 ? 'text-lg' : v >= 128 ? 'text-xl' : 'text-2xl'} ${tileClass(v)}">${v || ''}</div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 mx-auto" style="max-width:210px;">
+          <div></div>
+          <button type="button" onclick="ArcadeGames.mergeMove('up')" class="btn-3d glass-card py-2.5 rounded-xl font-black text-base text-white">↑</button>
+          <div></div>
+          <button type="button" onclick="ArcadeGames.mergeMove('left')" class="btn-3d glass-card py-2.5 rounded-xl font-black text-base text-white">←</button>
+          <button type="button" onclick="ArcadeGames.mergeMove('down')" class="btn-3d glass-card py-2.5 rounded-xl font-black text-base text-white">↓</button>
+          <button type="button" onclick="ArcadeGames.mergeMove('right')" class="btn-3d glass-card py-2.5 rounded-xl font-black text-base text-white">→</button>
+        </div>
+
+        ${_g2048.over ? `
+          <div class="glossy-3d-card rounded-3xl p-4 text-center space-y-2 border-2 border-amber-400">
+            <div class="font-display font-black text-sm text-amber-200">Board Full! Final Score: ${_g2048.score}</div>
+            <button type="button" onclick="ArcadeGames.launch('merge-2048')" class="btn-3d btn-3d-cyan w-full py-2.5 rounded-xl font-black text-xs text-void">${esc(t.retry)}</button>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  }
+
+  /* --------------------------------------------------------------------------
    * Hub & Dispatcher
    * -------------------------------------------------------------------------- */
   function openHub() {
@@ -811,6 +2098,37 @@
 
   function launch(gameId) {
     clearTimers();
+    if (gameId === 'matrix-flip') {
+      const lvl = (root.StateStore && root.StateStore.state && root.StateStore.state.memoryLevel) || getLv('matrix-flip');
+      if (root.CardMatchMatrix && root.CardMatchMatrix.launch) {
+        root.CardMatchMatrix.launch(lvl);
+        return;
+      }
+      if (root.MemoryEngine && root.MemoryEngine.startCardMatch) {
+        root.MemoryEngine.startCardMatch(lvl);
+        return;
+      }
+      if (typeof MemoryEngine !== 'undefined' && MemoryEngine.startCardMatch) {
+        MemoryEngine.startCardMatch(lvl);
+        return;
+      }
+      gameId = 'safari-memory';
+    }
+    if (gameId === 'neural-pulse') {
+      if (root.NeuralPulseSequence && root.NeuralPulseSequence.launch) {
+        root.NeuralPulseSequence.launch();
+        return;
+      }
+      if (root.MemoryEngine && root.MemoryEngine.startSequenceMode) {
+        root.MemoryEngine.startSequenceMode();
+        return;
+      }
+      if (typeof MemoryEngine !== 'undefined' && MemoryEngine.startSequenceMode) {
+        MemoryEngine.startSequenceMode();
+        return;
+      }
+      gameId = 'safari-memory';
+    }
     _activeGame = gameId;
     if (gameId === 'arrow-tap') initArrowTap();
     else if (gameId === 'neon-xo') initNeonXo();
@@ -822,6 +2140,13 @@
     else if (gameId === 'balloon-pop') initBalloon();
     else if (gameId === 'shape-jigsaw') initJigsaw();
     else if (gameId === 'safari-memory') initMemory();
+    else if (gameId === 'word-rocket') initWordRocket();
+    else if (gameId === 'math-bridge') initMathBridge();
+    else if (gameId === 'flag-explorer') initFlagExplorer();
+    else if (gameId === 'pattern-lock') initPatternLock();
+    else if (gameId === 'sky-aviator') initSkyAviator();
+    else if (gameId === 'meteor-blaster') initMeteorBlaster();
+    else if (gameId === 'merge-2048') init2048();
     if (root.Router) root.Router.navigate('arcade-play', { gameId });
   }
 
@@ -837,8 +2162,14 @@
     return `
       <div class="flex-1 flex flex-col overflow-hidden screen-transition">
         ${root.UIRenderer.renderTopBar({ title: t.hubTitle })}
-        <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-[84px] space-y-3">
-          ${root.LeoMascot ? root.LeoMascot.renderBanner({ compact: true, bubble: t.hubSub }) : ''}
+        <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-[84px] space-y-3 pt-2">
+          <div class="glossy-3d-card rounded-2xl p-3 flex items-center justify-between border border-indigo-400/35">
+            <div>
+              <div class="font-display font-black text-sm text-white">${esc(t.hubTitle)}</div>
+              <div class="text-[11px] text-indigo-100/80">${esc(t.hubSub)}</div>
+            </div>
+            <div class="text-2xl">🎮</div>
+          </div>
           <div class="grid grid-cols-2 gap-3">
             ${GAMES.map((g) => {
               const title = g[lang] || g.en;
@@ -865,6 +2196,18 @@
   function renderPlayScreen(params = {}) {
     const id = params.gameId || _activeGame || 'arrow-tap';
     _activeGame = id;
+    if (id === 'matrix-flip' && root.UIRenderer && root.UIRenderer.screenMemoryPlay && root.MemoryEngine) {
+      if (root.MemoryEngine.mode !== 'cards' || !root.MemoryEngine.cards.length) {
+        root.MemoryEngine.startCardMatch(getLv('matrix-flip'));
+      }
+      return root.UIRenderer.screenMemoryPlay();
+    }
+    if (id === 'neural-pulse' && root.UIRenderer && root.UIRenderer.screenMemoryPlay && root.MemoryEngine) {
+      if (root.MemoryEngine.mode !== 'sequence' || !root.MemoryEngine.sequence.length) {
+        root.MemoryEngine.startSequenceMode();
+      }
+      return root.UIRenderer.screenMemoryPlay();
+    }
     const game = GAMES.find((g) => g.id === id) || GAMES[0];
     let body = '';
     if (id === 'arrow-tap') body = renderArrowTap(game);
@@ -876,7 +2219,14 @@
     else if (id === 'kitchen-chef') body = renderChef(game);
     else if (id === 'balloon-pop') body = renderBalloon(game);
     else if (id === 'shape-jigsaw') body = renderJigsaw(game);
-    else if (id === 'safari-memory') body = renderMemory(game);
+    else if (id === 'safari-memory' || id === 'matrix-flip' || id === 'neural-pulse') body = renderMemory(game);
+    else if (id === 'word-rocket') body = renderWordRocket(game);
+    else if (id === 'math-bridge') body = renderMathBridge(game);
+    else if (id === 'flag-explorer') body = renderFlagExplorer(game);
+    else if (id === 'pattern-lock') body = renderPatternLock(game);
+    else if (id === 'sky-aviator') body = renderSkyAviator(game);
+    else if (id === 'meteor-blaster') body = renderMeteorBlaster(game);
+    else if (id === 'merge-2048') body = render2048(game);
     return `<div class="flex-1 flex flex-col overflow-hidden screen-transition">${body}</div>`;
   }
 
@@ -897,6 +2247,13 @@
     chefAdd,
     balPop,
     jigPick, jigDrop, jigPointerDown,
-    memFlip
+    memFlip,
+    rocketPick, rocketUndo, rocketHint,
+    bridgePick,
+    flagPick,
+    patternPick,
+    aviStart, aviAnswerMath, aviCollect,
+    metTapCanvas,
+    mergeMove, mergeUndo, mergePointerDown, mergePointerUp
   };
 })(window);

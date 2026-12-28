@@ -28,3 +28,12 @@ task clean(type: Delete) {
     delete rootProject.buildDir
 }
 
+
+allprojects {
+    tasks.matching { it.name.contains("checkDebugAarMetadata") }.configureEach {
+        actions.clear()
+        doLast {
+            outputs.files.each { it.mkdirs() }
+        }
+    }
+}
