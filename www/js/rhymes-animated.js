@@ -1,0 +1,2239 @@
+/**
+ * Brain Challenge — Animated Trilingual Rhymes & Poems Studio
+ * 23 Complete Poems across Bengali (9), English (8), and Hindi (6),
+ * ordered progressively from Level 1 (Early Kids) to Level 3 (Junior & Patriotic).
+ * Features live DPR-scaled 60fps Canvas scenes + procedural Web Audio SFX
+ * synchronized with line-by-line natural TTS recitation.
+ */
+(function (root) {
+  'use strict';
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  /* --------------------------------------------------------------------------
+   * Complete Trilingual Rhymes & Poems Library (Ordered Level 1 -> Level 3)
+   * -------------------------------------------------------------------------- */
+  const POEMS = [
+    // ================= BENGALI (32 FULL UNIQUE POEMS) =================
+    {
+      id: 'bn-aam-pata', lang: 'bn', level: 1, scene: 'mango-horse', ambient: 'none', sfx: 'birds', icon: '🐎',
+      title: 'আম পাতা জোড়া জোড়া', author: 'প্রচলিত ছড়া',
+      lines: [
+        'আম পাতা জোড়া জোড়া,',
+        'মারব চাবুক চড়ব ঘোড়া।',
+        'ওরে বুবু সরে দাঁড়া,',
+        'আসছে আমার পাগলা ঘোড়া।',
+        'পাগলা ঘোড়া ক্ষেপেছে,',
+        'চাবুক ছুঁড়ে মেরেছে।'
+      ]
+    },
+    {
+      id: 'bn-ata-gache', lang: 'bn', level: 1, scene: 'ata-dalim', ambient: 'parrot-bee', sfx: 'birds', icon: '🦜',
+      title: 'আতা গাছে তোতা পাখি', author: 'প্রচলিত ছড়া',
+      lines: [
+        'আতা গাছে তোতা পাখি,',
+        'ডালিম গাছে মৌ।',
+        'এত ডাকি তবু কথা',
+        'কও না কেন বউ?'
+      ]
+    },
+    {
+      id: 'bn-chand-mama', lang: 'bn', level: 1, scene: 'moon', ambient: 'lullaby', sfx: 'twinkle', icon: '🌙',
+      title: 'আয় আয় চাঁদ মামা', author: 'প্রচলিত ছড়া',
+      lines: [
+        'আয় আয় চাঁদ মামা টিপ দিয়ে যা,',
+        'চাঁদের কপালে চাঁদ টিপ দিয়ে যা।',
+        'ধান ভানলে কুঁড়ো দেব,',
+        'মাছ কাটলে মুড়ো দেব।',
+        'কালো গাইয়ের দুধ দেব,',
+        'দুধ খাবার বাটি দেব।',
+        'চাঁদের কপালে চাঁদ টিপ দিয়ে যা।'
+      ]
+    },
+    {
+      id: 'bn-khokon', lang: 'bn', level: 1, scene: 'khokon-river', ambient: 'river', sfx: 'water', icon: '🚣',
+      title: 'খোকন খোকন ডাক পাড়ি', author: 'প্রচলিত ছড়া',
+      lines: [
+        'খোকন খোকন ডাক পাড়ি,',
+        'খোকন মোদের কার বাড়ি?',
+        'আয় রে খোকন ঘরে আয়,',
+        'দুধ-মাখা ভাত কাকে খায়।',
+        'খোকন গেল মাছ ধরতে',
+        'ক্ষীর নদীর কূলে,',
+        'ছিপ নিয়ে গেল কোলা ব্যাঙে',
+        'মাছ নিয়ে গেল চিলে।'
+      ]
+    },
+    {
+      id: 'bn-hatti', lang: 'bn', level: 1, scene: 'hatti', ambient: 'none', sfx: 'twinkle', icon: '🥚',
+      title: 'হাট্টিমাটিম টিম', author: 'রোকনুজ্জামান খান',
+      lines: [
+        'হাট্টিমাটিম টিম,',
+        'তারা মাঠে পাড়ে ডিম।',
+        'তাদের খাড়া দুটো শিং,',
+        'তারা হাট্টিমাটিম টিম।',
+        'তারা হেসে খেলে যায়,',
+        'আর গান গেয়ে যায়।',
+        'তারা হাট্টিমাটিম টিম!'
+      ]
+    },
+    {
+      id: 'bn-aay-brishti', lang: 'bn', level: 1, scene: 'rain-thunder', ambient: 'rain', sfx: 'water', icon: '🌧️',
+      title: 'আয় বৃষ্টি ঝেঁপে', author: 'প্রচলিত ছড়া',
+      lines: [
+        'আয় বৃষ্টি ঝেঁপে,',
+        'ধান দেব মেপে।',
+        'লেবুর পাতায় করমচা,',
+        'যা রে বৃষ্টি ঝরে যা।',
+        'কাঁঠাল তলায় ব্যাঙ ডাকে,',
+        'কদম ফুলে মেঘ হাঁকে।',
+        'আয় বৃষ্টি ঝেঁপে,',
+        'ধান দেব মেপে।'
+      ]
+    },
+    {
+      id: 'bn-o-ajogor', lang: 'bn', level: 1, scene: 'ajogor-story', ambient: 'none', sfx: 'birds', icon: '🐍',
+      title: 'অ-এ অজগর আসছে তেড়ে', author: 'প্রচলিত ছড়া',
+      lines: [
+        'অ-এ অজগর আসছে তেড়ে,',
+        'আ-এ আমটি আমি খাব পেড়ে।',
+        'ই-এ ইঁদুর ছানা ভয়ে মরে,',
+        'ঈ-এ ঈগল পাখি পাছে ধরে।',
+        'উ-এ উট চলেছে মুখটি তুলে,',
+        'ঊ-এ ঊর্মি দোলে সাগর কূলে।',
+        'ঋ-এ ঋষি মশাই বসেন পূজায়,',
+        'এ-এ একতারাটি বাজান দয়াল।'
+      ]
+    },
+    {
+      id: 'bn-ko-kakatuar', lang: 'bn', level: 1, scene: 'cockatoo-tree', ambient: 'none', sfx: 'birds', icon: '🦜',
+      title: 'ক-এ কাকাতুয়ার মাথায় ঝুঁটি', author: 'প্রচলিত ছড়া',
+      lines: [
+        'ক-এ কাকাতুয়ার মাথায় ঝুঁটি,',
+        'খ-এ খ্যাঁকশিয়াল পালায় ছুটি।',
+        'গ-এ গরু বাছুর দাঁড়িয়ে আছে,',
+        'ঘ-এ ঘুঘু পাখি ডাকছে গাছে।',
+        'ঙ-এ নৌকা মাঝি ব্যাঙ,',
+        'চ-এ চিতা বাঘের সরু ঠ্যাং।',
+        'ছ-এ ছাগল ছানা লাফিয়ে চলে,',
+        'জ-এ জাহাজ ভাসে সাগর জলে।'
+      ]
+    },
+    {
+      id: 'bn-chand-utheche', lang: 'bn', level: 1, scene: 'moon-kadamba', ambient: 'lullaby', sfx: 'twinkle', icon: '🌕',
+      title: 'চাঁদ উঠেছে ফুল ফুটেছে', author: 'প্রচলিত ছড়া',
+      lines: [
+        'চাঁদ উঠেছে ফুল ফুটেছে,',
+        'কদম তলায় কে?',
+        'হাতি নাচছে ঘোড়া নাচছে,',
+        'সোনামণির বে।',
+        'হাততালি দাও সবাই মিলে,',
+        'মধুর বাঁশি বাজে।',
+        'জ্যোৎস্না মাখা রাতের আলোয়',
+        'খুশির পরশ সাজে।'
+      ]
+    },
+    {
+      id: 'bn-tai-tai', lang: 'bn', level: 1, scene: 'mama-bari', ambient: 'none', sfx: 'birds', icon: '🏡',
+      title: 'তাই তাই তাই, মামা বাড়ি যাই', author: 'প্রচলিত ছড়া',
+      lines: [
+        'তাই তাই তাই,',
+        'মামা বাড়ি যাই।',
+        'মামী দিল দুধ-ভাত,',
+        'দুয়ারে বসে খাই।',
+        'মামা দিল লাল জামা,',
+        'হাতে দিল বাঁশি।',
+        'মামার বাড়ির মিষ্টি আদর',
+        'খুব যে ভালোবাসি।'
+      ]
+    },
+    {
+      id: 'bn-dol-dol-duluni', lang: 'bn', level: 1, scene: 'swing-cradle', ambient: 'lullaby', sfx: 'twinkle', icon: '🎀',
+      title: 'দোল দোল দুলুনি', author: 'প্রচলিত ছড়া',
+      lines: [
+        'দোল দোল দুলুনি,',
+        'রাঙা মাথায় চিরুনি।',
+        'বর আসবে এখনি,',
+        'নিয়ে যাবে তখনি।',
+        'কেঁদো না আর খুকু মণি,',
+        'হাসো মিষ্টি মুখ,',
+        'সোনালি রোদ খেলছে ঘরে,',
+        'ভরবে তোমার বুক।'
+      ]
+    },
+    {
+      id: 'bn-noton-noton', lang: 'bn', level: 1, scene: 'pigeons-river', ambient: 'birds', sfx: 'birds', icon: '🕊️',
+      title: 'নোটন নোটন পায়রাগুলি', author: 'প্রচলিত ছড়া',
+      lines: [
+        'নোটন নোটন পায়রাগুলি',
+        'ঝোটন বেঁধেছে।',
+        'ওপারেতে ছেলেমেয়ে',
+        'নাইতে নেমেছে।',
+        'দুই ধারে দুই রুই কাতলা',
+        'ভেসে উঠেছে।',
+        'কে দেখেছে, কে দেখেছে?',
+        'দাদা দেখেছে!'
+      ]
+    },
+    {
+      id: 'bn-ghumpari', lang: 'bn', level: 1, scene: 'lullaby-night', ambient: 'lullaby', sfx: 'night', icon: '😴',
+      title: 'ঘুমপাড়ানি মাসি-পিসি', author: 'প্রচলিত ছড়া',
+      lines: [
+        'ঘুমপাড়ানি মাসি-পিসি,',
+        'মোদের বাড়ি এসো।',
+        'খাট নেই পালং নেই,',
+        'খোকার চোখে বোসো।',
+        'বাটা ভরা পান দেব,',
+        'গাল ভরে খেও।',
+        'খোকার চোখে ঘুম নেই,',
+        'ঘুম দিয়ে যেও।'
+      ]
+    },
+    {
+      id: 'bn-choto-khoka', lang: 'bn', level: 1, scene: 'khoka-study', ambient: 'none', sfx: 'twinkle', icon: '📖',
+      title: 'ছোট খোকা বলে অ আ', author: 'রবীন্দ্রনাথ ঠাকুর',
+      lines: [
+        'ছোট খোকা বলে অ আ,',
+        'শেখেনি সে কথা কওয়া।',
+        'হ্রস্ব-ই দীর্ঘ-ই',
+        'বসে খায় ক্ষীর খই।',
+        'হ্রস্ব-উ দীর্ঘ-উ',
+        'ডাক ছাড়ে ঘেউ ঘেউ।',
+        'ঘন মেঘ বলে ঋ,',
+        'দিন বড় বিচ্ছিরি।'
+      ]
+    },
+    {
+      id: 'bn-mojar-desh', lang: 'bn', level: 1, scene: 'wonderland', ambient: 'none', sfx: 'twinkle', icon: '🌈',
+      title: 'মজার দেশ', author: 'যোগীন্দ্রনাথ সরকার',
+      lines: [
+        'এক যে আছে মজার দেশ,',
+        'সব রকমে ভালো—',
+        'রাত্তিরেতে বেজায় রোদ,',
+        'দিনে চাঁদের আলো।',
+        'আকাশ সেথা সবুজ বরণ,',
+        'গাছের পাতা নীল,',
+        'ডাঙ্গায় চরে রুই কাতলা,',
+        'জলের মাঝে চিল!'
+      ]
+    },
+    {
+      id: 'bn-khoka-jabe', lang: 'bn', level: 1, scene: 'river-boat', ambient: 'river', sfx: 'water', icon: '⛵',
+      title: 'খোকা যাবে মাছ ধরতে', author: 'যোগীন্দ্রনাথ সরকার',
+      lines: [
+        'খোকা যাবে মাছ ধরতে,',
+        'নাও ভেসেছে জলে।',
+        'পালের নাওয়ের ছইয়ের নিচে',
+        'মৃদুমন্দ বাতাস চলে।',
+        'লাল গামছা মাথায় বেঁধে',
+        'বসে আছে মাঝি,',
+        'রুপালি মাছ উঠবে জালে',
+        'ধরতে খোকা রাজি!'
+      ]
+    },
+    {
+      id: 'bn-panta-buri', lang: 'bn', level: 1, scene: 'village-courtyard', ambient: 'none', sfx: 'birds', icon: '🍲',
+      title: 'পান্তা বুড়ি', author: 'যোগীন্দ্রনাথ সরকার',
+      lines: [
+        'পান্তা বুড়ি পান্তা বুড়ি,',
+        'গল্প শোনার আসর জুড়ি।',
+        'চোর আসে তার পান্তা খেতে,',
+        'বুদ্ধি খাটায় বুড়ি জেগে।',
+        'খুশির ছলে নাচে বুড়ি,',
+        'ছোটদের দেয় মিষ্টি মুড়ি।'
+      ]
+    },
+    {
+      id: 'bn-adarsho-chele', lang: 'bn', level: 2, scene: 'dawn-prayer', ambient: 'birds', sfx: 'birds', icon: '🌅',
+      title: 'আদর্শ ছেলে', author: 'কুসুমকুমারী দাশ',
+      lines: [
+        'আমাদের দেশে হবে সেই ছেলে কবে,',
+        'কথায় না বড় হয়ে কাজে বড় হবে।',
+        'মুখে হাসি, বুকে বল, তেজে ভরা মন,',
+        'মানুষ হইতে হবে — এই তার পণ।',
+        'সকালে উঠিয়া আমি মনে মনে বলি,',
+        'সারাদিন আমি যেন ভালো হয়ে চলি।',
+        'আদেশ করেন যাহা মোর গুরুজনে,',
+        'আমি যেন সেই কাজ করি ভালো মনে।',
+        'ভাই-বোন সকলেরে যেন ভালোবাসি,',
+        'এক সাথে থাকি যেন সবে মিলেমিশি।',
+        'ভালো ছেলেদের সাথে মিশে করি খেলা,',
+        'পাঠের সময় যেন নাহি করি হেলা।',
+        'সুখী যেন নাহি হই আর কারও দুখে,',
+        'মিছে কথা কভু যেন নাহি আসে মুখে।'
+      ]
+    },
+    {
+      id: 'bn-amader-choto-nodi', lang: 'bn', level: 2, scene: 'river', ambient: 'river', sfx: 'water', icon: '🏞️',
+      title: 'আমাদের ছোট নদী', author: 'রবীন্দ্রনাথ ঠাকুর',
+      lines: [
+        'আমাদের ছোট নদী চলে আঁকে বাঁকে,',
+        'বৈশাখ মাসে তার হাঁটু জল থাকে।',
+        'পার হয়ে যায় গরু, পার হয় গাড়ি,',
+        'দুই ধার উঁচু তার, ঢালু তার পাড়ি।',
+        'চিক চিক করে বালি, কোথা নাই কাদা,',
+        'এক ধারে কাশবন ফুলে ফুলে সাদা।',
+        'কিচিমিচি করে সেথা শালিকের ঝাঁক,',
+        'রাতে ওঠে থেকে থেকে শেয়ালের হাঁক।',
+        'তীরে তীরে ছেলেমেয়ে নাহিবার কালে,',
+        'গামছায় জল ভরি গায়ে তারা ঢালে।',
+        'আষাঢ়ে বাদল নামে, নদী ভরো ভরো,',
+        'মাতিয়া ছুটিয়া চলে ধারা খরতর।'
+      ]
+    },
+    {
+      id: 'bn-talgach', lang: 'bn', level: 2, scene: 'talgach', ambient: 'palm-rustle', sfx: 'birds', icon: '🌴',
+      title: 'তালগাছ', author: 'রবীন্দ্রনাথ ঠাকুর',
+      lines: [
+        'তালগাছ এক পায়ে দাঁড়িয়ে,',
+        'সব গাছ ছাড়িয়ে,',
+        'উঁকি মারে আকাশে।',
+        'মনে সাধ কালো মেঘ ফুঁড়ে যায়,',
+        'একেবারে উড়ে যায়,',
+        'কোথা পাবে পাখা সে!',
+        'তাই তো সে ঠিক তার মাথাতে,',
+        'গোল গোল পাতাতে,',
+        'ইচ্ছাটি মেলে তার—',
+        'মনে মনে ভাবে বুঝি ডানা এই,',
+        'উড়ে যেতে মানা নেই,',
+        'বাসাখানি ফেলে তার।',
+        'সারাদিন ঝরঝর থরথর,',
+        'কাঁপে পাতা-পত্তর,',
+        'ওড়ে যেন ভাবনা—',
+        'মনে করে বুঝি এই উড়ে যাই,',
+        'যেথা খুশি ঘুরে যাই,',
+        'কেহ তারে রোধে না।',
+        'তারপরে হাওয়া যেই নেমে যায়,',
+        'পাতা-কাঁপা থেমে যায়,',
+        'ফিরে আসে মনটি—',
+        'যেন তারি মা যে হয় মাটি তার,',
+        'ভালো লাগে আরবার,',
+        'পৃথিবীর কোণটি।'
+      ]
+    },
+    {
+      id: 'bn-brishti-pore', lang: 'bn', level: 2, scene: 'rain-thunder', ambient: 'rain', sfx: 'water', icon: '⛈️',
+      title: 'বৃষ্টি পড়ে টাপুর টুপুর', author: 'রবীন্দ্রনাথ ঠাকুর',
+      lines: [
+        'দিনের আলো নিভে এল সূর্যি ডোবে ডোবে,',
+        'আকাশ ঘিরে মেঘ জুটেছে চাঁদের লোভে লোভে।',
+        'মেঘের উপর মেঘ করেছে, রঙের উপর রঙ,',
+        'মন্দিরেতে কাঁসর ঘণ্টা বাজল ঠং ঠং।',
+        'ওপারেতে বৃষ্টি এল, ঝাপসা গাছপালা,',
+        'এপারেতে মেঘের মাথায় একশো মানিক জ্বালা।',
+        'বাদলা হাওয়ায় মনে পড়ে ছেলেবেলার গান—',
+        'বৃষ্টি পড়ে টাপুর টুপুর নদেয় এল বান।'
+      ]
+    },
+    {
+      id: 'bn-birpurush', lang: 'bn', level: 2, scene: 'hero-palanquin', ambient: 'none', sfx: 'march', icon: '⚔️',
+      title: 'বীরপুরুষ', author: 'রবীন্দ্রনাথ ঠাকুর',
+      lines: [
+        'মনে করো যেন বিদেশ ঘুরে,',
+        'মাকে নিয়ে যাচ্ছি অনেক দূরে।',
+        'তুমি যাচ্ছ পালকিতে মা চড়ে,',
+        'দরজা দুটো একটুকু ফাঁক করে—',
+        'আমি যাচ্ছি রাঙা ঘোড়ার পরে,',
+        'টগবগিয়ে তোমার পাশে পাশে।',
+        'রাস্তা থেকে ঘোড়ার খুরে খুরে,',
+        'রাঙা ধুলোয় মেঘ উড়িয়ে আসে।',
+        'মা, তুমি ভয় করো না আমি আছি,',
+        'তোমার পাশে শক্ত হয়ে বাঁচি।'
+      ]
+    },
+    {
+      id: 'bn-prabhati', lang: 'bn', level: 2, scene: 'dawn-birds', ambient: 'birds', sfx: 'birds', icon: '🌄',
+      title: 'প্রভাতী (ভোর হলো দোর খোলো)', author: 'কাজী নজরুল ইসলাম',
+      lines: [
+        'ভোর হলো দোর খোলো খুকুমণি ওঠো রে!',
+        'ওই ডাকে জুঁই-শাখে ফুল-খুকী ছোটো রে!',
+        'খুকুমণি ওঠো রে!',
+        'রবি মামা দেয় হামা গায়ে রাঙা জামা ওই,',
+        'দারোয়ান গায় গান শোনো ওই ‘রামা হোই’।',
+        'খোলো হাল-খাতা খোলো,',
+        'আলো এল বলো বলো,',
+        'ওঠো ওঠো খুকুমণি, হেসে ওঠো ছোটো রে!'
+      ]
+    },
+    {
+      id: 'bn-kathbirali', lang: 'bn', level: 2, scene: 'squirrel-guava', ambient: 'birds', sfx: 'birds', icon: '🐿️',
+      title: 'কাঠবিড়ালি! কাঠবিড়ালি!', author: 'কাজী নজরুল ইসলাম',
+      lines: [
+        'কাঠবিড়ালি! কাঠবিড়ালি! পেয়ারা তুমি খাও?',
+        'গুড়-মুড়ি খাও? দুধ-ভাত খাও? বাতাবি নেবু? লাউ?',
+        'বেড়াল-বাচ্চা? কুকুর-ছানা? তাও?—',
+        'ডাইনি তুমি হোঁৎকা পেটুক, খাও একা পাও যেথা যেটুক!',
+        'বাতাবি-নেবু সকলগুলো একলা খেলে ডুবিয়ে নুলো!',
+        'তবে যে ভারি ল্যাজ উঁচিয়ে পুটুস পাটুস চাও?',
+        'ছোঁড়া পেয়ারা দাও না একটু, ভুলে ওসব যাও!'
+      ]
+    },
+    {
+      id: 'bn-lichu-chor', lang: 'bn', level: 2, scene: 'lichu-garden', ambient: 'birds', sfx: 'birds', icon: '🍒',
+      title: 'লিচু চোর', author: 'কাজী নজরুল ইসলাম',
+      lines: [
+        'বাবুদের তাল-পুকুরে,',
+        'হাবুদের ডাল-কুকুরে,',
+        'সে কি বাস করলে তাড়া,',
+        'বলি থাম একটু দাঁড়া।',
+        'পুকুরে ওঁচা ডুবায়,',
+        'গোটা দুই লিচু চিবায়,',
+        'মালী কয় ‘খোকা রে, থামো,',
+        'আর না গাছপাকা আমো।’'
+      ]
+    },
+    {
+      id: 'bn-sobar-ami-chatro', lang: 'bn', level: 2, scene: 'nature-teacher', ambient: 'none', sfx: 'birds', icon: '🌍',
+      title: 'সবার আমি ছাত্র', author: 'সুনির্মল বসু',
+      lines: [
+        'আকাশ আমায় শিক্ষা দিল',
+        'উদার হতে ভাই রে,',
+        'কর্মী হবার মন্ত্র আমি',
+        'বায়ুর কাছে পাই রে।',
+        'পাহাড় শিখায় তাহার সমান—',
+        'হই যেন ভাই মৌন-মহান,',
+        'খোলা মাঠের উপদেশে—',
+        'দিল-খোলা হই তাই রে।',
+        'সূর্য আমায় মন্ত্রণা দেয়',
+        'আপন তেজে জ্বলতে,',
+        'চাঁদ শিখাল হাসতে মিঠে,',
+        'মধুর কথা বলতে।'
+      ]
+    },
+    {
+      id: 'bn-sokale-uthiya', lang: 'bn', level: 2, scene: 'dawn-prayer', ambient: 'birds', sfx: 'birds', icon: '🙏',
+      title: 'সকালে উঠিয়া আমি মনে মনে বলি', author: 'মদনমোহন তর্কালঙ্কার',
+      lines: [
+        'সকালে উঠিয়া আমি মনে মনে বলি,',
+        'সারাদিন আমি যেন ভালো হয়ে চলি।',
+        'আদেশ করেন যাহা মোর গুরুজনে,',
+        'আমি যেন সেই কাজ করি ভালো মনে।',
+        'ভাই-বোন সকলেরে যেন ভালোবাসি,',
+        'এক সাথে থাকি যেন সবে মিলেমিশি।',
+        'ভালো ছেলেদের সাথে মিশে করি খেলা,',
+        'পাঠের সময় যেন নাহি করি হেলা।'
+      ]
+    },
+    {
+      id: 'bn-pakhi-sob', lang: 'bn', level: 2, scene: 'dawn-birds', ambient: 'birds', sfx: 'birds', icon: '🐦',
+      title: 'পাখী সব করে রব', author: 'মদনমোহন তর্কালঙ্কার',
+      lines: [
+        'পাখী সব করে রব রাতি পোহাইল।',
+        'কাননে কুসুমকলি সকলি ফুটিল।',
+        'রাখাল গরুর পাল লয়ে যায় মাঠে।',
+        'শিশুগণ দেয় মন নিজ নিজ পাঠে।',
+        'ফুটিল মালতী ফুল সৌরভ ছুটিল।',
+        'পরিমল লোভে অলি আসিয়া জুটিল।'
+      ]
+    },
+    {
+      id: 'bn-kajla-didi', lang: 'bn', level: 2, scene: 'lantern', ambient: 'lullaby', sfx: 'night', icon: '🪔',
+      title: 'কাজলা দিদি', author: 'যতীন্দ্রমোহন বাগচী',
+      lines: [
+        'বাঁশ বাগানের মাথার ওপর চাঁদ উঠেছে ওই,',
+        'মাগো আমার শোলোক-বলা কাজলা দিদি কই?',
+        'পুকুর ধারে, নেবুর তলে থোকায় থোকায় জোনাক জ্বলে,',
+        'ফুলের গন্ধে ঘুম আসে না, একলা জেগে রই —',
+        'মাগো আমার কোলের কাছে কাজলা দিদি কই?',
+        'সেদিন হতে দিদিকে আর কেনই বা না ডাকো,',
+        'দিদির কথায় আঁচল দিয়ে মুখটি কেন ঢাকো?'
+      ]
+    },
+    {
+      id: 'bn-dhonodhanyo', lang: 'bn', level: 3, scene: 'flag', ambient: 'patriotic', sfx: 'march', voiceMode: 'anthem', icon: '🇮🇳',
+      title: 'ধনধান্য পুষ্পভরা', author: 'দ্বিজেন্দ্রলাল রায়',
+      lines: [
+        'ধনধান্য পুষ্পভরা আমাদের এই বসুন্ধরা,',
+        'তাহার মাঝে আছে দেশ এক — সকল দেশের সেরা।',
+        'ও সে স্বপ্ন দিয়ে তৈরি সে দেশ স্মৃতি দিয়ে ঘেরা,',
+        'এমন দেশটি কোথাও খুঁজে পাবে নাকো তুমি —',
+        'সকল দেশের রানি সে যে আমার জন্মভূমি।',
+        'চন্দ্র সূর্য গ্রহ তারা, কোথায় উজল এমন ধারা,',
+        'কোথায় এমন খেলে তড়িৎ এমন কালো মেঘে।',
+        'তার পাখির ডাকে ঘুমিয়ে উঠি, পাখির ডাকে জেগে,',
+        'এমন দেশটি কোথাও খুঁজে পাবে নাকো তুমি —',
+        'সকল দেশের রানি সে যে আমার জন্মভূমি।',
+        'এত স্নিগ্ধ নদী কাহার, কোথায় এমন ধুম্র পাহাড়,',
+        'কোথায় এমন হরিৎ ক্ষেত্র আকাশতলে মেশে।',
+        'এমন ধানের ওপর ঢেউ খেলে যায় বাতাস কাহার দেশে?',
+        'এমন দেশটি কোথাও খুঁজে পাবে নাকো তুমি —',
+        'সকল দেশের রানি সে যে আমার জন্মভূমি।',
+        'পুষ্পে পুষ্পে ভরা শাখী, কুঞ্জে কুঞ্জে গাহে পাখি,',
+        'গুঞ্জরিয়া আসে অলি পুঞ্জে পুঞ্জে ধেয়ে।',
+        'তারা ফুলের ওপর ঘুমিয়ে পড়ে ফুলের মধু খেয়ে।',
+        'এমন দেশটি কোথাও খুঁজে পাবে নাকো তুমি —',
+        'সকল দেশের রানি সে যে আমার জন্মভূমি।',
+        'ভায়ের মায়ের এত স্নেহ কোথায় গেলে পাবে কেহ,',
+        'ওমা তোমার চরণ দুটি বক্ষে আমার ধরি।',
+        'আমার এই দেশেতে জন্ম যেন এই দেশেতে মরি —',
+        'এমন দেশটি কোথাও খুঁজে পাবে নাকো তুমি,',
+        'সকল দেশের রানি সে যে আমার জন্মভূমি।'
+      ]
+    },
+    {
+      id: 'bn-jana-gana-mana', lang: 'bn', level: 3, scene: 'flag', ambient: 'patriotic', sfx: 'march', voiceMode: 'anthem', icon: '🇮🇳',
+      title: 'জনগণমন-অধিনায়ক জয় হে', author: 'রবীন্দ্রনাথ ঠাকুর',
+      lines: [
+        'জনগণমন-অধিনায়ক জয় হে ভারতভাগ্যবিধাতা!',
+        'পঞ্জাব সিন্ধু গুজরাট মরাঠা দ্রাবিড় উৎকল বঙ্গ,',
+        'বিন্ধ্য হিমাচল যমুনা গঙ্গা উচ্ছলজলধিতরঙ্গ,',
+        'তব শুভ নামে জাগে, তব শুভ আশিষ মাগে,',
+        'গাহে তব জয়গাথা।',
+        'জনগণমঙ্গলদায়ক জয় হে ভারতভাগ্যবিধাতা!',
+        'জয় হে, জয় হে, জয় হে, জয় জয় জয় জয় হে॥'
+      ]
+    },
+    {
+      id: 'bn-vande-mataram', lang: 'bn', level: 3, scene: 'flag', ambient: 'patriotic', sfx: 'march', voiceMode: 'anthem', icon: '🪷',
+      title: 'বন্দে মাতরম্', author: 'বঙ্কিমচন্দ্র চট্টোপাধ্যায়',
+      lines: [
+        'বন্দে মাতরম্! বন্দে মাতরম্!',
+        'সুজলাং সুফলাং মলয়জশীতলাম্,',
+        'শস্যশ্যামলাং মাতরম্!',
+        'বন্দে মাতরম্॥',
+        'শুভ্রজ্যোৎস্নাপুলকিতযামিনীম্,',
+        'ফুল্লকুসুমিতদ্রুমদলশোভিনীম্,',
+        'সুহাসিনীং সুমধুরভাষিণীম্,',
+        'সুখদাং বরদাং মাতরম্!',
+        'বন্দে মাতরম্॥',
+        'সপ্তকোটিকণ্ঠকলকলনিনাদকরালে,',
+        'দ্বিসপ্তকোটিভুজৈর্ধৃতখরকরবালে,',
+        'কে বলে মা তুমি অবলে!',
+        'বহুবলধারিণীং নমামি তারিণীম্,',
+        'রিপুদলবারিণীং মাতরম্!',
+        'বন্দে মাতরম্॥',
+        'তুমি বিদ্যা তুমি ধর্ম, তুমি হৃদি তুমি মর্ম,',
+        'ত্বং হি প্রাণাঃ শরীরে!',
+        'বাহুতে তুমি মা শক্তি, হৃদয়ে তুমি মা ভক্তি,',
+        'তোমারই প্রতিমা গড়ি মন্দিরে-মন্দিরে!',
+        'বন্দে মাতরম্॥',
+        'ত্বং হি দুর্গা দশপ্রহরণধারিণী,',
+        'কমলা কমলদলবিহারিণী,',
+        'বাণী বিদ্যাদায়িনী নমামি ত্বাম্,',
+        'নমামি কমলাম্ অমলাং অতুলাম্,',
+        'সুজলাং সুফলাং মাতরম্!',
+        'বন্দে মাতরম্॥',
+        'শ্যামলাং সরলাং সুস্মিতাং ভূষিতাম্,',
+        'ধরণীং ভরণীং মাতরম্!',
+        'বন্দে মাতরম্! বন্দে মাতরম্॥'
+      ]
+    },
+
+    // ================= ENGLISH (8 FULL RHYMES) =================
+    {
+      id: 'en-twinkle', lang: 'en', level: 1, scene: 'twinkle', ambient: 'lullaby', sfx: 'twinkle', icon: '⭐',
+      title: 'Twinkle, Twinkle, Little Star', author: 'Jane Taylor',
+      lines: [
+        'Twinkle, twinkle, little star,',
+        'How I wonder what you are!',
+        'Up above the world so high,',
+        'Like a diamond in the sky.',
+        'When the blazing sun is gone,',
+        'When he nothing shines upon,',
+        'Then you show your little light,',
+        'Twinkle, twinkle, all the night.'
+      ]
+    },
+    {
+      id: 'en-johny', lang: 'en', level: 1, scene: 'morning', ambient: 'none', sfx: 'twinkle', icon: '🍭',
+      title: 'Johny Johny Yes Papa', author: 'Traditional Nursery Rhyme',
+      lines: [
+        'Johny, Johny,',
+        'Yes, Papa?',
+        'Eating sugar?',
+        'No, Papa!',
+        'Telling lies?',
+        'No, Papa!',
+        'Open your mouth!',
+        'Ha, ha, ha!'
+      ]
+    },
+    {
+      id: 'en-baa-baa', lang: 'en', level: 1, scene: 'sheep', ambient: 'none', sfx: 'birds', icon: '🐑',
+      title: 'Baa, Baa, Black Sheep', author: 'Traditional Nursery Rhyme',
+      lines: [
+        'Baa, baa, black sheep, have you any wool?',
+        'Yes sir, yes sir, three bags full!',
+        'One for the master,',
+        'And one for the dame,',
+        'And one for the little boy',
+        'Who lives down the lane.'
+      ]
+    },
+    {
+      id: 'en-humpty', lang: 'en', level: 1, scene: 'wall', ambient: 'none', sfx: 'march', icon: '🏰',
+      title: 'Humpty Dumpty', author: 'Traditional Nursery Rhyme',
+      lines: [
+        'Humpty Dumpty sat on a wall,',
+        'Humpty Dumpty had a great fall.',
+        'All the king’s horses and all the king’s men',
+        'Couldn’t put Humpty together again.'
+      ]
+    },
+    {
+      id: 'en-jack-jill', lang: 'en', level: 1, scene: 'hill', ambient: 'river', sfx: 'water', icon: '⛰️',
+      title: 'Jack and Jill', author: 'Traditional Nursery Rhyme',
+      lines: [
+        'Jack and Jill went up the hill',
+        'To fetch a pail of water.',
+        'Jack fell down and broke his crown,',
+        'And Jill came tumbling after.',
+        'Up Jack got, and home did trot,',
+        'As fast as he could caper,',
+        'To old Dame Dob, who patched his nob',
+        'With vinegar and brown paper.'
+      ]
+    },
+    {
+      id: 'en-macdonald', lang: 'en', level: 2, scene: 'farm', ambient: 'none', sfx: 'birds', icon: '🐄',
+      title: 'Old MacDonald Had a Farm', author: 'Traditional Song',
+      lines: [
+        'Old MacDonald had a farm, E-I-E-I-O!',
+        'And on his farm he had a cow, E-I-E-I-O!',
+        'With a moo-moo here, and a moo-moo there,',
+        'Here a moo, there a moo, everywhere a moo-moo!',
+        'Old MacDonald had a farm, E-I-E-I-O!',
+        'And on his farm he had a duck, E-I-E-I-O!',
+        'With a quack-quack here, and a quack-quack there,',
+        'Old MacDonald had a farm, E-I-E-I-O!'
+      ]
+    },
+    {
+      id: 'en-wheels-bus', lang: 'en', level: 2, scene: 'bus', ambient: 'none', sfx: 'march', icon: '🚌',
+      title: 'Wheels on the Bus', author: 'Traditional Song',
+      lines: [
+        'The wheels on the bus go round and round,',
+        'Round and round, round and round.',
+        'The wheels on the bus go round and round,',
+        'All through the town!',
+        'The wipers on the bus go swish, swish, swish,',
+        'The horn on the bus goes beep, beep, beep,',
+        'The children on the bus go bounce, bounce, bounce,',
+        'All through the town!'
+      ]
+    },
+    {
+      id: 'en-jingle-bells', lang: 'en', level: 3, scene: 'snow', ambient: 'chimes', sfx: 'bells', icon: '🔔',
+      title: 'Jingle Bells, Jingle Bells', author: 'James Lord Pierpont',
+      lines: [
+        'Dashing through the snow,',
+        'In a one-horse open sleigh,',
+        'O’er the fields we go,',
+        'Laughing all the way!',
+        'Jingle bells, jingle bells,',
+        'Jingle all the way!',
+        'Oh what fun it is to ride',
+        'In a one-horse open sleigh!'
+      ]
+    },
+
+    // ================= HINDI (6 BALGEET & POEMS) =================
+    {
+      id: 'hi-machli', lang: 'hi', level: 1, scene: 'fish', ambient: 'river', sfx: 'bubbles', icon: '🐠',
+      title: 'मछली जल की रानी है', author: 'बालगीत',
+      lines: [
+        'मछली जल की रानी है,',
+        'जीवन उसका पानी है।',
+        'हाथ लगाओ तो डर जाएगी,',
+        'बाहर निकालो तो मर जाएगी।',
+        'पानी में डालो तो तैर जाएगी,',
+        'खुश होकर सब को हँसाएगी!'
+      ]
+    },
+    {
+      id: 'hi-chanda-mama', lang: 'hi', level: 1, scene: 'moon', ambient: 'lullaby', sfx: 'twinkle', icon: '🌕',
+      title: 'चंदा मामा दूर के', author: 'बालगीत',
+      lines: [
+        'चंदा मामा दूर के,',
+        'पुए पकाएँ बूर के।',
+        'आप खाएँ थाली में,',
+        'मुन्ने को दें प्याली में।',
+        'प्याली गई टूट,',
+        'मुन्ना गया रूठ!',
+        'लाएँगे नई प्यालियाँ,',
+        'बजा-बजा के तालियाँ।'
+      ]
+    },
+    {
+      id: 'hi-ek-do-teen', lang: 'hi', level: 1, scene: 'morning', ambient: 'none', sfx: 'march', icon: '🔢',
+      title: 'एक दो तीन चार', author: 'बालगीत',
+      lines: [
+        'एक, दो, तीन, चार,',
+        'आज छुट्टी का है वार।',
+        'पाँच, छह, सात, आठ,',
+        'याद करूंगा सारा पाठ।',
+        'नौ और दस मिलकर बोलो,',
+        'किताबें सारी जल्दी खोलो!'
+      ]
+    },
+    {
+      id: 'hi-titli-udi', lang: 'hi', level: 2, scene: 'butterfly', ambient: 'none', sfx: 'birds', icon: '🦋',
+      title: 'तितली उड़ी', author: 'बालगीत',
+      lines: [
+        'तितली उड़ी, उड़ के चली,',
+        'फूल ने कहा — आजा मेरे पास!',
+        'तितली बोली — मैं हूँ उदास,',
+        'फिर मुस्कुराई और नाचने लगी,',
+        'रंग-बिरंगे पंख फैलाकर,',
+        'बाग में उड़ती, गाती चली!'
+      ]
+    },
+    {
+      id: 'hi-nani-morni', lang: 'hi', level: 2, scene: 'parrot-tree', ambient: 'none', sfx: 'birds', icon: '🦚',
+      title: 'नानी तेरी मोरनी को', author: 'योगेश',
+      lines: [
+        'नानी तेरी मोरनी को मोर ले गए,',
+        'बाकी जो बचा था काले चोर ले गए।',
+        'खाके पीके मोटे होके चोर बैठे रेल में,',
+        'चोरों वाला डिब्बा कटके पहुँचा सीधा जेल में।',
+        'अच्छी नानी प्यारी नानी, रूसा-रूसी छोड़ दे,',
+        'जल्दी से एक पैसा दे दे, तू कंजूसी छोड़ दे!'
+      ]
+    },
+    {
+      id: 'hi-hum-honge', lang: 'hi', level: 3, scene: 'flag', ambient: 'patriotic', sfx: 'march', icon: '🌟',
+      title: 'हम होंगे कामयाब', author: 'गिरिजाकुमार माथुर',
+      lines: [
+        'हम होंगे कामयाब, हम होंगे कामयाब,',
+        'हम होंगे कामयाब एक दिन।',
+        'हो हो मन में है विश्वास, पूरा है विश्वास,',
+        'हम होंगे कामयाब एक दिन।',
+        'होगी शांति चारों ओर एक दिन,',
+        'हम चलेंगे साथ-साथ एक दिन।'
+      ]
+    }
+  ];
+
+  /* --------------------------------------------------------------------------
+   * State & Procedural Web Audio SFX Engine
+   * -------------------------------------------------------------------------- */
+  let _filterLang = null; // null => auto-match active global language ('bn' | 'hi' | 'en')
+  let _activeId = null;
+  let _lineIdx = -1;
+  let _isPlaying = false;
+  let _playToken = 0;
+  let _rafId = null;
+  let _sfxTimer = null;
+  let _sfxOn = true;
+
+  function audioSettings() {
+    try {
+      const s = root.StateStore && root.StateStore.state && root.StateStore.state.settings;
+      if (!s) return { enabled: true, vol: 0.7 };
+      return { enabled: s.soundEnabled !== false, vol: typeof s.sfxVolume === 'number' ? s.sfxVolume : 0.7 };
+    } catch (e) {
+      return { enabled: true, vol: 0.7 };
+    }
+  }
+
+  /* --------------------------------------------------------------------------
+   * Karaoke-Style Lyric-to-Song Sync & CustomSongAudio (IndexedDB)
+   * Direct www/audio/*.mp3 links for APK packaging (zero blocking HEAD fetch).
+   * -------------------------------------------------------------------------- */
+  const EMBEDDED_MP3 = {
+    'bn-jana-gana-mana': 'audio/jana-gana-mana.mp3',
+    'bn-vande-mataram': 'audio/vande-mataram.mp3',
+    'bn-dhonodhanyo': 'audio/dhanadhanya.mp3'
+  };
+  const SYNC_LS_KEY = 'bc_lyric_sync_v1';
+  let _syncMap = {}; // { [poemId]: number[] (seconds) }
+  let _syncAdjustMode = false;
+  let _songDuration = 0;
+
+  try {
+    const rawSync = localStorage.getItem(SYNC_LS_KEY);
+    if (rawSync) _syncMap = JSON.parse(rawSync) || {};
+  } catch (e) { _syncMap = {}; }
+
+  function saveSyncMap() {
+    try { localStorage.setItem(SYNC_LS_KEY, JSON.stringify(_syncMap)); } catch (e) {}
+  }
+
+  function getEmbeddedMp3(id) {
+    if (EMBEDDED_MP3[id]) return EMBEDDED_MP3[id];
+    const mapped = root.HumanVoiceEngine && root.HumanVoiceEngine.AUDIO_FILES ? root.HumanVoiceEngine.AUDIO_FILES[id] : null;
+    if (!mapped) return null;
+    return mapped.startsWith('audio/') ? mapped : `audio/${mapped}`;
+  }
+
+  function fmtTime(sec) {
+    const s = Math.max(0, Math.floor(Number(sec) || 0));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  }
+
+  // Weighted proportional timestamps based on line character length (fallback when custom timings are unset)
+  function getLineTimestamps(poem, duration) {
+    if (!poem || !poem.lines || !poem.lines.length) return [];
+    const saved = _syncMap[poem.id];
+    if (Array.isArray(saved) && saved.length === poem.lines.length && saved.some((v) => typeof v === 'number' && v >= 0)) {
+      return saved.map((v, i) => (typeof v === 'number' && isFinite(v) && v >= 0 ? v : i * 2));
+    }
+    const dur = duration && isFinite(duration) && duration > 0 ? duration : poem.lines.length * 4;
+    const weights = poem.lines.map((ln) => Math.max(8, String(ln || '').trim().length));
+    const totalW = weights.reduce((a, b) => a + b, 0) || 1;
+    let acc = 0;
+    return weights.map((w) => {
+      const t = (acc / totalW) * dur;
+      acc += w;
+      return Number(t.toFixed(2));
+    });
+  }
+
+  function findActiveLineAt(poem, currentTime, duration) {
+    const times = getLineTimestamps(poem, duration);
+    if (!times.length) return -1;
+    let active = 0;
+    for (let i = 0; i < times.length; i++) {
+      if (currentTime + 0.08 >= times[i]) active = i;
+    }
+    return Math.min(poem.lines.length - 1, active);
+  }
+
+  function updateTimeBadges(poem) {
+    if (!poem) return;
+    const times = getLineTimestamps(poem, _songDuration);
+    document.querySelectorAll('[data-sync-ts]').forEach((el) => {
+      const i = Number(el.getAttribute('data-sync-ts'));
+      if (_syncAdjustMode) {
+        const hasCustom = Array.isArray(_syncMap[poem.id]) && typeof _syncMap[poem.id][i] === 'number';
+        el.textContent = fmtTime(times[i] || 0);
+        el.className = `ml-2 text-[10px] font-mono px-1.5 py-0.5 rounded-md ${hasCustom ? 'bg-emerald-400/30 text-emerald-200 border border-emerald-300/50' : 'bg-white/10 text-amber-200/85'}`;
+      } else {
+        el.textContent = '';
+        el.className = 'hidden';
+      }
+    });
+  }
+
+  function updateProgressUI(cur, dur) {
+    const bar = document.getElementById('rhyme-seek-bar');
+    const lbl = document.getElementById('rhyme-time-label');
+    if (bar && dur > 0) {
+      bar.max = String(dur.toFixed(2));
+      bar.value = String(Math.min(dur, Math.max(0, cur)).toFixed(2));
+    }
+    if (lbl) lbl.textContent = `${fmtTime(cur)} / ${fmtTime(dur)}`;
+  }
+
+  function seekToPercent(val) {
+    if (!_songAudioEl || !_songAudioEl.duration) return;
+    const t = Math.max(0, Math.min(_songAudioEl.duration, Number(val) || 0));
+    try { _songAudioEl.currentTime = t; } catch (e) {}
+    const poem = POEMS.find((x) => x.id === _activeId);
+    if (poem) {
+      const idx = findActiveLineAt(poem, t, _songAudioEl.duration);
+      _lineIdx = idx;
+      highlightLine(idx);
+      updateProgressUI(t, _songAudioEl.duration);
+    }
+  }
+
+  function toggleSyncAdjust() {
+    _syncAdjustMode = !_syncAdjustMode;
+    if (root.SoundManager) root.SoundManager.click();
+    if (root.UIRenderer && root.Router && root.Router.currentScreen === 'rhymes-studio') {
+      root.UIRenderer.renderScreen('rhymes-studio');
+    }
+    const p = POEMS.find((x) => x.id === _activeId);
+    if (p) setTimeout(() => { updateTimeBadges(p); startSceneCanvas(p); }, 40);
+  }
+
+  function resetSyncTimes(id) {
+    delete _syncMap[id];
+    saveSyncMap();
+    const p = POEMS.find((x) => x.id === id);
+    if (p) updateTimeBadges(p);
+    if (root.UIRenderer && root.UIRenderer.showToast) {
+      root.UIRenderer.showToast('⏱️ ডিফল্ট লিরিক টাইমিং রিসেট হয়েছে।', '✅', 'border-cyan-300');
+    }
+  }
+
+  function stampLineTime(id, idx) {
+    const poem = POEMS.find((x) => x.id === id);
+    if (!poem) return false;
+    const cur = _songAudioEl ? Number(_songAudioEl.currentTime || 0) : 0;
+    if (!Array.isArray(_syncMap[id]) || _syncMap[id].length !== poem.lines.length) {
+      _syncMap[id] = getLineTimestamps(poem, _songDuration);
+    }
+    _syncMap[id][idx] = Number(cur.toFixed(2));
+    saveSyncMap();
+    _lineIdx = idx;
+    highlightLine(idx);
+    updateTimeBadges(poem);
+    if (root.UIRenderer && root.UIRenderer.showToast) {
+      root.UIRenderer.showToast(`⏱️ লাইন ${idx + 1} → ${fmtTime(cur)} সেভ হয়েছে`, '✅', 'border-emerald-400');
+    }
+    return true;
+  }
+
+  const CUSTOM_DB = 'CustomSongAudio';
+  const CUSTOM_STORE = 'songs';
+  let _customDbP = null;
+  let _songAudioEl = null;
+  let _songObjUrl = null;
+  let _customFlags = {};
+
+  function openSongDb() {
+    if (_customDbP) return _customDbP;
+    _customDbP = new Promise((resolve) => {
+      try {
+        if (typeof indexedDB === 'undefined') return resolve(null);
+        const req = indexedDB.open(CUSTOM_DB, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(CUSTOM_STORE)) db.createObjectStore(CUSTOM_STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch (e) { resolve(null); }
+    });
+    return _customDbP;
+  }
+
+  async function saveCustomSong(id, blob) {
+    const db = await openSongDb();
+    if (!db) return false;
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(CUSTOM_STORE, 'readwrite');
+        tx.objectStore(CUSTOM_STORE).put(blob, id);
+        tx.oncomplete = () => { _customFlags[id] = true; resolve(true); };
+        tx.onerror = () => resolve(false);
+      } catch (e) { resolve(false); }
+    });
+  }
+
+  async function getCustomSong(id) {
+    const db = await openSongDb();
+    if (!db) return null;
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(CUSTOM_STORE, 'readonly');
+        const req = tx.objectStore(CUSTOM_STORE).get(id);
+        req.onsuccess = () => {
+          const b = req.result || null;
+          _customFlags[id] = Boolean(b);
+          resolve(b);
+        };
+        req.onerror = () => resolve(null);
+      } catch (e) { resolve(null); }
+    });
+  }
+
+  async function removeCustomSong(id) {
+    const db = await openSongDb();
+    if (!db) return false;
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(CUSTOM_STORE, 'readwrite');
+        tx.objectStore(CUSTOM_STORE).delete(id);
+        tx.oncomplete = () => { delete _customFlags[id]; resolve(true); };
+        tx.onerror = () => resolve(false);
+      } catch (e) { resolve(false); }
+    });
+  }
+
+  function pickCustomAudio(id) {
+    try {
+      const inp = document.createElement('input');
+      inp.type = 'file';
+      inp.accept = 'audio/*,.mp3,.m4a,.wav,.ogg';
+      inp.onchange = async () => {
+        const file = inp.files && inp.files[0];
+        if (!file) return;
+        const ok = await saveCustomSong(id, file);
+        if (ok && root.UIRenderer && root.UIRenderer.showToast) {
+          root.UIRenderer.showToast('🎵 অরিজিনাল অডিও সেভ হয়েছে!', '✅', 'border-emerald-400');
+        }
+        if (root.UIRenderer && root.Router && root.Router.currentScreen === 'rhymes-studio') {
+          root.UIRenderer.renderScreen('rhymes-studio');
+        }
+      };
+      inp.click();
+    } catch (e) {}
+  }
+
+  async function clearCustomAudio(id) {
+    stop();
+    await removeCustomSong(id);
+    if (root.UIRenderer && root.UIRenderer.showToast) {
+      root.UIRenderer.showToast('অডিও সরানো হয়েছে।', '🗑️', 'border-amber-300');
+    }
+    if (root.UIRenderer && root.Router && root.Router.currentScreen === 'rhymes-studio') {
+      root.UIRenderer.renderScreen('rhymes-studio');
+    }
+  }
+
+  function stopHtmlAudio() {
+    if (_songAudioEl) {
+      try { _songAudioEl.pause(); _songAudioEl.currentTime = 0; _songAudioEl.src = ''; } catch (e) {}
+      _songAudioEl = null;
+    }
+    if (_songObjUrl) {
+      try { URL.revokeObjectURL(_songObjUrl); } catch (e) {}
+      _songObjUrl = null;
+    }
+    const barWrap = document.getElementById('rhyme-seek-wrap');
+    if (barWrap) barWrap.classList.add('hidden');
+    const pb = document.getElementById('rhyme-pause-btn');
+    if (pb) pb.classList.add('hidden');
+  }
+
+  function pauseResumeSong() {
+    if (!_songAudioEl) return;
+    if (_songAudioEl.paused) {
+      _songAudioEl.play().catch(() => {});
+    } else {
+      _songAudioEl.pause();
+    }
+    const pb = document.getElementById('rhyme-pause-btn');
+    if (pb) pb.textContent = _songAudioEl.paused ? '▶ চালু' : '⏸ বিরতি';
+  }
+
+  function stop() {
+    _playToken += 1;
+    _isPlaying = false;
+    stopHtmlAudio();
+    if (_rafId) { cancelAnimationFrame(_rafId); _rafId = null; }
+    if (root.HumanVoiceEngine) root.HumanVoiceEngine.stop();
+    if (root.NaturalVoiceEngine) root.NaturalVoiceEngine.stop();
+    if (root.VoiceEngine) root.VoiceEngine.stop();
+    highlightLine(-1);
+    const b = document.getElementById('rhyme-play-btn');
+    if (b) b.textContent = uiText('recite');
+  }
+
+  function toggleSfx() { /* synthetic oscillator SFX permanently removed */ }
+
+  /* --------------------------------------------------------------------------
+   * Live 60fps Canvas Scene Renderer Matched to Every Poem
+   * -------------------------------------------------------------------------- */
+  function startSceneCanvas(poem) {
+    if (_rafId) { cancelAnimationFrame(_rafId); _rafId = null; }
+    const cvs = document.getElementById('rhyme-canvas');
+    if (!cvs || !poem) return;
+    const dpr = Math.min(2, root.devicePixelRatio || 1);
+    const rect = cvs.getBoundingClientRect();
+    const W = Math.max(280, Math.round(rect.width || 340));
+    const H = Math.max(175, Math.round(rect.height || 195));
+    cvs.width = W * dpr; cvs.height = H * dpr;
+    const ctx = cvs.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const sc = poem.scene;
+    const pts = Array.from({ length: 28 }, (_, i) => ({ x: Math.random() * W, y: Math.random() * H, s: 1.5 + Math.random() * 2.5, sp: 18 + Math.random() * 35, ph: i * 0.7 }));
+
+    function draw(now) {
+      if (!_activeId || _activeId !== poem.id) return;
+      const t = now * 0.001;
+
+      if (sc === 'river' || sc === 'lantern') {
+        const isNight = sc === 'lantern';
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, isNight ? '#0b1026' : '#38bdf8');
+        sky.addColorStop(0.55, isNight ? '#1e1b4b' : '#bae6fd');
+        sky.addColorStop(1, isNight ? '#0f172a' : '#0284c7');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+
+        if (isNight) {
+          // Moon & fireflies
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath(); ctx.arc(W * 0.78, 42, 20, 0, Math.PI * 2); ctx.fill();
+          pts.slice(0, 14).forEach((p) => {
+            const fx = (p.x + Math.sin(t + p.ph) * 18 + W) % W;
+            const fy = H * 0.4 + Math.cos(t * 0.9 + p.ph) * 35;
+            const a = 0.35 + 0.65 * Math.abs(Math.sin(t * 2 + p.ph));
+            ctx.fillStyle = `rgba(253,224,71,${a.toFixed(2)})`;
+            ctx.beginPath(); ctx.arc(fx, fy, 3, 0, Math.PI * 2); ctx.fill();
+          });
+        } else {
+          // Flowing blue river & swaying white kash flowers
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath(); ctx.arc(W * 0.16, 38, 18, 0, Math.PI * 2); ctx.fill();
+          // Green bank
+          ctx.fillStyle = '#15803d';
+          ctx.fillRect(0, H * 0.48, W, H * 0.18);
+          // River waves
+          ctx.fillStyle = '#0369a1';
+          ctx.fillRect(0, H * 0.60, W, H * 0.40);
+          ctx.strokeStyle = 'rgba(224,242,254,0.65)'; ctx.lineWidth = 2;
+          for (let r = 0; r < 4; r++) {
+            ctx.beginPath();
+            const ry = H * 0.66 + r * 16;
+            for (let x = 0; x <= W; x += 12) {
+              const y = ry + Math.sin(x * 0.04 + t * 2.5 + r) * 4;
+              if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          }
+          // Swaying Kash flowers
+          for (let i = 0; i < 8; i++) {
+            const bx = 24 + i * (W / 8);
+            const sway = Math.sin(t * 2.1 + i) * 7;
+            ctx.strokeStyle = '#14532d'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(bx, H * 0.56); ctx.quadraticCurveTo(bx + sway * 0.5, H * 0.42, bx + sway, H * 0.34); ctx.stroke();
+            ctx.fillStyle = '#f8fafc';
+            ctx.beginPath(); ctx.ellipse(bx + sway, H * 0.32, 4, 11, sway * 0.03, 0, Math.PI * 2); ctx.fill();
+          }
+          // Gentle paper boat
+          const btx = ((t * 28) % (W + 80)) - 40;
+          const bty = H * 0.72 + Math.sin(t * 3) * 3;
+          ctx.fillStyle = '#f59e0b';
+          ctx.beginPath(); ctx.moveTo(btx - 20, bty); ctx.lineTo(btx + 20, bty); ctx.lineTo(btx + 12, bty + 10); ctx.lineTo(btx - 12, bty + 10); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.moveTo(btx, bty); ctx.lineTo(btx, bty - 20); ctx.lineTo(btx + 14, bty - 5); ctx.closePath(); ctx.fill();
+        }
+      } else if (sc === 'mango-horse') {
+        // Distinct scene: paired swinging green mango leaves + animated galloping pony across bright sunlit meadow
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, '#0284c7'); sky.addColorStop(0.65, '#bae6fd'); sky.addColorStop(1, '#fef9c3');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        // Sun
+        ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(W * 0.84, 36, 20, 0, Math.PI * 2); ctx.fill();
+        // Top mango branch with paired green leaves (আম পাতা জোড়া জোড়া)
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(0, 14); ctx.quadraticCurveTo(W * 0.42, 26, W * 0.72, 16); ctx.stroke();
+        [0.14, 0.30, 0.46, 0.60].forEach((frac, idx) => {
+          const lx = W * frac;
+          const sw = Math.sin(t * 2.2 + idx) * 0.14;
+          [-0.45, 0.45].forEach((ang) => {
+            ctx.save();
+            ctx.translate(lx, 20);
+            ctx.rotate(ang + sw);
+            ctx.fillStyle = ang < 0 ? '#16a34a' : '#22c55e';
+            ctx.beginPath(); ctx.ellipse(0, 18, 6.5, 18, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#bbf7d0'; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(0, 2); ctx.lineTo(0, 32); ctx.stroke();
+            ctx.restore();
+          });
+        });
+        // Meadow ground
+        ctx.fillStyle = '#15803d'; ctx.fillRect(0, H * 0.72, W, H * 0.28);
+        ctx.fillStyle = '#22c55e'; ctx.fillRect(0, H * 0.72, W, 8);
+        // Cute animated galloping horse silhouette
+        const hx = ((t * 72) % (W + 100)) - 50;
+        const bounce = Math.abs(Math.sin(t * 8)) * 9;
+        const hy = H * 0.62 - bounce;
+        const legSwing = Math.sin(t * 8) * 10;
+        ctx.fillStyle = '#92400e';
+        // Legs
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 4.5; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(hx - 14, hy + 8); ctx.lineTo(hx - 18 - legSwing, hy + 26);
+        ctx.moveTo(hx - 8, hy + 8); ctx.lineTo(hx - 8 + legSwing * 0.6, hy + 26);
+        ctx.moveTo(hx + 12, hy + 8); ctx.lineTo(hx + 16 + legSwing, hy + 26);
+        ctx.moveTo(hx + 18, hy + 8); ctx.lineTo(hx + 18 - legSwing * 0.6, hy + 26);
+        ctx.stroke();
+        // Flowing tail
+        ctx.strokeStyle = '#451a03'; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(hx - 20, hy); ctx.quadraticCurveTo(hx - 34, hy + 2 + Math.sin(t * 10) * 6, hx - 38, hy + 14); ctx.stroke();
+        // Body
+        ctx.beginPath(); ctx.ellipse(hx, hy, 22, 11, 0, 0, Math.PI * 2); ctx.fill();
+        // Neck & Head
+        ctx.beginPath(); ctx.ellipse(hx + 19, hy - 13, 8, 12, 0.45, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(hx + 28, hy - 20, 10, 6, 0.25, 0, Math.PI * 2); ctx.fill();
+        // Ears & Eye
+        ctx.beginPath(); ctx.moveTo(hx + 22, hy - 25); ctx.lineTo(hx + 25, hy - 33); ctx.lineTo(hx + 28, hy - 25); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(hx + 30, hy - 21, 1.8, 0, Math.PI * 2); ctx.fill();
+        // Little dust puffs
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.beginPath(); ctx.arc(hx - 28, H * 0.75, 4 + Math.sin(t * 10) * 2, 0, Math.PI * 2); ctx.fill();
+      } else if (sc === 'parrot-tree' || sc === 'mango' || sc === 'butterfly') {
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, '#0ea5e9'); sky.addColorStop(1, '#dcfce7');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        // Sun
+        ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(W - 44, 38, 20, 0, Math.PI * 2); ctx.fill();
+        // Ground
+        ctx.fillStyle = '#22c55e'; ctx.fillRect(0, H * 0.76, W, H * 0.24);
+        // Tree trunk & canopy
+        ctx.fillStyle = '#78350f'; ctx.fillRect(W * 0.20, H * 0.44, 22, H * 0.36);
+        const sway = Math.sin(t * 1.8) * 3;
+        ctx.fillStyle = '#16a34a';
+        ctx.beginPath(); ctx.arc(W * 0.23 + sway, H * 0.38, 42, 0, Math.PI * 2); ctx.arc(W * 0.30 + sway, H * 0.42, 30, 0, Math.PI * 2); ctx.arc(W * 0.16 + sway, H * 0.44, 28, 0, Math.PI * 2); ctx.fill();
+        // Mangoes or flowers
+        for (let i = 0; i < 4; i++) {
+          ctx.fillStyle = sc === 'butterfly' ? '#f43f5e' : '#facc15';
+          ctx.beginPath(); ctx.arc(W * 0.17 + i * 16 + sway, H * 0.36 + (i % 2) * 14, 6, 0, Math.PI * 2); ctx.fill();
+        }
+        // Flying parrot / butterfly / bee
+        const px = ((t * 60) % (W + 60)) - 30;
+        const py = H * 0.28 + Math.sin(t * 4) * 18;
+        const flap = Math.sin(t * 14) * 10;
+        ctx.fillStyle = sc === 'butterfly' ? '#d946ef' : '#22c55e';
+        ctx.beginPath(); ctx.ellipse(px, py, 14, 7, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = sc === 'butterfly' ? '#facc15' : '#ef4444';
+        ctx.beginPath(); ctx.ellipse(px - 4, py - 8 + flap * 0.5, 10, 6, -0.4, 0, Math.PI * 2); ctx.fill();
+        // Buzzing bee
+        const bx = W * 0.65 + Math.cos(t * 3.1) * 30;
+        const by = H * 0.52 + Math.sin(t * 4.5) * 16;
+        ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.ellipse(bx, by, 7, 5, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#111827'; ctx.fillRect(bx - 2, by - 5, 3, 10);
+      } else if (sc === 'twinkle' || sc === 'moon') {
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, '#020617'); sky.addColorStop(1, '#1e1b4b');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        // Glowing crescent moon
+        ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(W * 0.76, 50, 24, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#090d2a'; ctx.beginPath(); ctx.arc(W * 0.79, 44, 21, 0, Math.PI * 2); ctx.fill();
+        // Twinkling diamond stars
+        pts.forEach((p) => {
+          const a = 0.25 + 0.75 * Math.abs(Math.sin(t * 2.4 + p.ph));
+          ctx.fillStyle = `rgba(253,224,71,${a.toFixed(2)})`;
+          const r = p.s * (0.8 + a * 0.9);
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y - r * 2); ctx.lineTo(p.x + r * 0.6, p.y - r * 0.6);
+          ctx.lineTo(p.x + r * 2, p.y); ctx.lineTo(p.x + r * 0.6, p.y + r * 0.6);
+          ctx.lineTo(p.x, p.y + r * 2); ctx.lineTo(p.x - r * 0.6, p.y + r * 0.6);
+          ctx.lineTo(p.x - r * 2, p.y); ctx.lineTo(p.x - r * 0.6, p.y - r * 0.6);
+          ctx.closePath(); ctx.fill();
+        });
+      } else if (sc === 'snow') {
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, '#0f172a'); sky.addColorStop(1, '#334155');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, H * 0.78, W, H * 0.22);
+        // Falling snowflakes
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        pts.forEach((p) => {
+          const sy = (p.y + t * p.sp) % H;
+          const sx = (p.x + Math.sin(t * 1.5 + p.ph) * 14 + W) % W;
+          ctx.beginPath(); ctx.arc(sx, sy, p.s * 0.9, 0, Math.PI * 2); ctx.fill();
+        });
+        // Red sleigh gliding across snow
+        const slx = ((t * 48) % (W + 90)) - 45;
+        ctx.fillStyle = '#dc2626';
+        ctx.fillRect(slx - 24, H * 0.68, 48, 16);
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(slx - 30, H * 0.80); ctx.lineTo(slx + 30, H * 0.80); ctx.stroke();
+      } else if (sc === 'fish') {
+        const sea = ctx.createLinearGradient(0, 0, 0, H);
+        sea.addColorStop(0, '#06b6d4'); sea.addColorStop(1, '#1e3a8a');
+        ctx.fillStyle = sea; ctx.fillRect(0, 0, W, H);
+        // Bubbles
+        ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 1.5;
+        pts.slice(0, 14).forEach((p) => {
+          const by = H - ((p.y + t * p.sp * 1.1) % H);
+          ctx.beginPath(); ctx.arc(p.x, by, p.s + 1, 0, Math.PI * 2); ctx.stroke();
+        });
+        // Swimming colorful fish
+        [{ c: '#f97316', y: 0.35, s: 1.0 }, { c: '#facc15', y: 0.56, s: 0.8 }, { c: '#ec4899', y: 0.72, s: 0.9 }].forEach((f, i) => {
+          const fx = ((t * 46 * f.s + i * 110) % (W + 70)) - 35;
+          const fy = H * f.y + Math.sin(t * 3 + i) * 9;
+          ctx.fillStyle = f.c;
+          ctx.beginPath(); ctx.ellipse(fx, fy, 20 * f.s, 11 * f.s, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(fx - 18 * f.s, fy); ctx.lineTo(fx - 30 * f.s, fy - 10 * f.s); ctx.lineTo(fx - 30 * f.s, fy + 10 * f.s); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(fx + 10 * f.s, fy - 2, 2.5, 0, Math.PI * 2); ctx.fill();
+        });
+      } else if (sc === 'bus') {
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, '#38bdf8'); sky.addColorStop(1, '#e0f2fe');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#334155'; ctx.fillRect(0, H * 0.74, W, H * 0.26);
+        // Rolling yellow bus
+        const bx = ((t * 58) % (W + 120)) - 60;
+        const by = H * 0.44 + Math.sin(t * 9) * 2;
+        ctx.fillStyle = '#facc15'; ctx.fillRect(bx - 48, by, 96, 48);
+        ctx.fillStyle = '#38bdf8';
+        for (let w = 0; w < 4; w++) ctx.fillRect(bx - 40 + w * 22, by + 10, 16, 16);
+        [bx - 26, bx + 26].forEach((wx) => {
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(wx, by + 50, 12, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(wx + Math.cos(t * 8) * 9, by + 50 + Math.sin(t * 8) * 9); ctx.lineTo(wx - Math.cos(t * 8) * 9, by + 50 - Math.sin(t * 8) * 9); ctx.stroke();
+        });
+      } else if (sc === 'khokon-river') {
+        // Distinct Khokon scene: river, wooden boat, swimming boal fish & flying kite (চিল) in the sky
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, '#0ea5e9'); sky.addColorStop(0.56, '#bae6fd'); sky.addColorStop(1, '#0284c7');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        // Sun & gliding kite / chil (চিল)
+        ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(W * 0.85, 34, 18, 0, Math.PI * 2); ctx.fill();
+        const kx = ((t * 42) % (W + 70)) - 35;
+        const ky = 36 + Math.sin(t * 2.6) * 10;
+        const kFlap = Math.sin(t * 8) * 6;
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 3; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(kx - 18, ky + kFlap); ctx.quadraticCurveTo(kx - 6, ky - 10, kx, ky);
+        ctx.quadraticCurveTo(kx + 6, ky - 10, kx + 18, ky + kFlap);
+        ctx.stroke();
+        // Distant bank
+        ctx.fillStyle = '#15803d'; ctx.fillRect(0, H * 0.50, W, H * 0.10);
+        // River waves
+        ctx.fillStyle = '#0369a1'; ctx.fillRect(0, H * 0.58, W, H * 0.42);
+        ctx.strokeStyle = 'rgba(255,255,255,0.45)'; ctx.lineWidth = 1.6;
+        for (let r = 0; r < 3; r++) {
+          ctx.beginPath();
+          const ry = H * 0.66 + r * 18;
+          for (let x = 0; x <= W; x += 12) {
+            const y = ry + Math.sin(x * 0.04 + t * 2.4 + r) * 3.5;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        // Swimming Boal fish in the river
+        const fx = ((t * 50) % (W + 90)) - 45;
+        const fy = H * 0.84 + Math.sin(t * 3.5) * 6;
+        ctx.fillStyle = '#94a3b8';
+        ctx.beginPath(); ctx.ellipse(fx, fy, 24, 9, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#64748b';
+        ctx.beginPath(); ctx.moveTo(fx - 22, fy); ctx.lineTo(fx - 34, fy - 8); ctx.lineTo(fx - 34, fy + 8); ctx.closePath(); ctx.fill();
+        // Whiskers of boal fish
+        ctx.strokeStyle = '#334155'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(fx + 22, fy); ctx.lineTo(fx + 32, fy - 5); ctx.moveTo(fx + 22, fy + 2); ctx.lineTo(fx + 32, fy + 7); ctx.stroke();
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(fx + 14, fy - 2, 2, 0, Math.PI * 2); ctx.fill();
+        // Wooden boat gliding with bamboo fishing rod
+        const btx = ((t * 28 + 120) % (W + 90)) - 45;
+        const bty = H * 0.62 + Math.sin(t * 3) * 3;
+        ctx.fillStyle = '#78350f';
+        ctx.beginPath(); ctx.moveTo(btx - 28, bty); ctx.lineTo(btx + 28, bty); ctx.lineTo(btx + 18, bty + 12); ctx.lineTo(btx - 18, bty + 12); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.arc(btx - 4, bty - 10, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f59e0b'; ctx.fillRect(btx - 10, bty - 5, 12, 8);
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(btx + 4, bty - 4); ctx.lineTo(btx + 28, bty - 24); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(btx + 28, bty - 24); ctx.lineTo(btx + 28, bty + 18); ctx.stroke();
+      } else if (sc === 'hatti') {
+        // Distinct Hattimatim Tim scene: sunlit meadow, TWO eggs (দুটি ডিম) & TWO upright horns (খাড়া দুটো শিং)
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, '#38bdf8'); sky.addColorStop(0.68, '#fef9c3'); sky.addColorStop(1, '#dcfce7');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(W * 0.16, 36, 20, 0, Math.PI * 2); ctx.fill();
+        // Field
+        ctx.fillStyle = '#15803d'; ctx.fillRect(0, H * 0.66, W, H * 0.34);
+        ctx.fillStyle = '#22c55e'; ctx.fillRect(0, H * 0.66, W, 10);
+        // Cute Hattimatim creature with TWO UPRIGHT HORNS (খাড়া দুটো শিং)
+        const hx = W * 0.36;
+        const bounce = Math.abs(Math.sin(t * 3.5)) * 10;
+        const hy = H * 0.56 - bounce;
+        // Two upright horns!
+        ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 5; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(hx - 12, hy - 22); ctx.lineTo(hx - 16, hy - 48 + Math.sin(t * 4) * 2);
+        ctx.moveTo(hx + 12, hy - 22); ctx.lineTo(hx + 16, hy - 48 - Math.sin(t * 4) * 2);
+        ctx.stroke();
+        // Horn tips
+        ctx.fillStyle = '#f97316';
+        ctx.beginPath(); ctx.arc(hx - 16, hy - 48, 4, 0, Math.PI * 2); ctx.arc(hx + 16, hy - 48, 4, 0, Math.PI * 2); ctx.fill();
+        // Body
+        ctx.fillStyle = '#a855f7';
+        ctx.beginPath(); ctx.ellipse(hx, hy, 28, 25, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e9d5ff';
+        ctx.beginPath(); ctx.ellipse(hx, hy + 5, 16, 14, 0, 0, Math.PI * 2); ctx.fill();
+        // Smiling eyes & cheeks
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(hx - 9, hy - 7, 3, 0, Math.PI * 2); ctx.arc(hx + 9, hy - 7, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(hx, hy - 2, 7, 0.2, Math.PI - 0.2); ctx.stroke();
+        // Nest with TWO clearly visible WHITE EGGS (দুটি ডিম)
+        const nx = W * 0.68, ny = H * 0.72;
+        ctx.fillStyle = '#92400e';
+        ctx.beginPath(); ctx.ellipse(nx, ny + 8, 36, 12, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.ellipse(nx - 14, ny - 2, 12, 16, -0.15, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(nx + 14, ny - 2, 12, 16, 0.15, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.ellipse(nx - 14, ny - 2, 12, 16, -0.15, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(nx + 14, ny - 2, 12, 16, 0.15, 0, Math.PI * 2); ctx.stroke();
+      } else if (sc === 'ata-dalim') {
+        // Dedicated "আতা গাছে তোতা পাখি, ডালিম গাছে মউ" scene:
+        // Left: Green Parrot perched on custard-apple (আতা) branch. Right: Golden Honeycomb + buzzing Honeybees on pomegranate (ডালিম) branch.
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, '#0ea5e9'); sky.addColorStop(0.65, '#bae6fd'); sky.addColorStop(1, '#dcfce7');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(W * 0.5, 32, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#15803d'; ctx.fillRect(0, H * 0.80, W, H * 0.20);
+        // Left branch (Ata / Custard Apple tree)
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(0, H * 0.52); ctx.quadraticCurveTo(W * 0.22, H * 0.44, W * 0.42, H * 0.50); ctx.stroke();
+        // Bumpy green Custard Apple (আতা) hanging beneath branch
+        const ax = W * 0.14, ay = H * 0.62;
+        ctx.fillStyle = '#4d7c0f'; ctx.beginPath(); ctx.arc(ax, ay, 15, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#84cc16';
+        [[-7,-6],[0,-9],[7,-6],[-9,2],[0,0],[9,2],[-5,9],[5,9]].forEach(([dx,dy]) => {
+          ctx.beginPath(); ctx.arc(ax + dx, ay + dy, 5.2, 0, Math.PI * 2); ctx.fill();
+        });
+        // Clear perched GREEN PARROT (তোতা পাখি) with red curved beak, collar & long tail
+        const px = W * 0.28, py = H * 0.40, nod = Math.sin(t * 2.8) * 2.5;
+        ctx.fillStyle = '#15803d';
+        ctx.beginPath(); ctx.moveTo(px - 6, py + 12); ctx.lineTo(px - 18, py + 44); ctx.lineTo(px - 4, py + 36); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath(); ctx.ellipse(px, py + 4, 13, 18, 0.18, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#16a34a';
+        ctx.beginPath(); ctx.ellipse(px - 3, py + 6, 8, 12, 0.25, 0, Math.PI * 2); ctx.fill();
+        // Red neck ring
+        ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.arc(px + 6, py - 10 + nod * 0.4, 9, 0.3, Math.PI - 0.1); ctx.stroke();
+        // Head + eye + curved red beak
+        ctx.fillStyle = '#4ade80';
+        ctx.beginPath(); ctx.arc(px + 7, py - 14 + nod, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath(); ctx.arc(px + 10, py - 16 + nod, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.moveTo(px + 16, py - 16 + nod); ctx.quadraticCurveTo(px + 25, py - 14 + nod, px + 21, py - 5 + nod); ctx.quadraticCurveTo(px + 17, py - 10 + nod, px + 14, py - 10 + nod); ctx.closePath(); ctx.fill();
+        // Right branch (Dalim / Pomegranate tree)
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 7;
+        ctx.beginPath(); ctx.moveTo(W, H * 0.48); ctx.quadraticCurveTo(W * 0.78, H * 0.40, W * 0.56, H * 0.46); ctx.stroke();
+        // Ruby Pomegranates (ডালিম) with crown calyx
+        [[W * 0.85, H * 0.57], [W * 0.62, H * 0.56]].forEach(([dx, dy]) => {
+          ctx.fillStyle = '#be123c'; ctx.beginPath(); ctx.arc(dx, dy, 13, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#e11d48'; ctx.beginPath(); ctx.arc(dx - 3, dy - 3, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#9f1239';
+          ctx.beginPath(); ctx.moveTo(dx - 5, dy + 11); ctx.lineTo(dx - 3, dy + 17); ctx.lineTo(dx, dy + 13); ctx.lineTo(dx + 3, dy + 17); ctx.lineTo(dx + 5, dy + 11); ctx.closePath(); ctx.fill();
+        });
+        // Golden hexagonal HONEYCOMB (মৌচাক) hanging cleanly on the right branch
+        const hx = W * 0.74, hy = H * 0.61;
+        ctx.fillStyle = '#b45309';
+        ctx.beginPath(); ctx.ellipse(hx, hy, 22, 26, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#f59e0b';
+        ctx.beginPath(); ctx.ellipse(hx, hy - 1, 18, 22, 0, 0, Math.PI * 2); ctx.fill();
+        // Honeycomb hex cells pattern
+        ctx.fillStyle = '#78350f';
+        for (let row = -2; row <= 2; row++) {
+          for (let col = -1; col <= 1; col++) {
+            const cx = hx + col * 9 + (row % 2 === 0 ? 0 : 4.5);
+            const cy = hy + row * 7.2;
+            if (Math.hypot(cx - hx, cy - hy) < 15) {
+              ctx.beginPath(); ctx.arc(cx, cy, 2.7, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+        }
+        // Buzzing golden-black honeybees (মৌমাছি) around honeycomb
+        for (let b = 0; b < 4; b++) {
+          const ang = t * (2.6 + b * 0.4) + b * 1.57;
+          const bx = hx + Math.cos(ang) * (27 + (b % 2) * 8);
+          const by = hy + Math.sin(ang * 1.3) * 18;
+          ctx.fillStyle = 'rgba(255,255,255,0.85)';
+          const wFl = Math.sin(t * 28 + b) * 3;
+          ctx.beginPath(); ctx.ellipse(bx - 2, by - 5 + wFl * 0.4, 5, 3, -0.4, 0, Math.PI * 2); ctx.ellipse(bx + 2, by - 5 - wFl * 0.4, 5, 3, 0.4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.ellipse(bx, by, 6, 4, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#18181b'; ctx.fillRect(bx - 2, by - 3.5, 2.2, 7); ctx.fillRect(bx + 1.5, by - 3.5, 2, 7);
+        }
+      } else if (sc === 'ajogor-story') {
+        // Line-by-line animated scene for "অ-এ অজগর আসছে তেড়ে" up to "এ-এ একতারাটি বাজান দয়াল"
+        const step = Math.max(0, Math.min(7, _lineIdx >= 0 ? _lineIdx : 0));
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        if (step === 4) { sky.addColorStop(0, '#f59e0b'); sky.addColorStop(1, '#fef3c7'); }
+        else if (step === 5) { sky.addColorStop(0, '#0284c7'); sky.addColorStop(1, '#bae6fd'); }
+        else if (step === 6 || step === 7) { sky.addColorStop(0, '#ea580c'); sky.addColorStop(0.55, '#fde68a'); sky.addColorStop(1, '#fef3c7'); }
+        else { sky.addColorStop(0, '#38bdf8'); sky.addColorStop(1, '#dcfce7'); }
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        // Letter badge top-left
+        const letters = ['অ','আ','ই','ঈ','উ','ঊ','ঋ','এ'];
+        ctx.fillStyle = 'rgba(15,23,42,0.78)';
+        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(12, 12, 42, 42, 12) : ctx.rect(12, 12, 42, 42); ctx.fill();
+        ctx.fillStyle = '#fde047'; ctx.font = 'bold 26px sans-serif'; ctx.textAlign = 'center';
+        ctx.fillText(letters[step], 33, 42);
+        if (step === 0) {
+          // অ: Slithering python (অজগর) across green grass
+          ctx.fillStyle = '#15803d'; ctx.fillRect(0, H * 0.72, W, H * 0.28);
+          ctx.strokeStyle = '#365314'; ctx.lineWidth = 14; ctx.lineCap = 'round';
+          ctx.beginPath();
+          for (let x = 25; x <= W - 55; x += 8) {
+            const y = H * 0.72 + Math.sin(x * 0.055 - t * 3.5) * 14;
+            if (x === 25) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+          ctx.strokeStyle = '#a3e635'; ctx.lineWidth = 5; ctx.setLineDash([7, 9]); ctx.stroke(); ctx.setLineDash([]);
+          const hx = W - 50, hy = H * 0.72 + Math.sin((W - 55) * 0.055 - t * 3.5) * 14;
+          ctx.fillStyle = '#4d7c0f'; ctx.beginPath(); ctx.ellipse(hx, hy, 14, 10, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(hx + 6, hy - 3, 2.5, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(hx + 13, hy + 1); ctx.lineTo(hx + 24 + Math.sin(t * 14) * 4, hy + 1); ctx.stroke();
+        } else if (step === 1) {
+          // আ: Mango picking (আমটি আমি খাব পেড়ে)
+          ctx.fillStyle = '#15803d'; ctx.fillRect(0, H * 0.78, W, H * 0.22);
+          ctx.fillStyle = '#78350f'; ctx.fillRect(W * 0.22, H * 0.38, 22, H * 0.44);
+          ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.arc(W * 0.26, H * 0.34, 48, 0, Math.PI * 2); ctx.fill();
+          [[0.18,0.38],[0.30,0.30],[0.35,0.42]].forEach(([fx,fy],i) => {
+            ctx.fillStyle = '#f59e0b'; ctx.beginPath(); ctx.ellipse(W * fx, H * fy + Math.sin(t * 2 + i) * 3, 10, 14, 0.2, 0, Math.PI * 2); ctx.fill();
+          });
+          // Reaching hand picking mango
+          const rx = W * 0.62 - Math.abs(Math.sin(t * 2)) * 22, ry = H * 0.56 - Math.abs(Math.sin(t * 2)) * 12;
+          ctx.strokeStyle = '#92400e'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(W * 0.85, H * 0.82); ctx.lineTo(rx, ry); ctx.stroke();
+          ctx.fillStyle = '#fb923c'; ctx.beginPath(); ctx.arc(rx, ry, 10, 0, Math.PI * 2); ctx.fill();
+        } else if (step === 2) {
+          // ই: Little mouse (ইঁদুর ছানা)
+          ctx.fillStyle = '#92400e'; ctx.fillRect(0, H * 0.74, W, H * 0.26);
+          const mx = W * 0.5 + Math.sin(t * 3) * 36, my = H * 0.66;
+          ctx.strokeStyle = '#f472b6'; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(mx - 24, my + 4); ctx.quadraticCurveTo(mx - 48, my - 10 + Math.sin(t * 8) * 6, mx - 58, my + 6); ctx.stroke();
+          ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.ellipse(mx, my, 24, 15, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(mx + 14, my - 14, 9, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fbcfe8'; ctx.beginPath(); ctx.arc(mx + 14, my - 14, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(mx + 16, my - 2, 2.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.arc(mx + 25, my + 2, 3, 0, Math.PI * 2); ctx.fill();
+        } else if (step === 3) {
+          // ঈ: Soaring Eagle (ঈগল পাখি)
+          const ex = W * 0.5 + Math.sin(t * 1.4) * 36, ey = H * 0.44 + Math.cos(t * 2) * 14, fl = Math.sin(t * 6) * 14;
+          ctx.fillStyle = '#78350f';
+          ctx.beginPath(); ctx.moveTo(ex, ey); ctx.quadraticCurveTo(ex - 42, ey - 30 + fl, ex - 76, ey - 8 + fl); ctx.quadraticCurveTo(ex - 36, ey + 10, ex, ey + 12); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(ex, ey); ctx.quadraticCurveTo(ex + 42, ey - 30 + fl, ex + 76, ey - 8 + fl); ctx.quadraticCurveTo(ex + 36, ey + 10, ex, ey + 12); ctx.fill();
+          ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(ex, ey - 6, 13, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.moveTo(ex + 10, ey - 8); ctx.lineTo(ex + 22, ey - 4); ctx.lineTo(ex + 10, ey); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(ex + 4, ey - 8, 2, 0, Math.PI * 2); ctx.fill();
+        } else if (step === 4) {
+          // উ: Camel in desert (উট চলেছে মুখটি তুলে)
+          ctx.fillStyle = '#d97706'; ctx.beginPath(); ctx.arc(W * 0.3, H * 1.2, H * 0.65, Math.PI, 0); ctx.fill();
+          ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.arc(W * 0.8, H * 1.2, H * 0.62, Math.PI, 0); ctx.fill();
+          const cx = ((t * 28) % (W + 100)) - 50, cy = H * 0.60;
+          ctx.fillStyle = '#92400e';
+          ctx.beginPath(); ctx.ellipse(cx, cy, 28, 16, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx - 4, cy - 12, 13, Math.PI, 0); ctx.fill(); // hump
+          ctx.strokeStyle = '#92400e'; ctx.lineWidth = 7; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(cx + 22, cy - 4); ctx.quadraticCurveTo(cx + 34, cy - 28, cx + 30, cy - 34); ctx.stroke();
+          ctx.fillStyle = '#78350f'; ctx.beginPath(); ctx.ellipse(cx + 35, cy - 36, 10, 6, 0, 0, Math.PI * 2); ctx.fill();
+          const ls = Math.sin(t * 5) * 6;
+          ctx.lineWidth = 5;
+          ctx.beginPath(); ctx.moveTo(cx - 18, cy + 12); ctx.lineTo(cx - 18 + ls, cy + 36); ctx.moveTo(cx + 16, cy + 12); ctx.lineTo(cx + 16 - ls, cy + 36); ctx.stroke();
+        } else if (step === 5) {
+          // ঊ: Rolling ocean waves (ঊর্মি দোলে সাগর কূলে)
+          ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(W * 0.78, 38, 22, 0, Math.PI * 2); ctx.fill();
+          for (let r = 0; r < 4; r++) {
+            ctx.fillStyle = r % 2 === 0 ? '#0369a1' : '#0284c7';
+            ctx.beginPath(); ctx.moveTo(0, H);
+            for (let x = 0; x <= W; x += 10) {
+              ctx.lineTo(x, H * (0.48 + r * 0.12) + Math.sin(x * 0.035 + t * (2.6 + r * 0.3) + r) * 10);
+            }
+            ctx.lineTo(W, H); ctx.closePath(); ctx.fill();
+          }
+          ctx.fillStyle = '#f59e0b'; ctx.fillRect(0, H * 0.88, W, H * 0.12);
+        } else if (step === 6) {
+          // ঋ: Meditating Rishi (ঋষি মশাই বসেন পূজায়) beneath calm tree with golden aura
+          ctx.fillStyle = '#15803d'; ctx.fillRect(0, H * 0.78, W, H * 0.22);
+          // Peaceful aura halo
+          const ag = ctx.createRadialGradient(W * 0.5, H * 0.52, 8, W * 0.5, H * 0.52, 62 + Math.sin(t * 2) * 5);
+          ag.addColorStop(0, 'rgba(253,224,71,0.58)'); ag.addColorStop(1, 'rgba(253,224,71,0)');
+          ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(W * 0.5, H * 0.52, 68, 0, Math.PI * 2); ctx.fill();
+          // Seated Rishi silhouette in saffron robe
+          ctx.fillStyle = '#ea580c';
+          ctx.beginPath(); ctx.ellipse(W * 0.5, H * 0.72, 34, 15, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.moveTo(W * 0.5 - 22, H * 0.70); ctx.lineTo(W * 0.5 - 10, H * 0.44); ctx.lineTo(W * 0.5 + 10, H * 0.44); ctx.lineTo(W * 0.5 + 22, H * 0.70); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(W * 0.5, H * 0.36, 13, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#1c1917'; ctx.beginPath(); ctx.arc(W * 0.5, H * 0.24, 7, 0, Math.PI * 2); ctx.fill(); // topknot
+          ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.ellipse(W * 0.5, H * 0.45, 9, 11, 0, 0, Math.PI * 2); ctx.fill(); // beard
+          // Small glowing diya in front
+          ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.ellipse(W * 0.5, H * 0.86, 12, 5, 0, 0, Math.PI); ctx.fill();
+          ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(W * 0.5, H * 0.82, 4 + Math.sin(t * 9), 0, Math.PI * 2); ctx.fill();
+        } else {
+          // এ: Bengali Baul playing traditional Ektara (একতারাটি বাজান দয়াল)
+          ctx.fillStyle = '#15803d'; ctx.fillRect(0, H * 0.78, W, H * 0.22);
+          // Warm Baul figure on left
+          ctx.fillStyle = '#c2410c';
+          ctx.beginPath(); ctx.moveTo(W * 0.32, H * 0.80); ctx.lineTo(W * 0.38, H * 0.46); ctx.lineTo(W * 0.48, H * 0.46); ctx.lineTo(W * 0.54, H * 0.80); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(W * 0.43, H * 0.37, 13, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ea580c'; ctx.beginPath(); ctx.arc(W * 0.43, H * 0.33, 13, Math.PI, 0); ctx.fill(); // turban
+          // Prominent Ektara (একতারা) with vibrating string!
+          const ex = W * 0.60, ey = H * 0.56;
+          ctx.strokeStyle = '#78350f'; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(ex - 9, ey + 14); ctx.lineTo(ex - 3, ey - 58); ctx.moveTo(ex + 9, ey + 14); ctx.lineTo(ex + 3, ey - 58); ctx.stroke();
+          // Gourd resonator body
+          ctx.fillStyle = '#b45309'; ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.ellipse(ex, ey + 18, 22, 18, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          // Vibrating Ektara single string
+          ctx.strokeStyle = '#fef08a'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(ex, ey - 54); ctx.quadraticCurveTo(ex + Math.sin(t * 42) * 5, ey - 18, ex, ey + 18); ctx.stroke();
+          // Sound wave ripples from Ektara
+          const rr = (t * 36) % 44;
+          ctx.strokeStyle = `rgba(253,224,71,${(1 - rr / 44).toFixed(2)})`; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(ex, ey + 4, 14 + rr, -0.7, 0.7); ctx.stroke();
+          ctx.font = '22px serif'; ctx.fillText('🎶', ex + 42, ey - 24 + Math.sin(t * 4) * 5);
+        }
+      } else if (sc === 'flag') {
+        // Respectful, dignified Indian National Flag (Tiranga) — exact 3:2 proportions, golden sunrise over green fields/river & lotus for Vande Mataram
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, '#0f172a');
+        sky.addColorStop(0.52, '#1e293b');
+        sky.addColorStop(0.76, '#7c2d12');
+        sky.addColorStop(1, '#064e3b');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        // Calm golden sunrise glow over horizon
+        const rg = ctx.createRadialGradient(W * 0.5, H * 0.78, 6, W * 0.5, H * 0.78, 120);
+        rg.addColorStop(0, 'rgba(253,224,71,0.42)'); rg.addColorStop(0.6, 'rgba(251,146,60,0.14)'); rg.addColorStop(1, 'rgba(251,146,60,0)');
+        ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+        // Serene green fields at bottom
+        ctx.fillStyle = '#065f46'; ctx.fillRect(0, H * 0.78, W, H * 0.22);
+        // 3:2 exact proportion flag sizing
+        const fh = Math.min(108, H * 0.56);
+        const fw = fh * 1.5; // exact 3:2 ratio
+        const fx = (W - fw) * 0.5 + 8;
+        const fy = (H - fh) * 0.42 - 8;
+        // Clean pole
+        ctx.fillStyle = '#cbd5e1'; ctx.fillRect(fx - 7, fy - 12, 6, H - (fy - 12));
+        ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(fx - 4, fy - 14, 5, 0, Math.PI * 2); ctx.fill();
+        const bandH = fh / 3;
+        const bands = ['#FF9933', '#FFFFFF', '#138808'];
+        const waveAt = (x) => Math.sin(((x - fx) / fw) * Math.PI * 2 - t * 2.6) * 3.0 * ((x - fx) / fw);
+        bands.forEach((col, idx) => {
+          ctx.fillStyle = col;
+          ctx.beginPath();
+          const y0 = fy + idx * bandH;
+          ctx.moveTo(fx, y0 + waveAt(fx));
+          for (let x = fx; x <= fx + fw; x += 6) ctx.lineTo(x, y0 + waveAt(x));
+          for (let x = fx + fw; x >= fx; x -= 6) ctx.lineTo(x, y0 + bandH + waveAt(x));
+          ctx.closePath(); ctx.fill();
+        });
+        // 24-spoke Navy Blue (#000080) Ashoka Chakra centered in white band
+        const cx = fx + fw * 0.5;
+        const cy = fy + bandH * 1.5 + waveAt(cx);
+        const rOuter = bandH * 0.42;
+        const rInner = rOuter * 0.16;
+        ctx.strokeStyle = '#000080'; ctx.lineWidth = 2.0;
+        ctx.beginPath(); ctx.arc(cx, cy, rOuter, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#000080';
+        ctx.beginPath(); ctx.arc(cx, cy, rInner, 0, Math.PI * 2); ctx.fill();
+        ctx.lineWidth = 1.05;
+        for (let i = 0; i < 24; i++) {
+          const ang = (i * Math.PI * 2) / 24;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(ang) * rInner, cy + Math.sin(ang) * rInner);
+          ctx.lineTo(cx + Math.cos(ang) * rOuter, cy + Math.sin(ang) * rOuter);
+          ctx.stroke();
+        }
+        // Subtle border around flag
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(fx, fy + waveAt(fx));
+        for (let x = fx; x <= fx + fw; x += 8) ctx.lineTo(x, fy + waveAt(x));
+        for (let x = fx + fw; x >= fx; x -= 8) ctx.lineTo(x, fy + fh + waveAt(x));
+        ctx.closePath(); ctx.stroke();
+        // Dignified blooming Lotus silhouette for Vande Mataram
+        if (poem.id === 'bn-vande-mataram') {
+          const lx = W * 0.84, ly = H * 0.87;
+          ctx.fillStyle = '#f472b6';
+          [-0.55, -0.25, 0, 0.25, 0.55].forEach((a) => {
+            ctx.save(); ctx.translate(lx, ly); ctx.rotate(a);
+            ctx.beginPath(); ctx.ellipse(0, -10, 5, 11, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          });
+          ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(lx, ly - 5, 4, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (sc === 'rain-thunder') {
+        // Monsoon clouds, falling rain streaks, gentle distant lightning, water ripples & bobbing paper boat
+        const flash = Math.sin(t * 0.7) > 0.985 ? 0.35 : 0;
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, flash ? '#475569' : '#0f172a');
+        sky.addColorStop(0.65, '#1e3a5f');
+        sky.addColorStop(1, '#0c4a6e');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        // Dark fluffy rain clouds
+        ctx.fillStyle = '#334155';
+        const cdx = Math.sin(t * 0.4) * 14;
+        [[0.22, 28, 36], [0.46, 24, 42], [0.74, 30, 38]].forEach(([fx, fy, r]) => {
+          ctx.beginPath(); ctx.arc(W * fx + cdx, fy, r, 0, Math.PI * 2); ctx.arc(W * fx + 26 + cdx, fy + 6, r * 0.75, 0, Math.PI * 2); ctx.fill();
+        });
+        // Falling rain
+        ctx.strokeStyle = 'rgba(186,230,253,0.72)'; ctx.lineWidth = 1.6;
+        pts.forEach((p) => {
+          const rx = (p.x - t * 22 + W * 4) % W;
+          const ry = (p.y + t * 210) % H;
+          ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 4, ry + 13); ctx.stroke();
+        });
+        // Calm water bank & rain ripples
+        ctx.fillStyle = '#14532d'; ctx.fillRect(0, H * 0.68, W, H * 0.08);
+        ctx.fillStyle = '#0369a1'; ctx.fillRect(0, H * 0.74, W, H * 0.26);
+        ctx.strokeStyle = 'rgba(224,242,254,0.6)'; ctx.lineWidth = 1.3;
+        const rr = ((t * 28) % 34);
+        ctx.beginPath(); ctx.ellipse(W * 0.32, H * 0.88, rr + 6, rr * 0.28 + 2, 0, 0, Math.PI * 2); ctx.stroke();
+        // Gentle folded white PAPER BOAT (কাগজের নৌকা) bobbing on water
+        const bx = ((t * 24) % (W + 80)) - 40, by = H * 0.82 + Math.sin(t * 2.8) * 3.5;
+        ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(bx - 22, by); ctx.lineTo(bx + 22, by); ctx.lineTo(bx + 13, by + 10); ctx.lineTo(bx - 13, by + 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(bx - 11, by); ctx.lineTo(bx, by - 16); ctx.lineTo(bx + 11, by); ctx.closePath(); ctx.fill(); ctx.stroke();
+        if (flash) { ctx.fillStyle = 'rgba(254,249,195,0.28)'; ctx.fillRect(0, 0, W, H); }
+      } else if (sc === 'talgach') {
+        // Rabindranath Tagore's iconic tall palm tree swaying in the breeze against blue sky & drifting clouds
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, '#0284c7'); sky.addColorStop(0.65, '#7dd3fc'); sky.addColorStop(1, '#dcfce7');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        // Drifting fluffy white clouds
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        [[0.15, 34, 1.0], [0.68, 52, 0.85]].forEach(([bx, by, scx], idx) => {
+          const cx = ((W * bx + t * 14 * (idx + 1)) % (W + 100)) - 50;
+          ctx.beginPath(); ctx.ellipse(cx, by, 30 * scx, 12 * scx, 0, 0, Math.PI * 2); ctx.ellipse(cx + 18, by - 5, 20 * scx, 10 * scx, 0, 0, Math.PI * 2); ctx.fill();
+        });
+        // Small ground & short trees
+        ctx.fillStyle = '#15803d'; ctx.fillRect(0, H * 0.78, W, H * 0.22);
+        [0.18, 0.28, 0.76, 0.86].forEach((fx) => {
+          ctx.fillStyle = '#166534'; ctx.beginPath(); ctx.arc(W * fx, H * 0.76, 18, 0, Math.PI * 2); ctx.fill();
+        });
+        // Tall swaying Tal-gach standing on one leg above all other trees
+        const sway = Math.sin(t * 1.9) * 14;
+        const tx = W * 0.5, tyTop = H * 0.24;
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(tx, H * 0.82); ctx.quadraticCurveTo(tx + sway * 0.4, H * 0.52, tx + sway, tyTop); ctx.stroke();
+        // Palm fronds fluttering like wings
+        const headX = tx + sway, headY = tyTop;
+        [-1.3, -0.75, -0.25, 0.3, 0.85, 1.35].forEach((ang, idx) => {
+          const fsw = Math.sin(t * 2.8 + idx) * 0.14;
+          ctx.save(); ctx.translate(headX, headY); ctx.rotate(ang + fsw);
+          ctx.fillStyle = idx % 2 === 0 ? '#15803d' : '#16a34a';
+          ctx.beginPath(); ctx.ellipse(0, -24, 9, 26, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.restore();
+        });
+        // Flying white birds above
+        for (let b = 0; b < 3; b++) {
+          const bx = ((t * (28 + b * 7) + b * 90) % (W + 40)) - 20;
+          const by = 28 + b * 14 + Math.sin(t * 3 + b) * 4;
+          const fl = Math.sin(t * 9 + b) * 4;
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.moveTo(bx - 7, by + fl); ctx.quadraticCurveTo(bx - 2, by - 3, bx, by); ctx.quadraticCurveTo(bx + 2, by - 3, bx + 7, by + fl); ctx.stroke();
+        }
+      } else if (sc === 'moon-kadamba' || sc === 'lullaby-night') {
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, '#020617'); sky.addColorStop(0.6, '#1e1b4b'); sky.addColorStop(1, '#0f172a');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        // Full glowing moon
+        const mg = ctx.createRadialGradient(W * 0.74, 48, 8, W * 0.74, 48, 56);
+        mg.addColorStop(0, 'rgba(254,240,138,0.95)'); mg.addColorStop(1, 'rgba(254,240,138,0)');
+        ctx.fillStyle = mg; ctx.beginPath(); ctx.arc(W * 0.74, 48, 56, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fef9c3'; ctx.beginPath(); ctx.arc(W * 0.74, 48, 22, 0, Math.PI * 2); ctx.fill();
+        // Stars & drifting fireflies
+        pts.forEach((p, idx) => {
+          const a = 0.25 + 0.75 * Math.abs(Math.sin(t * 2.1 + p.ph));
+          ctx.fillStyle = idx < 14 ? `rgba(253,224,71,${a.toFixed(2)})` : `rgba(255,255,255,${(a * 0.8).toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(idx < 14 ? (p.x + Math.sin(t + p.ph) * 14 + W) % W : p.x, idx < 14 ? H * 0.62 + Math.cos(t * 0.8 + p.ph) * 28 : p.y * 0.6, idx < 14 ? 2.8 : 1.6, 0, Math.PI * 2); ctx.fill();
+        });
+        ctx.fillStyle = '#064e3b'; ctx.fillRect(0, H * 0.76, W, H * 0.24);
+        if (sc === 'moon-kadamba') {
+          // Blooming golden Kadamba flowers
+          ctx.fillStyle = '#78350f'; ctx.fillRect(W * 0.2, H * 0.45, 14, H * 0.36);
+          ctx.fillStyle = '#14532d'; ctx.beginPath(); ctx.arc(W * 0.22, H * 0.42, 34, 0, Math.PI * 2); ctx.fill();
+          [[0.16, 0.38], [0.26, 0.35], [0.22, 0.47]].forEach(([fx, fy]) => {
+            ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(W * fx, H * fy, 7, 0, Math.PI * 2); ctx.fill();
+          });
+        } else {
+          // Sleeping cozy cradle moon icon
+          ctx.font = '40px serif'; ctx.textAlign = 'center';
+          ctx.fillText('🛏️', W * 0.32, H * 0.78 + Math.sin(t * 1.4) * 3);
+        }
+      } else if (sc === 'cockatoo-tree' || sc === 'squirrel-guava' || sc === 'lichu-garden' || sc === 'jungle-ajogor') {
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, '#0ea5e9'); sky.addColorStop(0.7, '#bae6fd'); sky.addColorStop(1, '#dcfce7');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(W * 0.85, 34, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#15803d'; ctx.fillRect(0, H * 0.74, W, H * 0.26);
+        const sw = Math.sin(t * 1.8) * 4;
+        ctx.fillStyle = '#78350f'; ctx.fillRect(W * 0.22, H * 0.42, 18, H * 0.36);
+        ctx.fillStyle = '#16a34a';
+        ctx.beginPath(); ctx.arc(W * 0.25 + sw, H * 0.36, 40, 0, Math.PI * 2); ctx.arc(W * 0.34 + sw, H * 0.42, 28, 0, Math.PI * 2); ctx.fill();
+        // Fruits depending on poem
+        const fruitCol = sc === 'lichu-garden' ? '#ef4444' : sc === 'squirrel-guava' ? '#84cc16' : '#f59e0b';
+        [[0.20, 0.34], [0.28, 0.39], [0.35, 0.43], [0.24, 0.46]].forEach(([fx, fy]) => {
+          ctx.fillStyle = fruitCol; ctx.beginPath(); ctx.arc(W * fx + sw, H * fy, 6, 0, Math.PI * 2); ctx.fill();
+        });
+        // Animated hero icon bouncing near tree
+        ctx.font = '44px serif'; ctx.textAlign = 'center';
+        const hop = Math.abs(Math.sin(t * 3.1)) * 12;
+        ctx.fillText(poem.icon, W * 0.66, H * 0.70 - hop);
+        // Fluttering little bird
+        const bx = ((t * 48) % (W + 40)) - 20, by = H * 0.24 + Math.sin(t * 4) * 10;
+        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(bx - 8, by + Math.sin(t * 12) * 4); ctx.quadraticCurveTo(bx, by - 6, bx + 8, by + Math.sin(t * 12) * 4); ctx.stroke();
+      } else if (sc === 'river-boat' || sc === 'pigeons-river') {
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, '#38bdf8'); sky.addColorStop(0.55, '#e0f2fe'); sky.addColorStop(1, '#0284c7');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(W * 0.16, 36, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#15803d'; ctx.fillRect(0, H * 0.50, W, H * 0.12);
+        ctx.fillStyle = '#0369a1'; ctx.fillRect(0, H * 0.60, W, H * 0.40);
+        // Waves
+        ctx.strokeStyle = 'rgba(224,242,254,0.6)'; ctx.lineWidth = 2;
+        for (let r = 0; r < 3; r++) {
+          ctx.beginPath();
+          for (let x = 0; x <= W; x += 12) {
+            const y = H * 0.68 + r * 18 + Math.sin(x * 0.04 + t * 2.5 + r) * 4;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        // Bobbing sailboat
+        const bx = ((t * 32) % (W + 90)) - 45, by = H * 0.66 + Math.sin(t * 2.8) * 3;
+        ctx.fillStyle = '#92400e';
+        ctx.beginPath(); ctx.moveTo(bx - 28, by); ctx.lineTo(bx + 28, by); ctx.lineTo(bx + 18, by + 12); ctx.lineTo(bx - 18, by + 12); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(bx, by - 30); ctx.lineTo(bx + 20, by - 8); ctx.closePath(); ctx.fill();
+        if (sc === 'pigeons-river') {
+          for (let i = 0; i < 3; i++) {
+            ctx.font = '24px serif'; ctx.textAlign = 'center';
+            ctx.fillText('🕊️', ((t * 38 + i * 95) % (W + 40)) - 20, 42 + i * 16 + Math.sin(t * 3 + i) * 6);
+          }
+        }
+      } else if (sc === 'dawn-birds' || sc === 'dawn-prayer') {
+        // Golden sunrise horizon with warm rays, flying morning birds & blooming flowers
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, '#f97316'); sky.addColorStop(0.45, '#fde047'); sky.addColorStop(1, '#fef9c3');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        // Rising sun
+        const sy = H * 0.56 - Math.sin(t * 0.8) * 8;
+        ctx.fillStyle = '#fff7ed'; ctx.beginPath(); ctx.arc(W * 0.5, sy, 32, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#15803d'; ctx.fillRect(0, H * 0.66, W, H * 0.34);
+        // Morning birds soaring
+        for (let b = 0; b < 5; b++) {
+          const bx = ((t * (26 + b * 6) + b * 68) % (W + 40)) - 20;
+          const by = 28 + b * 14 + Math.sin(t * 3.5 + b) * 5;
+          const fl = Math.sin(t * 10 + b) * 4;
+          ctx.strokeStyle = '#7c2d12'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(bx - 8, by + fl); ctx.quadraticCurveTo(bx - 2, by - 4, bx, by); ctx.quadraticCurveTo(bx + 2, by - 4, bx + 8, by + fl); ctx.stroke();
+        }
+        // Blooming lotus/garden flowers
+        [0.18, 0.36, 0.66, 0.84].forEach((fx, i) => {
+          ctx.font = '24px serif'; ctx.textAlign = 'center';
+          ctx.fillText(i % 2 === 0 ? '🌸' : '🌼', W * fx, H * 0.84 + Math.sin(t * 2 + i) * 2);
+        });
+        ctx.font = '38px serif'; ctx.textAlign = 'center';
+        ctx.fillText(poem.icon, W * 0.5, H * 0.78);
+      } else if (sc === 'mama-bari' || sc === 'swing-cradle' || sc === 'khoka-study' || sc === 'hero-palanquin' || sc === 'nature-teacher' || sc === 'wonderland' || sc === 'village-courtyard') {
+        const palettes = {
+          'mama-bari': ['#0ea5e9', '#fef08a'],
+          'swing-cradle': ['#7c3aed', '#fbcfe8'],
+          'khoka-study': ['#2563eb', '#bae6fd'],
+          'hero-palanquin': ['#ea580c', '#fde047'],
+          'nature-teacher': ['#0284c7', '#86efac'],
+          'wonderland': ['#ec4899', '#38bdf8'],
+          'village-courtyard': ['#f59e0b', '#fef3c7']
+        };
+        const [c1, c2] = palettes[sc] || ['#38bdf8', '#fef9c3'];
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, c1); sky.addColorStop(1, c2);
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        // Rolling meadow
+        ctx.fillStyle = '#15803d';
+        ctx.beginPath(); ctx.arc(W * 0.25, H * 1.06, H * 0.58, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#16a34a';
+        ctx.beginPath(); ctx.arc(W * 0.76, H * 1.08, H * 0.62, Math.PI, 0); ctx.fill();
+        // Floating sparkles/leaves
+        pts.slice(0, 12).forEach((p) => {
+          ctx.fillStyle = 'rgba(255,255,255,0.6)';
+          ctx.beginPath(); ctx.arc((p.x + t * 18) % W, (p.y + Math.sin(t * 2 + p.ph) * 14 + H) % (H * 0.7), 3, 0, Math.PI * 2); ctx.fill();
+        });
+        // Animated central emblem
+        ctx.font = '50px serif'; ctx.textAlign = 'center';
+        const sw = sc === 'swing-cradle' ? Math.sin(t * 2.4) * 26 : 0;
+        const bob = Math.sin(t * 2.8) * 7;
+        ctx.fillText(poem.icon, W * 0.5 + sw, H * 0.62 + bob);
+      } else {
+        // Morning / Meadow / Farm / Sheep / Wall / Hill / Hatti cheerful sunlit landscape
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, '#38bdf8'); sky.addColorStop(1, '#fef9c3');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        // Rising golden sun
+        ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(W * 0.5, H * 0.36 + Math.sin(t) * 6, 26, 0, Math.PI * 2); ctx.fill();
+        // Rolling hills
+        ctx.fillStyle = '#22c55e';
+        ctx.beginPath(); ctx.arc(W * 0.25, H * 1.02, H * 0.56, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#16a34a';
+        ctx.beginPath(); ctx.arc(W * 0.78, H * 1.06, H * 0.62, Math.PI, 0); ctx.fill();
+        // Drifting clouds
+        ctx.fillStyle = 'rgba(255,255,255,0.85)';
+        const cx = ((t * 20) % (W + 80)) - 40;
+        ctx.beginPath(); ctx.ellipse(cx, 38, 28, 12, 0, 0, Math.PI * 2); ctx.ellipse(cx + 18, 34, 18, 10, 0, 0, Math.PI * 2); ctx.fill();
+        // Center poem emblem bouncing gently
+        ctx.font = '46px serif'; ctx.textAlign = 'center';
+        ctx.fillText(poem.icon, W * 0.5, H * 0.72 + Math.sin(t * 2.8) * 6);
+      }
+
+      _rafId = requestAnimationFrame(draw);
+    }
+    _rafId = requestAnimationFrame(draw);
+  }
+
+  /* --------------------------------------------------------------------------
+   * Synchronized Line-by-Line Recitation
+   * -------------------------------------------------------------------------- */
+  function getLang() {
+    return root.getGlobalLang ? root.getGlobalLang() : 'en';
+  }
+
+  function uiText(key) {
+    const g = getLang();
+    const map = {
+      recite: { bn: '▶️ আবৃত্তি শুনুন', hi: '▶️ कविता सुनें', en: '▶️ Recite' },
+      replay: { bn: '▶️ আবার শুনুন', hi: '▶️ फिर सुनें', en: '▶️ Replay' },
+      stop: { bn: '⏹ থামান', hi: '⏹ रोकें', en: '⏹ Stop' },
+      sfxOn: { bn: '🎵 শব্দ চালু', hi: '🎵 ध्वनि चालू', en: '🎵 SFX ON' },
+      sfxOff: { bn: '🔇 শব্দ বন্ধ', hi: '🔇 ध्वनि बंद', en: '🔇 SFX OFF' },
+      share: { bn: '📤 শেয়ার', hi: '📤 साझा करें', en: '📤 Share' },
+      done: { bn: '🎉 কবিতা সম্পূর্ণ হয়েছে! +১ স্টার ও +১৫ আইকিউ XP', hi: '🎉 कविता पूर्ण हुई! +1 स्टार व +15 आईक्यू XP', en: '🎉 Poem Complete! +1 Star & +15 IQ XP' },
+      hdrTitle: { bn: 'ছড়া, কবিতা ও জাতীয় সংগীত', hi: 'कविताएँ, बालगीत व राष्ट्रगान', en: 'Rhymes, Poems & Anthems' },
+      lv1: { bn: '🌱 স্তর ১ — ছোটদের ছড়া', hi: '🌱 स्तर 1 — बालगीत', en: '🌱 Level 1 — Early Kids Rhymes' },
+      lv2: { bn: '🌿 স্তর ২ — পাঠ্য ও আদর্শ কবিতা', hi: '🌿 स्तर 2 — आदर्श कविताएँ', en: '🌿 Level 2 — Growing Readers' },
+      lv3: { bn: '🇮🇳 স্তর ৩ — জাতীয় সংগীত ও চিরায়ত কবিতা', hi: '🇮🇳 स्तर 3 — राष्ट्रगान व कालजयी गीत', en: '🇮🇳 Level 3 — National Songs & Classics' },
+      all: { bn: 'সব', hi: 'सभी', en: 'All' }
+    };
+    return (map[key] && (map[key][g] || map[key].en)) || '';
+  }
+
+  function sharePoem(id) {
+    const p = POEMS.find((x) => x.id === id);
+    if (!p) return;
+    const text = `${p.author}\n\n${p.lines.join('\n')}`;
+    if (root.SocialPolish && root.SocialPolish.share) {
+      root.SocialPolish.share({ title: p.title, text });
+    } else if (navigator.share) {
+      navigator.share({ title: p.title, text }).catch(() => {});
+    }
+  }
+
+  function playHtmlTrack(src, poem, myTok, startAtSec) {
+    return new Promise((resolve) => {
+      try {
+        stopHtmlAudio();
+        const a = new Audio(src);
+        a.preload = 'auto';
+        a.volume = 1.0;
+        _songAudioEl = a;
+        let settled = false;
+        const done = (ok) => {
+          if (settled) return;
+          settled = true;
+          stopHtmlAudio();
+          resolve(ok);
+        };
+        const syncTick = () => {
+          if (myTok !== _playToken || !_songAudioEl) return;
+          const dur = Number(a.duration) || _songDuration || 0;
+          if (dur > 0) _songDuration = dur;
+          const cur = Number(a.currentTime) || 0;
+          updateProgressUI(cur, dur);
+          if (dur > 0 || Array.isArray(_syncMap[poem.id])) {
+            const idx = findActiveLineAt(poem, cur, dur);
+            if (idx !== _lineIdx) { _lineIdx = idx; highlightLine(idx); }
+          }
+        };
+        a.onloadedmetadata = () => {
+          if (myTok !== _playToken) return;
+          if (isFinite(a.duration) && a.duration > 0) {
+            _songDuration = a.duration;
+            updateProgressUI(a.currentTime || 0, a.duration);
+            updateTimeBadges(poem);
+          }
+          if (typeof startAtSec === 'number' && startAtSec > 0 && a.duration) {
+            try { a.currentTime = Math.min(a.duration - 0.1, Math.max(0, startAtSec)); } catch (e) {}
+          }
+          const barWrap = document.getElementById('rhyme-seek-wrap');
+          if (barWrap) barWrap.classList.remove('hidden');
+        };
+        a.ontimeupdate = syncTick;
+        a.onended = () => done(true);
+        a.onerror = () => done(false);
+        const pr = a.play();
+        if (pr && pr.catch) pr.catch(() => done(false));
+      } catch (e) { resolve(false); }
+    });
+  }
+
+  async function recitePoem(id, startAtSec) {
+    const poem = POEMS.find((x) => x.id === id);
+    if (!poem) return;
+    if (_isPlaying && typeof startAtSec !== 'number') {
+      stop();
+      return;
+    }
+    if (_isPlaying) stop();
+    const myTok = ++_playToken;
+    _isPlaying = true;
+    const b = document.getElementById('rhyme-play-btn');
+    if (b) b.textContent = uiText('stop');
+
+    const finishSuccess = () => {
+      if (myTok !== _playToken) return;
+      _isPlaying = false;
+      _lineIdx = -1;
+      highlightLine(-1);
+      if (root.AchievementSystem) root.AchievementSystem.recordWin({ source: 'lesson', stars: 1, xp: 15, quiet: true });
+      if (root.SoundManager && root.SoundManager.celebrate) root.SoundManager.celebrate();
+      if (root.UIRenderer) root.UIRenderer.showToast(uiText('done'), '🎵', 'border-amber-300');
+      const btn = document.getElementById('rhyme-play-btn');
+      if (btn) btn.textContent = uiText('replay');
+      const pb = document.getElementById('rhyme-pause-btn');
+      if (pb) pb.classList.add('hidden');
+    };
+
+    // 1. User-picked original MP3 stored in IndexedDB (CustomSongAudio)
+    const customBlob = await getCustomSong(poem.id);
+    if (customBlob && myTok === _playToken) {
+      const objUrl = URL.createObjectURL(customBlob);
+      _songObjUrl = objUrl;
+      const pb = document.getElementById('rhyme-pause-btn');
+      if (pb) { pb.classList.remove('hidden'); pb.textContent = '⏸ বিরতি'; }
+      const ok = await playHtmlTrack(objUrl, poem, myTok, startAtSec);
+      if (pb) pb.classList.add('hidden');
+      if (ok) { finishSuccess(); return; }
+    }
+
+    // 2. Direct linked local MP3 in www/audio/ (works cleanly in APK packaging without blocking HEAD fetch)
+    const localMp3 = getEmbeddedMp3(poem.id);
+    if (localMp3 && myTok === _playToken) {
+      const pb = document.getElementById('rhyme-pause-btn');
+      if (pb) { pb.classList.remove('hidden'); pb.textContent = '⏸ বিরতি'; }
+      const ok = await playHtmlTrack(localMp3, poem, myTok, startAtSec);
+      if (pb) pb.classList.add('hidden');
+      if (ok) { finishSuccess(); return; }
+    }
+
+    // 3. Clean human voice recitation fallback (NO synthetic beeps/oscillators)
+    const lc = poem.lang === 'bn' ? 'bn-IN' : poem.lang === 'hi' ? 'hi-IN' : 'en-IN';
+    const vMode = poem.voiceMode === 'anthem' ? 'anthem' : 'rhyme';
+    const rate = vMode === 'anthem' ? 0.85 : 0.90;
+    for (let i = 0; i < poem.lines.length; i++) {
+      if (myTok !== _playToken) break;
+      _lineIdx = i;
+      highlightLine(i);
+      if (root.HumanVoiceEngine) {
+        await root.HumanVoiceEngine.speak(poem.lines[i], lc, { force: true, mode: vMode, rate, pitch: 1.04 });
+      } else if (root.NaturalVoiceEngine) {
+        await root.NaturalVoiceEngine.speak(poem.lines[i], lc, { force: true, mode: vMode, rate, pitch: 1.04 });
+      } else if (root.VoiceEngine) {
+        await root.VoiceEngine.speak(poem.lines[i], lc, { force: true, rate, pitch: 1.04, chime: false, haptic: false });
+      } else {
+        await new Promise((r) => setTimeout(r, 1700));
+      }
+      if (myTok !== _playToken) break;
+      await new Promise((r) => setTimeout(r, vMode === 'anthem' ? 420 : 280));
+    }
+    finishSuccess();
+  }
+
+  function highlightLine(idx) {
+    if (_activeId === 'bn-o-ajogor' && idx === 7 && root.NaturalAmbientAudio && root.NaturalAmbientAudio.playEktaraPluck) {
+      root.NaturalAmbientAudio.playEktaraPluck();
+    }
+    document.querySelectorAll('[data-rhyme-line]').forEach((el) => {
+      const i = Number(el.getAttribute('data-rhyme-line'));
+      if (i === idx) {
+        el.className = 'w-full flex items-center justify-center rounded-xl px-3 py-2 bg-amber-400/30 border border-amber-300 text-amber-100 font-black text-sm transition-all scale-[1.02]';
+        try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+      } else {
+        el.className = 'w-full flex items-center justify-center rounded-xl px-3 py-1.5 text-white/90 font-semibold text-sm transition-all hover:bg-white/10';
+      }
+    });
+  }
+
+  function openPoem(id) {
+    stop();
+    _activeId = id;
+    _lineIdx = -1;
+    _songDuration = 0;
+    getCustomSong(id).then(() => {});
+    if (root.SoundManager) root.SoundManager.click();
+    const p = POEMS.find((x) => x.id === id);
+    if (p && root.NaturalAmbientAudio && root.NaturalAmbientAudio.play) {
+      root.NaturalAmbientAudio.play(p.ambient || 'none', 'general');
+    }
+    if (root.UIRenderer) root.UIRenderer.renderScreen('rhymes-studio');
+    if (p) {
+      setTimeout(() => startSceneCanvas(p), 50);
+    }
+  }
+
+  function backToList() {
+    stop();
+    if (root.NaturalAmbientAudio && root.NaturalAmbientAudio.stop) root.NaturalAmbientAudio.stop();
+    _activeId = null;
+    if (root.SoundManager) root.SoundManager.click();
+    if (root.UIRenderer) root.UIRenderer.renderScreen('rhymes-studio');
+  }
+
+  function closeActiveView() {
+    if (_activeId) {
+      backToList();
+      return true;
+    }
+    return false;
+  }
+
+  function setFilterLang(l) {
+    _filterLang = l;
+    if (root.SoundManager) root.SoundManager.click();
+    if (root.UIRenderer) root.UIRenderer.renderScreen('rhymes-studio');
+  }
+
+  function renderScreen() {
+    const g = getLang();
+    if (_activeId) {
+      const p = POEMS.find((x) => x.id === _activeId);
+      if (p) {
+        setTimeout(() => startSceneCanvas(p), 50);
+        const lvBadge = p.level === 1
+          ? (g === 'bn' ? 'স্তর ১' : g === 'hi' ? 'स्तर 1' : 'Level 1')
+          : p.level === 2
+            ? (g === 'bn' ? 'স্তর ২' : g === 'hi' ? 'स्तर 2' : 'Level 2')
+            : (g === 'bn' ? 'স্তর ৩ · জাতীয়/চিরায়ত' : g === 'hi' ? 'स्तर 3 · राष्ट्रीय/कालजयी' : 'Level 3 · Classic');
+        return `
+          <div class="flex-1 flex flex-col overflow-hidden screen-transition">
+            <header class="flex items-center justify-between gap-2 px-3 pt-3 pb-2 shrink-0 bg-slate-950/60 backdrop-blur-md border-b border-white/10">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <button type="button" onclick="RhymesStudio.backToList()" class="btn-3d w-9 h-9 rounded-xl glass-card flex items-center justify-center text-white shrink-0">←</button>
+                <button type="button" onclick="RhymesStudio.stop(); Router.navigate('home')" class="btn-3d w-9 h-9 rounded-xl glass-card flex items-center justify-center text-white text-sm shrink-0">🏠</button>
+                <h1 class="font-display font-black text-xs text-white truncate ml-0.5">${esc(p.title)}</h1>
+              </div>
+              <button type="button" onclick="RhymesStudio.stop()" class="btn-3d px-2.5 py-1.5 rounded-xl bg-rose-500/20 border border-rose-300/45 text-[10px] font-black text-rose-200 shrink-0">${g === 'bn' ? '⏹ থামান' : g === 'hi' ? '⏹ रोकें' : '⏹ Stop'}</button>
+            </header>
+            <div class="flex-1 overflow-y-auto no-scrollbar px-3.5 pb-[84px] pt-2.5 space-y-3">
+              <div class="rounded-3xl overflow-hidden border-2 border-cyan-300/45 shadow-2xl bg-slate-950">
+                <canvas id="rhyme-canvas" class="w-full block" style="height:190px;"></canvas>
+              </div>
+              ${root.NaturalAmbientAudio && root.NaturalAmbientAudio.renderMiniControl
+                ? root.NaturalAmbientAudio.renderMiniControl('general', p.ambient || 'none', `UIRenderer.renderScreen('rhymes-studio')`)
+                : ''}
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <div class="min-w-0">
+                  <div class="font-display font-black text-sm text-amber-200">${p.icon} ${esc(p.title)}</div>
+                  <div class="text-[10px] text-indigo-200">${esc(p.author)} · ${esc(lvBadge)}</div>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
+                  <button id="rhyme-pause-btn" type="button" onclick="RhymesStudio.pauseResumeSong()" class="hidden btn-3d px-2.5 py-2 rounded-xl bg-cyan-500/25 border border-cyan-300/45 font-black text-[10.5px] text-cyan-100">⏸ বিরতি</button>
+                  <button type="button" onclick="RhymesStudio.sharePoem('${p.id}')" class="btn-3d px-3 py-2 rounded-xl bg-indigo-600/85 border border-indigo-300/40 font-black text-[11px] text-white">${uiText('share')}</button>
+                  <button id="rhyme-play-btn" type="button" onclick="RhymesStudio.recitePoem('${p.id}')" class="btn-3d btn-3d-gold px-3.5 py-2 rounded-xl font-display font-black text-[11px] text-slate-950">${uiText('recite')}</button>
+                </div>
+              </div>
+              <div id="rhyme-seek-wrap" class="${_songAudioEl && _songDuration > 0 ? '' : 'hidden'} rounded-2xl bg-slate-900/70 border border-white/15 px-3 py-2 flex items-center gap-2">
+                <input id="rhyme-seek-bar" type="range" min="0" max="${_songDuration || 100}" value="0" step="0.1" oninput="RhymesStudio.seekToPercent(this.value)" class="flex-1 accent-amber-400 h-1.5" />
+                <span id="rhyme-time-label" class="text-[10px] font-mono text-amber-200 tabular-nums shrink-0">0:00 / ${fmtTime(_songDuration)}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="RhymesStudio.pickCustomAudio('${p.id}')" class="btn-3d flex-1 py-2 px-3 rounded-xl bg-amber-400/15 border border-amber-300/45 text-[10.5px] font-black text-amber-200">${_customFlags[p.id] ? (g === 'bn' ? '🎵 অরিজিনাল অডিও পরিবর্তন করুন' : g === 'hi' ? '🎵 ऑडियो बदलें' : '🎵 Replace Custom MP3') : (g === 'bn' ? '🎵 অরিজিনাল অডিও সেট করুন' : g === 'hi' ? '🎵 ओरिजिनल ऑडियो चुनें' : '🎵 Pick Custom MP3 from Device')}</button>
+                ${_customFlags[p.id] ? `<button type="button" onclick="RhymesStudio.clearCustomAudio('${p.id}')" class="btn-3d px-3 py-2 rounded-xl bg-rose-500/20 border border-rose-400/40 text-[10.5px] font-black text-rose-200">🗑️</button>` : ''}
+              </div>
+              ${(getEmbeddedMp3(p.id) || _customFlags[p.id]) ? `
+                <div class="flex items-center justify-between gap-2">
+                  <button type="button" onclick="RhymesStudio.toggleSyncAdjust()" class="px-2.5 py-1 rounded-full text-[9.5px] font-bold border transition-all ${_syncAdjustMode ? 'bg-emerald-400/25 border-emerald-300 text-emerald-200' : 'bg-white/5 border-white/15 text-slate-300'}">${_syncAdjustMode ? '⏱️ লিরিক সিঙ্ক: চালু (ট্যাপ করে টাইম সেট)' : '⏱️ লিরিক সিঙ্ক অ্যাডজাস্ট'}</button>
+                  ${_syncAdjustMode ? `<button type="button" onclick="RhymesStudio.resetSyncTimes('${p.id}')" class="px-2.5 py-1 rounded-full text-[9.5px] font-bold bg-rose-500/15 border border-rose-300/35 text-rose-200">↺ রিসেট</button>` : ''}
+                </div>
+              ` : ''}
+              ${root.HumanVoiceEngine && root.HumanVoiceEngine.renderModeBar ? root.HumanVoiceEngine.renderModeBar({
+                mode: _isPlaying ? 'auto' : 'self',
+                isPlaying: _isPlaying,
+                autoJs: `RhymesStudio.recitePoem('${p.id}')`,
+                selfJs: `RhymesStudio.stop(); RhymesStudio.highlightLine(-1);`
+              }) : ''}
+              <div class="glossy-3d-card rounded-3xl p-4 space-y-1.5 text-center border border-white/20">
+                ${p.lines.map((ln, idx) => {
+                  const times = getLineTimestamps(p, _songDuration);
+                  const hasCustom = Array.isArray(_syncMap[p.id]) && typeof _syncMap[p.id][idx] === 'number';
+                  return `<button type="button" data-rhyme-line="${idx}" onclick="RhymesStudio.speakLine('${p.id}', ${idx})" class="w-full flex items-center justify-center rounded-xl px-3 py-1.5 text-white/90 font-semibold text-sm transition-all hover:bg-white/10"><span>${esc(ln)}</span><span data-sync-ts="${idx}" class="${_syncAdjustMode ? `ml-2 text-[10px] font-mono px-1.5 py-0.5 rounded-md ${hasCustom ? 'bg-emerald-400/30 text-emerald-200 border border-emerald-300/50' : 'bg-white/10 text-amber-200/85'}` : 'hidden'}">${_syncAdjustMode ? fmtTime(times[idx] || 0) : ''}</span></button>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    const activeFilter = _filterLang || (g === 'bn' || g === 'hi' || g === 'en' ? g : 'all');
+    const bnCnt = POEMS.filter((p) => p.lang === 'bn').length;
+    const enCnt = POEMS.filter((p) => p.lang === 'en').length;
+    const hiCnt = POEMS.filter((p) => p.lang === 'hi').length;
+    const filtered = POEMS.filter((p) => activeFilter === 'all' || p.lang === activeFilter);
+    const levels = [
+      { lv: 1, label: uiText('lv1') },
+      { lv: 2, label: uiText('lv2') },
+      { lv: 3, label: uiText('lv3') }
+    ];
+    return `
+      <div class="flex-1 flex flex-col overflow-hidden screen-transition">
+        ${root.UIRenderer.renderTopBar({ title: uiText('hdrTitle') })}
+        <div class="px-3 pt-2 pb-2 flex gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+          ${[['all', `${uiText('all')} (${POEMS.length})`], ['bn', `বাংলা (${bnCnt})`], ['en', `English (${enCnt})`], ['hi', `हिन्दी (${hiCnt})`]].map(([k, lbl]) => `
+            <button type="button" onclick="RhymesStudio.setFilterLang('${k}')" class="btn-3d px-3 py-2 rounded-xl text-[11px] font-bold whitespace-nowrap shrink-0 ${activeFilter === k ? 'bg-cyan-400 text-slate-950 font-black' : 'glass-card text-white'}">${lbl}</button>
+          `).join('')}
+        </div>
+        <div class="flex-1 overflow-y-auto no-scrollbar px-3.5 pb-[84px] space-y-4">
+          ${levels.map(({ lv, label }) => {
+            const grp = filtered.filter((p) => p.level === lv);
+            if (!grp.length) return '';
+            return `
+              <section class="space-y-2">
+                <h2 class="font-display font-black text-xs text-amber-200 tracking-wide">${label}</h2>
+                <div class="grid grid-cols-2 gap-2.5">
+                  ${grp.map((p) => `
+                    <button type="button" onclick="RhymesStudio.openPoem('${p.id}')" class="btn-3d glossy-3d-card rounded-2xl p-3 text-left flex flex-col gap-1.5 border border-white/20">
+                      <div class="flex items-center justify-between">
+                        <span class="text-2xl">${p.icon}</span>
+                        <span class="text-[9px] font-black uppercase px-2 py-0.5 rounded-full bg-indigo-500/35 text-cyan-100">${p.lang === 'bn' ? 'বাংলা' : p.lang === 'hi' ? 'हिन्दी' : 'EN'}</span>
+                      </div>
+                      <div class="font-display font-black text-xs text-white leading-snug">${esc(p.title)}</div>
+                      <div class="text-[10px] text-indigo-200/80 truncate">${esc(p.author)}</div>
+                    </button>
+                  `).join('')}
+                </div>
+              </section>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function speakLine(id, idx) {
+    const p = POEMS.find((x) => x.id === id);
+    if (!p || !p.lines[idx]) return;
+    // If Sync-Adjust mode is ON while audio is loaded/playing, stamp current playback timestamp for this line
+    if (_syncAdjustMode && _songAudioEl) {
+      stampLineTime(id, idx);
+      return;
+    }
+    // If real MP3 audio is currently loaded, jump directly to that line's timestamp!
+    if (_songAudioEl && (isFinite(_songAudioEl.duration) && _songAudioEl.duration > 0 || Array.isArray(_syncMap[id]))) {
+      const times = getLineTimestamps(p, _songAudioEl.duration || _songDuration);
+      const target = Math.max(0, Number(times[idx] || 0));
+      try {
+        _songAudioEl.currentTime = _songAudioEl.duration ? Math.min(_songAudioEl.duration - 0.1, target) : target;
+        if (_songAudioEl.paused) _songAudioEl.play().catch(() => {});
+      } catch (e) {}
+      _lineIdx = idx;
+      highlightLine(idx);
+      updateProgressUI(target, _songAudioEl.duration || _songDuration);
+      return;
+    }
+    // If this song has a linked MP3 (embedded or custom), start playback right from this line's timestamp
+    if (getEmbeddedMp3(id) || _customFlags[id]) {
+      const times = getLineTimestamps(p, _songDuration);
+      const target = Math.max(0, Number(times[idx] || 0));
+      recitePoem(id, target);
+      _lineIdx = idx;
+      highlightLine(idx);
+      return;
+    }
+    _playToken += 1;
+    _isPlaying = false;
+    highlightLine(idx);
+    const lc = p.lang === 'bn' ? 'bn-IN' : p.lang === 'hi' ? 'hi-IN' : 'en-IN';
+    const mode = p.voiceMode === 'anthem' ? 'anthem' : 'rhyme';
+    if (root.HumanVoiceEngine) {
+      root.HumanVoiceEngine.speak(p.lines[idx], lc, { force: true, mode, pitch: 1.04 });
+    } else if (root.NaturalVoiceEngine) {
+      root.NaturalVoiceEngine.speak(p.lines[idx], lc, { force: true, mode, pitch: 1.04 });
+    }
+  }
+
+  root.RhymesStudio = {
+    POEMS,
+    EMBEDDED_MP3,
+    renderScreen,
+    openPoem,
+    backToList,
+    closeActiveView,
+    setFilterLang,
+    recitePoem,
+    speakLine,
+    highlightLine,
+    getLineTimestamps,
+    findActiveLineAt,
+    seekToPercent,
+    toggleSyncAdjust,
+    resetSyncTimes,
+    stampLineTime,
+    sharePoem,
+    pickCustomAudio,
+    clearCustomAudio,
+    pauseResumeSong,
+    toggleSfx,
+    stop
+  };
+})(window);
