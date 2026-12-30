@@ -137,29 +137,36 @@
     if (typeof document === 'undefined' || document.getElementById('bc-confetti-style')) return;
     const style = document.createElement('style');
     style.id = 'bc-confetti-style';
-    style.textContent = '@keyframes bcConfettiFall { 0% { transform: translate3d(0,-16px,0) rotate(0deg); opacity: 1; } 100% { transform: translate3d(var(--dx,0px), 105vh, 0) rotate(720deg); opacity: 0; } }';
+    style.textContent = `
+      @keyframes bcGoldenShimmer {
+        0% { transform: translate3d(-50%, -10px, 0) scale(0.92); opacity: 0; }
+        18% { transform: translate3d(-50%, 0, 0) scale(1); opacity: 1; }
+        82% { transform: translate3d(-50%, 0, 0) scale(1); opacity: 1; }
+        100% { transform: translate3d(-50%, -8px, 0) scale(0.96); opacity: 0; }
+      }
+    `;
     document.head.appendChild(style);
   }
 
-  function spawnConfetti(count = 24) {
+  let _activeShimmer = null;
+  let _shimmerTimer = null;
+  function spawnConfetti(_count = 24) {
     if (typeof document === 'undefined' || !document.body) return;
     ensureConfettiStyles();
-    const colors = ['#FACC15', '#34D399', '#38BDF8', '#F472B6', '#A78BFA', '#FB923C'];
-    const wrap = document.createElement('div');
-    wrap.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden;';
-    const n = Math.max(6, Math.min(60, Number(count) || 24));
-    for (let i = 0; i < n; i++) {
-      const p = document.createElement('span');
-      const left = Math.random() * 100;
-      const dx = (Math.random() - 0.5) * 160;
-      const dur = 1.1 + Math.random() * 1.1;
-      const delay = Math.random() * 0.25;
-      const size = 6 + Math.random() * 7;
-      p.style.cssText = `position:absolute;top:-12px;left:${left.toFixed(1)}%;width:${size.toFixed(0)}px;height:${(size * 0.65).toFixed(0)}px;border-radius:2px;background:${colors[i % colors.length]};--dx:${dx.toFixed(0)}px;animation:bcConfettiFall ${dur.toFixed(2)}s ease-in ${delay.toFixed(2)}s forwards;`;
-      wrap.appendChild(p);
-    }
-    document.body.appendChild(wrap);
-    setTimeout(() => { try { wrap.remove(); } catch (e) {} }, 2600);
+    if (_activeShimmer) { try { _activeShimmer.remove(); } catch (e) {} _activeShimmer = null; }
+    if (_shimmerTimer) { clearTimeout(_shimmerTimer); _shimmerTimer = null; }
+    const g = getLang();
+    const label = g === 'bn' ? '✨ দারুণ! চমৎকার সাফল্য!' : g === 'hi' ? '✨ शाबाश! शानदार सफलता!' : '✨ Golden! Well Done!';
+    const el = document.createElement('div');
+    el.setAttribute('role', 'status');
+    el.style.cssText = 'position:fixed;top:68px;left:50%;transform:translate3d(-50%,0,0);z-index:9990;pointer-events:none;will-change:transform,opacity;padding:9px 20px;border-radius:999px;background:linear-gradient(135deg,rgba(251,191,36,0.92),rgba(245,158,11,0.88),rgba(253,224,71,0.92));color:#0f172a;font-weight:900;font-size:12.5px;letter-spacing:0.2px;box-shadow:0 8px 28px rgba(251,191,36,0.42),inset 0 1px 0 rgba(255,255,255,0.7);border:1px solid rgba(255,255,255,0.65);animation:bcGoldenShimmer 2s cubic-bezier(0.22,1,0.36,1) forwards;';
+    el.textContent = label;
+    document.body.appendChild(el);
+    _activeShimmer = el;
+    _shimmerTimer = setTimeout(() => {
+      if (_activeShimmer === el) { try { el.remove(); } catch (e) {} _activeShimmer = null; }
+      _shimmerTimer = null;
+    }, 2050);
   }
 
   function recordWin(opts = {}) {

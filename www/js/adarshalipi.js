@@ -58,8 +58,11 @@
     try {
       if ('speechSynthesis' in root) {
         root.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(String(text));
-        u.lang = langCode; u.rate = opts.rate || 0.92; u.pitch = opts.pitch || 1.04;
+        const clean = (root.NaturalVoiceEngine && root.NaturalVoiceEngine.applyPhonetics)
+          ? root.NaturalVoiceEngine.applyPhonetics(text, langCode)
+          : String(text || '').replace(/[।॥]+/g, '. ').replace(/[“”‘’"'`,;:(){}\[\]*•#·~_|/\\^-]+/g, ' ').replace(/\s+/g, ' ').trim();
+        const u = new SpeechSynthesisUtterance(clean);
+        u.lang = langCode; u.rate = opts.rate || 0.92; u.pitch = opts.pitch || 1.02;
         root.speechSynthesis.speak(u);
       }
     } catch (e) {}

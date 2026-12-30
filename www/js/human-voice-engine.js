@@ -123,48 +123,53 @@
     let s = String(raw || '')
       .replace(/<[^>]*>/g, ' ')
       .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ')
-      .replace(/[“”‘’"'`]/g, '')
-      .replace(/\s*[—–]\s*/g, ', ')
-      .replace(/\s*·\s*/g, ', ')
-      .replace(/\s+/g, ' ')
       .trim();
 
     if (langCode.startsWith('bn')) {
       s = s
-        .replace(/SI\s*একক/g, 'এস-আই একক')
-        .replace(/\bSI\b/g, 'এস-আই')
-        .replace(/SpO2/gi, 'এস-পি-ও-টু')
-        .replace(/\bpH\b/g, 'পি-এইচ')
-        .replace(/\bBMI\b/g, 'বি-এম-আই')
-        .replace(/\bBP\b/g, 'বি-পি')
-        .replace(/\bUPI\b/gi, 'ইউ-পি-আই')
-        .replace(/\bOTP\b/gi, 'ও-টি-পি')
-        .replace(/\bRBI\b/gi, 'আর-বি-আই')
+        .replace(/SI\s*একক/g, 'এস আই একক')
+        .replace(/\bSI\b/g, 'এস আই')
+        .replace(/SpO2/gi, 'এস পি ও টু')
+        .replace(/\bpH\b/g, 'পি এইচ')
+        .replace(/\bBMI\b/g, 'বি এম আই')
+        .replace(/\bBP\b/g, 'বি পি')
+        .replace(/\bUPI\b/gi, 'ইউ পি আই')
+        .replace(/\bOTP\b/gi, 'ও টি পি')
+        .replace(/\bRBI\b/gi, 'আর বি আই')
         .replace(/\bISRO\b/gi, 'ইসরো')
         .replace(/\bNASA\b/gi, 'নাসা')
-        .replace(/\bGPS\b/gi, 'জি-পি-এস')
-        .replace(/\bPDF\b/gi, 'পি-ডি-এফ')
-        .replace(/\bMRP\b/gi, 'এম-আর-পি')
-        .replace(/\bAI\b/g, 'এ-আই')
-        .replace(/\bEV\b/g, 'ই-ভি')
-        // Canonical Bengali pronunciation fidelity fixes (NEVER corrupt তেজে ভরা মন or চড়বো ঘোড়া)
+        .replace(/\bGPS\b/gi, 'জি পি এস')
+        .replace(/\bPDF\b/gi, 'পি ডি এফ')
+        .replace(/\bMRP\b/gi, 'এম আর পি')
+        .replace(/\bAI\b/g, 'এ আই')
+        .replace(/\bEV\b/g, 'ই ভি')
         .replace(/ভেজে\s*ভরা\s*মন/g, 'তেজে ভরা মন')
         .replace(/তেজে\s*ভরা\s*মন/g, 'তেজে ভরা মন')
         .replace(/চড়ক\s*ঘোড়া/g, 'চড়বো ঘোড়া')
         .replace(/চড়ব\s*ঘোড়া/g, 'চড়বো ঘোড়া')
         .replace(/মারব\s*চাবুক/g, 'মারবো চাবুক')
-        .replace(/জ্\s*\+\s*ঞ\s*=\s*জ্ঞ/g, 'বর্গীয় জ এবং ইঁয়, যুক্ত হয়ে হয় জ্ঞ।')
-        .replace(/ক্\s*\+\s*ষ\s*=\s*ক্ষ/g, 'ক এবং মূর্ধন্য ষ, যুক্ত হয়ে হয় ক্ষ।')
+        .replace(/জ্\s*\+\s*ঞ\s*=\s*জ্ঞ/g, 'বর্গীয় জ এবং ইঁয় যুক্ত হয়ে হয় জ্ঞ. ')
+        .replace(/ক্\s*\+\s*ষ\s*=\s*ক্ষ/g, 'ক এবং মূর্ধন্য ষ যুক্ত হয়ে হয় ক্ষ. ')
         .replace(/মাতরম্/g, 'মাতরম')
-        .replace(/সুজলাং/g, 'সুজলাং')
-        .replace(/সুফলাং/g, 'সুফলাং')
-        .replace(/পুষ্পভরা/g, 'পুষ্প ভরা')
-        .replace(/\s*[?？]+\s*$/g, '।')
-        .replace(/[?？]+/g, '। ');
+        .replace(/পুষ্পভরা/g, 'পুষ্প ভরা');
     } else if (root.NaturalVoiceEngine && root.NaturalVoiceEngine.applyPhonetics) {
       return root.NaturalVoiceEngine.applyPhonetics(s, langCode);
     }
-    return s.replace(/\s+/g, ' ').trim();
+
+    // Replace danda/double-danda with natural pause ". " and strip all punctuation names
+    s = s
+      .replace(/[।॥]+/g, '. ')
+      .replace(/[“”‘’"'`]/g, '')
+      .replace(/[(){}\[\]]/g, ' ')
+      .replace(/[*•#·~_|/\\^]+/g, ' ')
+      .replace(/[,;:]+/g, ' ')
+      .replace(/\s*[-–—]+\s*/g, ' ')
+      .replace(/[?？!]+/g, '. ')
+      .replace(/\.{2,}/g, '. ')
+      .replace(/\s+\.\s+/g, '. ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return s;
   }
 
   function hashKey(str) {
@@ -178,12 +183,12 @@
 
   function getPace(mode, userRate) {
     const m = String(mode || 'normal').toLowerCase();
-    const rawUser = (typeof userRate === 'number' && isFinite(userRate)) ? Math.max(0.7, Math.min(1.4, userRate)) : 1.05;
-    const scale = rawUser / 1.05;
-    if (m === 'mantra' || m === 'prayer') return { rate: Math.max(0.68, Math.min(1.35, 0.82 * scale)), pitch: 1.02, pauseComma: 320, pauseMajor: 620 };
-    if (m === 'anthem') return { rate: Math.max(0.70, Math.min(1.38, 0.88 * scale)), pitch: 1.04, pauseComma: 260, pauseMajor: 520 };
-    if (m === 'rhyme' || m === 'poem' || m === 'story') return { rate: Math.max(0.70, Math.min(1.40, 0.95 * scale)), pitch: 1.04, pauseComma: 200, pauseMajor: 380 };
-    return { rate: rawUser, pitch: 1.02, pauseComma: 150, pauseMajor: 260 };
+    const rawUser = (typeof userRate === 'number' && isFinite(userRate)) ? Math.max(0.7, Math.min(1.4, userRate)) : 0.92;
+    const scale = rawUser / 0.92;
+    if (m === 'mantra' || m === 'prayer') return { rate: Math.max(0.72, Math.min(1.28, 0.88 * scale)), pitch: 1.01, pauseComma: 260, pauseMajor: 520 };
+    if (m === 'anthem') return { rate: Math.max(0.72, Math.min(1.30, 0.90 * scale)), pitch: 1.02, pauseComma: 240, pauseMajor: 460 };
+    if (m === 'rhyme' || m === 'poem' || m === 'story') return { rate: Math.max(0.72, Math.min(1.32, 0.92 * scale)), pitch: 1.02, pauseComma: 190, pauseMajor: 340 };
+    return { rate: rawUser, pitch: 1.01, pauseComma: 140, pauseMajor: 240 };
   }
 
   function playHtmlAudioSrc(src, vol, myToken, onTime) {

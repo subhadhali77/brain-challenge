@@ -178,37 +178,54 @@
     [/\bBP\b/g, 'B P']
   ];
 
+  function sanitizePunctuationForTTS(raw, langCode = 'en-IN') {
+    let s = String(raw || '')
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ')
+      // Replace Bengali danda / double danda with natural pause period so TTS never says "দাঁড়ি"
+      .replace(/[।॥]+/g, '. ')
+      // Strip all punctuation names TTS might read aloud
+      .replace(/[“”‘’"'`]/g, '')
+      .replace(/[(){}\[\]]/g, ' ')
+      .replace(/[*•#·~_|/\\^]+/g, ' ')
+      .replace(/[,;:]+/g, ' ')
+      .replace(/\s*[-–—]+\s*/g, ' ')
+      .replace(/[?？]+/g, '. ')
+      .replace(/!+/g, '. ')
+      .replace(/\.{2,}/g, '. ')
+      .replace(/\s+\.\s+/g, '. ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (s && !/[.]$/.test(s) && /^bn|^hi/i.test(langCode)) {
+      s = s.replace(/\s*[.,;:]+$/, '');
+    }
+    return s;
+  }
+
   function applyPhonetics(raw, langCode = 'en-IN') {
     let s = String(raw || '')
       .replace(/<[^>]*>/g, ' ')
       .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ')
-      .replace(/\s*[—–]\s*/g, ', ')
-      .replace(/\s*·\s*/g, ', ')
-      .replace(/\s+/g, ' ')
       .trim();
-
-    const isIndic = /^bn|^hi/i.test(langCode);
-    s = s
-      .replace(/\s*[?？]+\s*$/g, isIndic ? '।' : '.')
-      .replace(/[?？]+/g, isIndic ? '। ' : ', ');
 
     const rules = langCode.startsWith('bn') ? BN_ACRONYMS : langCode.startsWith('hi') ? HI_ACRONYMS : EN_ACRONYMS;
     for (const [re, rep] of rules) {
       s = s.replace(re, rep);
     }
-    return s.replace(/\s+/g, ' ').trim();
+    // Strip hyphens inside Bengali acronym replacements too and clean all punctuation
+    return sanitizePunctuationForTTS(s, langCode);
   }
 
   function getPaceConfig(mode, userRate) {
     const m = String(mode || 'normal').toLowerCase();
     if (m === 'anthem' || m === 'mantra' || m === 'prayer') {
-      return { rate: 0.86, pitch: 1.04, commaPauseMs: 240, sentencePauseMs: 480 };
+      return { rate: 0.90, pitch: 1.02, commaPauseMs: 220, sentencePauseMs: 420 };
     }
     if (m === 'rhyme' || m === 'story' || m === 'poem') {
-      return { rate: 0.92, pitch: 1.04, commaPauseMs: 200, sentencePauseMs: 360 };
+      return { rate: 0.92, pitch: 1.02, commaPauseMs: 180, sentencePauseMs: 320 };
     }
-    const r = typeof userRate === 'number' && userRate >= 0.7 && userRate <= 1.3 ? userRate : 0.94;
-    return { rate: r, pitch: 1.02, commaPauseMs: 140, sentencePauseMs: 240 };
+    const r = typeof userRate === 'number' && userRate >= 0.7 && userRate <= 1.3 ? userRate : 0.92;
+    return { rate: r, pitch: 1.01, commaPauseMs: 140, sentencePauseMs: 240 };
   }
 
   // Split into natural breath phrases respecting commas, semicolons, dandas, and periods
@@ -254,6 +271,7 @@
       const vn = (v.name || '').toLowerCase();
       let sc = 0;
       if (vl === target) sc += 120;
+      else if (prefix === 'bn' && (vl === 'bn-in' || vl === 'bn-bd')) sc += 110;
       else if (vl.startsWith(prefix)) sc += 60;
       if (vn.includes('tanishaa') || vn.includes('swara') || vn.includes('neerja')) sc += 95;
       if (vn.includes('natural') || vn.includes('neural')) sc += 65;

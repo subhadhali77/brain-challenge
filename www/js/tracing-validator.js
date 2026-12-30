@@ -14,13 +14,14 @@
 (function (root) {
   'use strict';
 
-  const MIN_ACCURACY = 70;
-  const PATH_TOLERANCE_PX = 32;
+  const MIN_ACCURACY = 75;
+  const MIN_COVERAGE = 0.75;
+  const PATH_TOLERANCE_PX = 24;
   const CHECKPOINT_HIT_RADIUS = 36;
   const FONT_SPEC = 'bold 162px "Hind Siliguri", "Plus Jakarta Sans", sans-serif';
 
-  const MSG_WRONG = 'ভুল পথে গেছে! দাগ বরাবর আবার চেষ্টা করো';
-  const MSG_CORRECT = 'ঠিক আছে, একদম সঠিক হয়েছে!';
+  const MSG_WRONG = 'ভুল হয়েছে, আবার চেষ্টা করো';
+  const MSG_CORRECT = 'দারুণ! একদম ঠিক হয়েছে';
 
   // Helper: standard top matra left-to-right as FINAL stroke
   const M_FULL = [[0.24, 0.24], [0.52, 0.24], [0.78, 0.24]];
@@ -504,7 +505,7 @@
   }
 
   function markCoverageAndCheckpoints(state, x, y, onValidPath) {
-    const rSq = 28 * 28;
+    const rSq = 25 * 25;
     const sk = state.mask.skeleton;
     for (let i = 0; i < sk.length; i++) {
       if (sk[i].hit) continue;
@@ -515,57 +516,7 @@
       state.lastHintMsg = MSG_WRONG;
       return 'off';
     }
-
-    const cps = state.mask.checkpoints;
-    const nextIdx = state.nextCpIdx;
-    if (nextIdx >= cps.length) return 'done';
-
-    const target = cps[nextIdx];
-    const prevCp = nextIdx > 0 ? cps[nextIdx - 1] : null;
-    const isStrokeTransition = Boolean(prevCp && target.strokeIdx !== prevCp.strokeIdx);
-    const effectiveRadius = isStrokeTransition ? CHECKPOINT_HIT_RADIUS * 1.38 : CHECKPOINT_HIT_RADIUS;
-    const hitSq = effectiveRadius * effectiveRadius;
-    const distSq = (target.x - x) ** 2 + (target.y - y) ** 2;
-
-    if (distSq <= hitSq) {
-      target.hit = true;
-      state.nextCpIdx = nextIdx + 1;
-      state.lastHintMsg = '';
-      if (root.NaturalAmbientAudio && root.NaturalAmbientAudio.playChime) {
-        root.NaturalAmbientAudio.playChime('checkpoint');
-      }
-      return 'hit';
-    }
-
-    // Forgiving transition: when moving between separate strokes (e.g. body loop -> stem or stem -> matra),
-    // also allow catching the immediately following checkpoint if user glides smoothly past the start point.
-    if (isStrokeTransition && nextIdx + 1 < cps.length && cps[nextIdx + 1].strokeIdx === target.strokeIdx) {
-      const nextTarget = cps[nextIdx + 1];
-      const dNextSq = (nextTarget.x - x) ** 2 + (nextTarget.y - y) ** 2;
-      if (dNextSq <= (CHECKPOINT_HIT_RADIUS * 1.1) ** 2) {
-        target.hit = true;
-        nextTarget.hit = true;
-        state.nextCpIdx = nextIdx + 2;
-        state.lastHintMsg = '';
-        if (root.NaturalAmbientAudio && root.NaturalAmbientAudio.playChime) {
-          root.NaturalAmbientAudio.playChime('checkpoint');
-        }
-        return 'hit';
-      }
-    }
-
-    const baseHitSq = CHECKPOINT_HIT_RADIUS * CHECKPOINT_HIT_RADIUS;
-    for (let j = nextIdx + 1; j < cps.length; j++) {
-      // Do not harshly reject when crossing near a future point on the same stroke transition corridor
-      if (cps[j].strokeIdx === target.strokeIdx && isStrokeTransition) continue;
-      if (prevCp && cps[j].strokeIdx === prevCp.strokeIdx) continue;
-      if (!cps[j].hit && (cps[j].x - x) ** 2 + (cps[j].y - y) ** 2 <= baseHitSq * 0.65) {
-        state.lastHintMsg = target.isMatra
-          ? `শেষে বাম থেকে ডানে মাত্রা টানো (${nextIdx + 1} নম্বর বিন্দু)!`
-          : `আগে ${nextIdx + 1} নম্বর বিন্দু ছুঁয়ে যাও!`;
-        return 'skip';
-      }
-    }
+    state.lastHintMsg = '';
     return 'on';
   }
 
@@ -669,51 +620,10 @@
       }
     }
 
-    // Directional guide arrows ONLY within the same stroke (no false jumps across pen-lifts!)
-    const cps = mask.checkpoints;
-    if (!completed && (mode === 'trace' || showDemo)) {
-      for (let i = 0; i < cps.length - 1; i++) {
-        if (cps[i].strokeIdx !== cps[i + 1].strokeIdx) continue;
-        const isCurrentSeg = i === nextCpIdx - 1 || (nextCpIdx === 0 && i === 0);
-        const col = cps[i + 1].hit
-          ? 'rgba(52,211,153,0.78)'
-          : isCurrentSeg
-            ? 'rgba(253,224,71,0.95)'
-            : cps[i].isMatra
-              ? 'rgba(244,114,182,0.58)'
-              : 'rgba(148,163,184,0.38)';
-        drawArrow(ctx, cps[i].x, cps[i].y, cps[i + 1].x, cps[i + 1].y, col, isCurrentSeg ? 3 : 1.9);
-      }
-    }
+    // Directional guide arrows and numbered dot-connection points intentionally removed
+    // so children trace naturally over the soft dotted letter outline.
 
-    // Sequential NUMBERED catching points (1 -> 2 -> 3 -> ...)
-    if (!completed && (mode === 'trace' || showDemo)) {
-      cps.forEach((cp, idx) => {
-        const isNext = idx === nextCpIdx;
-        ctx.save();
-        if (isNext) {
-          ctx.beginPath();
-          ctx.arc(cp.x, cp.y, 17, 0, Math.PI * 2);
-          ctx.fillStyle = cp.isMatra ? 'rgba(244,114,182,0.35)' : 'rgba(250,204,21,0.30)';
-          ctx.fill();
-        }
-        ctx.beginPath();
-        ctx.arc(cp.x, cp.y, isNext ? 11 : 9, 0, Math.PI * 2);
-        ctx.fillStyle = cp.hit ? '#10B981' : isNext ? (cp.isMatra ? '#F472B6' : '#FACC15') : '#334155';
-        ctx.fill();
-        ctx.lineWidth = isNext ? 2.5 : 1.5;
-        ctx.strokeStyle = cp.hit ? '#D1FAE5' : isNext ? '#FFFFFF' : 'rgba(255,255,255,0.45)';
-        ctx.stroke();
-        ctx.font = 'bold 10px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = cp.hit || isNext ? '#0F172A' : '#E2E8F0';
-        ctx.fillText(String(idx + 1), cp.x, cp.y + 0.5);
-        ctx.restore();
-      });
-    }
-
-    // Animated hand/pen tracing demo guide
+    // Animated soft brush demo guide (optional when user taps "গাইড")
     if (showDemo && guidePos) {
       ctx.save();
       ctx.beginPath();
@@ -733,7 +643,7 @@
     const stepEl = document.getElementById('kids-trace-steps');
     const accEl = document.getElementById('kids-trace-accuracy');
     const statusEl = document.getElementById('kids-trace-status');
-    if (stepEl) stepEl.textContent = `${stats.cpHit}/${stats.cpTotal} · ${stats.coveragePct}%`;
+    if (stepEl) stepEl.textContent = `${stats.coveragePct}%`;
     if (accEl) {
       accEl.textContent = `${stats.accuracy}%`;
       accEl.className = stats.accuracy >= MIN_ACCURACY
@@ -745,17 +655,10 @@
     if (statusEl && !state.completed) {
       if (state.lastHintMsg) {
         statusEl.textContent = `👉 ${state.lastHintMsg}`;
-      } else if (state.nextCpIdx < state.mask.checkpoints.length) {
-        const nextCp = state.mask.checkpoints[state.nextCpIdx];
-        if (state.ch === 'অ' && state.nextCpIdx === 0) {
-          statusEl.textContent = 'মাঝের গোল বিন্দু (১) থেকে শুরু করো, মাত্রা সবার শেষে!';
-        } else if (nextCp && nextCp.isMatra) {
-          statusEl.textContent = `এবার সবার শেষে বাম থেকে ডানে মাত্রা টানো (${state.nextCpIdx + 1})`;
-        } else {
-          statusEl.textContent = `ক্রম মেনে ${state.nextCpIdx + 1} নম্বর জ্বলন্ত বিন্দুতে আঙুল চালাও (${state.ch})`;
-        }
+      } else if (stats.coverage >= MIN_COVERAGE && stats.accuracy >= MIN_ACCURACY) {
+        statusEl.textContent = `দারুণ! "${state.ch}" সম্পন্ন করতে "হয়ে গেছে" চাপো ✨`;
       } else {
-        statusEl.textContent = `দারুণ! "${state.ch}" সম্পূর্ণ করতে "হয়ে গেছে" চাপো ✨`;
+        statusEl.textContent = `হালকা ডটেড দাগের উপর দিয়ে "${state.ch}" এঁকে নাও`;
       }
     }
     return stats;
@@ -913,19 +816,19 @@
     checkNow() {
       if (!_active || _active.completed) return;
       const stats = computeStats(_active);
-      const allSequential = _active.nextCpIdx >= stats.cpTotal;
-      const strictOk = _active.mode === 'look'
-        ? (stats.totalPts >= 16 && stats.coverage >= 0.55 && stats.accuracy >= 55)
-        : (allSequential && stats.totalPts >= 18 && stats.accuracy >= MIN_ACCURACY && stats.coverage >= 0.55);
+      // Genuine geometric path matching: >=75% guide coverage AND >=75% inside tight stroke boundary
+      const validOk = _active.mode === 'look'
+        ? (stats.totalPts >= 20 && stats.coverage >= 0.65 && stats.accuracy >= 65)
+        : (stats.totalPts >= 22 && stats.coverage >= MIN_COVERAGE && stats.accuracy >= MIN_ACCURACY);
 
-      if (strictOk) {
+      if (validOk) {
         finishSuccess(_active, stats);
       } else {
-        _active.lastHintMsg = (stats.accuracy < MIN_ACCURACY && stats.totalPts > 6)
-          ? MSG_WRONG
-          : allSequential
-            ? MSG_WRONG
-            : `${MSG_WRONG} (${_active.nextCpIdx + 1} নম্বর বিন্দু)`;
+        // Clear bad/incomplete stroke cleanly and speak retry prompt
+        _active.strokes = [];
+        _active.offPathCount = 0;
+        _active.mask.skeleton.forEach((p) => { p.hit = false; });
+        _active.lastHintMsg = MSG_WRONG;
         updateMetricsUi(_active);
         renderBoard(_active);
         if (root.NaturalAmbientAudio) root.NaturalAmbientAudio.playChime('gentle');
@@ -1020,19 +923,36 @@
 
       const end = () => {
         if (!state.isDrawing || state.completed) return;
+        const finishedStroke = state.currentStroke;
         state.isDrawing = false;
         state.currentStroke = null;
         if (state.tool === 'eraser') return;
+        // Reject off-target scribble strokes immediately
+        if (finishedStroke && finishedStroke.pts.length >= 6) {
+          const validCnt = finishedStroke.pts.filter((pt) => pt.valid).length;
+          if (validCnt / finishedStroke.pts.length < 0.45) {
+            state.strokes = state.strokes.filter((s) => s !== finishedStroke);
+            state.mask.skeleton.forEach((p) => { p.hit = false; });
+            state.strokes.forEach((s) => s.pts.forEach((pt) => { if (pt.valid) markCoverageAndCheckpoints(state, pt.x, pt.y, true); }));
+            state.lastHintMsg = MSG_WRONG;
+            updateMetricsUi(state);
+            renderBoard(state);
+            if (root.LeoMascot && root.LeoMascot.reactWrong) root.LeoMascot.reactWrong(MSG_WRONG);
+            speakFeedback(MSG_WRONG);
+            return;
+          }
+        }
         const stats = computeStats(state);
         if (
           state.mode === 'trace'
-          && stats.cpTotal >= 4
-          && state.nextCpIdx >= stats.cpTotal
-          && stats.coverage >= 0.58
+          && stats.totalPts >= 22
+          && stats.coverage >= MIN_COVERAGE
           && stats.accuracy >= MIN_ACCURACY
         ) {
           finishSuccess(state, stats);
-        } else if (stats.totalPts >= 10 && stats.accuracy < 52) {
+        } else if (stats.totalPts >= 14 && stats.accuracy < 58) {
+          state.strokes = [];
+          state.mask.skeleton.forEach((p) => { p.hit = false; });
           state.lastHintMsg = MSG_WRONG;
           updateMetricsUi(state);
           renderBoard(state);

@@ -522,6 +522,34 @@
         'বন্দে মাতরম্! বন্দে মাতরম্॥'
       ]
     },
+    {
+      id: 'bn-purano-sei-diner', lang: 'bn', level: 3, scene: 'lantern', ambient: 'none', sfx: 'twinkle', voiceMode: 'poem', icon: '🎶',
+      title: 'পুরানো সেই দিনের কথা', author: 'রবীন্দ্রনাথ ঠাকুর',
+      lines: [
+        'পুরানো সেই দিনের কথা ভুলবি কি রে হায়।',
+        'ও সেই চোখের দেখা, প্রাণের কথা, সে কি ভোলা যায়।',
+        'আয় আর একটিবার আয় রে সখা, প্রাণের মাঝে আয়।',
+        'মোরা সুখের দুখের কথা কব, প্রাণ জুড়াবে তায়।',
+        'মোরা ভোরের বেলা ফুল তুলেছি, দুলেছি দোলায়—',
+        'বাজিয়ে বাঁশি গান গেয়েছি বকুলের তলায়।',
+        'হায় মাঝে হল ছাড়াছাড়ি, গেলেম কে কোথায়—',
+        'আবার দেখা যদি হল, সখা, প্রাণের মাঝে আয়॥'
+      ]
+    },
+    {
+      id: 'bn-phule-phule-dhole', lang: 'bn', level: 3, scene: 'nature-teacher', ambient: 'birds', sfx: 'birds', voiceMode: 'poem', icon: '🌸',
+      title: 'ফুলে ফুলে ঢোলে ঢোলে', author: 'রবীন্দ্রনাথ ঠাকুর',
+      lines: [
+        'ফুলে ফুলে ঢোলে ঢোলে বহে কিবা মৃদু বায়,',
+        'তটিনী হিল্লোল তুলে কল্লোলে চলিয়া যায়।',
+        'পিক কুহু কুহু ডাকে, যেন কি বলিতে চায়—',
+        'ভ্রমর গুন গুন গায়, মধু খায়, ভুলে যায়।',
+        'আহা মরি মরি! ফুল ফুটাইছে তরু-লতা-ডালে,',
+        'প্রভাতে সুহাসিনী উষা হাসে বনমাঝে।',
+        'নবীন পাতাতে রোদ পড়িয়া ঝিকমিক করে,',
+        'মনের আনন্দে পাখি গাহে গান ঘরে ঘরে॥'
+      ]
+    },
 
     // ================= ENGLISH (8 FULL RHYMES) =================
     {
@@ -2374,12 +2402,17 @@
                 <input id="rhyme-seek-bar" type="range" min="0" max="${_songDuration || 100}" value="0" step="0.1" oninput="RhymesStudio.seekToPercent(this.value)" class="flex-1 accent-amber-400 h-1.5" />
                 <span id="rhyme-time-label" class="text-[10px] font-mono text-amber-200 tabular-nums shrink-0">0:00 / ${fmtTime(_songDuration)}</span>
               </div>
+              <div class="rounded-2xl bg-slate-900/70 border border-white/15 px-3 py-2 flex items-center gap-2.5">
+                <button id="rhyme-mute-btn" type="button" onclick="RhymesStudio.toggleMuteSong()" class="btn-3d px-2.5 py-1.5 rounded-xl bg-white/10 border border-white/20 text-[11px] font-black text-white shrink-0">🔊 মিউট</button>
+                <input id="rhyme-vol-bar" type="range" min="0" max="100" step="5" value="85" aria-label="Song Volume" oninput="RhymesStudio.setSongVolume(this.value/100)" class="flex-1 accent-cyan-400 h-1.5" />
+                <span id="rhyme-vol-lbl" class="text-[10px] font-mono text-cyan-200 tabular-nums shrink-0">85%</span>
+              </div>
               <div class="flex items-center gap-2">
-                <button type="button" onclick="RhymesStudio.pickCustomAudio('${p.id}')" class="btn-3d flex-1 py-2 px-3 rounded-xl bg-amber-400/15 border border-amber-300/45 text-[10.5px] font-black text-amber-200">${_customFlags[p.id] ? (g === 'bn' ? '🎵 নিজের গান পরিবর্তন করুন' : g === 'hi' ? '🎵 ऑडियो बदलें' : '🎵 Replace Custom MP3') : (g === 'bn' ? '🎵 নিজের গান / অডিও সেট করুন' : g === 'hi' ? '🎵 अपना गाना / ऑडियो चुनें' : '🎵 Set Custom Song / Audio')}</button>
+                <button type="button" onclick="RhymesStudio.pickCustomAudio('${p.id}')" class="btn-3d flex-1 py-2 px-3 rounded-xl bg-amber-400/15 border border-amber-300/45 text-[10.5px] font-black text-amber-200">${_customFlags[p.id] ? (g === 'bn' ? '🎵 অরিজিনাল গান/অডিও পরিবর্তন করুন' : g === 'hi' ? '🎵 ऑडियो बदलें' : '🎵 Replace Custom Audio') : (g === 'bn' ? '🎵 ফোন থেকে অরিজিনাল গান/অডিও যুক্ত করুন' : g === 'hi' ? '🎵 फ़ोन से ओरिजिनल ऑडियो जोड़ें' : '🎵 Add Original Audio from Phone')}</button>
                 ${_customFlags[p.id] ? `<button type="button" onclick="RhymesStudio.clearCustomAudio('${p.id}')" class="btn-3d px-3 py-2 rounded-xl bg-rose-500/20 border border-rose-400/40 text-[10.5px] font-black text-rose-200">🗑️</button>` : ''}
               </div>
               <div class="flex items-center justify-between gap-2 flex-wrap">
-                <button type="button" onclick="RhymesStudio.toggleSyncAdjust()" class="px-2.5 py-1 rounded-full text-[9.5px] font-bold border transition-all ${_syncAdjustMode ? 'bg-emerald-400/25 border-emerald-300 text-emerald-200' : 'bg-white/5 border-white/15 text-slate-300'}">${_syncAdjustMode ? '⏱️ লিরিক টাইমিং অ্যাডজাস্ট: চালু' : '⏱️ লিরিক টাইমিং অ্যাডজাস্ট'}</button>
+                <button type="button" onclick="RhymesStudio.toggleSyncAdjust()" class="px-2.5 py-1 rounded-full text-[9.5px] font-bold border transition-all ${_syncAdjustMode ? 'bg-emerald-400/25 border-emerald-300 text-emerald-200' : 'bg-white/5 border-white/15 text-slate-300'}">${_syncAdjustMode ? '⏱️ লিরিক অ্যাডজাস্ট ও নতুন লাইন: চালু' : '⏱️ লিরিক অ্যাডজাস্ট / কাস্টম লাইন'}</button>
                 ${_syncAdjustMode ? `<button type="button" onclick="RhymesStudio.resetSyncTimes('${p.id}')" class="px-2.5 py-1 rounded-full text-[9.5px] font-bold bg-rose-500/15 border border-rose-300/35 text-rose-200">↺ রিসেট</button>` : ''}
               </div>
               ${root.HumanVoiceEngine && root.HumanVoiceEngine.renderModeBar ? root.HumanVoiceEngine.renderModeBar({
@@ -2512,6 +2545,46 @@
     }
   }
 
+  let _songVol = 0.85;
+  let _songMuted = false;
+  function setSongVolume(v) {
+    _songVol = Math.max(0, Math.min(1, Number(v)));
+    if (_songVol > 0) _songMuted = false;
+    if (_songAudioEl) { try { _songAudioEl.volume = _songMuted ? 0 : _songVol; } catch (e) {} }
+    try {
+      if (root.StateStore && root.StateStore.state && root.StateStore.state.settings) {
+        root.StateStore.state.settings.ttsVolume = _songMuted ? 0 : _songVol;
+      }
+    } catch (e) {}
+    const lbl = document.getElementById('rhyme-vol-lbl');
+    if (lbl) lbl.textContent = `${Math.round((_songMuted ? 0 : _songVol) * 100)}%`;
+    const btn = document.getElementById('rhyme-mute-btn');
+    if (btn) btn.textContent = _songMuted || _songVol === 0 ? '🔇 আনমিউট' : '🔊 মিউট';
+  }
+  function toggleMuteSong() {
+    _songMuted = !_songMuted;
+    if (_songAudioEl) { try { _songAudioEl.volume = _songMuted ? 0 : _songVol; } catch (e) {} }
+    try {
+      if (root.StateStore && root.StateStore.state && root.StateStore.state.settings) {
+        root.StateStore.state.settings.ttsVolume = _songMuted ? 0 : _songVol;
+      }
+    } catch (e) {}
+    const btn = document.getElementById('rhyme-mute-btn');
+    if (btn) btn.textContent = _songMuted ? '🔇 আনমিউট' : '🔊 মিউট';
+    const lbl = document.getElementById('rhyme-vol-lbl');
+    if (lbl) lbl.textContent = `${_songMuted ? 0 : Math.round(_songVol * 100)}%`;
+  }
+  function suspendAudio() {
+    if (_songAudioEl && !_songAudioEl.paused) {
+      try { _songAudioEl.pause(); } catch (e) {}
+    }
+  }
+  function resumeAudio() {
+    if (_songAudioEl && _songAudioEl.paused && _isPlaying && !_songMuted) {
+      try { _songAudioEl.play().catch(() => {}); } catch (e) {}
+    }
+  }
+
   root.RhymesStudio = {
     POEMS,
     EMBEDDED_MP3,
@@ -2537,6 +2610,10 @@
     pickCustomAudio,
     clearCustomAudio,
     pauseResumeSong,
+    setSongVolume,
+    toggleMuteSong,
+    suspendAudio,
+    resumeAudio,
     toggleSfx,
     stop
   };

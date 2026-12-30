@@ -179,19 +179,108 @@
       const ctx = this.ensure();
       if (!ctx) return;
       const t0 = ctx.currentTime;
-      const v = this.getVol() * 0.12;
-      for (let i = 0; i < 4; i++) {
-        const dt = t0 + i * 0.07;
+      const v = this.getVol() * 0.14;
+      for (let i = 0; i < 6; i++) {
+        const dt = t0 + i * 0.068;
         const osc = ctx.createOscillator();
         const g = ctx.createGain();
         osc.type = 'triangle';
-        osc.frequency.setValueAtTime(220 + Math.random() * 160, dt);
-        osc.frequency.exponentialRampToValueAtTime(110, dt + 0.045);
+        osc.frequency.setValueAtTime(240 + Math.random() * 210, dt);
+        osc.frequency.exponentialRampToValueAtTime(105, dt + 0.045);
         g.gain.setValueAtTime(v, dt);
-        g.gain.exponentialRampToValueAtTime(0.0001, dt + 0.05);
+        g.gain.exponentialRampToValueAtTime(0.0001, dt + 0.052);
         osc.connect(g); g.connect(ctx.destination);
-        osc.start(dt); osc.stop(dt + 0.055);
+        osc.start(dt); osc.stop(dt + 0.058);
       }
+    },
+    playStepTick(stepIdx = 0) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const t0 = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      const base = 620 + (stepIdx % 5) * 42;
+      osc.frequency.setValueAtTime(base, t0);
+      osc.frequency.exponentialRampToValueAtTime(280, t0 + 0.045);
+      g.gain.setValueAtTime(this.getVol() * 0.16, t0);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.055);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(t0); osc.stop(t0 + 0.06);
+    },
+    playCapture() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const t0 = ctx.currentTime;
+      [420, 620, 880].forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(f, t0 + i * 0.04);
+        osc.frequency.exponentialRampToValueAtTime(f * 0.55, t0 + i * 0.04 + 0.12);
+        g.gain.setValueAtTime(this.getVol() * 0.09, t0 + i * 0.04);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + i * 0.04 + 0.14);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(t0 + i * 0.04); osc.stop(t0 + i * 0.04 + 0.16);
+      });
+    },
+    playLadderClimb() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const t0 = ctx.currentTime;
+      [392, 493.88, 587.33, 783.99, 987.77].forEach((f, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, t0 + i * 0.075);
+        g.gain.setValueAtTime(this.getVol() * 0.13, t0 + i * 0.075);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + i * 0.075 + 0.22);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(t0 + i * 0.075); osc.stop(t0 + i * 0.075 + 0.24);
+      });
+    },
+    playSnakeBite() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const t0 = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(480, t0);
+      osc.frequency.exponentialRampToValueAtTime(115, t0 + 0.42);
+      g.gain.setValueAtTime(this.getVol() * 0.11, t0);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.45);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(t0); osc.stop(t0 + 0.48);
+    },
+    playWoodClack(strength = 0.7) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const t0 = ctx.currentTime;
+      const s = Math.max(0.2, Math.min(1, strength));
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(920 + Math.random() * 240, t0);
+      osc.frequency.exponentialRampToValueAtTime(220, t0 + 0.048);
+      g.gain.setValueAtTime(this.getVol() * 0.18 * s, t0);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.055);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(t0); osc.stop(t0 + 0.06);
+    },
+    playPocketDrop() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const t0 = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(340, t0);
+      osc.frequency.exponentialRampToValueAtTime(95, t0 + 0.18);
+      g.gain.setValueAtTime(this.getVol() * 0.24, t0);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.22);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(t0); osc.stop(t0 + 0.24);
     }
   };
 
@@ -200,7 +289,7 @@
    * -------------------------------------------------------------------------- */
   const ROOM_TTL_MS = 2 * 60 * 60 * 1000; // Auto-expire rooms after 2 hours
   const VALID_ROOM_RE = /^[A-Za-z0-9]{6}$/;
-  const ALLOWED_GAMES = new Set(['water-sort', 'chess', 'ludo', 'snakes-ladders', 'neon-xo']);
+  const ALLOWED_GAMES = new Set(['water-sort', 'chess', 'ludo', 'snakes-ladders', 'carrom', 'neon-xo', 'matrix-flip', 'sudoku', 'word-rocket', 'math-bridge', 'arrow-tap', 'flag-explorer']);
   let _timers = [];
   function trackTimeout(fn, ms) {
     const id = setTimeout(() => { _timers = _timers.filter((x) => x !== id); fn(); }, ms);
@@ -245,6 +334,9 @@
     leave() {
       if (typeof this.unsub === 'function') {
         try { this.unsub(); } catch (e) {}
+      }
+      if (root.RoomVoiceChat && root.RoomVoiceChat.leave) {
+        try { root.RoomVoiceChat.leave(true); } catch (e) {}
       }
       this.unsub = null;
       this.code = '';
@@ -397,6 +489,7 @@
             <button type="button" onclick="${esc(safeJoin)}(document.getElementById('${inpId}').value)" class="btn-3d px-3 py-1.5 rounded-xl bg-fuchsia-500 text-white text-[10.5px] font-black shrink-0">Join</button>
           </div>
           <div class="text-[9.5px] text-slate-300">${this.status === 'live' ? '🟢 লাইভ ফায়ারবেস সিঙ্ক চালু (২ ঘণ্টায় স্বয়ংক্রিয় মেয়াদোত্তীর্ণ)' : '🔵 অফলাইন/Pass & Play রেডি · বন্ধু যোগ দিতে একই কোড ব্যবহার করুন'}</div>
+          ${this.code && this.gameId === gameId && root.RoomVoiceChat && root.RoomVoiceChat.renderFloatingBar ? root.RoomVoiceChat.renderFloatingBar(this.code) : ''}
         </div>
       `;
     }
@@ -438,12 +531,69 @@
     { id: 7, main: '#f97316', hi: '#fdba74', deep: '#c2410c', glow: 'rgba(249,115,22,0.65)' }  // Tangerine
   ];
 
+  const WS_EDU_MODES = {
+    alphabet: {
+      label: '🔤 বর্ণ সর্ট',
+      groups: [
+        { labels: ['অ','অ','অ','অ'], say: 'অ' },
+        { labels: ['আ','আ','আ','আ'], say: 'আ' },
+        { labels: ['ই','ই','ই','ই'], say: 'ই' },
+        { labels: ['ঈ','ঈ','ঈ','ঈ'], say: 'ঈ' },
+        { labels: ['ক','ক','ক','ক'], say: 'ক' },
+        { labels: ['খ','খ','খ','খ'], say: 'খ' },
+        { labels: ['গ','গ','গ','গ'], say: 'গ' },
+        { labels: ['ঘ','ঘ','ঘ','ঘ'], say: 'ঘ' }
+      ]
+    },
+    math: {
+      label: '🔢 সংখ্যা ও অঙ্ক',
+      groups: [
+        { labels: ['2+3','5','1+4','5'], say: 'পাঁচ' },
+        { labels: ['3+3','6','4+2','6'], say: 'ছয়' },
+        { labels: ['5+2','7','3+4','7'], say: 'সাত' },
+        { labels: ['4+4','8','6+2','8'], say: 'আট' },
+        { labels: ['5+4','9','6+3','9'], say: 'নয়' },
+        { labels: ['5+5','10','7+3','10'], say: 'দশ' },
+        { labels: ['2+1','3','4-1','3'], say: 'তিন' },
+        { labels: ['2+2','4','6-2','4'], say: 'চার' }
+      ]
+    },
+    word: {
+      label: '📝 শব্দ গঠন',
+      groups: [
+        { labels: ['পা','খি','রা','জ'], say: 'পাখিরাজ' },
+        { labels: ['আ','মা','দে','র'], say: 'আমাদের' },
+        { labels: ['S','T','A','R'], say: 'স্টার' },
+        { labels: ['B','O','O','K'], say: 'বুক' },
+        { labels: ['L','O','V','E'], say: 'লাভ' },
+        { labels: ['M','O','O','N'], say: 'মুন' },
+        { labels: ['R','A','I','N'], say: 'রেইন' },
+        { labels: ['T','R','E','E'], say: 'ট্রি' }
+      ]
+    },
+    mixed: {
+      label: '✨ মিশ্র চ্যালেঞ্জ',
+      groups: [
+        { labels: ['অ','অ','অ','অ'], say: 'অ' },
+        { labels: ['2+3','5','1+4','5'], say: 'পাঁচ' },
+        { labels: ['S','T','A','R'], say: 'স্টার' },
+        { labels: ['ক','ক','ক','ক'], say: 'ক' },
+        { labels: ['4+4','8','6+2','8'], say: 'আট' },
+        { labels: ['আ','মা','দে','র'], say: 'আমাদের' },
+        { labels: ['ই','ই','ই','ই'], say: 'ই' },
+        { labels: ['3+3','6','4+2','6'], say: 'ছয়' }
+      ]
+    }
+  };
+
   let _ws = {
     mode: 'solo', // solo | ai | 2p | room
+    eduMode: 'alphabet', // alphabet | math | word | mixed
     diff: 'easy', // easy | medium | hard
     soundOn: true,
     tubes: [],
     initialTubes: [],
+    slotLabels: {},
     cap: 4,
     sel: -1,
     moves: 0,
@@ -460,20 +610,25 @@
 
   function wsClone(tubes) { return tubes.map((t) => t.slice()); }
 
+  function wsIsTubeComplete(tube, cap = 4) {
+    return Array.isArray(tube) && tube.length === cap && tube.every((c) => c === tube[0]);
+  }
+
   function wsIsSolved(tubes, cap = 4) {
-    return tubes.every((t) => t.length === 0 || (t.length === cap && t.every((c) => c === t[0])));
+    return tubes.every((t) => t.length === 0 || wsIsTubeComplete(t, cap));
   }
 
   function wsCanPour(tubes, from, to, cap = 4) {
+    if (_ws.status !== 'play') return 0;
     if (from === to || from < 0 || to < 0 || from >= tubes.length || to >= tubes.length) return 0;
     const s = tubes[from], d = tubes[to];
+    // Lock completed tubes so they can never be tapped or poured into/out of
+    if (wsIsTubeComplete(s, cap) || wsIsTubeComplete(d, cap)) return 0;
     if (!s.length || d.length >= cap) return 0;
     const col = s[s.length - 1];
     if (d.length && d[d.length - 1] !== col) return 0;
-    // Count contiguous top block of col
     let run = 0;
     for (let i = s.length - 1; i >= 0 && s[i] === col; i--) run++;
-    // Avoid useless full-mono transfer into empty tube
     if (d.length === 0 && run === s.length) return 0;
     return Math.min(run, cap - d.length);
   }
@@ -565,8 +720,16 @@
     redrawArcade();
   }
 
+  function wsSetEduMode(em) {
+    if (!WS_EDU_MODES[em]) return;
+    _ws.eduMode = em;
+    initWaterSort();
+    if (_ws.soundOn) CrystalAudio.tapTung(1.08);
+    redrawArcade();
+  }
+
   function wsAddExtraTube() {
-    if (_ws.extraAdded || _ws.tubes.length >= 12) return;
+    if (_ws.status !== 'play' || _ws.extraAdded || _ws.tubes.length >= 12) return;
     _ws.tubes.push([]);
     _ws.extraAdded = true;
     if (_ws.soundOn) CrystalAudio.tapTung(1.3);
@@ -593,6 +756,7 @@
   }
 
   function wsHint() {
+    if (_ws.status !== 'play') return;
     const h = wsFindHint();
     if (!h) {
       if (root.UIRenderer && root.UIRenderer.showToast) root.UIRenderer.showToast('💡 আর চাল নেই — "নতুন টিউব" নাও বা আবার শুরু করো!', '🧪');
@@ -604,7 +768,20 @@
     wsDrawLoopStart();
   }
 
+  function wsSpeakGroupDone(colId) {
+    const modeDef = WS_EDU_MODES[_ws.eduMode] || WS_EDU_MODES.alphabet;
+    const grp = modeDef.groups[colId % modeDef.groups.length];
+    if (!grp || !grp.say) return;
+    const phrase = `${grp.say} সম্পূর্ণ হয়েছে`;
+    if (root.NaturalVoiceEngine && root.NaturalVoiceEngine.speak) {
+      root.NaturalVoiceEngine.speak(phrase, 'bn-IN', { force: true, mode: 'rhyme' });
+    } else if (root.VoiceEngine && root.VoiceEngine.speak) {
+      root.VoiceEngine.speak(phrase, 'bn-IN', { force: true, chime: false });
+    }
+  }
+
   function wsExecutePour(from, to) {
+    if (_ws.status !== 'play') return false;
     const cnt = wsCanPour(_ws.tubes, from, to, _ws.cap);
     if (!cnt) return false;
     const s = _ws.tubes[from];
@@ -618,7 +795,6 @@
     _ws.hintPair = null;
     _ws.pourAnim = { from, to, colorId: colId, count: cnt, startTs: performance.now(), dur, applied: false };
 
-    // Spawn luminous floating musical notes beside pouring stream
     const toRect = _ws.tubeRects[to] || { cx: 170, y: 120 };
     for (let k = 0; k < 5; k++) {
       _ws.notes.push({
@@ -634,18 +810,20 @@
     }
 
     if (_ws.soundOn) CrystalAudio.playWaterPour(fillStart, fillEnd, dur / 1000);
-    setTimeout(() => {
+    trackTimeout(() => {
       for (let i = 0; i < cnt; i++) d.push(s.pop());
       _ws.moves += 1;
       _ws.turn = 1 - _ws.turn;
       if (_ws.pourAnim) _ws.pourAnim.applied = true;
 
-      // Check completed tube chime
-      if (d.length === _ws.cap && d.every((c) => c === d[0])) {
+      if (wsIsTubeComplete(d, _ws.cap)) {
         if (_ws.soundOn) CrystalAudio.playCrystalArpeggio();
+        wsSpeakGroupDone(d[0]);
       }
       if (wsIsSolved(_ws.tubes, _ws.cap)) {
         _ws.status = 'win';
+        _ws.sel = -1;
+        _ws.hintPair = null;
         if (_ws.soundOn) CrystalAudio.playCrystalArpeggio();
         rewardGameWin('water-sort', 3, 30);
       }
@@ -653,7 +831,7 @@
       redrawArcade();
       wsDrawLoopStart();
       if (_ws.status === 'play' && _ws.mode === 'ai' && _ws.turn === 1) {
-        setTimeout(() => {
+        trackTimeout(() => {
           if (_ws.status !== 'play' || _ws.pourAnim) return;
           const aiMove = wsFindHint();
           if (aiMove) wsExecutePour(aiMove.from, aiMove.to);
@@ -661,7 +839,7 @@
       }
     }, Math.round(dur * 0.72));
 
-    setTimeout(() => { _ws.pourAnim = null; wsDrawLoopStart(); }, dur + 80);
+    trackTimeout(() => { _ws.pourAnim = null; wsDrawLoopStart(); }, dur + 80);
     wsDrawLoopStart();
     return true;
   }
@@ -669,6 +847,8 @@
   function wsTapTube(idx) {
     if (_ws.status !== 'play' || _ws.pourAnim) return;
     if (idx < 0 || idx >= _ws.tubes.length) return;
+    // Locked completed tubes cannot be tapped at all
+    if (wsIsTubeComplete(_ws.tubes[idx], _ws.cap)) return;
     if (_ws.sel === -1) {
       if (!_ws.tubes[idx].length) return;
       _ws.sel = idx;
@@ -685,7 +865,7 @@
     if (wsCanPour(_ws.tubes, _ws.sel, idx, _ws.cap) > 0) {
       wsExecutePour(_ws.sel, idx);
     } else {
-      if (_ws.tubes[idx].length) {
+      if (_ws.tubes[idx].length && !wsIsTubeComplete(_ws.tubes[idx], _ws.cap)) {
         _ws.sel = idx;
         if (_ws.soundOn) CrystalAudio.tapTung(0.95 + idx * 0.05);
       } else {
@@ -775,17 +955,18 @@
         const ty = y0 - (isSel ? 18 : 0);
         _ws.tubeRects[i] = { x: tx, y: ty, w: tubeW, h: tubeH, cx: tx + tubeW / 2 };
 
-        // Determine animated tilt if this tube is pouring
+        // Exact tilt physics: target right (dest.x > tx) tilts clockwise (+50deg); target left tilts counter-clockwise (-50deg)
         let drawX = tx, drawY = ty, rot = 0;
         if (_ws.pourAnim && _ws.pourAnim.from === i) {
           const p = Math.min(1, (now - _ws.pourAnim.startTs) / _ws.pourAnim.dur);
           const ease = p < 0.25 ? p / 0.25 : p > 0.78 ? (1 - p) / 0.22 : 1;
           const dest = _ws.tubeRects[_ws.pourAnim.to];
-          const targetX = dest ? dest.x + (dest.x > tx ? -tubeW * 0.65 : tubeW * 0.65) : tx;
+          const targetRight = !dest || dest.x > tx;
+          const targetX = dest ? dest.x + (targetRight ? -tubeW * 0.65 : tubeW * 0.65) : tx;
           const targetY = dest ? Math.max(16, dest.y - 44) : ty - 24;
           drawX = tx + (targetX - tx) * ease;
           drawY = ty + (targetY - ty) * ease;
-          rot = (dest && dest.x >= tx ? 1 : -1) * 0.88 * ease;
+          rot = (targetRight ? 1 : -1) * (50 * Math.PI / 180) * ease;
         }
 
         const tube = _ws.tubes[i] || [];
@@ -818,8 +999,11 @@
         ctx.fillStyle = gi; ctx.fillRect(0, 0, tubeW, tubeH);
 
         const segH = (tubeH - 18) / _ws.cap;
+        const modeDef = WS_EDU_MODES[_ws.eduMode] || WS_EDU_MODES.alphabet;
+        const isLockedTube = wsIsTubeComplete(tube, _ws.cap);
         for (let sIdx = 0; sIdx < tube.length; sIdx++) {
-          const colObj = WS_COLORS[tube[sIdx] % WS_COLORS.length];
+          const colId = tube[sIdx];
+          const colObj = WS_COLORS[colId % WS_COLORS.length];
           const ly = tubeH - 3 - (sIdx + 1) * segH;
           const lg = ctx.createLinearGradient(0, ly, tubeW, ly + segH);
           lg.addColorStop(0, colObj.hi);
@@ -827,6 +1011,21 @@
           lg.addColorStop(1, colObj.deep);
           ctx.fillStyle = lg;
           ctx.fillRect(0, ly, tubeW, segH + 1);
+
+          // Glowing floating educational character / math expression inside each liquid layer
+          const grp = modeDef.groups[colId % modeDef.groups.length];
+          const chLbl = grp ? grp.labels[sIdx % grp.labels.length] : '';
+          if (chLbl) {
+            ctx.save();
+            ctx.font = `900 ${chLbl.length > 2 ? Math.max(9, Math.round(tubeW * 0.24)) : Math.max(12, Math.round(tubeW * 0.34))}px "Hind Siliguri", sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = 'rgba(15,23,42,0.72)';
+            ctx.fillText(chLbl, tubeW / 2 + 0.8, ly + segH / 2 + 1.2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillText(chLbl, tubeW / 2, ly + segH / 2 + 0.5);
+            ctx.restore();
+          }
 
           // Curved meniscus glossy surface on topmost liquid layer
           if (sIdx === tube.length - 1) {
@@ -836,6 +1035,13 @@
             ctx.ellipse(tubeW / 2, ly + 1 + wave * 0.4, tubeW / 2 - 2, 4.2, 0, 0, Math.PI * 2);
             ctx.fill();
           }
+        }
+        if (isLockedTube) {
+          ctx.save();
+          ctx.font = 'bold 14px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('🔒', tubeW / 2, 16);
+          ctx.restore();
         }
 
         // Subtle rising luminous bubbles inside filled liquid
@@ -1002,6 +1208,12 @@
 
         ${_ws.mode === 'room' ? FriendRooms.renderRoomPanel('water-sort', 'Water Color Sort', 'CrystalArcadePlus.wsCreateRoom()', 'CrystalArcadePlus.wsJoinRoom') : ''}
 
+        <div class="grid grid-cols-2 gap-1.5">
+          ${Object.entries(WS_EDU_MODES).map(([k, v]) => `
+            <button type="button" onclick="CrystalArcadePlus.wsSetEduMode('${k}')" class="btn-3d py-1.5 rounded-xl text-[10.5px] font-black border ${_ws.eduMode === k ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950 border-white' : 'glass-card text-amber-100 border-white/15'}">${v.label}</button>
+          `).join('')}
+        </div>
+
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="flex gap-1.5">
             ${[['easy', 'সহজ'], ['medium', 'মাঝারি'], ['hard', 'কঠিন']].map(([d, lbl]) => `
@@ -1024,8 +1236,8 @@
 
         <div class="grid grid-cols-3 gap-2">
           <button type="button" onclick="CrystalArcadePlus.wsRestart()" class="btn-3d py-2.5 rounded-2xl glass-card border border-white/20 text-[11px] font-black text-white">🔄 আবার শুরু</button>
-          <button type="button" onclick="CrystalArcadePlus.wsHint()" class="btn-3d py-2.5 rounded-2xl bg-amber-400/20 border border-amber-300/60 text-[11px] font-black text-amber-200">💡 ইঙ্গিত</button>
-          <button type="button" ${_ws.extraAdded ? 'disabled' : ''} onclick="CrystalArcadePlus.wsAddExtraTube()" class="btn-3d py-2.5 rounded-2xl bg-cyan-500/20 border border-cyan-300/55 text-[11px] font-black text-cyan-200 ${_ws.extraAdded ? 'opacity-40' : ''}">➕ নতুন টিউব</button>
+          <button type="button" ${_ws.status !== 'play' ? 'disabled' : ''} onclick="CrystalArcadePlus.wsHint()" class="btn-3d py-2.5 rounded-2xl bg-amber-400/20 border border-amber-300/60 text-[11px] font-black text-amber-200 ${_ws.status !== 'play' ? 'opacity-40' : ''}">💡 ইঙ্গিত</button>
+          <button type="button" ${_ws.extraAdded || _ws.status !== 'play' ? 'disabled' : ''} onclick="CrystalArcadePlus.wsAddExtraTube()" class="btn-3d py-2.5 rounded-2xl bg-cyan-500/20 border border-cyan-300/55 text-[11px] font-black text-cyan-200 ${_ws.extraAdded || _ws.status !== 'play' ? 'opacity-40' : ''}">➕ নতুন টিউব</button>
         </div>
       </div>
     `;
@@ -1299,64 +1511,111 @@
       setTimeout(() => { if (_ludo.winner < 0 && _ludo.turn > 0) ludoRoll(); }, 550);
     }
   }
+  let _ludoRolling = false;
+  let _ludoMoving = false;
+  function ensureDiceStyles() {
+    if (typeof document === 'undefined' || document.getElementById('bc-dice-style')) return;
+    const st = document.createElement('style');
+    st.id = 'bc-dice-style';
+    st.textContent = `
+      @keyframes bcDiceTumble {
+        0% { transform: rotateX(0deg) rotateY(0deg) scale(1); }
+        25% { transform: rotateX(180deg) rotateY(90deg) scale(1.16); }
+        50% { transform: rotateX(360deg) rotateY(220deg) scale(1.06); }
+        75% { transform: rotateX(540deg) rotateY(300deg) scale(1.18); }
+        100% { transform: rotateX(720deg) rotateY(360deg) scale(1); }
+      }
+      @keyframes bcBadgePop {
+        0% { transform: scale(0.35); opacity: 0; }
+        55% { transform: scale(1.2); opacity: 1; }
+        100% { transform: scale(1); opacity: 1; }
+      }
+      .bc-dice-spin { animation: bcDiceTumble 0.52s cubic-bezier(0.22,1,0.36,1); }
+      .bc-badge-pop { animation: bcBadgePop 0.36s cubic-bezier(0.22,1,0.36,1); }
+    `;
+    document.head.appendChild(st);
+  }
+
   function ludoMoveToken(ti) {
-    if (!_ludo.rolled || _ludo.winner >= 0) return;
+    if (!_ludo.rolled || _ludo.winner >= 0 || _ludoMoving) return;
     const p = _ludo.turn;
     const d = _ludo.dice;
     if (!ludoCanMove(p, ti, d)) return;
-    let pos = _ludo.tokens[p][ti];
-    _ludo.tokens[p][ti] = pos === 0 ? 1 : pos + d;
-    CrystalAudio.playSlide(460 + _ludo.tokens[p][ti] * 5);
+    _ludoMoving = true;
+    const startPos = _ludo.tokens[p][ti];
+    const targetPos = startPos === 0 ? 1 : startPos + d;
+    const steps = startPos === 0 ? 1 : d;
+    let done = 0;
 
-    // Check capture on shared ring (positions 1..51 mapped to 0..51)
-    const np = _ludo.tokens[p][ti];
-    let captured = false;
-    if (np >= 1 && np <= 51) {
-      const globalCell = (np - 1 + p * 13) % 52;
-      const safeCells = [0, 8, 13, 21, 26, 34, 39, 47];
-      if (!safeCells.includes(globalCell)) {
-        for (let op = 0; op < _ludo.count; op++) {
-          if (op === p) continue;
-          for (let ot = 0; ot < 4; ot++) {
-            const opos = _ludo.tokens[op][ot];
-            if (opos >= 1 && opos <= 51 && ((opos - 1 + op * 13) % 52) === globalCell) {
-              _ludo.tokens[op][ot] = 0;
-              captured = true;
-              CrystalAudio.tapTung(1.38);
+    const hop = () => {
+      if (_ludo.winner >= 0) { _ludoMoving = false; return; }
+      done += 1;
+      _ludo.tokens[p][ti] = startPos === 0 ? 1 : startPos + done;
+      CrystalAudio.playStepTick(done);
+      drawLudoBoard();
+      if (done < steps) {
+        trackTimeout(hop, 155);
+        return;
+      }
+      // Reached destination — check capture
+      const np = targetPos;
+      let captured = false;
+      if (np >= 1 && np <= 51) {
+        const globalCell = (np - 1 + p * 13) % 52;
+        const safeCells = [0, 8, 13, 21, 26, 34, 39, 47];
+        if (!safeCells.includes(globalCell)) {
+          for (let op = 0; op < _ludo.count; op++) {
+            if (op === p) continue;
+            for (let ot = 0; ot < 4; ot++) {
+              const opos = _ludo.tokens[op][ot];
+              if (opos >= 1 && opos <= 51 && ((opos - 1 + op * 13) % 52) === globalCell) {
+                _ludo.tokens[op][ot] = 0;
+                captured = true;
+                CrystalAudio.playCapture();
+              }
             }
           }
         }
       }
-    }
-
-    if (_ludo.tokens[p].every((x) => x === 57)) {
-      _ludo.winner = p;
-      _ludo.msg = `🏆 ${LUDO_COLORS[p].name} প্লেয়ার চ্যাম্পিয়ন!`;
-      CrystalAudio.playCrystalArpeggio();
-      rewardGameWin('ludo', 3, 35);
-      redrawArcade();
-      return;
-    }
-    ludoNextTurn(d === 6 || captured);
+      _ludoMoving = false;
+      if (_ludo.tokens[p].every((x) => x === 57)) {
+        _ludo.winner = p;
+        _ludo.msg = `🏆 ${LUDO_COLORS[p].name} প্লেয়ার চ্যাম্পিয়ন!`;
+        CrystalAudio.playCrystalArpeggio();
+        rewardGameWin('ludo', 3, 35);
+        redrawArcade();
+        return;
+      }
+      ludoNextTurn(d === 6 || captured);
+    };
+    trackTimeout(hop, 80);
   }
+
   function ludoRoll() {
-    if (_ludo.rolled || _ludo.winner >= 0) return;
+    if (_ludo.rolled || _ludo.winner >= 0 || _ludoRolling || _ludoMoving) return;
+    ensureDiceStyles();
+    _ludoRolling = true;
     CrystalAudio.playDiceRoll();
+    const dBtn = document.getElementById('ludo-dice-btn');
+    if (dBtn) { dBtn.classList.remove('bc-dice-spin'); void dBtn.offsetWidth; dBtn.classList.add('bc-dice-spin'); }
     const d = 1 + Math.floor(Math.random() * 6);
-    _ludo.dice = d;
-    _ludo.rolled = true;
-    const valid = [0,1,2,3].filter((ti) => ludoCanMove(_ludo.turn, ti, d));
-    if (!valid.length) {
-      _ludo.msg = `🎲 ${d} উঠেছে — কোনো চাল নেই!`;
+    trackTimeout(() => {
+      _ludoRolling = false;
+      _ludo.dice = d;
+      _ludo.rolled = true;
+      const valid = [0,1,2,3].filter((ti) => ludoCanMove(_ludo.turn, ti, d));
+      if (!valid.length) {
+        _ludo.msg = `🎲 ${d} উঠেছে — কোনো চাল নেই!`;
+        redrawArcade();
+        trackTimeout(() => ludoNextTurn(false), 680);
+        return;
+      }
+      _ludo.msg = `🎲 ${d} উঠেছে! গুটি বেছে নাও।`;
       redrawArcade();
-      setTimeout(() => ludoNextTurn(false), 680);
-      return;
-    }
-    _ludo.msg = `🎲 ${d} উঠেছে! গুটি বেছে নাও।`;
-    redrawArcade();
-    if ((_ludo.mode === 'ai' && _ludo.turn > 0) || valid.length === 1) {
-      setTimeout(() => { if (_ludo.rolled && _ludo.winner < 0) ludoMoveToken(valid[0]); }, 520);
-    }
+      if ((_ludo.mode === 'ai' && _ludo.turn > 0) || valid.length === 1) {
+        trackTimeout(() => { if (_ludo.rolled && _ludo.winner < 0) ludoMoveToken(valid[0]); }, 480);
+      }
+    }, 520);
   }
   function ludoSetMode(m, count) {
     _ludo.mode = m;
@@ -1590,7 +1849,10 @@
         </div>
 
         <div class="flex items-center justify-center gap-3">
-          <button type="button" onclick="CrystalArcadePlus.ludoRoll()" class="btn-3d w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-300 via-orange-400 to-rose-500 border-2 border-white shadow-[0_0_20px_rgba(251,191,36,0.45)] flex items-center justify-center text-4xl text-slate-950 font-black">${['','⚀','⚁','⚂','⚃','⚄','⚅'][_ludo.dice] || '🎲'}</button>
+          <div class="relative">
+            <button id="ludo-dice-btn" type="button" onclick="CrystalArcadePlus.ludoRoll()" class="btn-3d w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-300 via-orange-400 to-rose-500 border-2 border-white shadow-[0_0_20px_rgba(251,191,36,0.45)] flex items-center justify-center text-4xl text-slate-950 font-black">${['','⚀','⚁','⚂','⚃','⚄','⚅'][_ludo.dice] || '🎲'}</button>
+            ${_ludo.rolled ? `<span class="bc-badge-pop absolute -top-2.5 -right-2.5 w-7 h-7 rounded-full bg-emerald-400 border-2 border-white text-slate-950 text-xs font-black flex items-center justify-center shadow-lg">${_ludo.dice}</span>` : ''}
+          </div>
           <div class="text-left space-y-1">
             <div class="text-xs font-black text-white">${_ludo.rolled ? `🎲 ${_ludo.dice} উঠেছে — গুটি ট্যাপ করো!` : 'ডাইস ছুঁড়ুন!'}</div>
             <div class="flex gap-1.5 flex-wrap">
@@ -1618,35 +1880,67 @@
     _snk.turn = 0; _snk.dice = 1; _snk.pos = [1, 1, 1, 1]; _snk.winner = -1;
     _snk.msg = `${LUDO_COLORS[0].name} প্লেয়ার ডাইস ঘোরান!`;
   }
+  let _snkRolling = false;
+  let _snkMoving = false;
   function snkRoll() {
-    if (_snk.winner >= 0) return;
+    if (_snk.winner >= 0 || _snkRolling || _snkMoving) return;
+    ensureDiceStyles();
+    _snkRolling = true;
     CrystalAudio.playDiceRoll();
+    const dBtn = document.getElementById('snk-dice-btn');
+    if (dBtn) { dBtn.classList.remove('bc-dice-spin'); void dBtn.offsetWidth; dBtn.classList.add('bc-dice-spin'); }
     const d = 1 + Math.floor(Math.random() * 6);
-    _snk.dice = d;
-    const p = _snk.turn;
-    let np = _snk.pos[p] + d;
-    let note = `${LUDO_COLORS[p].name}: ${d} উঠেছে`;
-    if (np > 100) np = _snk.pos[p];
-    else {
-      if (LADDERS[np]) { np = LADDERS[np]; note += ' → 🪜 মইয়ে উঠে গেল!'; CrystalAudio.playCrystalArpeggio(); }
-      else if (SNAKES[np]) { np = SNAKES[np]; note += ' → 🐍 সাপে কাটল!'; CrystalAudio.tapTung(0.65); }
-      else CrystalAudio.playSlide(420 + np * 3);
-    }
-    _snk.pos[p] = np;
-    _snk.msg = note;
-    if (np === 100) {
-      _snk.winner = p;
-      _snk.msg = `🏆 ${LUDO_COLORS[p].name} প্লেয়ার ১০০ ঘরে পৌঁছে জিতেছে!`;
-      CrystalAudio.playCrystalArpeggio();
-      rewardGameWin('snakes-ladders', 3, 25);
-    } else {
-      _snk.turn = (_snk.turn + 1) % _snk.count;
-    }
-    if (_snk.mode === 'room') FriendRooms.push(_snk);
-    redrawArcade();
-    if (_snk.winner < 0 && _snk.mode === 'ai' && _snk.turn > 0) {
-      setTimeout(() => { if (_snk.winner < 0 && _snk.turn > 0) snkRoll(); }, 550);
-    }
+    trackTimeout(() => {
+      _snkRolling = false;
+      _snk.dice = d;
+      const p = _snk.turn;
+      const startPos = _snk.pos[p];
+      const rawTarget = startPos + d;
+      if (rawTarget > 100) {
+        _snk.msg = `${LUDO_COLORS[p].name}: ${d} উঠেছে — ১০০ ছাড়াবে!`;
+        _snk.turn = (_snk.turn + 1) % _snk.count;
+        redrawArcade();
+        return;
+      }
+      _snkMoving = true;
+      let step = 0;
+      const hop = () => {
+        if (_snk.winner >= 0) { _snkMoving = false; return; }
+        step += 1;
+        _snk.pos[p] = startPos + step;
+        CrystalAudio.playStepTick(step);
+        drawSnakesBoard();
+        if (step < d) { trackTimeout(hop, 150); return; }
+        let note = `${LUDO_COLORS[p].name}: ${d} উঠেছে`;
+        let finalPos = rawTarget;
+        if (LADDERS[rawTarget]) {
+          finalPos = LADDERS[rawTarget];
+          note += ' → 🪜 মইয়ে উঠে গেল!';
+          CrystalAudio.playLadderClimb();
+        } else if (SNAKES[rawTarget]) {
+          finalPos = SNAKES[rawTarget];
+          note += ' → 🐍 সাপে কাটল!';
+          CrystalAudio.playSnakeBite();
+        }
+        _snk.pos[p] = finalPos;
+        _snk.msg = note;
+        _snkMoving = false;
+        if (finalPos === 100) {
+          _snk.winner = p;
+          _snk.msg = `🏆 ${LUDO_COLORS[p].name} প্লেয়ার ১০০ ঘরে পৌঁছে জিতেছে!`;
+          CrystalAudio.playCrystalArpeggio();
+          rewardGameWin('snakes-ladders', 3, 25);
+        } else {
+          _snk.turn = (_snk.turn + 1) % _snk.count;
+        }
+        if (_snk.mode === 'room') FriendRooms.push(_snk);
+        redrawArcade();
+        if (_snk.winner < 0 && _snk.mode === 'ai' && _snk.turn > 0) {
+          trackTimeout(() => { if (_snk.winner < 0 && _snk.turn > 0) snkRoll(); }, 580);
+        }
+      };
+      trackTimeout(hop, 90);
+    }, 520);
   }
   function snkSetMode(m, count) { _snk.mode = m; if (m !== 'room') FriendRooms.leave(); initSnakes(count || _snk.count); redrawArcade(); }
   function snkCreateRoom() { FriendRooms.create('snakes-ladders', _snk, (r) => { if (r && Array.isArray(r.pos)) { Object.assign(_snk, r); redrawArcade(); } }); redrawArcade(); }
@@ -1808,7 +2102,10 @@
           <canvas id="snk-canvas" class="w-full block" style="height:344px;"></canvas>
         </div>
         <div class="flex items-center justify-center gap-3">
-          <button type="button" onclick="CrystalArcadePlus.snkRoll()" class="btn-3d btn-3d-gold px-6 py-3 rounded-2xl font-display font-black text-base text-slate-950">🎲 ${['','⚀','⚁','⚂','⚃','⚄','⚅'][_snk.dice]} ডাইস ঘোরান</button>
+          <div class="relative">
+            <button id="snk-dice-btn" type="button" onclick="CrystalArcadePlus.snkRoll()" class="btn-3d btn-3d-gold px-6 py-3 rounded-2xl font-display font-black text-base text-slate-950 flex items-center gap-2"><span class="text-2xl leading-none">${['','⚀','⚁','⚂','⚃','⚄','⚅'][_snk.dice] || '🎲'}</span><span>ডাইস ঘোরান</span></button>
+            ${_snk.dice ? `<span class="bc-badge-pop absolute -top-2.5 -right-2.5 w-7 h-7 rounded-full bg-emerald-400 border-2 border-white text-slate-950 text-xs font-black flex items-center justify-center shadow-lg">${_snk.dice}</span>` : ''}
+          </div>
           <button type="button" onclick="CrystalArcadePlus.initSnakes(${_snk.count}); CrystalArcadePlus.redrawArcade();" class="btn-3d px-4 py-3 rounded-2xl glass-card border border-white/20 text-xs font-black text-white">🔄</button>
         </div>
       </div>
@@ -1900,15 +2197,285 @@
     `;
   }
 
+  /* ==========================================================================
+   * 6. REALISTIC CARROM BOARD (ক্যারাম — Aim-line, Friction, Rebounds, Wood Audio)
+   * ========================================================================== */
+  let _cr = {
+    mode: 'pass', turn: 0, score: [0, 0], pieces: [], striker: null,
+    aiming: false, aimX: 0, aimY: 0, dragX: 0, dragY: 0, moving: false,
+    raf: null, msg: 'স্ট্রাইকার টেনে লক্ষ্য ঠিক করো!', winner: -1
+  };
+  const CR_SIZE = 320;
+  const CR_POCKET_R = 19;
+  const CR_FRICTION = 0.982;
+
+  function crCreatePieces() {
+    const c = CR_SIZE / 2;
+    const out = [{ id: 'queen', kind: 'queen', x: c, y: c, vx: 0, vy: 0, r: 10, alive: true }];
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3;
+      out.push({ id: 'w' + i, kind: i % 2 === 0 ? 'white' : 'black', x: c + Math.cos(a) * 23, y: c + Math.sin(a) * 23, vx: 0, vy: 0, r: 10, alive: true });
+    }
+    for (let i = 0; i < 6; i++) {
+      const a = (i * Math.PI) / 3 + Math.PI / 6;
+      out.push({ id: 'b' + i, kind: i % 2 === 0 ? 'black' : 'white', x: c + Math.cos(a) * 44, y: c + Math.sin(a) * 44, vx: 0, vy: 0, r: 10, alive: true });
+    }
+    return out;
+  }
+
+  function crResetStriker(turnIdx) {
+    _cr.striker = { x: CR_SIZE / 2, y: turnIdx === 0 ? CR_SIZE - 56 : 56, vx: 0, vy: 0, r: 13, alive: true };
+  }
+
+  function initCarrom(mode) {
+    if (_cr.raf) { cancelAnimationFrame(_cr.raf); _cr.raf = null; }
+    if (mode) _cr.mode = mode;
+    _cr.turn = 0; _cr.score = [0, 0]; _cr.winner = -1; _cr.moving = false; _cr.aiming = false;
+    _cr.pieces = crCreatePieces();
+    crResetStriker(0);
+    _cr.msg = 'পিছনে টেনে স্ট্রাইকার ছাড়ো!';
+  }
+
+  function crSetMode(m) {
+    if (m !== 'room') FriendRooms.leave();
+    initCarrom(m);
+    redrawArcade();
+  }
+  function crCreateRoom() {
+    FriendRooms.create('carrom', { score: _cr.score, turn: _cr.turn }, (r) => { if (r && Array.isArray(r.score)) { _cr.score = r.score; redrawArcade(); } });
+    redrawArcade();
+  }
+  function crJoinRoom(c) {
+    FriendRooms.join('carrom', c, (r) => { if (r && Array.isArray(r.score)) { _cr.score = r.score; redrawArcade(); } });
+    _cr.mode = 'room'; redrawArcade();
+  }
+
+  function crGetCanvasPos(e) {
+    const cv = document.getElementById('carrom-canvas');
+    if (!cv) return null;
+    const rect = cv.getBoundingClientRect();
+    const pt = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
+    return { x: (pt.clientX - rect.left) * (CR_SIZE / rect.width), y: (pt.clientY - rect.top) * (CR_SIZE / rect.height) };
+  }
+
+  function crPointerDown(e) {
+    if (_cr.moving || _cr.winner >= 0 || !_cr.striker) return;
+    const pt = crGetCanvasPos(e);
+    if (!pt) return;
+    if (Math.hypot(pt.x - _cr.striker.x, pt.y - _cr.striker.y) < 38) {
+      e.preventDefault();
+      _cr.aiming = true; _cr.dragX = pt.x; _cr.dragY = pt.y;
+      drawCarrom();
+    } else if (Math.abs(pt.y - _cr.striker.y) < 28 && pt.x > 52 && pt.x < CR_SIZE - 52) {
+      _cr.striker.x = pt.x;
+      drawCarrom();
+    }
+  }
+  function crPointerMove(e) {
+    if (!_cr.aiming) return;
+    e.preventDefault();
+    const pt = crGetCanvasPos(e);
+    if (!pt) return;
+    _cr.dragX = pt.x; _cr.dragY = pt.y;
+    drawCarrom();
+  }
+  function crPointerUp() {
+    if (!_cr.aiming || !_cr.striker) return;
+    _cr.aiming = false;
+    const dx = _cr.striker.x - _cr.dragX;
+    const dy = _cr.striker.y - _cr.dragY;
+    const power = Math.min(18, Math.hypot(dx, dy) * 0.24);
+    if (power < 1.8) { drawCarrom(); return; }
+    const ang = Math.atan2(dy, dx);
+    _cr.striker.vx = Math.cos(ang) * power;
+    _cr.striker.vy = Math.sin(ang) * power;
+    _cr.moving = true;
+    CrystalAudio.playWoodClack(power / 18);
+    if (!_cr.raf) _cr.raf = requestAnimationFrame(crStepPhysics);
+  }
+
+  function crStepPhysics() {
+    if (typeof document !== 'undefined' && document.hidden) { _cr.raf = null; return; }
+    const cv = document.getElementById('carrom-canvas');
+    if (!cv || !cv.isConnected) { _cr.raf = null; return; }
+    const all = [_cr.striker, ..._cr.pieces.filter((p) => p.alive)];
+    const pockets = [[16,16],[CR_SIZE-16,16],[16,CR_SIZE-16],[CR_SIZE-16,CR_SIZE-16]];
+    const wall = 14;
+    let pocketedAny = false;
+
+    for (const b of all) {
+      b.x += b.vx; b.y += b.vy;
+      b.vx *= CR_FRICTION; b.vy *= CR_FRICTION;
+      if (Math.hypot(b.vx, b.vy) < 0.08) { b.vx = 0; b.vy = 0; }
+      if (b.x - b.r < wall) { b.x = wall + b.r; b.vx = Math.abs(b.vx) * 0.84; CrystalAudio.playWoodClack(0.35); }
+      if (b.x + b.r > CR_SIZE - wall) { b.x = CR_SIZE - wall - b.r; b.vx = -Math.abs(b.vx) * 0.84; CrystalAudio.playWoodClack(0.35); }
+      if (b.y - b.r < wall) { b.y = wall + b.r; b.vy = Math.abs(b.vy) * 0.84; CrystalAudio.playWoodClack(0.35); }
+      if (b.y + b.r > CR_SIZE - wall) { b.y = CR_SIZE - wall - b.r; b.vy = -Math.abs(b.vy) * 0.84; CrystalAudio.playWoodClack(0.35); }
+    }
+
+    // Elastic multi-piece collision rebounds
+    for (let i = 0; i < all.length; i++) {
+      for (let j = i + 1; j < all.length; j++) {
+        const a = all[i], b = all[j];
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy);
+        const minD = a.r + b.r;
+        if (dist > 0 && dist < minD) {
+          const nx = dx / dist, ny = dy / dist;
+          const overlap = (minD - dist) * 0.5;
+          a.x -= nx * overlap; a.y -= ny * overlap;
+          b.x += nx * overlap; b.y += ny * overlap;
+          const dvx = a.vx - b.vx, dvy = a.vy - b.vy;
+          const vn = dvx * nx + dvy * ny;
+          if (vn > 0) {
+            const imp = vn * 0.92;
+            a.vx -= imp * nx; a.vy -= imp * ny;
+            b.vx += imp * nx; b.vy += imp * ny;
+            if (Math.abs(vn) > 0.6) CrystalAudio.playWoodClack(Math.min(1, Math.abs(vn) / 10));
+          }
+        }
+      }
+    }
+
+    // Corner pockets detection
+    for (const p of _cr.pieces) {
+      if (!p.alive) continue;
+      for (const [px, py] of pockets) {
+        if (Math.hypot(p.x - px, p.y - py) < CR_POCKET_R) {
+          p.alive = false; p.vx = 0; p.vy = 0; pocketedAny = true;
+          _cr.score[_cr.turn] += p.kind === 'queen' ? 50 : p.kind === 'white' ? 20 : 10;
+          CrystalAudio.playPocketDrop();
+        }
+      }
+    }
+    for (const [px, py] of pockets) {
+      if (Math.hypot(_cr.striker.x - px, _cr.striker.y - py) < CR_POCKET_R) {
+        _cr.striker.vx = 0; _cr.striker.vy = 0;
+        CrystalAudio.playPocketDrop();
+        _cr.msg = 'ফাউল! পরের প্লেয়ারের চাল।';
+        pocketedAny = false;
+      }
+    }
+
+    drawCarrom();
+    const stillMoving = all.some((b) => Math.abs(b.vx) > 0.08 || Math.abs(b.vy) > 0.08);
+    if (stillMoving) {
+      _cr.raf = requestAnimationFrame(crStepPhysics);
+    } else {
+      _cr.raf = null; _cr.moving = false;
+      if (_cr.pieces.every((p) => !p.alive)) {
+        _cr.winner = _cr.score[0] >= _cr.score[1] ? 0 : 1;
+        _cr.msg = `🏆 P${_cr.winner + 1} বিজয়ী! (${_cr.score[0]} - ${_cr.score[1]})`;
+        CrystalAudio.playCrystalArpeggio();
+        rewardGameWin('carrom', 3, 35);
+      } else {
+        if (!pocketedAny) _cr.turn = 1 - _cr.turn;
+        _cr.msg = pocketedAny ? `🎯 দারুণ শট! P${_cr.turn + 1} আবার মারো!` : `P${_cr.turn + 1} এর চাল!`;
+        crResetStriker(_cr.turn);
+      }
+      if (_cr.mode === 'room') FriendRooms.push({ score: _cr.score, turn: _cr.turn });
+      redrawArcade();
+    }
+  }
+
+  function drawCarrom() {
+    const cv = document.getElementById('carrom-canvas');
+    if (!cv || !cv.isConnected) return;
+    const dpr = Math.min(2, root.devicePixelRatio || 1);
+    cv.width = Math.round(CR_SIZE * dpr); cv.height = Math.round(CR_SIZE * dpr);
+    const ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Classic polished wood border + warm ivory playing surface
+    ctx.fillStyle = '#5c2d0c'; ctx.fillRect(0, 0, CR_SIZE, CR_SIZE);
+    ctx.fillStyle = '#f5e6c8'; ctx.fillRect(14, 14, CR_SIZE - 28, CR_SIZE - 28);
+    ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2; ctx.strokeRect(14, 14, CR_SIZE - 28, CR_SIZE - 28);
+
+    // 4 Corner Pockets
+    [[18,18],[CR_SIZE-18,18],[18,CR_SIZE-18],[CR_SIZE-18,CR_SIZE-18]].forEach(([x,y]) => {
+      ctx.beginPath(); ctx.arc(x, y, CR_POCKET_R, 0, Math.PI * 2);
+      ctx.fillStyle = '#0f172a'; ctx.fill();
+      ctx.strokeStyle = '#78350f'; ctx.lineWidth = 2; ctx.stroke();
+    });
+
+    // Baselines & center circle
+    ctx.strokeStyle = 'rgba(120,53,15,0.45)'; ctx.lineWidth = 1.6;
+    [56, CR_SIZE - 56].forEach((by) => {
+      ctx.beginPath(); ctx.moveTo(54, by - 9); ctx.lineTo(CR_SIZE - 54, by - 9); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(54, by + 9); ctx.lineTo(CR_SIZE - 54, by + 9); ctx.stroke();
+    });
+    ctx.beginPath(); ctx.arc(CR_SIZE / 2, CR_SIZE / 2, 46, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(CR_SIZE / 2, CR_SIZE / 2, 16, 0, Math.PI * 2); ctx.strokeStyle = '#dc2626'; ctx.stroke();
+
+    // Striker Aim-line
+    if (_cr.aiming && _cr.striker) {
+      const dx = _cr.striker.x - _cr.dragX, dy = _cr.striker.y - _cr.dragY;
+      ctx.save();
+      ctx.strokeStyle = '#0ea5e9'; ctx.lineWidth = 3; ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      ctx.moveTo(_cr.striker.x, _cr.striker.y);
+      ctx.lineTo(_cr.striker.x + dx * 2.1, _cr.striker.y + dy * 2.1);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Pieces (white, black, queen)
+    for (const p of _cr.pieces) {
+      if (!p.alive) continue;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.kind === 'queen' ? '#e11d48' : p.kind === 'white' ? '#fef9c3' : '#1e293b';
+      ctx.fill();
+      ctx.strokeStyle = p.kind === 'white' ? '#a16207' : '#ffffff'; ctx.lineWidth = 1.6; ctx.stroke();
+    }
+    // Glossy Striker
+    if (_cr.striker) {
+      ctx.beginPath(); ctx.arc(_cr.striker.x, _cr.striker.y, _cr.striker.r, 0, Math.PI * 2);
+      ctx.fillStyle = '#06b6d4'; ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.4; ctx.stroke();
+    }
+  }
+
+  function renderCarrom() {
+    if (!_cr.pieces.length) initCarrom();
+    trackTimeout(drawCarrom, 35);
+    return `
+      ${gameTopBar('🎯', 'ক্যারাম বোর্ড অ্যারেনা', getLv('carrom'), `<span class="text-xs font-black text-amber-300 tabular-nums">${_cr.score[0]} - ${_cr.score[1]}</span>`)}
+      <div class="flex-1 overflow-y-auto no-scrollbar px-3 pb-[88px] pt-2 space-y-2.5">
+        <div class="grid grid-cols-3 gap-1.5">
+          ${[['pass','👥 2-প্লেয়ার'],['ai','🤖 বনাম AI'],['room','🌐 বন্ধুদের সাথে']].map(([k,l]) => `<button type="button" onclick="CrystalArcadePlus.crSetMode('${k}')" class="btn-3d py-2 rounded-xl text-[10.5px] font-black border ${_cr.mode === k ? 'bg-cyan-400 text-slate-950 border-white' : 'glass-card text-white border-white/15'}">${l}</button>`).join('')}
+        </div>
+        ${_cr.mode === 'room' ? FriendRooms.renderRoomPanel('carrom', 'Carrom Board', 'CrystalArcadePlus.crCreateRoom()', 'CrystalArcadePlus.crJoinRoom') : ''}
+        <div class="text-center text-xs font-black text-amber-200">${esc(_cr.msg)}</div>
+        <div class="mx-auto rounded-2xl overflow-hidden border-2 border-amber-400/70 shadow-2xl" style="width:${CR_SIZE}px;max-width:100%;">
+          <canvas id="carrom-canvas" class="w-full block touch-none cursor-pointer" style="height:${CR_SIZE}px;"
+            onmousedown="CrystalArcadePlus.crPointerDown(event)" onmousemove="CrystalArcadePlus.crPointerMove(event)" onmouseup="CrystalArcadePlus.crPointerUp()"
+            ontouchstart="CrystalArcadePlus.crPointerDown(event)" ontouchmove="CrystalArcadePlus.crPointerMove(event)" ontouchend="CrystalArcadePlus.crPointerUp()"></canvas>
+        </div>
+        <button type="button" onclick="CrystalArcadePlus.initCarrom(); CrystalArcadePlus.redrawArcade();" class="btn-3d btn-3d-gold w-full py-2.5 rounded-2xl font-black text-xs text-slate-950">🔄 নতুন ক্যারাম বোর্ড</button>
+      </div>
+    `;
+  }
+
   function cleanup() {
     if (_ws.raf) { cancelAnimationFrame(_ws.raf); _ws.raf = null; }
+    if (_cr.raf) { cancelAnimationFrame(_cr.raf); _cr.raf = null; }
+    _ludoRolling = false; _ludoMoving = false;
+    _snkRolling = false; _snkMoving = false;
     clearAllTimers();
+    if (root.RoomVoiceChat && root.RoomVoiceChat.leave) {
+      try { root.RoomVoiceChat.leave(true); } catch (e) {}
+    }
   }
 
   if (typeof document !== 'undefined' && document.addEventListener) {
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden && _ws.raf) { cancelAnimationFrame(_ws.raf); _ws.raf = null; }
-      else if (!document.hidden && document.getElementById('ws-canvas')) wsDrawLoopStart();
+      if (document.hidden) {
+        if (_ws.raf) { cancelAnimationFrame(_ws.raf); _ws.raf = null; }
+        if (_cr.raf) { cancelAnimationFrame(_cr.raf); _cr.raf = null; }
+      } else {
+        if (document.getElementById('ws-canvas')) wsDrawLoopStart();
+        if (document.getElementById('carrom-canvas') && _cr.moving) _cr.raf = requestAnimationFrame(crStepPhysics);
+      }
     });
   }
 
@@ -1917,14 +2484,16 @@
     FriendRooms,
     cleanup,
     redrawArcade,
-    // Water Sort
-    initWaterSort, renderWaterSort, wsGenerate, wsTubeTargetForLevel, wsHandleCanvasClick, wsTapTube, wsRestart, wsHint, wsAddExtraTube, wsToggleSound, wsSetMode, wsSetDiff, wsCreateRoom, wsJoinRoom,
+    // Water Sort (Educational 4-Mode Infinite)
+    initWaterSort, renderWaterSort, wsGenerate, wsTubeTargetForLevel, wsHandleCanvasClick, wsTapTube, wsRestart, wsHint, wsAddExtraTube, wsToggleSound, wsSetMode, wsSetEduMode, wsSetDiff, wsCreateRoom, wsJoinRoom, WS_EDU_MODES, wsIsTubeComplete,
     // Chess
     initChess, renderChess, chTap, chSetMode, chCreateRoom, chJoinRoom,
     // Ludo
     initLudo, renderLudo, drawLudoBoard, ludoCanvasTap, ludoRoll, ludoMoveToken, ludoSetMode, ludoCreateRoom, ludoJoinRoom,
     // Snakes & Ladders
     initSnakes, renderSnakes, drawSnakesBoard, snkRoll, snkSetMode, snkCreateRoom, snkJoinRoom,
+    // Carrom Board
+    initCarrom, renderCarrom, drawCarrom, crSetMode, crCreateRoom, crJoinRoom, crPointerDown, crPointerMove, crPointerUp,
     // Sudoku
     initSudoku, renderSudoku, sdkSelect, sdkPut, sdkHint
   };

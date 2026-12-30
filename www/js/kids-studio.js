@@ -98,10 +98,10 @@
               <span class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-300/50 flex items-center justify-center font-display font-black text-2xl text-amber-200">${_traceChar}</span>
               <div>
                 <div class="text-xs font-black text-white">হাতেখড়ি বোর্ড</div>
-                <div id="kids-trace-status" class="text-[10.5px] font-semibold text-cyan-200 leading-tight">ক্রম মেনে ১ নম্বর বিন্দু থেকে লেখো!</div>
+                <div id="kids-trace-status" class="text-[10.5px] font-semibold text-cyan-200 leading-tight">হালকা ডটেড দাগের উপর দিয়ে "${_traceChar}" লেখো!</div>
               </div>
             </div>
-            <button type="button" onclick="KidsStudio.speakBn('${_traceChar}। ক্রম মেনে নম্বর ছুঁয়ে লেখো।')" class="btn-3d w-9 h-9 rounded-xl bg-amber-400 text-slate-950 font-black text-sm shrink-0">🔊</button>
+            <button type="button" onclick="KidsStudio.speakBn('${_traceChar}. হালকা ডটেড দাগের উপর দিয়ে লেখো.')" class="btn-3d w-9 h-9 rounded-xl bg-amber-400 text-slate-950 font-black text-sm shrink-0">🔊</button>
           </div>
 
           <div class="grid grid-cols-2 gap-2">
@@ -114,7 +114,7 @@
           </div>
 
           <div class="flex items-center justify-between text-[11px] px-1">
-            <span class="text-slate-300">চেকপয়েন্ট ও কভারেজ: <strong id="kids-trace-steps" class="text-amber-300 tabular-nums">0/8 · 0%</strong></span>
+            <span class="text-slate-300">কভারেজ: <strong id="kids-trace-steps" class="text-amber-300 tabular-nums">0%</strong></span>
             <span class="text-slate-300">সঠিকতা: <strong id="kids-trace-accuracy" class="text-slate-300 tabular-nums">0%</strong></span>
           </div>
 

@@ -437,7 +437,7 @@
         wallet: 'Trophies & Themes', nextQuestion: 'NEXT QUESTION ➔', seeResults: 'SEE RESULTS 🏆',
         levelComplete: 'STAGE COMPLETE!', nextLevel: 'NEXT STAGE', home: 'Home',
         brilliant: 'Correct! Great job!', notQuite: 'Not quite right!', correctAns: 'Correct Answer:',
-        heroKicker: 'UNLIMITED LEARNING & ARCADE', heroSub: '23 Premium Brain Games · Unlimited Spoken English · 17 Quiz Categories',
+        heroKicker: 'UNLIMITED LEARNING & ARCADE', heroSub: '24 Premium Brain Games · Unlimited Spoken English · 17 Quiz Categories',
         kidsSafe: 'FAMILY SAFE', verified18: 'EXPLORER', dailyBonus: 'Daily Streak',
         checkedIn: 'Claimed', streak: 'Streak', days: 'Days', bonusBoost: 'Star Boost',
         today: 'Today', store: 'THEMES', listen: 'Listen', speakFact: 'Replay',
@@ -469,7 +469,7 @@
         wallet: 'ট্রফি ও থিম', nextQuestion: 'পরবর্তী প্রশ্ন ➔', seeResults: 'ফলাফল দেখুন 🏆',
         levelComplete: 'লেভেল সম্পন্ন!', nextLevel: 'পরবর্তী লেভেল', home: 'হোম',
         brilliant: 'সঠিক উত্তর! দারুণ!', notQuite: 'ভুল উত্তর!', correctAns: 'সঠিক উত্তর:',
-        heroKicker: 'অসীম জ্ঞান ও আর্কেড', heroSub: '২৩টি প্রিমিয়াম ব্রেন গেম · আনলিমিটেড ইংলিশ · ১৭টি কুইজ ক্যাটাগরি',
+        heroKicker: 'অসীম জ্ঞান ও আর্কেড', heroSub: '২৪টি প্রিমিয়াম ব্রেন গেম · আনলিমিটেড ইংলিশ · ১৭টি কুইজ ক্যাটাগরি',
         kidsSafe: 'নিরাপদ মোড', verified18: 'এক্সপ্লোরার', dailyBonus: 'ডেইলি স্ট্রিক',
         checkedIn: 'নেওয়া হয়েছে', streak: 'ধারা', days: 'দিন', bonusBoost: 'স্টার বুস্ট',
         today: 'আজ', store: 'থিম', listen: 'শুনুন', speakFact: 'আবার শুনুন',
@@ -501,7 +501,7 @@
         wallet: 'ट्रॉफी और थीम', nextQuestion: 'अगला प्रश्न ➔', seeResults: 'परिणाम देखें 🏆',
         levelComplete: 'लेवल पूरा हुआ!', nextLevel: 'अगला लेवल', home: 'होम',
         brilliant: 'सही जवाब! बहुत बढ़िया!', notQuite: 'गलत जवाब!', correctAns: 'सही उत्तर:',
-        heroKicker: 'असीमित ज्ञान और आर्केड', heroSub: '23 प्रीमियम ब्रेन गेम · अनलिमिटेड इंग्लिश · 17 क्विज़ श्रेणियां',
+        heroKicker: 'असीमित ज्ञान और आर्केड', heroSub: '24 प्रीमियम ब्रेन गेम · अनलिमिटेड इंग्लिश · 17 क्विज़ श्रेणियां',
         kidsSafe: 'सुरक्षित मोड', verified18: 'एक्सप्लोरर', dailyBonus: 'डेली स्ट्रीक',
         checkedIn: 'ले लिया गया', streak: 'लगातार', days: 'दिन', bonusBoost: 'स्टार बूस्ट',
         today: 'आज', store: 'थीम', listen: 'सुनो', speakFact: 'दोबारा सुनें',
@@ -1392,10 +1392,14 @@
         try {
           if ('speechSynthesis' in window) {
             window.speechSynthesis.cancel();
-            const isIndic = /^bn|^hi/i.test(langCode);
-            const clean = String(text || '').replace(/\s*[?？]+\s*$/g, isIndic ? '।' : '.').replace(/[?？]+/g, isIndic ? '। ' : ', ');
+            const clean = String(text || '')
+              .replace(/[।॥]+/g, '. ')
+              .replace(/[,\-–—:;'"“”‘’()*•#]+/g, ' ')
+              .replace(/\s*[?？]+\s*/g, '. ')
+              .replace(/\s{2,}/g, ' ')
+              .trim();
             const utter = new SpeechSynthesisUtterance(clean);
-            utter.lang = langCode; utter.rate = 0.98; utter.pitch = 0.95;
+            utter.lang = langCode; utter.rate = /^bn/i.test(langCode) ? 0.92 : 0.98; utter.pitch = 0.98;
             window.speechSynthesis.speak(utter);
           }
         } catch (e) {}
@@ -2937,8 +2941,8 @@
                 <div class="grid grid-cols-2 gap-2.5 mt-3.5">
                   <button onclick="SoundManager.click(); Router.navigate('arcade-hub')" class="btn-3d glossy-3d-card py-3.5 px-2.5 rounded-2xl text-left border border-cyan-300/50 bg-gradient-to-br from-fuchsia-600/75 via-purple-700/80 to-cyan-600/80">
                     <div class="text-2xl mb-1">🎮</div>
-                    <div class="font-display font-black text-[12px] text-white leading-tight">${curG === 'bn' ? '২৩টি প্রিমিয়াম ব্রেন গেম' : curG === 'hi' ? '23 प्रीमियम ब्रेन गेम' : '23 Premium Brain Games'}</div>
-                    <div class="text-[10px] text-cyan-100/90 mt-0.5">${curG === 'bn' ? 'ওয়াটার সর্ট, দাবা, লুডো ও আরও' : curG === 'hi' ? 'वॉटर सॉर्ट, चेस, लूडो और अधिक' : 'Water Sort, Chess, Ludo & More'}</div>
+                    <div class="font-display font-black text-[12px] text-white leading-tight">${curG === 'bn' ? '২৪টি প্রিমিয়াম ব্রেন গেম' : curG === 'hi' ? '24 प्रीमियम ब्रेन गेम' : '24 Premium Brain Games'}</div>
+                    <div class="text-[10px] text-cyan-100/90 mt-0.5">${curG === 'bn' ? 'ওয়াটার সর্ট, দাবা, লুডো, ক্যারাম' : curG === 'hi' ? 'वॉटर सॉर्ट, चेस, लूडो, कैरम' : 'Water Sort, Chess, Ludo & Carrom'}</div>
                   </button>
                   <button onclick="SoundManager.click(); if(window.SpokenEnglishCoach){ SpokenEnglishCoach.openHub(); } Router.navigate('spoken-english')" class="btn-3d glossy-3d-card py-3.5 px-2.5 rounded-2xl text-left border border-emerald-300/50 bg-gradient-to-br from-emerald-600/80 to-teal-700/85">
                     <div class="text-2xl mb-1">🗣️</div>
@@ -3205,7 +3209,7 @@
 
               <!-- Live Coverage & Accuracy Strip -->
               <div class="flex items-center justify-between gap-2 text-[11px] px-2.5 py-1 rounded-xl bg-void/70 border border-white/10">
-                <span id="kids-trace-steps" class="font-bold text-sky-300 tabular-nums">0/10 · 0%</span>
+                <span id="kids-trace-steps" class="font-bold text-sky-300 tabular-nums">0%</span>
                 <span id="kids-trace-count" class="hidden">${KidsEngine.traceIdx + 1} / ${chars.length}</span>
                 <span class="text-slate-400"><span id="kids-trace-accuracy" class="font-bold text-slate-300 tabular-nums">0%</span></span>
               </div>
@@ -4384,6 +4388,7 @@
 <script src="js/quiz-engine-plus.js"></script>
 <script src="js/practical-knowledge.js"></script>
 <script src="js/spoken-english-coach.js"></script>
+<script src="js/room-voice-chat.js"></script>
 <script src="js/crystal-arcade-plus.js"></script>
 <script src="js/arcade-games.js"></script>
 <script src="js/kids-studio.js"></script>

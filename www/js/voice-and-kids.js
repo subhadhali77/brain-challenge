@@ -563,13 +563,18 @@
     if (root.NaturalVoiceEngine && root.NaturalVoiceEngine.applyPhonetics) {
       return root.NaturalVoiceEngine.applyPhonetics(raw, langCode);
     }
-    const isIndic = /^bn|^hi/i.test(String(langCode || ''));
     let s = String(raw || '')
       .replace(/<[^>]*>/g, ' ')
       .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ')
-      .replace(/\s*[—–]\s*/g, ', ')
-      .replace(/\s*[?？]+\s*$/g, isIndic ? '।' : '.')
-      .replace(/[?？]+/g, isIndic ? '। ' : ', ')
+      .replace(/[।॥]+/g, '. ')
+      .replace(/[“”‘’"'`]/g, '')
+      .replace(/[(){}\[\]]/g, ' ')
+      .replace(/[*•#·~_|/\\^]+/g, ' ')
+      .replace(/[,;:]+/g, ' ')
+      .replace(/\s*[-–—]+\s*/g, ' ')
+      .replace(/[?？!]+/g, '. ')
+      .replace(/\.{2,}/g, '. ')
+      .replace(/\s+\.\s+/g, '. ')
       .replace(/\s+/g, ' ')
       .trim();
     for (const [re, rep] of TTS_ACRONYMS) {
@@ -731,11 +736,12 @@
       const mySpeak = ++_speakToken;
       const langCode = langCodeFromKey(langHint);
       const audioPrefs = (root.StateStore && root.StateStore.state && root.StateStore.state.settings) || {};
-      const userRate = typeof audioPrefs.ttsRate === 'number' ? audioPrefs.ttsRate : 0.98;
+      const defaultRate = /^bn/i.test(langCode) ? 0.92 : 0.95;
+      const userRate = typeof audioPrefs.ttsRate === 'number' ? audioPrefs.ttsRate : defaultRate;
       const ttsVol = typeof audioPrefs.ttsVolume === 'number' ? Math.max(0, Math.min(1, audioPrefs.ttsVolume)) : 1.0;
-      // Calm, natural adult voice pacing across bn-IN, hi-IN, en-IN (no rising question pitch)
+      // Calm, natural adult voice pacing across bn-IN, bn-BD, hi-IN, en-IN
       const baseRate = opts.rate != null ? opts.rate : userRate;
-      const basePitch = opts.pitch != null ? opts.pitch : 0.95;
+      const basePitch = opts.pitch != null ? opts.pitch : 0.98;
 
       const cleanText = sanitizeForNaturalTTS(text, langCode);
 

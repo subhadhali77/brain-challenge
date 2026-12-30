@@ -258,12 +258,10 @@
         _droneNodes.push(osc);
       });
 
-      // Immediate distinct signature opening per Epic:
-      // - Ramayana: pure peaceful bansuri + tanpura
-      // - Mahabharata: deep resonant Shankha blow + war-drum pulse immediately
-      // - Gita: opening Shankha call + meditative sitar & tanpura
-      if (tab === 'mahabharata') playShankha(4.0, 0.30);
-      else if (tab === 'gita') playShankha(3.3, 0.21);
+      // Calm, soothing signature opening pad across all epics (no harsh drums or loud horns)
+      const startGain = _enabled ? (_ducked ? _volume * 0.16 : _volume * 0.36) : 0;
+      _masterGain.gain.value = startGain;
+      if (tab === 'gita') playTempleBell(523.25);
 
       const raga = tab === 'mahabharata'
         ? [293.66, 329.63, 392.00, 440.00, 523.25, 440.00, 392.00, 329.63] // Heroic Veer Rasa
@@ -339,24 +337,16 @@
         osc.start(t0); osc.stop(t0 + 2.7);
       };
 
-      playFluteNote(raga[0], tab === 'mahabharata' ? 1.5 : 1.9, tab === 'mahabharata');
-      if (tab === 'mahabharata') playWarDrum(true);
-      else if (tab === 'gita') playSitarPluck(raga[0]);
+      playFluteNote(raga[0], 2.2, false);
+      if (tab === 'gita' || tab === 'mahabharata') playSitarPluck(raga[0]);
       _synthTimer = setInterval(() => {
-        if (!_enabled || !_activeTab) return;
+        if (!_enabled || !_activeTab || (typeof document !== 'undefined' && document.hidden)) return;
         const note = raga[step % raga.length];
-        playFluteNote(note, tab === 'mahabharata' ? 1.4 : 1.9, tab === 'mahabharata');
-        if (tab === 'mahabharata') {
-          playWarDrum(step % 2 === 0);
-          if (step % 4 === 0) playHeroString(note);
-          if (step > 0 && step % 12 === 0) playShankha(3.4, 0.22);
-        } else if (tab === 'gita') {
-          if (step % 2 === 1) playSitarPluck(note);
-        } else if (tab === 'ramayana') {
-          if (step > 0 && step % 10 === 0) playTempleBell(554.37);
-        }
+        playFluteNote(note, 2.2, false);
+        if (step % 3 === 1) playSitarPluck(note);
+        if (step > 0 && step % 14 === 0) playTempleBell(tab === 'ramayana' ? 554.37 : 523.25);
         step += 1;
-      }, tab === 'mahabharata' ? 1100 : 1850);
+      }, 2200);
     } catch (e) {}
   }
 
@@ -476,6 +466,16 @@
     </div>`;
   }
 
+  function suspendAudio() {
+    try { if (_ctx && _ctx.state === 'running') _ctx.suspend().catch(() => {}); } catch (e) {}
+    try { if (_audio && !_audio.paused) _audio.pause(); } catch (e) {}
+  }
+  function resumeAudio() {
+    if (!_enabled || !_activeTab) return;
+    try { if (_ctx && _ctx.state === 'suspended') _ctx.resume().catch(() => {}); } catch (e) {}
+    try { if (_audio && _audio.paused) _audio.play().catch(() => {}); } catch (e) {}
+  }
+
   root.EpicMusicEngine = {
     TRACKS,
     playForTab,
@@ -483,6 +483,8 @@
     playTempleBell,
     pickCustomTheme,
     stop,
+    suspendAudio,
+    resumeAudio,
     setDuck,
     setVolume,
     getVolume,

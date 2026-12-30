@@ -69,7 +69,7 @@ service cloud.firestore {
       allow create: if request.auth != null
                     && roomId.matches('^[A-Za-z0-9]{6}$')
                     && request.resource.data.hostUid == request.auth.uid
-                    && request.resource.data.gameId in ['water-sort', 'chess', 'ludo', 'snakes-ladders', 'neon-xo']
+                    && request.resource.data.gameId in ['water-sort', 'chess', 'ludo', 'snakes-ladders', 'carrom', 'neon-xo']
                     && request.resource.data.stateJson is string
                     && request.resource.data.stateJson.size() <= 16384
                     && request.resource.data.updatedBy == request.auth.uid
@@ -92,6 +92,22 @@ service cloud.firestore {
 
       allow delete: if request.auth != null
                     && (resource.data.hostUid == request.auth.uid || num(resource.data, 'expiresAt', 0) < request.time.toMillis());
+    }
+
+    // 3b. Ephemeral WebRTC P2P Voice Signaling (auto-deleted on room exit, no chat/audio stored)
+    match /room_signals/{roomCode} {
+      allow read: if request.auth != null && roomCode.matches('^[A-Za-z0-9]{6}$');
+
+      allow create, update: if request.auth != null
+                            && roomCode.matches('^[A-Za-z0-9]{6}$')
+                            && request.resource.data.keys().hasOnly(['offer', 'answer', 'hostIce', 'guestIce', 'updatedAt', 'expiresAt'])
+                            && num(request.resource.data, 'updatedAt', 0) > 0
+                            && (!('offer' in request.resource.data) || (request.resource.data.offer is string && request.resource.data.offer.size() <= 8192))
+                            && (!('answer' in request.resource.data) || (request.resource.data.answer is string && request.resource.data.answer.size() <= 8192))
+                            && (!('hostIce' in request.resource.data) || (request.resource.data.hostIce is string && request.resource.data.hostIce.size() <= 2048))
+                            && (!('guestIce' in request.resource.data) || (request.resource.data.guestIce is string && request.resource.data.guestIce.size() <= 2048));
+
+      allow delete: if request.auth != null && roomCode.matches('^[A-Za-z0-9]{6}$');
     }
 
     // 4. Google Play Redeem Requests (legacy read-only protection)
