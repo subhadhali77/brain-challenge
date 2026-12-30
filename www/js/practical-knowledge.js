@@ -192,6 +192,241 @@
     }
   }
 
+  // Structured Essential GK Flashcards across 6 rich tabs + Quiz launcher
+  const ESSENTIAL_FACTS = {
+    vitals: [
+      { icon: '🌡️', bn: 'মানবদেহের স্বাভাবিক তাপমাত্রা', en: 'Normal Body Temperature', hi: 'सामान्य शरीर तापमान', valBn: '৯৮.৬°F (৩৭°C)', valEn: '98.6°F (37°C)', valHi: '98.6°F (37°C)', noteBn: '১০০.৪°F (৩৮°C)-এর বেশি হলে জ্বর ধরা হয়।', noteEn: 'Above 100.4°F (38°C) is generally considered a fever.', noteHi: '100.4°F (38°C) से अधिक तापमान बुखार माना जाता है।' },
+      { icon: '🦴', bn: 'মানবদেহে মোট হাড়ের সংখ্যা', en: 'Total Bones in Adult Body', hi: 'वयस्क शरीर में कुल हड्डियाँ', valBn: '২০৬টি হাড়', valEn: '206 Bones', valHi: '206 हड्डियाँ', noteBn: 'শিশুর শরীরে প্রায় ৩০০টি হাড় থাকে, যা পরে জুড়ে ২০৬টি হয়।', noteEn: 'Babies are born with ~300 bones that fuse into 206 as they grow.', noteHi: 'शिशुओं में लगभग 300 हड्डियाँ होती हैं जो बड़े होकर जुड़कर 206 रह जाती हैं।' },
+      { icon: '💓', bn: 'স্বাভাবিক রক্তচাপ ও হৃদস্পন্দন', en: 'Normal Blood Pressure & Pulse', hi: 'सामान्य रक्तचाप व हृदय गति', valBn: '১২০/৮০ mmHg · ৭২/মিনিট', valEn: '120/80 mmHg · ~72 bpm (60–100)', valHi: '120/80 mmHg · ~72/मिनट', noteBn: 'বিশ্রামের সময় প্রাপ্তবয়স্কদের হৃদপিণ্ড প্রতি মিনিটে গড়ে ৭২ বার (৬০–১০০) স্পন্দিত হয়।', noteEn: 'Healthy resting adult heart rate averages 72 beats per minute (60–100).', noteHi: 'स्वस्थ वयस्क का हृदय आराम के समय प्रति मिनट औसतन 72 बार धड़कता है।' },
+      { icon: '🩸', bn: 'প্রধান রক্তের গ্রুপ', en: 'Blood Groups (ABO & Rh)', hi: 'प्रमुख रक्त समूह', valBn: 'O− সর্বজনীন দাতা · AB+ সর্বজনীন গ্রহীতা', valEn: 'O− Universal Donor · AB+ Recipient', valHi: 'O− सर्वदाता · AB+ सर्वग्राही', noteBn: 'মোট ৮টি প্রধান গ্রুপ: A+, A−, B+, B−, AB+, AB−, O+, O−।', noteEn: 'Eight main blood types: A, B, AB, and O (each Rh+ or Rh−).', noteHi: 'कुल 8 मुख्य रक्त समूह हैं: A, B, AB और O (प्रत्येक में + और −)।' },
+      { icon: '🧠', bn: 'মানবদেহের প্রধান অঙ্গ', en: 'Vital Human Organs', hi: 'शरीर के प्रमुख अंग', valBn: 'মস্তিষ্ক, হৃদপিণ্ড, ফুসফুস, যকৃত, বৃক্ক', valEn: 'Brain, Heart, Lungs, Liver, Kidneys', valHi: 'मस्तिष्क, हृदय, फेफड़े, यकृत, गुर्दे', noteBn: 'হৃদপিণ্ড রক্ত পাম্প করে, ফুসফুস অক্সিজেন নেয়, বৃক্ক রক্ত পরিষ্কার করে।', noteEn: 'Heart pumps blood, lungs exchange oxygen, kidneys filter blood.', noteHi: 'हृदय रक्त पंप करता है, फेफड़े ऑक्सीजन लेते हैं और गुर्दे रक्त साफ़ करते हैं।' },
+      { icon: '💊', bn: 'গুরুত্বপূর্ণ ভিটামিন ও উৎস', en: 'Essential Vitamins', hi: 'महत्वपूर्ण विटामिन', valBn: 'A (গাজর) · B (ডাল) · C (লেবু) · D (রোদ)', valEn: 'A (Carrot) · B (Grains) · C (Citrus) · D (Sun)', valHi: 'A (गाजर) · B (दाल) · C (नींबू) · D (धूप)', noteBn: 'ভিটামিন সি রোগ প্রতিরোধ ক্ষমতা বাড়ায়, ভিটামিন ডি হাড় মজবুত করে।', noteEn: 'Vitamin C boosts immunity; Vitamin D strengthens bones.', noteHi: 'विटामिन C रोग प्रतिरोधक क्षमता बढ़ाता है और विटामिन D हड्डियाँ मज़बूत करता है।' }
+    ],
+    solar: [
+      { icon: '☀️', bn: 'সূর্য (Sun)', en: 'The Sun', hi: 'सूर्य', valBn: 'একটি নক্ষত্র · আলো ও তাপের উৎস', valEn: 'Nearest Star · Light & Heat Source', valHi: 'एक तारा · प्रकाश का स्रोत', noteBn: 'পৃথিবী থেকে সূর্যের আলো পৌঁছাতে প্রায় ৮ মিনিট ২০ সেকেন্ড লাগে।', noteEn: 'Sunlight takes about 8 minutes 20 seconds to reach Earth.', noteHi: 'सूर्य का प्रकाश पृथ्वी तक पहुँचने में लगभग 8 मिनट 20 सेकंड लेता है।' },
+      { icon: '🌙', bn: 'চাঁদ (Moon)', en: 'The Moon', hi: 'चंद्रमा', valBn: 'পৃথিবীর একমাত্র প্রাকৃতিক উপগ্রহ', valEn: 'Earth’s Only Natural Satellite', valHi: 'पृथ्वी का प्राकृतिक उपग्रह', noteBn: 'চাঁদ ২৭ দিনে পৃথিবীকে প্রদক্ষিণ করে। ২০২৩ সালে চন্দ্রযান-৩ চাঁদের দক্ষিণ মেরুতে নামে।', noteEn: 'Moon orbits Earth in ~27 days. India’s Chandrayaan-3 landed on its South Pole in 2023.', noteHi: 'चंद्रमा 27 दिन में पृथ्वी की परिक्रमा करता है। 2023 में चंद्रयान-3 इसके दक्षिणी ध्रुव पर उतरा।' },
+      { icon: '☿️', bn: 'বুধ ও শুক্র গ্রহ', en: 'Mercury & Venus', hi: 'बुध और शुक्र', valBn: 'বুধ: ক্ষুদ্রতম ও নিকটতম · শুক্র: উজ্জ্বলতম', valEn: 'Mercury: Closest · Venus: Brightest', valHi: 'बुध: सबसे निकट · शुक्र: सबसे चमकीला', noteBn: 'শুক্র গ্রহকে শুকতারা ও সন্ধ্যাতারা বলা হয় এবং এটি সবচেয়ে উষ্ণ গ্রহ।', noteEn: 'Venus is the hottest planet and called the Morning & Evening Star.', noteHi: 'शुक्र सबसे गर्म ग्रह है और इसे भोर व संध्या का तारा भी कहते हैं।' },
+      { icon: '🌍', bn: 'পৃথিবী ও মঙ্গল গ্রহ', en: 'Earth & Mars', hi: 'पृथ्वी और मंगल', valBn: 'পৃথিবী: নীল গ্রহ · মঙ্গল: লাল গ্রহ', valEn: 'Earth: Blue Planet · Mars: Red Planet', valHi: 'पृथ्वी: नीला ग्रह · मंगल: लाल ग्रह', noteBn: 'পৃথিবী ২৪ ঘণ্টায় নিজ অক্ষে ঘোরে (দিন-রাত) ও ৩৬৫ দিনে সূর্য প্রদক্ষিণ করে (বছর)।', noteEn: 'Earth rotates in 24 hrs (day/night) and orbits the Sun in 365 days (1 year).', noteHi: 'पृथ्वी 24 घंटे में अपनी धुरी पर घूमती है और 365 दिनों में सूर्य की परिक्रमा करती है।' },
+      { icon: '♃', bn: 'বৃহস্পতি ও শনি গ্রহ', en: 'Jupiter & Saturn', hi: 'बृहस्पति और शनि', valBn: 'বৃহস্পতি: বৃহত্তম গ্রহ · শনি: বলয়যুক্ত গ্রহ', valEn: 'Jupiter: Largest · Saturn: Ringed', valHi: 'बृहस्पति: सबसे बड़ा · शनि: छल्ले वाला', noteBn: 'শনির চারপাশে বরফ ও পাথরের অসংখ্য উজ্জ্বল বলয় রয়েছে।', noteEn: 'Saturn is famous for its bright icy rings.', noteHi: 'शनि अपने चमकदार बर्फीले छल्लों के लिए प्रसिद्ध है।' },
+      { icon: '♅', bn: 'ইউরেনাস ও নেপচুন', en: 'Uranus & Neptune', hi: 'अरुण और वरुण', valBn: 'সৌরজগতের দূরবর্তী ও শীতলতম গ্রহ', valEn: 'Farthest & Coldest Ice Giants', valHi: 'सबसे दूर और ठंडे ग्रह', noteBn: 'নেপচুন সূর্য থেকে সবচেয়ে দূরে অবস্থিত নীল বরফ-গ্রহ।', noteEn: 'Neptune is the farthest planet from the Sun with strong icy winds.', noteHi: 'वरुण सूर्य से सबसे दूर स्थित ठंडा नीला बर्फीला ग्रह है।' }
+    ],
+    earth: [
+      { icon: '🌐', bn: 'পৃথিবীর জলভাগ ও স্থলভাগ', en: 'Water vs Land on Earth', hi: 'पृथ्वी पर जल और थल', valBn: '৭১% জলভাগ · ২৯% স্থলভাগ', valEn: '71% Water · 29% Land', valHi: '71% जल · 29% थल', noteBn: 'মহাশূন্য থেকে পৃথিবীকে নীল দেখায় বলে একে নীল গ্রহ বলা হয়।', noteEn: 'Earth looks blue from space because 71% of its surface is water.', noteHi: 'अंतरिक्ष से नीला दिखने के कारण पृथ्वी को नीला ग्रह कहते हैं।' },
+      { icon: '🌊', bn: 'পৃথিবীর ৫টি মহাসাগর', en: 'The 5 Oceans of Earth', hi: 'पृथ्वी के 5 महासागर', valBn: 'প্রশান্ত, আটলান্টিক, ভারত, দক্ষিণ, আর্কটিক', valEn: 'Pacific, Atlantic, Indian, Southern, Arctic', valHi: 'प्रशांत, अटलांटिक, हिंद, दक्षिणी, आर्कटिक', noteBn: 'প্রশান্ত মহাসাগর সবচেয়ে বড় ও গভীরতম; আর্কটিক সবচেয়ে ছোট। ভারত মহাসাগর আমাদের দেশের নামে।', noteEn: 'Pacific is the largest & deepest ocean; Arctic is the smallest.', noteHi: 'प्रशांत सबसे बड़ा और गहरा महासागर है; आर्कटिक सबसे छोटा है।' },
+      { icon: '🏔️', bn: 'পৃথিবীর ৭টি মহাদেশ', en: 'The 7 Continents', hi: 'पृथ्वी के 7 महाद्वीप', valBn: 'এশিয়া, আফ্রিকা, ইউরোপ, উত্তর আমেরিকা, দক্ষিণ আমেরিকা, অস্ট্রেলিয়া, আন্টার্কটিকা', valEn: 'Asia, Africa, Europe, N. America, S. America, Australia, Antarctica', valHi: 'एशिया, अफ्रीका, यूरोप, उ. अमेरिका, द. अमेरिका, ऑस्ट्रेलिया, अंटार्कटिका', noteBn: 'এশিয়া সবচেয়ে বড় মহাদেশ ও অস্ট্রেলিয়া সবচেয়ে ছোট। ভারত এশিয়া মহাদেশে অবস্থিত।', noteEn: 'Asia is the largest continent (home to India); Australia is the smallest.', noteHi: 'एशिया सबसे बड़ा महाद्वीप है जहाँ भारत स्थित है; ऑस्ट्रेलिया सबसे छोटा है।' },
+      { icon: '🧭', bn: 'পৃথিবীর সর্বোচ্চ ও দীর্ঘতম', en: 'Highest Peak & Longest Rivers', hi: 'सबसे ऊँचा शिखर व लंबी नदियाँ', valBn: 'মাউন্ট এভারেস্ট (৮,৮৪৮ মি.) · নীলনদ ও আমাজন', valEn: 'Mt. Everest (8,848 m) · Nile & Amazon', valHi: 'माउंट एवरेस्ट · नील और अमेज़न', noteBn: 'মাউন্ট এভারেস্ট হিমালয় পর্বতমালায় অবস্থিত পৃথিবীর সর্বোচ্চ শৃঙ্গ।', noteEn: 'Mount Everest in the Himalayas is the highest peak on Earth.', noteHi: 'हिमालय स्थित माउंट एवरेस्ट पृथ्वी की सबसे ऊँची पर्वत चोटी है।' },
+      { icon: '☁️', bn: 'পৃথিবীর বায়ুমণ্ডল', en: 'Atmosphere Gases', hi: 'वायुमंडल की गैसें', valBn: 'নাইট্রোজেন ৭৮% · অক্সিজেন ২১% · অন্যান্য ১%', valEn: 'Nitrogen 78% · Oxygen 21% · Others 1%', valHi: 'नाइट्रोजन 78% · ऑक्सीजन 21% · अन्य 1%', noteBn: 'ওজোন স্তর সূর্যের ক্ষতিকর অতিবেগুনি রশ্মি থেকে পৃথিবীকে রক্ষা করে।', noteEn: 'The ozone layer shields Earth from harmful UV rays.', noteHi: 'ओज़ोन परत सूर्य की हानिकारक पराबैंगनी किरणों से पृथ्वी की रक्षा करती है।' }
+    ],
+    countries: [
+      { icon: '🇮🇳', bn: 'ভারত (India)', en: 'India', hi: 'भारत', valBn: 'রাজধানী: নয়াদিল্লি (New Delhi)', valEn: 'Capital: New Delhi', valHi: 'राजधानी: नई दिल्ली', noteBn: 'বিশ্বের বৃহত্তম গণতন্ত্র ও জনসংখ্যায় প্রথম।', noteEn: 'World’s largest democracy in South Asia.', noteHi: 'विश्व का सबसे बड़ा लोकतंत्र और दक्षिण एशिया का प्रमुख देश।' },
+      { icon: '🇧🇩', bn: 'বাংলাদেশ (Bangladesh)', en: 'Bangladesh', hi: 'बांग्लादेश', valBn: 'রাজধানী: ঢাকা (Dhaka)', valEn: 'Capital: Dhaka', valHi: 'राजधानी: ढाका', noteBn: 'ভারতের পূর্ব প্রতিবেশী নদীমাতৃক দেশ; মুদ্রা টাকা।', noteEn: 'Eastern neighbor of India; currency is Taka.', noteHi: 'भारत का पूर्वी पड़ोसी नदियों से समृद्ध देश; मुद्रा टका है।' },
+      { icon: '🇳🇵', bn: 'নেপাল (Nepal) ও ভুটান (Bhutan)', en: 'Nepal & Bhutan', hi: 'नेपाल और भूटान', valBn: 'কাঠমান্ডু (নেপাল) · থিম্পু (ভুটান)', valEn: 'Kathmandu (Nepal) · Thimphu (Bhutan)', valHi: 'काठमांडू (नेपाल) · थिम्पू (भूटान)', noteBn: 'উভয়ই হিমালয় পর্বতমালা ঘেরা ভারতের প্রতিবেশী রাষ্ট্র।', noteEn: 'Himalayan neighbors located north of India.', noteHi: 'दोनों ही हिमालय से घिरे भारत के उत्तर के पड़ोसी देश हैं।' },
+      { icon: '🇱🇰', bn: 'শ্রীলঙ্কা ও পাকিস্তান', en: 'Sri Lanka & Pakistan', hi: 'श्रीलंका और पाकिस्तान', valBn: 'শ্রী জয়াবর্ধনেপুরা কোট্টে / কলম্বো · ইসলামাবাদ', valEn: 'Sri Jayawardenepura Kotte / Colombo · Islamabad', valHi: 'कोलंबो · इस्लामाबाद', noteBn: 'দক্ষিণ এশিয়ার গুরুত্বপূর্ণ প্রতিবেশী দেশ।', noteEn: 'Major South Asian neighboring nations.', noteHi: 'दक्षिण एशिया के प्रमुख पड़ोसी राष्ट्र।' },
+      { icon: '🇯🇵', bn: 'জাপান (Japan) ও চীন (China)', en: 'Japan & China', hi: 'जापान और चीन', valBn: 'টোকিও (জাপান) · বেইজিং (চীন)', valEn: 'Tokyo (Japan) · Beijing (China)', valHi: 'टोक्यो (जापान) · बीजिंग (चीन)', noteBn: 'জাপানকে উদীয়মান সূর্যের দেশ বলা হয়।', noteEn: 'Japan is known as the Land of the Rising Sun.', noteHi: 'जापान को उगते सूरज का देश कहा जाता है।' },
+      { icon: '🇺🇸', bn: 'যুক্তরাষ্ট্র ও কানাডা', en: 'USA & Canada', hi: 'अमेरिका और कनाडा', valBn: 'ওয়াশিংটন ডি.সি. · অটোয়া (Ottawa)', valEn: 'Washington, D.C. · Ottawa', valHi: 'वाशिंगटन डी.सी. · ओटावा', noteBn: 'উত্তর আমেরিকা মহাদেশের দুটি বৃহৎ দেশ।', noteEn: 'Two large nations of North America.', noteHi: 'उत्तरी अमेरिका महाद्वीप के दो बड़े देश।' },
+      { icon: '🇬🇧', bn: 'যুক্তরাজ্য, ফ্রান্স ও জার্মানি', en: 'UK, France & Germany', hi: 'ब्रिटेन, फ्रांस व जर्मनी', valBn: 'লন্ডন · প্যারিস · বার্লিন', valEn: 'London · Paris · Berlin', valHi: 'लंदन · पेरिस · बर्लिन', noteBn: 'ইউরোপ মহাদেশের তিনটি প্রধান দেশ ও তাদের রাজধানী।', noteEn: 'Three major European nations and capitals.', noteHi: 'यूरोप महाद्वीप के तीन प्रमुख देश और उनकी राजधानियाँ।' },
+      { icon: '🇷🇺', bn: 'রাশিয়া ও অস্ট্রেলিয়া', en: 'Russia & Australia', hi: 'रूस और ऑस्ट्रेलिया', valBn: 'মস্কো (রাশিয়া) · ক্যানবেরা (অস্ট্রেলিয়া)', valEn: 'Moscow (Russia) · Canberra (Australia)', valHi: 'मॉस्को (रूस) · कैनबरा (ऑस्ट्रेलिया)', noteBn: 'রাশিয়া আয়তনে বিশ্বের বৃহত্তম দেশ; অস্ট্রেলিয়া একটি দ্বীপ-মহাদেশ।', noteEn: 'Russia is largest by area; Australia is an island continent.', noteHi: 'रूस क्षेत्रफल में सबसे बड़ा देश है; ऑस्ट्रेलिया एक द्वीप-महाद्वीप है।' },
+      { icon: '🇧🇷', bn: 'ব্রাজিল, মিশর ও সিঙ্গাপুর', en: 'Brazil, Egypt & Singapore', hi: 'ब्राज़ील, मिस्र व सिंगापुर', valBn: 'ব্রাসিলিয়া · কায়রো · সিঙ্গাপুর সিটি', valEn: 'Brasília · Cairo · Singapore City', valHi: 'ब्रासीलिया · काहिरा · सिंगापुर सिटी', noteBn: 'আমাজন অরণ্য ব্রাজিলে ও পিরামিড মিশরে অবস্থিত।', noteEn: 'Amazon Rainforest is in Brazil; Great Pyramids are in Egypt.', noteHi: 'अमेज़न के जंगल ब्राज़ील में और महान पिरामिड मिस्र में स्थित हैं।' }
+    ],
+    india: [
+      { icon: '🇮🇳', bn: 'ভারতের জাতীয় প্রতীকসমূহ', en: 'Indian National Symbols', hi: 'राष्ट्रीय प्रतीक', valBn: 'পতাকা: তিরঙ্গা · সংগীত: জনগণমন · পশু: বাঘ · পাখি: ময়ূর · ফুল: পদ্ম · ফল: আম', valEn: 'Flag: Tiranga · Anthem: Jana Gana Mana · Tiger · Peacock · Lotus · Mango', valHi: 'तिरंगा · जन-गण-मन · बाघ · मोर · कमल · आम', noteBn: 'জাতীয় বৃক্ষ: বটগাছ; জাতীয় নদী: গঙ্গা; জাতীয় প্রতীক: সারনাথ অশোক স্তম্ভ (সত্যমেব জয়তে)।', noteEn: 'National Tree: Banyan; River: Ganga; Emblem: Lion Capital (Satyameva Jayate).', noteHi: 'राष्ट्रीय वृक्ष: बरगद; नदी: गंगा; राजचिह्न: सारनाथ अशोक स्तंभ (सत्यमेव जयते)।' },
+      { icon: '📍', bn: 'পশ্চিমবঙ্গ ও তার পরিচিতি', en: 'West Bengal Overview', hi: 'पश्चिम बंगाल परिचय', valBn: 'রাজধানী: কলকাতা · মোট ২৩টি জেলা', valEn: 'Capital: Kolkata · 23 Districts', valHi: 'राजधानी: कोलकाता · 23 जिले', noteBn: 'প্রধান জেলা: কলকাতা, হাওড়া, হুগলি, উত্তর ও দক্ষিণ ২৪ পরগনা, নদিয়া, মুর্শিদাবাদ, মালদহ, বর্ধমান (পূর্ব ও পশ্চিম), বীরভূম, বাঁকুড়া, পুরুলিয়া, মেদিনীপুর (পূর্ব ও পশ্চিম), ঝাড়গ্রাম, দার্জিলিং, জলপাইগুড়ি, আলিপুরদুয়ার, কোচবিহার, কালিম্পং, উত্তর ও দক্ষিণ দিনাজপুর।', noteEn: 'Home to Sundarbans, Darjeeling, Howrah Bridge & Shantiniketan.', noteHi: 'सुंदरबन, दार्जिलिंग, हावड़ा ब्रिज और शांतिनिकेतन इसी राज्य में स्थित हैं।' },
+      { icon: '🗺️', bn: 'পূর্ব ও উত্তর-পূর্ব ভারতের রাজ্য (৯টি)', en: 'East & North-East States (9)', hi: 'पूर्व व पूर्वोत्तर राज्य (9)', valBn: 'পশ্চিমবঙ্গ (কলকাতা), বিহার (পাটনা), ঝাড়খণ্ড (রাঁচি), ওড়িশা (ভুবনেশ্বর), আসাম (দিসপুর), মেঘালয় (শিলং), মণিপুর (ইম্ফল), মিজোরাম (আইজল), ত্রিপুরা (আগরতলা)', valEn: 'WB (Kolkata), Bihar (Patna), Jharkhand (Ranchi), Odisha (Bhubaneswar), Assam (Dispur), Meghalaya (Shillong), Manipur (Imphal), Mizoram (Aizawl), Tripura (Agartala)', valHi: 'प. बंगाल, बिहार, झारखंड, ओडिशा, असम, मेघालय, मणिपुर, मिज़ोरम, त्रिपुरा', noteBn: 'সেভেন সিস্টার্সের বাকি রাজ্যগুলি পরের কার্ডে।', noteEn: 'Nine vibrant eastern & northeastern states of India.', noteHi: 'भारत के नौ सुंदर पूर्वी और पूर्वोत्तर राज्य।' },
+      { icon: '⛰️', bn: 'উত্তর-পূর্ব ও উত্তর ভারতের রাজ্য (১০টি)', en: 'North-East & North States (10)', hi: 'उत्तर-पूर्व व उत्तरी राज्य (10)', valBn: 'অরুণাচল প্রদেশ (ইটানগর), নাগাল্যান্ড (কোহিমা), সিকিম (গ্যাংটক), উত্তরপ্রদেশ (লখনউ), উত্তরাখণ্ড (দেরাদুন), হিমাচল প্রদেশ (সিমলা), পাঞ্জাব (চণ্ডীগড়), হরিয়ানা (চণ্ডীগড়), রাজস্থান (জয়পুর), মধ্যপ্রদেশ (ভোপাল)', valEn: 'Arunachal (Itanagar), Nagaland (Kohima), Sikkim (Gangtok), UP (Lucknow), Uttarakhand (Dehradun), HP (Shimla), Punjab (Chandigarh), Haryana (Chandigarh), Rajasthan (Jaipur), MP (Bhopal)', valHi: 'अरुणाचल, नागालैंड, सिक्किम, उ.प्र., उत्तराखंड, हिमाचल, पंजाब, हरियाणा, राजस्थान, म.प्र.', noteBn: 'চণ্ডীগড় পাঞ্জাব ও হরিয়ানা উভয়েরই রাজধানী।', noteEn: 'Chandigarh serves as the joint capital of Punjab & Haryana.', noteHi: 'चंडीगढ़ पंजाब और हरियाणा दोनों राज्यों की संयुक्त राजधानी है।' },
+      { icon: '🌴', bn: 'পশ্চিম, মধ্য ও দক্ষিণ ভারতের রাজ্য (৯টি)', en: 'West, Central & South States (9)', hi: 'पश्चिम व दक्षिण राज्य (9)', valBn: 'গুজরাট (গান্ধীনগর), মহারাষ্ট্র (মুম্বই), গোয়া (পানাজি), ছত্তিশগড় (রায়পুর), কর্ণাটক (বেঙ্গালুরু), কেরালা (তিরুবনন্তপুরম), তামিলনাড়ু (চেন্নাই), অন্ধ্রপ্রদেশ (অমরাবতী), তেলেঙ্গানা (হায়দরাবাদ)', valEn: 'Gujarat (Gandhinagar), Maharashtra (Mumbai), Goa (Panaji), Chhattisgarh (Raipur), Karnataka (Bengaluru), Kerala (Thiruvananthapuram), Tamil Nadu (Chennai), Andhra (Amaravati), Telangana (Hyderabad)', valHi: 'गुजरात, महाराष्ट्र, गोवा, छत्तीसगढ़, कर्नाटक, केरल, तमिलनाडु, आंध्र, तेलंगाना', noteBn: 'মোট ২৮টি রাজ্য (৯ + ১০ + ৯ = ২৮টি রাজ্য)।', noteEn: 'India has 28 States in total (9 + 10 + 9).', noteHi: 'भारत में कुल 28 राज्य हैं (9 + 10 + 9)।' },
+      { icon: '🏛️', bn: 'ভারতের ৮টি কেন্দ্রশাসিত অঞ্চল (UT)', en: '8 Union Territories of India', hi: '8 केंद्रशासित प्रदेश', valBn: '১. দিল্লি · ২. চণ্ডীগড় · ৩. পুদুচেরি · ৪. জম্মু ও কাশ্মীর · ৫. লাদাখ · ৬. আন্দামান ও নিকোবর · ৭. লাক্ষাদ্বীপ · ৮. দাদরা ও নগর হাভেলি এবং দমন ও দিউ', valEn: 'Delhi, Chandigarh, Puducherry, Jammu & Kashmir, Ladakh, Andaman & Nicobar, Lakshadweep, Dadra & Nagar Haveli and Daman & Diu', valHi: 'दिल्ली, चंडीगढ़, पुदुचेरी, जम्मू-कश्मीर, लद्दाख, अंडमान-निकोबार, लक्षद्वीप, दमन-दीव', noteBn: 'ভারতে বর্তমানে মোট ২৮টি রাজ্য ও ৮টি কেন্দ্রশাসিত অঞ্চল রয়েছে।', noteEn: 'India currently has 28 States and 8 Union Territories.', noteHi: 'भारत में वर्तमान में कुल 28 राज्य और 8 केंद्रशासित प्रदेश हैं।' }
+    ],
+    helplines: [
+      { icon: '🚨', bn: 'জাতীয় জরুরি নম্বর', en: 'All-in-One Emergency', hi: 'राष्ट्रीय आपातकाल', valBn: '112', valEn: '112', valHi: '112', noteBn: 'পুলিশ, দমকল ও অ্যাম্বুলেন্স — ২৪ ঘণ্টা বিনামূল্যে।', noteEn: 'Police, Fire & Ambulance — free 24×7 across India.', noteHi: 'पुलिस, दमकल और एम्बुलेंस — पूरे भारत में 24 घंटे निःशुल्क।' },
+      { icon: '🚑', bn: 'অ্যাম্বুলেন্স ও চিকিৎসা', en: 'Medical Ambulance', hi: 'एम्बुलेंस सेवा', valBn: '108 / 102', valEn: '108 / 102', valHi: '108 / 102', noteBn: '১০৮ জরুরি অ্যাম্বুলেন্স, ১০২ প্রসূতি ও শিশু সেবা।', noteEn: '108 for emergency ambulance, 102 for maternal/infant care.', noteHi: '108 आपातकालीन एम्बुलेंस और 102 मातृ-शिशु सेवा हेतु।' },
+      { icon: '🔥', bn: 'দমকল ও পুলিশ', en: 'Fire Brigade & Police', hi: 'दमकल व पुलिस', valBn: '101 (দমকল) · 100 (পুলিশ)', valEn: '101 (Fire) · 100 (Police)', valHi: '101 (दमकल) · 100 (पुलिस)', noteBn: 'আগুন বা বিপদের মুহূর্তে সাথে সাথে কল করুন।', noteEn: 'Call immediately during fire or safety emergencies.', noteHi: 'आग या किसी भी सुरक्षा संकट में तुरंत कॉल करें।' },
+      { icon: '🧒', bn: 'চাইল্ডলাইন ও নারী সুরক্ষা', en: 'Child & Women Helpline', hi: 'चाइल्ड व महिला हेल्पलाइन', valBn: '1098 (শিশু) · 181 (নারী)', valEn: '1098 (Child) · 181 (Women)', valHi: '1098 (बच्चे) · 181 (महिला)', noteBn: 'যেকোনো বিপদে ২৪ ঘণ্টা বিনামূল্যে সহায়তা।', noteEn: 'Toll-free 24×7 protection and support across India.', noteHi: 'किसी भी आपात स्थिति में 24 घंटे निःशुल्क सुरक्षा व सहायता।' },
+      { icon: '🛡️', bn: 'সাইবার প্রতারণা, রেল ও ভোক্তা', en: 'Cyber Fraud, Rail & Consumer', hi: 'साइबर ठगी, रेल व उपभोक्ता', valBn: '1930 · 139 · 1915', valEn: '1930 · 139 · 1915', valHi: '1930 · 139 · 1915', noteBn: '১৯৩০ সাইবার প্রতারণা, ১৩৯ রেলওয়ে, ১৯১৫ ভোক্তা সহায়তা।', noteEn: '1930 Cyber Crime, 139 Railway Help, 1915 Consumer Rights.', noteHi: '1930 साइबर अपराध, 139 रेलवे सहायता, 1915 उपभोक्ता हेल्पलाइन।' },
+      { icon: '🔬', bn: 'দৈনন্দিন বিজ্ঞান তথ্য', en: 'Everyday Science Facts', hi: 'दैनिक विज्ञान तथ्य', valBn: 'জল ফোটে ১০০°C-এ · জমে ০°C-এ', valEn: 'Water boils at 100°C · Freezes at 0°C', valHi: 'जल 100°C पर उबलता है · 0°C पर जमता है', noteBn: 'গাছ সূর্যালোকে সালোকসংশ্লেষণের মাধ্যমে অক্সিজেন তৈরি করে ও কার্বন ডাই অক্সাইড গ্রহণ করে।', noteEn: 'Plants release oxygen during photosynthesis using sunlight.', noteHi: 'पौधे सूर्य के प्रकाश में प्रकाश-संश्लेषण द्वारा ऑक्सीजन बनाते हैं।' }
+    ]
+  };
+
+  let _gkTab = 'vitals'; // 'vitals' | 'solar' | 'earth' | 'countries' | 'india' | 'helplines' | 'quiz'
+  let _autoReading = false;
+  let _autoTok = 0;
+
+  function speakText(text, langCode = 'bn-IN') {
+    if (root.HumanVoiceEngine) return root.HumanVoiceEngine.speak(text, langCode, { force: true, mode: 'rhyme' });
+    if (root.NaturalVoiceEngine) return root.NaturalVoiceEngine.speak(text, langCode, { force: true, mode: 'rhyme' });
+    if (root.VoiceEngine) return root.VoiceEngine.speak(text, langCode, { force: true, chime: false });
+  }
+
+  function formatFactSpeech(it, g) {
+    if (g === 'hi') return `${it.hi}। ${it.valHi}। ${it.noteHi || it.noteEn}`;
+    if (g === 'en') return `${it.en}. ${it.valEn}. ${it.noteEn}`;
+    return `${it.bn}। ${it.valBn}। ${it.noteBn}`;
+  }
+
+  function speakFact(tabKey, idx) {
+    const list = ESSENTIAL_FACTS[tabKey] || [];
+    const it = list[idx];
+    if (!it) return;
+    const g = root.getGlobalLang ? root.getGlobalLang() : 'bn';
+    const lc = g === 'hi' ? 'hi-IN' : g === 'en' ? 'en-IN' : 'bn-IN';
+    speakText(formatFactSpeech(it, g), lc);
+    if (root.NaturalAmbientAudio && root.NaturalAmbientAudio.playChime) root.NaturalAmbientAudio.playChime('gentle');
+  }
+
+  function clearHighlights() {
+    document.querySelectorAll('[data-gk-card]').forEach((el) => {
+      el.classList.remove('ring-2', 'ring-amber-300', 'bg-amber-500/15');
+    });
+  }
+
+  function stopAutoRead() {
+    _autoTok += 1;
+    _autoReading = false;
+    clearHighlights();
+    if (root.HumanVoiceEngine && root.HumanVoiceEngine.stop) root.HumanVoiceEngine.stop();
+    if (root.NaturalVoiceEngine && root.NaturalVoiceEngine.stop) root.NaturalVoiceEngine.stop();
+    if (root.VoiceEngine && root.VoiceEngine.stop) root.VoiceEngine.stop();
+    const btn = document.getElementById('gk-autoread-btn');
+    if (btn) {
+      const g = root.getGlobalLang ? root.getGlobalLang() : 'bn';
+      btn.textContent = g === 'hi' ? '🔊 ऑटो-रीड / सभी सुनें' : g === 'en' ? '🔊 Auto-Read All' : '🔊 অটো-রিড / ছন্দে শোনো';
+    }
+  }
+
+  async function toggleAutoRead(tabKey) {
+    if (_autoReading) {
+      stopAutoRead();
+      return;
+    }
+    const list = ESSENTIAL_FACTS[tabKey || _gkTab] || [];
+    if (!list.length) return;
+    _autoReading = true;
+    const myTok = ++_autoTok;
+    const g = root.getGlobalLang ? root.getGlobalLang() : 'bn';
+    const lc = g === 'hi' ? 'hi-IN' : g === 'en' ? 'en-IN' : 'bn-IN';
+    const btn = document.getElementById('gk-autoread-btn');
+    if (btn) btn.textContent = g === 'hi' ? '⏹ रोकें' : g === 'en' ? '⏹ Stop Reading' : '⏹ থামান';
+
+    for (let i = 0; i < list.length; i++) {
+      if (!_autoReading || myTok !== _autoTok) break;
+      clearHighlights();
+      const card = document.querySelector(`[data-gk-card="${tabKey || _gkTab}_${i}"]`);
+      if (card) {
+        card.classList.add('ring-2', 'ring-amber-300', 'bg-amber-500/15');
+        try { card.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+      }
+      await speakText(formatFactSpeech(list[i], g), lc);
+      if (!_autoReading || myTok !== _autoTok) break;
+      await new Promise((r) => setTimeout(r, 260));
+    }
+    if (myTok === _autoTok) {
+      stopAutoRead();
+    }
+  }
+
+  function setTab(tab) {
+    stopAutoRead();
+    _gkTab = ['vitals', 'solar', 'earth', 'countries', 'india', 'helplines', 'quiz'].includes(tab) ? tab : 'vitals';
+    if (root.SoundManager) root.SoundManager.click();
+    if (root.UIRenderer) root.UIRenderer.renderScreen('essential-gk');
+  }
+
+  function closeActiveView() {
+    if (_autoReading) {
+      stopAutoRead();
+      return true;
+    }
+    if (_gkTab !== 'vitals') {
+      _gkTab = 'vitals';
+      if (root.UIRenderer) root.UIRenderer.renderScreen('essential-gk');
+      return true;
+    }
+    return false;
+  }
+
+  function renderHubScreen(initialTab = null) {
+    if (initialTab) _gkTab = initialTab;
+    const g = root.getGlobalLang ? root.getGlobalLang() : 'bn';
+    const title = g === 'hi' ? 'मानव शरीर, पृथ्वी व भारत GK' : g === 'en' ? 'Body, Earth, Countries & India GK' : 'মানবদেহ, পৃথিবী, দেশ ও রাজ্য GK';
+    const tabs = [
+      { id: 'vitals', label: g === 'hi' ? '❤️ शरीर व स्वास्थ्य' : g === 'en' ? '❤️ Body & Health' : '❤️ মানবদেহ ও স্বাস্থ্য' },
+      { id: 'solar', label: g === 'hi' ? '🪐 सौरमंडल व अंतरिक्ष' : g === 'en' ? '🪐 Solar & Space' : '🪐 সৌরজগৎ ও মহাকাশ' },
+      { id: 'earth', label: g === 'hi' ? '🌊 पृथ्वी व महासागर' : g === 'en' ? '🌊 Earth & Oceans' : '🌊 পৃথিবী ও মহাসাগর' },
+      { id: 'countries', label: g === 'hi' ? '🌍 देश व राजधानी' : g === 'en' ? '🌍 Countries & Capitals' : '🌍 দেশ ও রাজধানী' },
+      { id: 'india', label: g === 'hi' ? '🇮🇳 28 राज्य व 8 UT' : g === 'en' ? '🇮🇳 28 States & 8 UTs' : '🇮🇳 ২৮ রাজ্য ও ৮ কেন্দ্রশাসিত' },
+      { id: 'helplines', label: g === 'hi' ? '🚨 हेल्पलाइन व विज्ञान' : g === 'en' ? '🚨 Helplines & Science' : '🚨 জরুরি নম্বর ও বিজ্ঞান' },
+      { id: 'quiz', label: g === 'hi' ? '🎯 क्विज़' : g === 'en' ? '🎯 Quiz' : '🎯 কুইজ' }
+    ];
+    const topBar = (root.UIRenderer && root.UIRenderer.renderTopBar)
+      ? root.UIRenderer.renderTopBar({ title })
+      : '';
+
+    let body = '';
+    if (_gkTab === 'quiz') {
+      body = `
+        <div class="space-y-3">
+          <div class="glossy-3d-card rounded-3xl p-4 border border-emerald-400/45 space-y-2">
+            <div class="text-2xl">❤️</div>
+            <div class="font-display font-black text-sm text-white">${g === 'hi' ? 'स्वास्थ्य व शरीर क्विज़ (36+)' : g === 'en' ? 'Health & Body Vitals Quiz (36+)' : 'স্বাস্থ্য পরিমাপ ও মানবদেহ কুইজ (৩৬+)'}</div>
+            <button type="button" onclick="SoundManager.click(); UIRenderer.selectedCategoryForLevels='health_vitals'; Router.navigate('levels',{categoryId:'health_vitals'})" class="btn-3d btn-3d-gold w-full py-2.5 rounded-xl font-display font-black text-xs text-slate-950">${g === 'hi' ? 'क्विज़ शुरू करें →' : g === 'en' ? 'Start Quiz →' : 'কুইজ শুরু করো →'}</button>
+          </div>
+          <div class="glossy-3d-card rounded-3xl p-4 border border-sky-400/45 space-y-2">
+            <div class="text-2xl">🛡️</div>
+            <div class="font-display font-black text-sm text-white">${g === 'hi' ? 'दैनिक व आपातकालीन ज्ञान (42+)' : g === 'en' ? 'Modern & Emergency GK Quiz (42+)' : 'দৈনন্দিন ও জরুরি জ্ঞান কুইজ (৪২+)'}</div>
+            <button type="button" onclick="SoundManager.click(); UIRenderer.selectedCategoryForLevels='modern_knowledge'; Router.navigate('levels',{categoryId:'modern_knowledge'})" class="btn-3d w-full py-2.5 rounded-xl bg-gradient-to-r from-sky-400 to-blue-600 font-display font-black text-xs text-white">${g === 'hi' ? 'क्विज़ शुरू करें →' : g === 'en' ? 'Start Quiz →' : 'কুইজ শুরু করো →'}</button>
+          </div>
+        </div>
+      `;
+    } else {
+      const facts = ESSENTIAL_FACTS[_gkTab] || [];
+      const autoBtnLabel = _autoReading
+        ? (g === 'hi' ? '⏹ रोकें' : g === 'en' ? '⏹ Stop Reading' : '⏹ থামান')
+        : (g === 'hi' ? '🔊 ऑटो-रीड / सभी सुनें' : g === 'en' ? '🔊 Auto-Read All' : '🔊 অটো-রিড / ছন্দে শোনো');
+      body = `
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <button id="gk-autoread-btn" type="button" onclick="PracticalKnowledge.toggleAutoRead('${_gkTab}')" class="btn-3d flex-1 py-2.5 px-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 border border-emerald-200/60 font-display font-black text-xs text-slate-950 shadow-lg">${autoBtnLabel}</button>
+          <button type="button" onclick="PracticalKnowledge.setTab('quiz')" class="btn-3d py-2.5 px-3 rounded-2xl bg-amber-400/20 border border-amber-300/50 text-[11px] font-black text-amber-200 shrink-0">🎯 ${g === 'en' ? 'Quiz' : g === 'hi' ? 'क्विज़' : 'কুইজ'}</button>
+        </div>
+        ${_gkTab === 'vitals' ? renderVitalsChart(g) : ''}
+        <div class="space-y-2.5">
+          ${facts.map((f, idx) => {
+            const ttl = g === 'hi' ? f.hi : g === 'en' ? f.en : f.bn;
+            const val = g === 'hi' ? f.valHi : g === 'en' ? f.valEn : f.valBn;
+            const note = g === 'hi' ? (f.noteHi || f.noteEn) : g === 'en' ? f.noteEn : f.noteBn;
+            return `
+              <div data-gk-card="${_gkTab}_${idx}" class="glossy-3d-card rounded-2xl p-3.5 border border-white/15 space-y-1.5 transition-all">
+                <div class="flex items-start justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="text-2xl shrink-0">${f.icon}</span>
+                    <div class="min-w-0">
+                      <div class="text-xs font-black text-amber-200 leading-tight">${esc(ttl)}</div>
+                      <div class="text-[13px] font-display font-black text-white mt-0.5 leading-snug">${esc(val)}</div>
+                    </div>
+                  </div>
+                  <button type="button" onclick="PracticalKnowledge.speakFact('${_gkTab}', ${idx})" class="btn-3d w-9 h-9 rounded-xl bg-emerald-500/25 border border-emerald-300/45 text-sm shrink-0" aria-label="Listen">🔊</button>
+                </div>
+                <div class="text-[11px] text-slate-200/90 leading-snug">${esc(note)}</div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
+    return `
+      <div class="flex-1 flex flex-col overflow-hidden screen-transition">
+        ${topBar}
+        <div class="px-3 pt-2 pb-2 flex gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+          ${tabs.map((tb) => `
+            <button type="button" onclick="PracticalKnowledge.setTab('${tb.id}')" class="btn-3d px-3 py-2 rounded-xl text-[11px] font-bold whitespace-nowrap shrink-0 border ${_gkTab === tb.id ? 'bg-amber-400 border-amber-200 text-slate-950 font-black' : 'glass-card border-white/15 text-amber-100'}">${tb.label}</button>
+          `).join('')}
+        </div>
+        <div class="flex-1 overflow-y-auto no-scrollbar px-3.5 pb-[92px] pt-1" data-scroll-host="1">
+          ${body}
+        </div>
+      </div>
+    `;
+  }
+
   registerIntoQuizEngine();
 
   root.PracticalKnowledge = {
@@ -199,7 +434,14 @@
     MODERN_KNOWLEDGE,
     HEALTH_VITALS,
     VITALS_CHART,
+    ESSENTIAL_FACTS,
     renderVitalsChart,
+    renderHubScreen,
+    setTab,
+    speakFact,
+    toggleAutoRead,
+    stopAutoRead,
+    closeActiveView,
     registerIntoQuizEngine
   };
 })(window);

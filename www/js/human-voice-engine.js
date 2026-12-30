@@ -178,11 +178,12 @@
 
   function getPace(mode, userRate) {
     const m = String(mode || 'normal').toLowerCase();
-    if (m === 'mantra' || m === 'prayer') return { rate: 0.80, pitch: 1.02, pauseComma: 320, pauseMajor: 620 };
-    if (m === 'anthem') return { rate: 0.85, pitch: 1.04, pauseComma: 260, pauseMajor: 520 };
-    if (m === 'rhyme' || m === 'poem' || m === 'story') return { rate: 0.90, pitch: 1.04, pauseComma: 200, pauseMajor: 380 };
-    const r = typeof userRate === 'number' && userRate >= 0.7 && userRate <= 1.25 ? userRate : 0.92;
-    return { rate: r, pitch: 1.02, pauseComma: 150, pauseMajor: 260 };
+    const rawUser = (typeof userRate === 'number' && isFinite(userRate)) ? Math.max(0.7, Math.min(1.4, userRate)) : 1.05;
+    const scale = rawUser / 1.05;
+    if (m === 'mantra' || m === 'prayer') return { rate: Math.max(0.68, Math.min(1.35, 0.82 * scale)), pitch: 1.02, pauseComma: 320, pauseMajor: 620 };
+    if (m === 'anthem') return { rate: Math.max(0.70, Math.min(1.38, 0.88 * scale)), pitch: 1.04, pauseComma: 260, pauseMajor: 520 };
+    if (m === 'rhyme' || m === 'poem' || m === 'story') return { rate: Math.max(0.70, Math.min(1.40, 0.95 * scale)), pitch: 1.04, pauseComma: 200, pauseMajor: 380 };
+    return { rate: rawUser, pitch: 1.02, pauseComma: 150, pauseMajor: 260 };
   }
 
   function playHtmlAudioSrc(src, vol, myToken, onTime) {
@@ -383,6 +384,61 @@
     'saraswati-mantra': 'saraswati-mantra.mp3'
   };
 
+  function getVoiceRate() {
+    const s = (root.StateStore && root.StateStore.state && root.StateStore.state.settings) || {};
+    return typeof s.ttsRate === 'number' && isFinite(s.ttsRate) ? Math.max(0.7, Math.min(1.4, s.ttsRate)) : 1.05;
+  }
+
+  function setVoiceRate(r) {
+    const clamped = Math.max(0.7, Math.min(1.4, Number(r) || 1.05));
+    try {
+      if (root.StateStore && root.StateStore.state && root.StateStore.state.settings) {
+        root.StateStore.state.settings.ttsRate = clamped;
+        if (root.StateStore.save) root.StateStore.save();
+      }
+    } catch (e) {}
+    return clamped;
+  }
+
+  function getBgVolume() {
+    try {
+      const raw = localStorage.getItem('bc_epic_music_vol_v1');
+      if (raw !== null) {
+        const v = Number(raw);
+        if (isFinite(v)) return Math.max(0, Math.min(1, v));
+      }
+    } catch (e) {}
+    return 0.45;
+  }
+
+  function setBgVolume(v) {
+    const clamped = Math.max(0, Math.min(1, Number(v)));
+    try { localStorage.setItem('bc_epic_music_vol_v1', String(clamped)); } catch (e) {}
+    try { if (root.EpicMusicEngine && root.EpicMusicEngine.setVolume) root.EpicMusicEngine.setVolume(clamped); } catch (e) {}
+    try { if (root.NaturalAmbientAudio && root.NaturalAmbientAudio.setVolume) root.NaturalAmbientAudio.setVolume(clamped, 'general'); } catch (e) {}
+    return clamped;
+  }
+
+  function renderSpeedVolumeBar(idPrefix = 'hve') {
+    const g = root.getGlobalLang ? root.getGlobalLang() : 'en';
+    const rate = getVoiceRate();
+    const bgPct = Math.round(getBgVolume() * 100);
+    const spdLbl = g === 'bn' ? 'কণ্ঠ গতি' : g === 'hi' ? 'आवाज़ गति' : 'Voice Speed';
+    const bgLbl = g === 'bn' ? 'ব্যাকগ্রাউন্ড' : g === 'hi' ? 'संगीत वॉल्यूम' : 'BG Music';
+    return `
+      <div class="rounded-2xl bg-slate-950/55 border border-white/15 px-3 py-2 grid grid-cols-2 gap-3 shrink-0">
+        <label class="space-y-1 block">
+          <div class="flex justify-between text-[10px] font-bold text-emerald-200"><span>${spdLbl}</span><span id="${idPrefix}-spd-lbl" class="tabular-nums">${rate.toFixed(2)}×</span></div>
+          <input type="range" min="70" max="140" step="5" value="${Math.round(rate * 100)}" oninput="const v=(this.value/100); HumanVoiceEngine.setVoiceRate(v); const el=document.getElementById('${idPrefix}-spd-lbl'); if(el) el.textContent=v.toFixed(2)+'×';" class="w-full accent-emerald-400 h-1.5" />
+        </label>
+        <label class="space-y-1 block">
+          <div class="flex justify-between text-[10px] font-bold text-amber-200"><span>${bgLbl}</span><span id="${idPrefix}-bg-lbl" class="tabular-nums">${bgPct}%</span></div>
+          <input type="range" min="0" max="100" step="5" value="${bgPct}" oninput="const v=(this.value/100); HumanVoiceEngine.setBgVolume(v); const el=document.getElementById('${idPrefix}-bg-lbl'); if(el) el.textContent=this.value+'%';" class="w-full accent-amber-400 h-1.5" />
+        </label>
+      </div>
+    `;
+  }
+
   root.HumanVoiceEngine = {
     DB_NAME,
     VOICE_MAP,
@@ -395,7 +451,12 @@
     clearCache,
     getReadingMode,
     setReadingMode,
+    getVoiceRate,
+    setVoiceRate,
+    getBgVolume,
+    setBgVolume,
     renderModeBar,
+    renderSpeedVolumeBar,
     setDuckListener
   };
 })(window);

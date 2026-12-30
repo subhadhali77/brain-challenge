@@ -189,35 +189,37 @@
     setTimeout(worker, 60);
   }
 
-  // Progressively hydrates rendered [data-wiki-key] photo slots while keeping SVG visible until naturalWidth > 0
+  // Hydrate visible [data-wiki-key] card/modal <img> overlays with smooth opacity 0 -> 1 fade-in
   function hydrateVisibleImages(containerEl) {
-    const scope = containerEl || document;
-    const nodes = scope.querySelectorAll ? scope.querySelectorAll('[data-wiki-key]') : [];
-    const batch = Array.from(nodes).slice(0, 60);
-    batch.forEach((node) => {
-      const key = node.getAttribute('data-wiki-key');
-      const kind = node.getAttribute('data-wiki-kind') || '';
-      const en = node.getAttribute('data-wiki-en') || '';
-      if (!key || node.getAttribute('data-wiki-loaded') === '1') return;
-      node.setAttribute('data-wiki-loaded', '1');
-      const item = { key, en };
-      fetchRealPhoto(item, kind).then((src) => {
-        if (!src || !node.isConnected) return;
-        const img = new Image();
-        img.alt = en;
-        img.loading = 'lazy';
-        img.decoding = 'async';
-        img.className = 'absolute inset-0 w-full h-full object-cover rounded-2xl transition-opacity duration-200';
-        img.style.opacity = '0';
-        img.onload = () => {
-          if (img.naturalWidth > 0 && img.naturalHeight > 0 && node.isConnected) {
-            node.classList.add('relative');
-            node.appendChild(img);
-            requestAnimationFrame(() => { img.style.opacity = '1'; });
-          }
-        };
-        img.onerror = () => { /* keep SVG offline fallback intact */ };
-        img.src = src;
+    const scope = containerEl || (typeof document !== 'undefined' ? document : null);
+    if (!scope || !scope.querySelectorAll) return;
+    const imgs = scope.querySelectorAll('img[data-wiki-key]');
+    if (!imgs.length) return;
+    imgs.forEach((img) => {
+      if (img.getAttribute('data-wiki-bound') === '1') return;
+      img.setAttribute('data-wiki-bound', '1');
+      const key = img.getAttribute('data-wiki-key') || '';
+      const kind = img.getAttribute('data-wiki-kind') || '';
+      const en = img.getAttribute('data-wiki-en') || key;
+      const reveal = () => {
+        if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+          img.style.opacity = '1';
+        }
+      };
+      img.onload = reveal;
+      img.onerror = () => { img.style.opacity = '0'; };
+
+      const cached = getCachedUrl(key, kind);
+      if (cached) {
+        img.src = cached;
+        if (img.complete && img.naturalWidth > 0) reveal();
+        return;
+      }
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      fetchRealPhoto({ key, en }, kind).then((url) => {
+        if (!url || !img.isConnected) return;
+        img.src = url;
+        if (img.complete && img.naturalWidth > 0) reveal();
       });
     });
   }

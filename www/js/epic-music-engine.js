@@ -3,7 +3,7 @@
  * Dedicated authentic background themes for Ramayana, Mahabharata & Bhagavad Gita:
  *  - Ramayana: Peaceful bansuri flute & tanpura (Raga Bhupali/Yaman) — www/audio/ramayana-theme.mp3 + Web Audio fallback
  *  - Mahabharata: Majestic shankha (conch), mridangam pulse & heroic raga — www/audio/mahabharata-theme.mp3 + fallback
- *  - Gita: Meditative Krishna flute & tanpura drone — www/audio/gita-theme.mp3 + fallback
+ *  - Gita: Meditative Krishna flute & tanpura drone — royalty-free Web Audio Raga Yaman synth (zero copyright risk)
  * Supports automatic Audio Ducking (lowers music volume to 15% during verse/chapter narration),
  * top Music ON/OFF toggle, and instant stop on exit.
  */
@@ -12,10 +12,20 @@
 
   const LS_KEY = 'bc_epic_music_enabled_v1';
   const TRACKS = {
-    ramayana: 'audio/ramayana-theme.mp3',
-    mahabharata: 'audio/mahabharata-theme.mp3',
-    gita: 'audio/gita-theme.mp3'
+    ramayana: null,    // Peaceful bansuri flute & tanpura (Raga Bhupali)
+    mahabharata: null, // Immediate deep Shankha blow + war drums + heroic strings
+    gita: null         // Opening Shankha call + meditative sitar & tanpura (Raga Yaman)
   };
+
+  const VOL_KEY = 'bc_epic_music_vol_v1';
+  let _volume = 0.45;
+  try {
+    const rawV = localStorage.getItem(VOL_KEY);
+    if (rawV !== null) {
+      const nv = Number(rawV);
+      if (isFinite(nv)) _volume = Math.max(0, Math.min(1, nv));
+    }
+  } catch (e) {}
 
   let _enabled = true;
   try {
@@ -30,14 +40,25 @@
   let _masterGain = null;
   let _synthTimer = null;
   let _droneNodes = [];
+  let _transientNodes = [];
   let _missing = {};
 
   let _fadeTimer = null;
 
   function targetVolume() {
     if (!_enabled) return 0;
-    return _ducked ? 0.10 : 0.25; // ~25% background volume, automatically ducks down to 10% during narration
+    const base = Math.max(0, Math.min(1, _volume));
+    return _ducked ? base * 0.28 : base * 0.65;
   }
+
+  function setVolume(v) {
+    _volume = Math.max(0, Math.min(1, Number(v)));
+    try { localStorage.setItem(VOL_KEY, String(_volume)); } catch (e) {}
+    applyGain();
+    return _volume;
+  }
+
+  function getVolume() { return _volume; }
 
   function applyGain() {
     if (_audio) {
@@ -62,15 +83,25 @@
     if (_masterGain && _ctx) {
       try {
         _masterGain.gain.cancelScheduledValues(_ctx.currentTime);
-        _masterGain.gain.linearRampToValueAtTime(_ducked ? 0.08 : 0.20, _ctx.currentTime + 0.25);
+        const target = _enabled ? (_ducked ? _volume * 0.22 : _volume * 0.55) : 0;
+        _masterGain.gain.linearRampToValueAtTime(target, _ctx.currentTime + 0.25);
       } catch (e) {}
     }
+  }
+
+  function trackNode(node) {
+    _transientNodes.push(node);
+    if (_transientNodes.length > 48) _transientNodes = _transientNodes.slice(-48);
+    try { node.onended = () => { _transientNodes = _transientNodes.filter((n) => n !== node); }; } catch (e) {}
+    return node;
   }
 
   function stopSynth() {
     if (_synthTimer) { clearInterval(_synthTimer); _synthTimer = null; }
     _droneNodes.forEach((n) => { try { n.stop(); n.disconnect(); } catch (e) {} });
     _droneNodes = [];
+    _transientNodes.forEach((n) => { try { n.stop(); n.disconnect(); } catch (e) {} });
+    _transientNodes = [];
   }
 
   const CUSTOM_DB = 'CustomSongAudio';
@@ -140,6 +171,69 @@
     }
   }
 
+  // Resonant ceremonial Shankha (Conch Shell) horn call with warm harmonic overtones & breath vibrato
+  function playShankha(dur = 3.6, strength = 0.22) {
+    try {
+      const AC = root.AudioContext || root.webkitAudioContext;
+      if (!AC || !_enabled) return;
+      if (!_ctx) _ctx = new AC();
+      if (_ctx.state === 'suspended') _ctx.resume().catch(() => {});
+      const dest = _masterGain || _ctx.destination;
+      const t0 = _ctx.currentTime;
+      const baseFreq = 196.0; // Warm G3 resonant conch tone
+      const lfo = _ctx.createOscillator();
+      const lfoG = _ctx.createGain();
+      lfo.frequency.value = 4.6;
+      lfoG.gain.value = 2.4;
+      lfo.connect(lfoG);
+      trackNode(lfo);
+      lfo.start(t0);
+      lfo.stop(t0 + dur + 0.2);
+
+      const flt = _ctx.createBiquadFilter();
+      flt.type = 'lowpass';
+      flt.frequency.setValueAtTime(520, t0);
+      flt.frequency.linearRampToValueAtTime(1180, t0 + 0.85);
+      flt.frequency.linearRampToValueAtTime(780, t0 + dur);
+      flt.Q.value = 2.5;
+      flt.connect(dest);
+
+      [1, 1.995, 3.008].forEach((mult, idx) => {
+        const osc = _ctx.createOscillator();
+        const g = _ctx.createGain();
+        osc.type = idx === 0 ? 'triangle' : 'sine';
+        osc.frequency.setValueAtTime(baseFreq * mult * 0.94, t0);
+        osc.frequency.linearRampToValueAtTime(baseFreq * mult, t0 + 0.55);
+        lfoG.connect(osc.frequency);
+        const peak = strength * (idx === 0 ? 0.65 : idx === 1 ? 0.28 : 0.14);
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(peak, t0 + 0.55);
+        g.gain.setValueAtTime(peak * 0.92, t0 + dur - 1.1);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(g); g.connect(flt);
+        trackNode(osc);
+        osc.start(t0); osc.stop(t0 + dur + 0.1);
+      });
+    } catch (e) {}
+  }
+
+  function playTempleBell(freq = 659.25) {
+    if (!_ctx || !_masterGain || !_enabled) return;
+    const t0 = _ctx.currentTime;
+    [1, 2.0, 2.756].forEach((m, i) => {
+      const osc = _ctx.createOscillator();
+      const g = _ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq * m;
+      const amp = i === 0 ? 0.08 : i === 1 ? 0.035 : 0.018;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(amp, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + (i === 0 ? 3.2 : 1.6));
+      osc.connect(g); g.connect(_masterGain);
+      osc.start(t0); osc.stop(t0 + 3.4);
+    });
+  }
+
   function startSynth(tab) {
     stopSynth();
     try {
@@ -148,28 +242,34 @@
       if (!_ctx) _ctx = new AC();
       if (_ctx.state === 'suspended') _ctx.resume().catch(() => {});
       _masterGain = _ctx.createGain();
-      _masterGain.gain.value = _ducked ? 0.08 : 0.20;
+      _masterGain.gain.value = _enabled ? (_ducked ? _volume * 0.22 : _volume * 0.55) : 0;
       _masterGain.connect(_ctx.destination);
 
-      // Tanpura Sa–Pa drone (soft meditative sine foundation)
+      // Tanpura Sa–Pa drone (soft meditative foundation)
       const saFreq = tab === 'mahabharata' ? 146.83 : tab === 'gita' ? 130.81 : 138.59; // D3 / C3 / C#3
       [saFreq, saFreq * 1.498, saFreq * 2].forEach((f, idx) => {
         const osc = _ctx.createOscillator();
         const g = _ctx.createGain();
         osc.type = 'sine';
         osc.frequency.value = f;
-        g.gain.value = idx === 2 ? 0.055 : 0.085;
+        g.gain.value = idx === 2 ? 0.05 : 0.085;
         osc.connect(g); g.connect(_masterGain);
         osc.start();
         _droneNodes.push(osc);
       });
 
-      // Raga scale frequencies (Bhupali / Yaman / heroic Veer Rasa)
+      // Immediate distinct signature opening per Epic:
+      // - Ramayana: pure peaceful bansuri + tanpura
+      // - Mahabharata: deep resonant Shankha blow + war-drum pulse immediately
+      // - Gita: opening Shankha call + meditative sitar & tanpura
+      if (tab === 'mahabharata') playShankha(4.0, 0.30);
+      else if (tab === 'gita') playShankha(3.3, 0.21);
+
       const raga = tab === 'mahabharata'
-        ? [293.66, 329.63, 392.00, 440.00, 523.25, 440.00, 392.00, 329.63] // Heroic majestic pulse
+        ? [293.66, 329.63, 392.00, 440.00, 523.25, 440.00, 392.00, 329.63] // Heroic Veer Rasa
         : tab === 'gita'
           ? [261.63, 293.66, 329.63, 369.99, 392.00, 440.00, 493.88, 392.00] // Raga Yaman Krishna flute
-          : [277.18, 311.13, 349.23, 415.30, 466.16, 415.30, 349.23, 311.13]; // Raga Bhupali peaceful bansuri
+          : [277.18, 311.13, 349.23, 415.30, 466.16, 415.30, 349.23, 311.13]; // Raga Bhupali morning bansuri
 
       let step = 0;
       const playFluteNote = (freq, dur, isHero) => {
@@ -184,39 +284,84 @@
         flt.type = 'lowpass';
         flt.frequency.value = isHero ? 1400 : 980;
         g.gain.setValueAtTime(0.0001, t0);
-        g.gain.linearRampToValueAtTime(isHero ? 0.14 : 0.12, t0 + 0.18);
+        g.gain.linearRampToValueAtTime(isHero ? 0.15 : 0.12, t0 + 0.18);
         g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
         osc.connect(flt); flt.connect(g); g.connect(_masterGain);
         osc.start(t0); osc.stop(t0 + dur + 0.05);
       };
 
-      const playMridangam = () => {
+      const playSitarPluck = (freq) => {
+        if (!_ctx || !_masterGain || !_enabled) return;
+        const t0 = _ctx.currentTime;
+        const osc = _ctx.createOscillator();
+        const flt = _ctx.createBiquadFilter();
+        const g = _ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = freq * 1.5;
+        flt.type = 'bandpass';
+        flt.frequency.value = freq * 2.2;
+        flt.Q.value = 2.5;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(0.075, t0 + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.4);
+        osc.connect(flt); flt.connect(g); g.connect(_masterGain);
+        osc.start(t0); osc.stop(t0 + 1.45);
+      };
+
+      const playWarDrum = (accent) => {
         if (!_ctx || !_masterGain || !_enabled || tab !== 'mahabharata') return;
         const t0 = _ctx.currentTime;
         const osc = _ctx.createOscillator();
         const g = _ctx.createGain();
         osc.type = 'sine';
-        osc.frequency.setValueAtTime(118, t0);
-        osc.frequency.exponentialRampToValueAtTime(62, t0 + 0.22);
-        g.gain.setValueAtTime(0.24, t0);
-        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.25);
+        osc.frequency.setValueAtTime(accent ? 132 : 98, t0);
+        osc.frequency.exponentialRampToValueAtTime(accent ? 54 : 46, t0 + 0.28);
+        g.gain.setValueAtTime(accent ? 0.28 : 0.18, t0);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.30);
         osc.connect(g); g.connect(_masterGain);
-        osc.start(t0); osc.stop(t0 + 0.28);
+        osc.start(t0); osc.stop(t0 + 0.32);
+      };
+
+      const playHeroString = (freq) => {
+        if (!_ctx || !_masterGain || !_enabled || tab !== 'mahabharata') return;
+        const t0 = _ctx.currentTime;
+        const osc = _ctx.createOscillator();
+        const flt = _ctx.createBiquadFilter();
+        const g = _ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = freq * 0.5;
+        flt.type = 'lowpass';
+        flt.frequency.value = 620;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(0.11, t0 + 0.45);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.6);
+        osc.connect(flt); flt.connect(g); g.connect(_masterGain);
+        osc.start(t0); osc.stop(t0 + 2.7);
       };
 
       playFluteNote(raga[0], tab === 'mahabharata' ? 1.5 : 1.9, tab === 'mahabharata');
+      if (tab === 'mahabharata') playWarDrum(true);
+      else if (tab === 'gita') playSitarPluck(raga[0]);
       _synthTimer = setInterval(() => {
         if (!_enabled || !_activeTab) return;
         const note = raga[step % raga.length];
         playFluteNote(note, tab === 'mahabharata' ? 1.4 : 1.9, tab === 'mahabharata');
-        if (tab === 'mahabharata' && step % 2 === 0) playMridangam();
+        if (tab === 'mahabharata') {
+          playWarDrum(step % 2 === 0);
+          if (step % 4 === 0) playHeroString(note);
+          if (step > 0 && step % 12 === 0) playShankha(3.4, 0.22);
+        } else if (tab === 'gita') {
+          if (step % 2 === 1) playSitarPluck(note);
+        } else if (tab === 'ramayana') {
+          if (step > 0 && step % 10 === 0) playTempleBell(554.37);
+        }
         step += 1;
-      }, tab === 'mahabharata' ? 1350 : 1950);
+      }, tab === 'mahabharata' ? 1100 : 1850);
     } catch (e) {}
   }
 
   async function playForTab(tab) {
-    const key = TRACKS[tab] ? tab : 'gita';
+    const key = Object.prototype.hasOwnProperty.call(TRACKS, tab) ? tab : 'gita';
     if (!_enabled) { _activeTab = key; return; }
     if (_activeTab === key && (_audio || _synthTimer)) return;
     stop();
@@ -239,9 +384,9 @@
       } catch (e) {}
     }
 
-    // 2. Direct looping MP3 in www/audio/ (works reliably in local Android WebView APK packaging)
+    // 2. Direct looping MP3 in www/audio/ (only for tabs with a configured local MP3; Gita uses synth only)
     const src = TRACKS[key];
-    if (!_missing[src]) {
+    if (src && !_missing[src]) {
       try {
         const a = new Audio(src);
         a.loop = true;
@@ -265,7 +410,7 @@
         return;
       } catch (e) { _missing[src] = true; }
     }
-    // 3. Raga bansuri/tanpura fallback only when MP3 is absent
+    // 3. Royalty-free Raga bansuri/tanpura synth (always used for Gita, and fallback when MP3 is absent)
     if (_activeTab === key) startSynth(key);
   }
 
@@ -319,11 +464,13 @@
   function renderToggleBtn(currentTab) {
     const g = root.getGlobalLang ? root.getGlobalLang() : 'en';
     const key = TRACKS[currentTab] ? currentTab : 'gita';
+    const volPct = Math.round(_volume * 100);
     const label = _enabled
       ? (g === 'bn' ? '🎵 মিউজিক ON' : g === 'hi' ? '🎵 संगीत ON' : '🎵 Music ON')
       : (g === 'bn' ? '🔇 মিউজিক OFF' : g === 'hi' ? '🔇 संगीत OFF' : '🔇 Music OFF');
-    const pickLbl = g === 'bn' ? '🎵 থিম অডিও সেট করুন' : g === 'hi' ? '🎵 थीम ऑडियो चुनें' : '🎵 Set Theme MP3';
-    return `<div class="flex items-center gap-1.5 shrink-0">
+    const pickLbl = g === 'bn' ? '🎵 থিম অডিও' : g === 'hi' ? '🎵 थीम ऑडियो' : '🎵 Theme MP3';
+    return `<div class="flex items-center gap-1.5 shrink-0 flex-wrap justify-end">
+      <input type="range" min="0" max="100" step="5" value="${volPct}" aria-label="Music Volume" oninput="EpicMusicEngine.setVolume(this.value/100);" class="w-16 accent-amber-400 h-1.5" />
       <button type="button" onclick="EpicMusicEngine.pickCustomTheme('${key}')" class="btn-3d px-2 py-1.5 rounded-xl border border-cyan-300/40 bg-cyan-500/15 text-[9.5px] font-black text-cyan-100 whitespace-nowrap">${pickLbl}</button>
       <button type="button" onclick="EpicMusicEngine.toggle('${key}'); if(window.UIRenderer) UIRenderer.renderScreen('epic-heritage');" class="btn-3d px-2.5 py-1.5 rounded-xl border text-[10px] font-black shrink-0 ${_enabled ? 'bg-amber-400/25 border-amber-300 text-amber-200' : 'bg-white/10 border-white/20 text-slate-300'}">${label}</button>
     </div>`;
@@ -332,9 +479,13 @@
   root.EpicMusicEngine = {
     TRACKS,
     playForTab,
+    playShankha,
+    playTempleBell,
     pickCustomTheme,
     stop,
     setDuck,
+    setVolume,
+    getVolume,
     toggle,
     isEnabled,
     renderToggleBtn

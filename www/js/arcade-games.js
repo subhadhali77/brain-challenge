@@ -32,10 +32,15 @@
   }
 
   const GAMES = [
+    { id: 'water-sort', icon: '🧪', grad: 'from-cyan-400 via-sky-500 to-fuchsia-600', en: 'Crystal Water Sort', bn: 'ওয়াটার কালার সর্ট পাজল', hi: 'क्रिस्टल वॉटर सॉर्ट', subEn: 'Pour glowing glass tubes', subBn: 'জলের মিষ্টি শব্দ ও সুর', subHi: 'चमकते ग्लास ट्यूब सजाओ' },
+    { id: 'chess', icon: '♟️', grad: 'from-amber-400 via-yellow-500 to-slate-800', en: 'Chess Master', bn: 'ক্লাসিক ও জুনিয়র দাবা', hi: 'चेस मास्टर (शतरंज)', subEn: 'vs AI, 2P & Room Code', subBn: 'AI, 2P ও রুম কোড', subHi: 'AI, 2P व रूम कोड' },
+    { id: 'ludo', icon: '🎲', grad: 'from-rose-500 via-amber-400 to-emerald-500', en: '4-Player Ludo Arena', bn: '৪-প্লেয়ার লুডো অ্যারেনা', hi: '4-प्लेयर लूडो अरीना', subEn: '2–4P Pass, AI & Room', subBn: '২–৪ জন, AI ও রুম কোড', subHi: '2–4 खिलाड़ी, AI व रूम' },
+    { id: 'snakes-ladders', icon: '🐍', grad: 'from-emerald-400 via-teal-500 to-amber-500', en: 'Snakes & Ladders', bn: 'সাপ-লুডো', hi: 'साँप-सीढ़ी', subEn: '2–4P classic neon board', subBn: '২–৪ জন, AI ও রুম কোড', subHi: '2–4 खिलाड़ी नियॉन बोर्ड' },
+    { id: 'sudoku', icon: '🔢', grad: 'from-indigo-400 via-cyan-500 to-fuchsia-600', en: 'Sudoku 4×4 & 9×9', bn: 'সুডোকু (4×4 ও 9×9)', hi: 'सुडोकू 4×4 और 9×9', subEn: 'Junior & Classic infinite', subBn: 'জুনিয়র ও ক্লাসিক পাজল', subHi: 'जूनियर और क्लासिक पज़ल' },
     { id: 'arrow-tap', icon: '🏹', grad: 'from-cyan-400 via-blue-500 to-indigo-700', en: 'Arrow Tap Away', bn: 'তীর জট পাজল', hi: 'एरो टैप पज़ल', subEn: 'Clear arrows in order', subBn: 'সঠিক ক্রমে তীর সরাও', subHi: 'सही क्रम में तीर हटाओ' },
-    { id: 'neon-xo', icon: '❌', grad: 'from-fuchsia-500 via-purple-600 to-cyan-500', en: 'Neon Tic Tac Toe', bn: 'নিয়ন টিক ট্যাক টো', hi: 'नियॉन टिक टैक टो', subEn: 'vs AI & 2-Player', subBn: 'এআই ও ২ জন', subHi: 'AI और 2 खिलाड़ी' },
+    { id: 'neon-xo', icon: '❌', grad: 'from-fuchsia-500 via-purple-600 to-cyan-500', en: 'Neon Tic Tac Toe', bn: 'নিয়ন টিক ট্যাক টো', hi: 'नियॉन टिक टैक टो', subEn: 'vs AI, 2P & Room Code', subBn: 'AI, 2P ও রুম কোড', subHi: 'AI, 2P व रूम कोड' },
     { id: 'road-hop', icon: '🐥', grad: 'from-emerald-400 via-teal-500 to-sky-600', en: 'Safe Road Hop', bn: 'সেফ রোড হপ', hi: 'सेफ़ रोड हॉप', subEn: 'Hop on right stone', subBn: 'সঠিক পাথরে লাফ দাও', subHi: 'सही पत्थर पर कूदो' },
-    { id: 'match3', icon: '🍓', grad: 'from-rose-400 via-pink-500 to-amber-500', en: 'Fruity Match-3', bn: 'ফ্রুটি ম্যাচ-৩', hi: 'फ्रूटी मैच-3', subEn: 'Swap & combo pop', subBn: '৩টি ফল মেলাও', subHi: '3 फल मिलाओ' },
+    { id: 'match3', icon: '💎', grad: 'from-fuchsia-500 via-pink-500 to-amber-500', en: 'Neon Gem Match-3', bn: 'নিয়ন জেম ম্যাচ-৩ ব্লাস্ট', hi: 'नियॉन जेम मैच-3 ब्लास्ट', subEn: 'Swap & combo shockwaves', subBn: '৩টি রত্ন ও কম্বো ব্লাস্ট', subHi: '3 रत्न मिलाओ व कॉम्बो' },
     { id: 'piggy-bank', icon: '🐷', grad: 'from-amber-400 via-orange-500 to-pink-600', en: 'Piggy Bank Counter', bn: 'পিগি ব্যাংক গণনা', hi: 'पिगी बैंक काउंट', subEn: 'Catch target sums', subBn: 'সঠিক সংখ্যা ধরো', subHi: 'सही संख्या पकड़ो' },
     { id: 'animal-race', icon: '🐇', grad: 'from-lime-400 via-emerald-500 to-teal-700', en: 'Animal Sprint Race', bn: 'অ্যানিম্যাল স্প্রিন্ট', hi: 'एनिमल स्प्रिंट रेस', subEn: 'Tap fast to win', subBn: 'সঠিক শব্দে দৌড়াও', subHi: 'सही शब्द से दौड़ो' },
     { id: 'kitchen-chef', icon: '👨‍🍳', grad: 'from-orange-400 via-amber-500 to-red-500', en: 'Yummy Kitchen Chef', bn: 'ইয়াম্মি কিচেন শেফ', hi: 'यम्मी किचन शेफ', subEn: 'Healthy plate orders', subBn: 'স্বাস্থ্যকর খাবার সাজাও', subHi: 'सेहतमंद थाली बनाओ' },
@@ -53,9 +58,9 @@
   ];
 
   const UI = {
-    en: { hubTitle: '18-Game Brain Arcade', hubSub: '18 Endless Educational & Memory Games · Earn Stars & Trophies', play: 'Play', lv: 'Lv', win: 'Stage Cleared!', nextLv: 'Next Stage', retry: 'Play Again', backHub: 'All Games', home: 'Home', hint: 'Hint', hearts: 'Lives', score: 'Score', moves: 'Moves' },
-    bn: { hubTitle: '১৮টি ব্রেন আর্কেড গেম', hubSub: '১৮টি আনলিমিটেড শিক্ষামূলক ও মেমোরি গেম · স্টার ও ট্রফি জেতো', play: 'খেলো', lv: 'লেভেল', win: 'দারুণ জিতেছ!', nextLv: 'পরবর্তী লেভেল', retry: 'আবার খেলো', backHub: 'সব গেম', home: 'হোম', hint: 'হিন্ট', hearts: 'লাইফ', score: 'স্কোর', moves: 'চাল' },
-    hi: { hubTitle: '18-गेम ब्रेन आर्केड', hubSub: '18 अनलिमिटेड शैक्षिक व मेमोरी गेम · स्टार और ट्रॉफी जीतें', play: 'खेलो', lv: 'लेवल', win: 'शाबाश! जीत गए!', nextLv: 'अगला लेवल', retry: 'फिर खेलो', backHub: 'सभी गेम', home: 'होम', hint: 'हिंट', hearts: 'दिल', score: 'स्कोर', moves: 'चाल' }
+    en: { hubTitle: '23-Game Crystal & Brain Arcade', hubSub: 'Water Sort, Chess, Ludo, Snakes & Ladders, Sudoku & More · Room Codes!', play: 'Play', lv: 'Lv', win: 'Stage Cleared!', nextLv: 'Next Stage', retry: 'Play Again', backHub: 'All Games', home: 'Home', hint: 'Hint', hearts: 'Lives', score: 'Score', moves: 'Moves' },
+    bn: { hubTitle: '২৩টি ক্রিস্টাল ও ব্রেন আর্কেড গেম', hubSub: 'ওয়াটার সর্ট, দাবা, লুডো, সাপ-লুডো, সুডোকু ও বন্ধুদের রুম কোড!', play: 'খেলো', lv: 'লেভেল', win: 'দারুণ জিতেছ!', nextLv: 'পরবর্তী লেভেল', retry: 'আবার খেলো', backHub: 'সব গেম', home: 'হোম', hint: 'হিন্ট', hearts: 'লাইফ', score: 'স্কোর', moves: 'চাল' },
+    hi: { hubTitle: '23-गेम क्रिस्टल व ब्रेन आर्केड', hubSub: 'वॉटर सॉर्ट, चेस, लूडो, साँप-सीढ़ी, सुडोकू और रूम कोड!', play: 'खेलो', lv: 'लेवल', win: 'शाबाश! जीत गए!', nextLv: 'अगला लेवल', retry: 'फिर खेलो', backHub: 'सभी गेम', home: 'होम', hint: 'हिंट', hearts: 'दिल', score: 'स्कोर', moves: 'चाल' }
   };
   function ui() { return UI[getLang()] || UI.en; }
 
@@ -67,6 +72,9 @@
     if (_timer) { clearInterval(_timer); _timer = null; }
     if (_rafId) { cancelAnimationFrame(_rafId); _rafId = null; }
     if (typeof cleanupJigDrag === 'function') cleanupJigDrag();
+    if (root.CrystalArcadePlus && typeof root.CrystalArcadePlus.cleanup === 'function') {
+      root.CrystalArcadePlus.cleanup();
+    }
   }
 
   let _lastWinInfo = { stars: 2, xp: 20 };
@@ -84,10 +92,21 @@
     if (root.AchievementSystem && root.AchievementSystem.spawnConfetti) {
       root.AchievementSystem.spawnConfetti(32);
     }
+    if (root.AdMobEngine && root.AdMobEngine.recordLevelComplete) {
+      root.AdMobEngine.recordLevelComplete();
+    }
+  }
+
+  function warmChime(kind = 'checkpoint', fallbackFreq = 523.25, fallbackDur = 0.09) {
+    if (root.NaturalAmbientAudio && root.NaturalAmbientAudio.playChime) {
+      root.NaturalAmbientAudio.playChime(kind);
+    } else if (root.SoundManager && root.SoundManager.playTone) {
+      root.SoundManager.playTone(fallbackFreq, fallbackDur, 'sine', 0, 'chime');
+    }
   }
 
   function oopsFeedback() {
-    if (root.SoundManager && root.SoundManager.incorrect) root.SoundManager.incorrect();
+    warmChime('gentle', 293.66, 0.16);
     if (root.HapticManager) root.HapticManager.trigger([40, 25, 40]);
   }
 
@@ -191,7 +210,7 @@
     if (_arrow.status !== 'play') return;
     if (!_arrow.grid[r][c]) return;
     if (isArrowFree(_arrow.grid, _arrow.size, r, c)) {
-      if (root.SoundManager) root.SoundManager.playTone(580, 0.08, 'triangle');
+      warmChime('checkpoint', 523.25, 0.09);
       if (root.HapticManager) root.HapticManager.trigger(12);
       _arrow.grid[r][c] = null;
       _arrow.hintIdx = -1;
@@ -311,20 +330,43 @@
     _xo.winLine = [];
   }
 
+  function xoCreateRoom() {
+    if (!root.CrystalArcadePlus) return;
+    root.CrystalArcadePlus.FriendRooms.create('neon-xo', { board: _xo.board, turn: _xo.turn, winner: _xo.winner, winLine: _xo.winLine }, (r) => {
+      if (r && Array.isArray(r.board)) { _xo.board = r.board; _xo.turn = r.turn || 'X'; _xo.winner = r.winner || null; _xo.winLine = r.winLine || []; redraw(); }
+    });
+    _xo.mode = 'room';
+    redraw();
+  }
+  function xoJoinRoom(code) {
+    if (!root.CrystalArcadePlus) return;
+    root.CrystalArcadePlus.FriendRooms.join('neon-xo', code, (r) => {
+      if (r && Array.isArray(r.board)) { _xo.board = r.board; _xo.turn = r.turn || 'X'; _xo.winner = r.winner || null; _xo.winLine = r.winLine || []; redraw(); }
+    });
+    _xo.mode = 'room';
+    redraw();
+  }
+
   function xoTap(idx) {
     if (_xo.winner || _xo.board[idx]) return;
     _xo.board[idx] = _xo.turn;
-    if (root.SoundManager) root.SoundManager.playTone(_xo.turn === 'X' ? 520 : 380, 0.08, 'sine');
+    if (root.CrystalArcadePlus && root.CrystalArcadePlus.CrystalAudio) {
+      root.CrystalArcadePlus.CrystalAudio.tapTung(_xo.turn === 'X' ? 1.15 : 0.92);
+    } else {
+      warmChime(_xo.turn === 'X' ? 'checkpoint' : 'bell', _xo.turn === 'X' ? 523.25 : 392, 0.08);
+    }
     const res = checkXoWinner(_xo.board);
     if (res) {
       _xo.winner = res.winner;
       _xo.winLine = res.line;
       if (res.winner === 'X') rewardWin('neon-xo', 6, 5, 1, 10);
       else if (res.winner === 'O' && _xo.mode === 'ai') oopsFeedback();
+      if (_xo.mode === 'room' && root.CrystalArcadePlus) root.CrystalArcadePlus.FriendRooms.push({ board: _xo.board, turn: _xo.turn, winner: _xo.winner, winLine: _xo.winLine });
       redraw();
       return;
     }
     _xo.turn = _xo.turn === 'X' ? 'O' : 'X';
+    if (_xo.mode === 'room' && root.CrystalArcadePlus) root.CrystalArcadePlus.FriendRooms.push({ board: _xo.board, turn: _xo.turn, winner: null, winLine: [] });
     redraw();
     if (_xo.mode === 'ai' && _xo.turn === 'O') {
       setTimeout(() => {
@@ -338,6 +380,7 @@
   function xoSetMode(mode, diff = null) {
     _xo.mode = mode;
     if (diff) _xo.diff = diff;
+    if (mode !== 'room' && root.CrystalArcadePlus) root.CrystalArcadePlus.FriendRooms.leave();
     initNeonXo();
     redraw();
   }
@@ -348,10 +391,12 @@
     return `
       ${gameHeader(game, `<span class="text-xs font-display font-black text-electricCyan">${esc(statusText)}</span>`)}
       <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-[84px] space-y-3">
-        <div class="grid grid-cols-2 gap-2">
-          <button type="button" onclick="ArcadeGames.xoSetMode('ai')" class="btn-3d py-2 rounded-xl text-xs font-bold ${_xo.mode === 'ai' ? 'bg-cyan-400 text-void font-black' : 'glass-card text-white'}">🤖 vs AI</button>
-          <button type="button" onclick="ArcadeGames.xoSetMode('2p')" class="btn-3d py-2 rounded-xl text-xs font-bold ${_xo.mode === '2p' ? 'bg-pink-500 text-white font-black' : 'glass-card text-white'}">👥 2-Player</button>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" onclick="ArcadeGames.xoSetMode('ai')" class="btn-3d py-2 rounded-xl text-[10.5px] font-bold ${_xo.mode === 'ai' ? 'bg-cyan-400 text-void font-black' : 'glass-card text-white'}">🤖 বনাম AI</button>
+          <button type="button" onclick="ArcadeGames.xoSetMode('2p')" class="btn-3d py-2 rounded-xl text-[10.5px] font-bold ${_xo.mode === '2p' ? 'bg-pink-500 text-white font-black' : 'glass-card text-white'}">👥 2-প্লেয়ার</button>
+          <button type="button" onclick="ArcadeGames.xoSetMode('room')" class="btn-3d py-2 rounded-xl text-[10.5px] font-bold ${_xo.mode === 'room' ? 'bg-emerald-400 text-void font-black' : 'glass-card text-white'}">🌐 রুম কোড</button>
         </div>
+        ${_xo.mode === 'room' && root.CrystalArcadePlus ? root.CrystalArcadePlus.FriendRooms.renderRoomPanel('neon-xo', 'Neon Tic Tac Toe', 'ArcadeGames.xoCreateRoom()', 'ArcadeGames.xoJoinRoom') : ''}
         ${_xo.mode === 'ai' ? `
           <div class="grid grid-cols-3 gap-2">
             ${['easy', 'medium', 'hard'].map((d) => `
@@ -391,7 +436,7 @@
   function hopTap(sym) {
     if (_hop.status !== 'play') return;
     if (sym === _hop.target) {
-      if (root.SoundManager) root.SoundManager.playTone(620, 0.08, 'triangle');
+      warmChime('checkpoint', 587.33, 0.09);
       _hop.row += 1;
       if (_hop.row >= _hop.total) { _hop.status = 'win'; rewardWin('road-hop', 6, 5, 2, 12); }
       else nextHopRow();
@@ -419,8 +464,8 @@
   /* --------------------------------------------------------------------------
    * GAME 4: Fruity Match-3 Puzzle
    * -------------------------------------------------------------------------- */
-  const FRUITS = ['🍎', '🍌', '🍇', '🍊', '🍓'];
-  let _m3 = { n: 5, grid: [], sel: -1, score: 0, target: 60, moves: 12, status: 'play' };
+  const FRUITS = ['💎', '🔮', '💠', '⭐', '🌟'];
+  let _m3 = { n: 5, grid: [], sel: -1, score: 0, target: 60, moves: 12, status: 'play', combo: 0 };
   function randFruit() { return FRUITS[Math.floor(Math.random() * FRUITS.length)]; }
   function findMatches(g, n) {
     const hit = new Set();
@@ -441,15 +486,14 @@
   function initMatch3() {
     const n = 5;
     const g = Array.from({ length: n * n }, randFruit);
-    // Avoid instant matches on load
     for (let i = 0; i < g.length; i++) {
       while (findMatches(g, n).includes(i)) g[i] = randFruit();
     }
-    _m3 = { n, grid: g, sel: -1, score: 0, target: 50 + getLv('match3') * 15, moves: 14, status: 'play' };
+    _m3 = { n, grid: g, sel: -1, score: 0, target: 50 + getLv('match3') * 15, moves: 14, status: 'play', combo: 0 };
   }
   function m3Tap(idx) {
     if (_m3.status !== 'play') return;
-    if (_m3.sel === -1) { _m3.sel = idx; redraw(); return; }
+    if (_m3.sel === -1) { _m3.sel = idx; if (root.CrystalArcadePlus) root.CrystalArcadePlus.CrystalAudio.tapTung(1.0); redraw(); return; }
     if (_m3.sel === idx) { _m3.sel = -1; redraw(); return; }
     const r1 = Math.floor(_m3.sel / _m3.n), c1 = _m3.sel % _m3.n;
     const r2 = Math.floor(idx / _m3.n), c2 = idx % _m3.n;
@@ -457,19 +501,23 @@
     const tmp = _m3.grid[_m3.sel]; _m3.grid[_m3.sel] = _m3.grid[idx]; _m3.grid[idx] = tmp;
     let matches = findMatches(_m3.grid, _m3.n);
     if (!matches.length) {
-      // swap back
       _m3.grid[idx] = _m3.grid[_m3.sel]; _m3.grid[_m3.sel] = tmp;
-      _m3.sel = -1; oopsFeedback(); redraw(); return;
+      _m3.sel = -1; _m3.combo = 0; oopsFeedback(); redraw(); return;
     }
     _m3.sel = -1;
     _m3.moves -= 1;
-    let safety = 0;
+    let safety = 0, comboCount = 0;
     while (matches.length && safety++ < 8) {
-      _m3.score += matches.length * 5;
+      comboCount += 1;
+      _m3.score += matches.length * 5 * comboCount;
       matches.forEach((m) => { _m3.grid[m] = randFruit(); });
       matches = findMatches(_m3.grid, _m3.n);
     }
-    if (root.SoundManager) root.SoundManager.coin();
+    _m3.combo = comboCount;
+    if (root.CrystalArcadePlus && root.CrystalArcadePlus.CrystalAudio) {
+      if (comboCount > 1) root.CrystalArcadePlus.CrystalAudio.playCrystalArpeggio();
+      else root.CrystalArcadePlus.CrystalAudio.tapTung(1.22);
+    }
     if (_m3.score >= _m3.target) { _m3.status = 'win'; rewardWin('match3', 7, 5, 2, 14); }
     else if (_m3.moves <= 0) { _m3.status = 'lose'; }
     redraw();
@@ -479,10 +527,10 @@
     return `
       ${gameHeader(game, `<span class="text-xs font-bold text-amber-200 tabular-nums">${_m3.score}/${_m3.target}</span>`)}
       <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-[84px] space-y-3">
-        <div class="flex justify-between text-xs font-bold text-pink-200"><span>${esc(t.moves)}: ${_m3.moves}</span><span>Swap 2 adjacent fruits!</span></div>
-        <div class="glossy-3d-card rounded-3xl p-2.5 mx-auto" style="max-width:340px;">
+        <div class="flex justify-between text-xs font-bold text-cyan-200"><span>${esc(t.moves)}: ${_m3.moves}</span><span>${_m3.combo > 1 ? `⚡ ${ _m3.combo}× COMBO BLAST!` : 'পাশের ২টি রত্ন বদলাও!'}</span></div>
+        <div class="rounded-3xl p-2.5 mx-auto bg-[#090418] border-2 border-fuchsia-400/55 shadow-[0_0_28px_rgba(217,70,239,0.25)]" style="max-width:340px;">
           <div class="grid grid-cols-5 gap-1.5">
-            ${_m3.grid.map((f, i) => `<button type="button" onclick="ArcadeGames.m3Tap(${i})" class="btn-3d aspect-square rounded-xl flex items-center justify-center text-2xl border-2 ${_m3.sel === i ? 'bg-amber-400/35 border-amber-300 scale-105' : 'bg-white/10 border-white/20'}">${f}</button>`).join('')}
+            ${_m3.grid.map((f, i) => `<button type="button" onclick="ArcadeGames.m3Tap(${i})" class="btn-3d aspect-square rounded-xl flex items-center justify-center text-2xl border-2 transition-all ${_m3.sel === i ? 'bg-cyan-400/35 border-cyan-300 scale-105 shadow-[0_0_16px_rgba(34,211,238,0.6)]' : 'bg-white/10 border-white/20'}">${f}</button>`).join('')}
           </div>
         </div>
         ${_m3.status === 'win' ? winBanner('match3') : ''}
@@ -544,7 +592,7 @@
   function raceTap(name) {
     if (_race.status !== 'play') return;
     if (name === _race.target.name) {
-      if (root.SoundManager) root.SoundManager.playTone(700, 0.08, 'triangle');
+      warmChime('success', 659.25, 0.1);
       _race.pos += 1;
       if (Math.random() < 0.55 && _race.bot < _race.goal - 1) _race.bot += 1;
       if (_race.pos >= _race.goal) { _race.status = 'win'; rewardWin('animal-race', 6, 5, 3, 12); }
@@ -592,7 +640,7 @@
     if (_chef.status !== 'play') return;
     const expected = _chef.order[_chef.plate.length];
     if (item === expected) {
-      if (root.SoundManager) root.SoundManager.playTone(540, 0.08, 'triangle');
+      warmChime('checkpoint', 523.25, 0.09);
       _chef.plate.push(item);
       if (_chef.plate.length === _chef.order.length) { _chef.status = 'win'; rewardWin('kitchen-chef', 6, 4, 4, 12); }
     } else oopsFeedback();
@@ -631,7 +679,7 @@
   function balPop(ch) {
     if (_bal.status !== 'play') return;
     if (ch === _bal.target) {
-      if (root.SoundManager) root.SoundManager.playTone(760, 0.09, 'sine');
+      warmChime('success', 783.99, 0.1);
       _bal.score += 1;
       if (_bal.score >= _bal.goal) { _bal.status = 'win'; rewardWin('balloon-pop', 6, 5, 2, 12); }
       else nextBalloonRound();
@@ -888,7 +936,7 @@
     if (!tile || tile.used) return;
     tile.used = true;
     _rocket.picked.push(tile);
-    if (root.SoundManager) root.SoundManager.playTone(460 + _rocket.picked.length * 45, 0.08, 'triangle');
+    warmChime('checkpoint', 440 + _rocket.picked.length * 40, 0.09);
     if (_rocket.picked.length === _rocket.word.length) {
       const built = _rocket.picked.map((t) => t.ch).join('');
       if (built === _rocket.word) {
@@ -1032,7 +1080,7 @@
   function bridgePick(val) {
     if (_bridge.status !== 'play') return;
     if (val === _bridge.ans) {
-      if (root.SoundManager) root.SoundManager.playTone(540 + _bridge.step * 65, 0.1, 'triangle');
+      warmChime('checkpoint', 523.25 + _bridge.step * 55, 0.1);
       _bridge.step += 1;
       if (_bridge.step >= _bridge.total) {
         _bridge.status = 'win';
@@ -1332,7 +1380,7 @@
     _avi.t = 0;
     _avi.mult = 1.0;
     _avi.boostFlash = 0.6;
-    if (root.SoundManager) root.SoundManager.playTone(440, 0.14, 'triangle');
+    warmChime('bell', 440, 0.16);
     redraw();
     setTimeout(startAviatorLoop, 30);
   }
@@ -1685,7 +1733,7 @@
       }
     }
     _met.lasers.push({ x: targetX, y: 0.84, vy: -1.45 });
-    if (root.SoundManager) root.SoundManager.playTone(720, 0.06, 'sawtooth');
+    warmChime('checkpoint', 659.25, 0.07);
   }
 
   function explodeMeteor(W, H, m, good) {
@@ -2000,7 +2048,7 @@
       saveBest2048(_g2048.best);
     }
     add2048Tile(_g2048.grid);
-    if (root.SoundManager) root.SoundManager.playTone(gained > 0 ? 520 : 320, 0.06, 'triangle');
+    warmChime(gained > 0 ? 'success' : 'checkpoint', gained > 0 ? 523.25 : 392, 0.08);
 
     const maxTile = Math.max(..._g2048.grid.flat());
     if (maxTile >= 128 && !_g2048.wonMilestone) {
@@ -2130,7 +2178,12 @@
       gameId = 'safari-memory';
     }
     _activeGame = gameId;
-    if (gameId === 'arrow-tap') initArrowTap();
+    if (gameId === 'water-sort' && root.CrystalArcadePlus) root.CrystalArcadePlus.initWaterSort();
+    else if (gameId === 'chess' && root.CrystalArcadePlus) root.CrystalArcadePlus.initChess();
+    else if (gameId === 'ludo' && root.CrystalArcadePlus) root.CrystalArcadePlus.initLudo();
+    else if (gameId === 'snakes-ladders' && root.CrystalArcadePlus) root.CrystalArcadePlus.initSnakes();
+    else if (gameId === 'sudoku' && root.CrystalArcadePlus) root.CrystalArcadePlus.initSudoku(4);
+    else if (gameId === 'arrow-tap') initArrowTap();
     else if (gameId === 'neon-xo') initNeonXo();
     else if (gameId === 'road-hop') initRoadHop();
     else if (gameId === 'match3') initMatch3();
@@ -2210,7 +2263,12 @@
     }
     const game = GAMES.find((g) => g.id === id) || GAMES[0];
     let body = '';
-    if (id === 'arrow-tap') body = renderArrowTap(game);
+    if (id === 'water-sort' && root.CrystalArcadePlus) body = root.CrystalArcadePlus.renderWaterSort();
+    else if (id === 'chess' && root.CrystalArcadePlus) body = root.CrystalArcadePlus.renderChess();
+    else if (id === 'ludo' && root.CrystalArcadePlus) body = root.CrystalArcadePlus.renderLudo();
+    else if (id === 'snakes-ladders' && root.CrystalArcadePlus) body = root.CrystalArcadePlus.renderSnakes();
+    else if (id === 'sudoku' && root.CrystalArcadePlus) body = root.CrystalArcadePlus.renderSudoku();
+    else if (id === 'arrow-tap') body = renderArrowTap(game);
     else if (id === 'neon-xo') body = renderNeonXo(game);
     else if (id === 'road-hop') body = renderRoadHop(game);
     else if (id === 'match3') body = renderMatch3(game);
@@ -2239,7 +2297,7 @@
     renderPlayScreen,
     // Interactive handlers
     arrowTap, arrowHint,
-    xoTap, xoSetMode,
+    xoTap, xoSetMode, xoCreateRoom, xoJoinRoom,
     hopTap,
     m3Tap,
     piggyTap,

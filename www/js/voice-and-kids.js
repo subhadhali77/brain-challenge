@@ -289,14 +289,42 @@
     </svg>`;
   }
 
+  const LEO_IMAGES = {
+    IDLE: 'assets/mascot/leo_idle.jpg',
+    HAPPY: 'assets/mascot/leo_happy.jpg',
+    SPEAKING: 'assets/mascot/leo_talking.jpg',
+    LISTENING_TRACING: 'assets/mascot/leo_idle.jpg',
+    CELEBRATING: 'assets/mascot/leo_celebrate.jpg',
+    CELEBRATE: 'assets/mascot/leo_celebrate.jpg',
+    ENCOURAGING_RETRY: 'assets/mascot/leo_encourage.jpg'
+  };
+
+  function getLeoImgForState(st) {
+    const key = String(st || _coachState || 'IDLE').toUpperCase();
+    return LEO_IMAGES[key] || LEO_IMAGES.IDLE;
+  }
+
+  function syncLeoDomImages(st) {
+    if (typeof document === 'undefined' || !document.querySelectorAll) return;
+    const src = getLeoImgForState(st);
+    document.querySelectorAll('[data-leo-img]').forEach((img) => {
+      if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+    });
+  }
+
   const LeoMascot = {
     STATES: {
       IDLE: 'IDLE',
+      HAPPY: 'HAPPY',
       SPEAKING: 'SPEAKING',
       LISTENING_TRACING: 'LISTENING_TRACING',
       CELEBRATING: 'CELEBRATING',
       ENCOURAGING_RETRY: 'ENCOURAGING_RETRY'
     },
+
+    IMAGES: LEO_IMAGES,
+
+    getImage(state = null) { return getLeoImgForState(state); },
 
     getState() { return _coachState; },
 
@@ -315,6 +343,7 @@
     setState(state, bubbleText = null) {
       _coachState = String(state || 'IDLE').toUpperCase();
       if (bubbleText) this.setBubble(bubbleText);
+      syncLeoDomImages(_coachState);
       const isGood = _coachState === 'CELEBRATING' || _coachState === 'CELEBRATE' || _coachState === 'HAPPY';
       if (isGood && root.AchievementSystem && root.AchievementSystem.spawnConfetti) {
         root.AchievementSystem.spawnConfetti(22);
@@ -324,6 +353,7 @@
     startLipSync(bubbleText = null) {
       if (bubbleText) this.setBubble(bubbleText);
       _coachState = 'SPEAKING';
+      syncLeoDomImages('SPEAKING');
     },
 
     notifyBoundary() {},
@@ -331,6 +361,7 @@
     stopLipSync(restoreState = 'IDLE') {
       if (restoreState && String(restoreState).toUpperCase() !== 'KEEP') {
         _coachState = String(restoreState).toUpperCase();
+        syncLeoDomImages(_coachState);
       }
     },
 
@@ -342,7 +373,10 @@
     },
 
     reactHappy(customMsg) {
-      return this.reactCorrect(customMsg);
+      const pool = kt().correct;
+      const msg = customMsg || pool[Math.floor(Math.random() * pool.length)];
+      this.setState('HAPPY', msg);
+      return msg;
     },
 
     reactWrong(customMsg) {
@@ -369,25 +403,27 @@
     tapGreet() {
       const msg = kt().idle;
       this.setBubble(msg);
+      this.setState('HAPPY', msg);
       if (root.VoiceEngine && root.VoiceEngine.isEnabled()) {
         root.VoiceEngine.speak(msg, null, { chime: 'tap', haptic: true, preserveMood: true });
       }
     },
 
     renderRig(sizePx = 56) {
-      return `<div class="relative shrink-0 rounded-2xl overflow-hidden shadow-md flex items-center justify-center" style="width:${sizePx}px;height:${sizePx}px;">${sparkBadgeSvg(sizePx)}</div>`;
+      const src = getLeoImgForState(_coachState);
+      return `<div class="relative shrink-0 rounded-2xl overflow-hidden shadow-md border border-amber-300/50 bg-slate-900 flex items-center justify-center" style="width:${sizePx}px;height:${sizePx}px;"><img data-leo-img="1" src="${src}" alt="Leo" class="w-full h-full object-cover" loading="eager" decoding="async" /></div>`;
     },
 
     renderBanner(opts = {}) {
       const compact = Boolean(opts.compact);
       const loc = kt();
       const text = opts.bubble || _leoBubble || (compact ? loc.quizIdle : loc.idle);
-      const px = compact ? 38 : 44;
+      const px = compact ? 42 : 48;
 
       return `
-        <section class="relative mx-3 mb-2 rounded-2xl p-2.5 flex items-center gap-2.5 bg-slate-900/70 backdrop-blur-md border border-indigo-400/30 shadow-lg shrink-0 z-20">
-          <button type="button" onclick="LeoMascot.tapGreet()" aria-label="${esc(loc.leoName)}" class="rounded-xl overflow-hidden shrink-0 shadow focus:outline-none">
-            ${sparkBadgeSvg(px)}
+        <section class="relative mx-3 mb-2 rounded-2xl p-2.5 flex items-center gap-2.5 bg-slate-900/75 backdrop-blur-md border border-indigo-400/35 shadow-lg shrink-0 z-20">
+          <button type="button" onclick="LeoMascot.tapGreet()" aria-label="${esc(loc.leoName)}" class="rounded-xl overflow-hidden shrink-0 shadow border border-amber-300/45 focus:outline-none" style="width:${px}px;height:${px}px;">
+            <img data-leo-img="1" src="${getLeoImgForState(_coachState)}" alt="${esc(loc.leoName)}" class="w-full h-full object-cover" loading="eager" decoding="async" />
           </button>
           <div class="flex-1 min-w-0">
             <div class="flex items-center justify-between gap-1.5 mb-0.5">

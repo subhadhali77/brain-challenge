@@ -839,14 +839,15 @@
     if (kind === 'colors') {
       return `<div class="${sizeCls} rounded-2xl border-2 border-white/85 shadow-lg mx-auto" style="background:radial-gradient(circle at 30% 30%, rgba(255,255,255,0.45), transparent 55%), ${item.hex};"></div>`;
     }
-    const cachedPhoto = root.RealPhotoCache && root.RealPhotoCache.getCachedUrl ? root.RealPhotoCache.getCachedUrl(item.key, kind) : '';
-    const wikiAttrs = `data-wiki-key="${esc(item.key)}" data-wiki-kind="${esc(kind)}" data-wiki-en="${esc(item.en)}"`;
     const baseSvg = buildFallbackSvg(item, kind);
     const padCls = CUSTOM_SVGS[item.key] ? 'p-1' : '';
-    if (cachedPhoto) {
-      return `<div class="relative ${sizeCls} mx-auto flex items-center justify-center rounded-2xl bg-slate-900/55 border border-white/25 ${padCls} overflow-hidden shadow-md" ${wikiAttrs} data-wiki-loaded="1">${baseSvg}<img src="${esc(cachedPhoto)}" alt="${esc(item.en)}" loading="eager" decoding="async" onload="if(this.naturalWidth>0&&this.naturalHeight>0){this.style.opacity='1';}" onerror="this.remove();" style="opacity:0;transition:opacity .2s;" class="absolute inset-0 w-full h-full object-cover rounded-2xl"/></div>`;
-    }
-    return `<div class="relative ${sizeCls} mx-auto flex items-center justify-center rounded-2xl bg-slate-900/45 border border-white/20 ${padCls} overflow-hidden shadow-md" ${wikiAttrs}>${baseSvg}</div>`;
+    const cachedUrl = (root.RealPhotoCache && root.RealPhotoCache.getCachedUrl) ? root.RealPhotoCache.getCachedUrl(item.key, kind) : '';
+    const photoOverlay = `<img data-wiki-key="${esc(item.key)}" data-wiki-kind="${esc(kind)}" data-wiki-en="${esc(item.en || item.key)}" ${cachedUrl ? `src="${esc(cachedUrl)}"` : ''} alt="${esc(item.en || item.key)}" decoding="async" loading="lazy" class="absolute inset-0 w-full h-full object-cover transition-opacity duration-500" style="opacity:0;" onload="if(this.naturalWidth>0)this.style.opacity='1';" onerror="this.style.opacity='0';" />`;
+    return `<div class="relative ${sizeCls} mx-auto flex items-center justify-center rounded-2xl bg-slate-900/50 border border-white/20 ${padCls} overflow-hidden shadow-md">${baseSvg}${photoOverlay}</div>`;
+  }
+
+  function fixBnTts(text) {
+    return String(text || '').replace(/ফ্লিপার/g, 'ফ্লি-পার');
   }
 
   function pureFact(it, g) {
@@ -885,12 +886,13 @@
     if (root.NaturalAmbientAudio && root.NaturalAmbientAudio.playSubjectSound) {
       root.NaturalAmbientAudio.playSubjectSound(it.key);
     }
+    const speechText = g === 'bn' ? fixBnTts(`${label}। ${fact}`) : `${label}। ${fact}`;
     if (root.HumanVoiceEngine) {
-      root.HumanVoiceEngine.speak(`${label}। ${fact}`, lc, { force: true, mode: 'story', pitch: 1.03 });
+      root.HumanVoiceEngine.speak(speechText, lc, { force: true, mode: 'story', pitch: 1.03 });
     } else if (root.NaturalVoiceEngine) {
-      root.NaturalVoiceEngine.speak(`${label}। ${fact}`, lc, { force: true, mode: 'story', pitch: 1.03 });
+      root.NaturalVoiceEngine.speak(speechText, lc, { force: true, mode: 'story', pitch: 1.03 });
     } else if (root.VoiceEngine) {
-      root.VoiceEngine.speak(`${label}। ${fact}`, lc, { force: true, rate: 0.94, pitch: 1.02 });
+      root.VoiceEngine.speak(speechText, lc, { force: true, rate: 0.94, pitch: 1.02 });
     }
   }
 
@@ -903,15 +905,16 @@
     const lc = g === 'bn' ? 'bn-IN' : g === 'hi' ? 'hi-IN' : 'en-IN';
     const title = g === 'bn' ? it.bn : g === 'hi' ? it.hi : it.en;
     const fact = pureFact(it, g);
+    const speechText = g === 'bn' ? fixBnTts(`${title}। ${fact}`) : `${title}। ${fact}`;
     if (root.NaturalAmbientAudio && root.NaturalAmbientAudio.playSubjectSound) {
       root.NaturalAmbientAudio.playSubjectSound(it.key);
     }
     if (root.HumanVoiceEngine) {
-      root.HumanVoiceEngine.speak(`${title}। ${fact}`, lc, { mode: 'story', pitch: 1.03 });
+      root.HumanVoiceEngine.speak(speechText, lc, { mode: 'story', pitch: 1.03 });
     } else if (root.NaturalVoiceEngine) {
-      root.NaturalVoiceEngine.speak(`${title}। ${fact}`, lc, { mode: 'story', pitch: 1.03 });
+      root.NaturalVoiceEngine.speak(speechText, lc, { mode: 'story', pitch: 1.03 });
     } else if (root.VoiceEngine && root.VoiceEngine.isEnabled()) {
-      root.VoiceEngine.speak(`${title}। ${fact}`, lc, { rate: 0.94, pitch: 1.02 });
+      root.VoiceEngine.speak(speechText, lc, { rate: 0.94, pitch: 1.02 });
     } else if (root.SoundManager) {
       root.SoundManager.click();
     }
@@ -978,14 +981,12 @@
       `;
     })();
 
-    // Hydrate real Wikimedia Commons / Wikipedia photographs & smoothly preload category thumbnails
-    if (root.RealPhotoCache) {
-      if (root.RealPhotoCache.hydrateVisibleImages) {
-        setTimeout(() => root.RealPhotoCache.hydrateVisibleImages(document), 60);
-      }
-      if (root.RealPhotoCache.preloadCategory && (kind === 'flowers' || kind === 'insects' || kind === 'vehicles' || kind === 'birds')) {
-        setTimeout(() => root.RealPhotoCache.preloadCategory(cat.list, kind), 180);
-      }
+    // Hydrate authentic Wikipedia photographs gently on top of offline inline SVGs (opacity 0 -> 1 fade-in)
+    if (kind !== 'colors' && root.RealPhotoCache) {
+      setTimeout(() => {
+        if (root.RealPhotoCache.hydrateVisibleImages) root.RealPhotoCache.hydrateVisibleImages();
+        if (root.RealPhotoCache.preloadCategory) root.RealPhotoCache.preloadCategory(cat.list, kind);
+      }, 60);
     }
 
     const modeBarHtml = root.HumanVoiceEngine && root.HumanVoiceEngine.renderModeBar
@@ -1062,8 +1063,9 @@
       if (el) { el.classList.add('ring-2', 'ring-amber-300'); try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
       const label = g === 'bn' ? it.bn : g === 'hi' ? it.hi : it.en;
       const fact = pureFact(it, g);
-      if (root.HumanVoiceEngine) await root.HumanVoiceEngine.speak(`${label}। ${fact}`, lc, { force: true, mode: 'rhyme' });
-      else if (root.NaturalVoiceEngine) await root.NaturalVoiceEngine.speak(`${label}। ${fact}`, lc, { force: true, mode: 'rhyme' });
+      const speechText = g === 'bn' ? fixBnTts(`${label}। ${fact}`) : `${label}। ${fact}`;
+      if (root.HumanVoiceEngine) await root.HumanVoiceEngine.speak(speechText, lc, { force: true, mode: 'rhyme' });
+      else if (root.NaturalVoiceEngine) await root.NaturalVoiceEngine.speak(speechText, lc, { force: true, mode: 'rhyme' });
       if (tok !== _autoTok) break;
       await new Promise((r) => setTimeout(r, 250));
     }
@@ -1079,6 +1081,7 @@
     openDetail,
     speakItem,
     closeDetail,
+    hasOpenDetail: () => Boolean(_selectedItem),
     toggleAutoRead,
     stopAutoRead
   };

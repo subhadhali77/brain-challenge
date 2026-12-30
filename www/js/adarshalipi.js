@@ -179,6 +179,125 @@
   ];
 
   /* --------------------------------------------------------------------------
+   * PART 2B — ENGLISH CURRICULUM (Aa–Zz + Phonics + Rhyme + 3 Words + Sight Words)
+   * -------------------------------------------------------------------------- */
+  const EN_ALPHA = [
+    { ch: 'A', small: 'a', phonetic: '/æ/', name: 'A a', rhyme: 'A is for Apple, sweet and red', words: ['Apple', 'Ant', 'Aeroplane'], icon: '🍎' },
+    { ch: 'B', small: 'b', phonetic: '/b/', name: 'B b', rhyme: 'B is for Ball, bouncing ahead', words: ['Ball', 'Bat', 'Butterfly'], icon: '⚽' },
+    { ch: 'C', small: 'c', phonetic: '/k/', name: 'C c', rhyme: 'C is for Cat, soft and neat', words: ['Cat', 'Car', 'Cup'], icon: '🐱' },
+    { ch: 'D', small: 'd', phonetic: '/d/', name: 'D d', rhyme: 'D is for Dog, loyal and sweet', words: ['Dog', 'Duck', 'Drum'], icon: '🐶' },
+    { ch: 'E', small: 'e', phonetic: '/e/', name: 'E e', rhyme: 'E is for Elephant, gentle and tall', words: ['Elephant', 'Egg', 'Eagle'], icon: '🐘' },
+    { ch: 'F', small: 'f', phonetic: '/f/', name: 'F f', rhyme: 'F is for Fish, swimming for all', words: ['Fish', 'Flower', 'Frog'], icon: '🐟' },
+    { ch: 'G', small: 'g', phonetic: '/ɡ/', name: 'G g', rhyme: 'G is for Grapes, juicy and green', words: ['Grapes', 'Goat', 'Giraffe'], icon: '🍇' },
+    { ch: 'H', small: 'h', phonetic: '/h/', name: 'H h', rhyme: 'H is for Horse, swift and keen', words: ['Horse', 'Hat', 'House'], icon: '🐎' },
+    { ch: 'I', small: 'i', phonetic: '/ɪ/', name: 'I i', rhyme: 'I is for Ice Cream, cool and bright', words: ['Ice Cream', 'Igloo', 'Ink'], icon: '🍦' },
+    { ch: 'J', small: 'j', phonetic: '/dʒ/', name: 'J j', rhyme: 'J is for Juice, fresh morning delight', words: ['Juice', 'Jar', 'Jeep'], icon: '🧃' },
+    { ch: 'K', small: 'k', phonetic: '/k/', name: 'K k', rhyme: 'K is for Kite, flying so high', words: ['Kite', 'King', 'Kangaroo'], icon: '🪁' },
+    { ch: 'L', small: 'l', phonetic: '/l/', name: 'L l', rhyme: 'L is for Lion, brave under sky', words: ['Lion', 'Leaf', 'Lamp'], icon: '🦁' },
+    { ch: 'M', small: 'm', phonetic: '/m/', name: 'M m', rhyme: 'M is for Mango, golden and sweet', words: ['Mango', 'Moon', 'Monkey'], icon: '🥭' },
+    { ch: 'N', small: 'n', phonetic: '/n/', name: 'N n', rhyme: 'N is for Nest, cozy and neat', words: ['Nest', 'Nose', 'Net'], icon: '🪺' },
+    { ch: 'O', small: 'o', phonetic: '/ɒ/', name: 'O o', rhyme: 'O is for Orange, round as the sun', words: ['Orange', 'Owl', 'Ox'], icon: '🍊' },
+    { ch: 'P', small: 'p', phonetic: '/p/', name: 'P p', rhyme: 'P is for Peacock, dancing for fun', words: ['Peacock', 'Parrot', 'Pen'], icon: '🦚' },
+    { ch: 'Q', small: 'q', phonetic: '/kw/', name: 'Q q', rhyme: 'Q is for Queen, wearing a crown', words: ['Queen', 'Quilt', 'Quail'], icon: '👑' },
+    { ch: 'R', small: 'r', phonetic: '/r/', name: 'R r', rhyme: 'R is for Rainbow, shining down', words: ['Rainbow', 'Rose', 'Rabbit'], icon: '🌈' },
+    { ch: 'S', small: 's', phonetic: '/s/', name: 'S s', rhyme: 'S is for Sun, warm and bright', words: ['Sun', 'Star', 'Ship'], icon: '☀️' },
+    { ch: 'T', small: 't', phonetic: '/t/', name: 'T t', rhyme: 'T is for Tiger, strong with might', words: ['Tiger', 'Tree', 'Train'], icon: '🐅' },
+    { ch: 'U', small: 'u', phonetic: '/ʌ/', name: 'U u', rhyme: 'U is for Umbrella, keeping us dry', words: ['Umbrella', 'Up', 'Urn'], icon: '☂️' },
+    { ch: 'V', small: 'v', phonetic: '/v/', name: 'V v', rhyme: 'V is for Violin, music floats by', words: ['Violin', 'Van', 'Vase'], icon: '🎻' },
+    { ch: 'W', small: 'w', phonetic: '/w/', name: 'W w', rhyme: 'W is for Watermelon, fresh in the heat', words: ['Watermelon', 'Watch', 'Whale'], icon: '🍉' },
+    { ch: 'X', small: 'x', phonetic: '/ks/', name: 'X x', rhyme: 'X is for Xylophone, musical beat', words: ['Xylophone', 'X-ray', 'Box'], icon: '🎼' },
+    { ch: 'Y', small: 'y', phonetic: '/j/', name: 'Y y', rhyme: 'Y is for Yak, strong on the hill', words: ['Yak', 'Yellow', 'Yarn'], icon: '🐂' },
+    { ch: 'Z', small: 'z', phonetic: '/z/', name: 'Z z', rhyme: 'Z is for Zebra, stripes neat and still', words: ['Zebra', 'Zoo', 'Zip'], icon: '🦓' }
+  ];
+
+  const EN_SIGHT_WORDS = [
+    { w: 'the', ex: 'The sun is bright.' }, { w: 'and', ex: 'Cat and dog play.' }, { w: 'you', ex: 'You are so kind.' },
+    { w: 'are', ex: 'We are good friends.' }, { w: 'this', ex: 'This is my book.' }, { w: 'that', ex: 'That tree is tall.' },
+    { w: 'with', ex: 'Come with me now.' }, { w: 'have', ex: 'I have two pens.' }, { w: 'from', ex: 'Gift from Grandma.' },
+    { w: 'they', ex: 'They sing happily.' }, { w: 'good', ex: 'Share good habits.' }, { w: 'come', ex: 'Come here, friend.' },
+    { w: 'here', ex: 'Sit here gently.' }, { w: 'look', ex: 'Look at the sky.' }, { w: 'make', ex: 'Make a nice card.' },
+    { w: 'play', ex: 'Play fair always.' }, { w: 'read', ex: 'Read every day.' }, { w: 'kind', ex: 'Be kind to all.' }
+  ];
+
+  /* --------------------------------------------------------------------------
+   * PART 2C — HINDI CURRICULUM (स्वर अ–अः · व्यंजन क–ज्ञ · मात्राएँ व संयुक्ताक्षर)
+   * -------------------------------------------------------------------------- */
+  const HI_SWAR = [
+    { ch: 'अ', name: 'स्वर अ', rhyme: 'अ से अनार मीठा-मीठा', words: ['अनार', 'अमरूद', 'अजगर'], icon: '🍎' },
+    { ch: 'आ', name: 'स्वर आ', rhyme: 'आ से आम फलों का राजा', words: ['आम', 'आग', 'आकाश'], icon: '🥭' },
+    { ch: 'इ', name: 'छोटी इ', rhyme: 'इ से इमली खट्टी-मीठी', words: ['इमली', 'इमारत', 'इंद्रधनुष'], icon: '🌿' },
+    { ch: 'ई', name: 'बड़ी ई', rhyme: 'ई से ईख मीठा रसदार', words: ['ईख', 'ईद', 'ईश्वर'], icon: '🎋' },
+    { ch: 'उ', name: 'छोटा उ', rhyme: 'उ से उल्लू रात को जागे', words: ['उल्लू', 'उपवन', 'उड़ान'], icon: '🦉' },
+    { ch: 'ऊ', name: 'बड़ा ऊ', rhyme: 'ऊ से ऊन गरम स्वेटर', words: ['ऊन', 'ऊँट', 'ऊर्जा'], icon: '🧶' },
+    { ch: 'ऋ', name: 'ऋषि ऋ', rhyme: 'ऋ से ऋषि करते ध्यान', words: ['ऋषि', 'ऋतु', 'ऋण'], icon: '🧘' },
+    { ch: 'ए', name: 'स्वर ए', rhyme: 'ए से एड़ी कदम मिलाए', words: ['एड़ी', 'एकतारा', 'एक'], icon: '🎶' },
+    { ch: 'ऐ', name: 'स्वर ऐ', rhyme: 'ऐ से ऐनक दादाजी की', words: ['ऐनक', 'ऐरावत', 'ऐक्य'], icon: '👓' },
+    { ch: 'ओ', name: 'स्वर ओ', rhyme: 'ओ से ओखली कूटो मसाला', words: ['ओखली', 'ओस', 'ओढ़नी'], icon: '🥣' },
+    { ch: 'औ', name: 'स्वर औ', rhyme: 'औ से औरत ममता की मूरत', words: ['औरत', 'औषधि', 'औज़ार'], icon: '👩' },
+    { ch: 'अं', name: 'अनुस्वार अं', rhyme: 'अं से अंगूर गुच्छे में मीठे', words: ['अंगूर', 'अंडा', 'अंक'], icon: '🍇' },
+    { ch: 'अः', name: 'विसर्ग अः', rhyme: 'अः खाली, बोलो प्रातः नमस्कार', words: ['प्रातः', 'नमः', 'पुनः'], icon: '🌅' }
+  ];
+
+  const HI_BYANJON = [
+    { ch: 'क', rhyme: 'क से कबूतर उड़ता जाए', words: ['कबूतर', 'कमल', 'कलम'], icon: '🕊️' },
+    { ch: 'ख', rhyme: 'ख से खरगोश दौड़ लगाए', words: ['खरगोश', 'खिड़की', 'खिलौना'], icon: '🐇' },
+    { ch: 'ग', rhyme: 'ग से गमला फूल खिलाए', words: ['गमला', 'गाय', 'गुलाब'], icon: '🪴' },
+    { ch: 'घ', rhyme: 'घ से घड़ी समय बताए', words: ['घड़ी', 'घर', 'घोड़ा'], icon: '⏰' },
+    { ch: 'ङ', rhyme: 'ङ खाली, बजाओ ताली', words: ['रंग', 'गंगा', 'पतंग'], icon: '✨' },
+    { ch: 'च', rhyme: 'च से चम्मच खाना खिलाए', words: ['चम्मच', 'चाँद', 'चिड़िया'], icon: '🥄' },
+    { ch: 'छ', rhyme: 'छ से छतरी बारिश रोके', words: ['छतरी', 'छात्र', 'छिलका'], icon: '☂️' },
+    { ch: 'ज', rhyme: 'ज से जहाज पानी में चले', words: ['जहाज', 'जल', 'जामुन'], icon: '🚢' },
+    { ch: 'झ', rhyme: 'झ से झंडा सबसे प्यारा', words: ['झंडा', 'झरना', 'झूला'], icon: '🇮🇳' },
+    { ch: 'ञ', rhyme: 'ञ खाली, मिलकर गाओ', words: ['पञ्च', 'चञ्चल', 'मञ्च'], icon: '🌟' },
+    { ch: 'ट', rhyme: 'ट से टमाटर लाल गोल', words: ['टमाटर', 'टोपी', 'टोकरी'], icon: '🍅' },
+    { ch: 'ठ', rhyme: 'ठ से ठठेरा बर्तन बनाए', words: ['ठठेरा', 'ठेला', 'ठंड'], icon: '🥣' },
+    { ch: 'ड', rhyme: 'ड से डमरू बाजे डम डम', words: ['डमरू', 'डाली', 'डब्बा'], icon: '🥁' },
+    { ch: 'ढ', rhyme: 'ढ से ढोलक बाजे ढम ढम', words: ['ढोलक', 'ढक्कन', 'ढाल'], icon: '🪘' },
+    { ch: 'ण', rhyme: 'ण से बने सबको प्रणाम', words: ['प्रणाम', 'बाण', 'कण'], icon: '🙏' },
+    { ch: 'त', rhyme: 'त से तरबूज मीठा रसीला', words: ['तरबूज', 'तारा', 'ताला'], icon: '🍉' },
+    { ch: 'थ', rhyme: 'थ से थाली भोजन सजाए', words: ['थाली', 'थैला', 'थर्मस'], icon: '🍽️' },
+    { ch: 'द', rhyme: 'द से दवात सुंदर लिखें', words: ['दवात', 'दीपक', 'दूध'], icon: '🖋️' },
+    { ch: 'ध', rhyme: 'ध से धनुष वीर चलाए', words: ['धनुष', 'धान', 'धरती'], icon: '🏹' },
+    { ch: 'न', rhyme: 'न से नल बचाओ पानी', words: ['नल', 'नदी', 'नाव'], icon: '🚰' },
+    { ch: 'प', rhyme: 'प से पतंग आकाश में उड़े', words: ['पतंग', 'पेड़', 'पुस्तक'], icon: '🪁' },
+    { ch: 'फ', rhyme: 'फ से फल रोज़ खाओ', words: ['फल', 'फूल', 'फव्वारा'], icon: '🍓' },
+    { ch: 'ब', rhyme: 'ब से बतख तैरे पानी में', words: ['बतख', 'बंदर', 'बस्ता'], icon: '🦆' },
+    { ch: 'भ', rhyme: 'भ से भालू नाचे छम छम', words: ['भालू', 'भवन', 'भारत'], icon: '🐻' },
+    { ch: 'म', rhyme: 'म से मछली जल की रानी', words: ['मछली', 'मोर', 'माता'], icon: '🐟' },
+    { ch: 'य', rhyme: 'य से यज्ञ शुभ हो जग', words: ['यज्ञ', 'यात्रा', 'यमुना'], icon: '🔥' },
+    { ch: 'र', rhyme: 'र से रथ तेज़ चले रथ', words: ['रथ', 'रंग', 'राजा'], icon: '🛞' },
+    { ch: 'ल', rhyme: 'ल से लट्टू घूमे गोल', words: ['लट्टू', 'लड़का', 'लता'], icon: '🌀' },
+    { ch: 'व', rhyme: 'व से वन हरा भरा मन', words: ['वन', 'वर्षा', 'वृक्ष'], icon: '🌳' },
+    { ch: 'श', rhyme: 'श से शेर जंगल का राजा', words: ['शेर', 'शंख', 'शाला'], icon: '🦁' },
+    { ch: 'ष', rhyme: 'ष से षट्कोण छह कोने', words: ['षट्कोण', 'वर्षा', 'ऋषभ'], icon: '⬡' },
+    { ch: 'स', rhyme: 'स से सूरज रोशनी दे', words: ['सूरज', 'सेब', 'सागर'], icon: '☀️' },
+    { ch: 'ह', rhyme: 'ह से हाथी सबसे बड़ा', words: ['हाथी', 'हंस', 'हवा'], icon: '🐘' },
+    { ch: 'क्ष', rhyme: 'क्ष से क्षत्रिय वीर महान', words: ['क्षत्रिय', 'क्षमा', 'कक्षा'], icon: '🛡️' },
+    { ch: 'त्र', rhyme: 'त्र से त्रिशूल तीन धार', words: ['त्रिशूल', 'मित्र', 'पत्र'], icon: '🔱' },
+    { ch: 'ज्ञ', rhyme: 'ज्ञ से ज्ञानी सबको प्यारा', words: ['ज्ञानी', 'ज्ञान', 'विज्ञान'], icon: '📖' }
+  ];
+
+  const HI_MATRAS = [
+    { sign: 'ा', name: 'आ की मात्रा', example: 'का', word: 'काम', spell: 'क में आ की मात्रा का' },
+    { sign: 'ि', name: 'छोटी इ की मात्रा', example: 'कि', word: 'किताब', spell: 'क में छोटी इ की मात्रा कि' },
+    { sign: 'ी', name: 'बड़ी ई की मात्रा', example: 'की', word: 'कील', spell: 'क में बड़ी ई की मात्रा की' },
+    { sign: 'ु', name: 'छोटे उ की मात्रा', example: 'कु', word: 'कुसुम', spell: 'क में छोटे उ की मात्रा कु' },
+    { sign: 'ू', name: 'बड़े ऊ की मात्रा', example: 'कू', word: 'कूक', spell: 'क में बड़े ऊ की मात्रा कू' },
+    { sign: 'ृ', name: 'ऋ की मात्रा', example: 'कृ', word: 'कृषि', spell: 'क में ऋ की मात्रा कृ' },
+    { sign: 'े', name: 'ए की मात्रा', example: 'के', word: 'केला', spell: 'क में ए की मात्रा के' },
+    { sign: 'ै', name: 'ऐ की मात्रा', example: 'कै', word: 'कैसा', spell: 'क में ऐ की मात्रा कै' },
+    { sign: 'ो', name: 'ओ की मात्रा', example: 'को', word: 'कोयल', spell: 'क में ओ की मात्रा को' },
+    { sign: 'ौ', name: 'औ की मात्रा', example: 'कौ', word: 'कौआ', spell: 'क में औ की मात्रा कौ' }
+  ];
+
+  const HI_SAMYUKT = [
+    { conj: 'क्ष', brk: 'क् + ष', words: ['क्षमा', 'शिक्षा', 'कक्षा'], speak: 'क हलंत और ष मिलकर क्ष। जैसे क्षमा, शिक्षा।' },
+    { conj: 'त्र', brk: 'त् + र', words: ['मित्र', 'पत्र', 'त्रिशूल'], speak: 'त हलंत और र मिलकर त्र। जैसे मित्र, पत्र।' },
+    { conj: 'ज्ञ', brk: 'ज् + ञ', words: ['ज्ञान', 'विज्ञान', 'ज्ञानी'], speak: 'ज हलंत और ञ मिलकर ज्ञ। जैसे ज्ञान, विज्ञान।' },
+    { conj: 'श्र', brk: 'श् + र', words: ['श्रम', 'श्री', 'श्रद्धा'], speak: 'श हलंत और र मिलकर श्र। जैसे श्रम, श्रद्धा।' }
+  ];
+
+  /* --------------------------------------------------------------------------
    * PART 3 — নীতিবাক্য ও ছোট পাঠ (Authentic Bornoporichoy Moral Lessons)
    * -------------------------------------------------------------------------- */
   const MORAL_LESSONS = [
@@ -328,8 +447,99 @@
   let _tableNum = 2;
 
   const WORLD_TABS = new Set(['animals', 'fruits', 'flowers', 'birds', 'sea', 'insects', 'vehicles', 'colors']);
+  const VARNO_MODE_KEY = 'bc_varno_read_mode_v1';
+  let _varnoReadMode = 'rhyme'; // 'rhyme' [DEFAULT] | 'words' | 'letter'
+  let _varnoLangOverride = null; // null = follow app language | 'bn' | 'en' | 'hi'
+  try {
+    const savedMode = localStorage.getItem(VARNO_MODE_KEY);
+    if (savedMode === 'rhyme' || savedMode === 'words' || savedMode === 'letter') _varnoReadMode = savedMode;
+  } catch (e) {}
   let _autoReading = false;
   let _autoToken = 0;
+
+  function activeVarnoLang() {
+    if (_varnoLangOverride === 'bn' || _varnoLangOverride === 'en' || _varnoLangOverride === 'hi') return _varnoLangOverride;
+    const g = getLang();
+    return (g === 'hi' || g === 'en') ? g : 'bn';
+  }
+
+  function setVarnoLang(lang) {
+    _varnoLangOverride = (lang === 'bn' || lang === 'en' || lang === 'hi') ? lang : null;
+    if (root.SoundManager) root.SoundManager.click();
+    if (root.UIRenderer) root.UIRenderer.renderScreen('adarshalipi');
+  }
+
+  function setVarnoReadMode(mode) {
+    _varnoReadMode = (mode === 'words' || mode === 'letter') ? mode : 'rhyme';
+    try { localStorage.setItem(VARNO_MODE_KEY, _varnoReadMode); } catch (e) {}
+    if (root.SoundManager) root.SoundManager.click();
+    if (root.UIRenderer) root.UIRenderer.renderScreen('adarshalipi');
+  }
+
+  function getRhymePhraseObj(ch) {
+    const rk = root.RhythmKidsData;
+    if (!rk) return null;
+    const pool = [...(rk.bengaliSwar || []), ...(rk.bengaliByanjon || [])];
+    return pool.find((x) => x.char === ch) || null;
+  }
+
+  function buildVarnoSpeech(it, vLang) {
+    const langCode = vLang === 'en' ? 'en-IN' : vLang === 'hi' ? 'hi-IN' : 'bn-IN';
+    if (!it) return { text: '', lang: langCode };
+    const cleanWords = (it.words || []).map((w) => String(w).replace(/\s*\([^)]*\)/g, '').trim()).filter(Boolean);
+    const letterSpoken = vLang === 'bn' ? (it.ch || it.name || '') : (it.ch || it.name || '');
+
+    if (_varnoReadMode === 'letter') {
+      return { text: letterSpoken, lang: langCode };
+    }
+    if (_varnoReadMode === 'words') {
+      const joined = cleanWords.slice(0, 3).join(', ');
+      return { text: joined ? `${letterSpoken} — ${joined}` : letterSpoken, lang: langCode };
+    }
+    // DEFAULT: 'rhyme' — Speak ONLY the single classic rhythmic sentence!
+    if (vLang === 'bn') {
+      const rkObj = getRhymePhraseObj(it.ch);
+      if (rkObj && rkObj.speak) return { text: String(rkObj.speak).trim(), lang: 'bn-IN' };
+      const firstW = cleanWords[0] || '';
+      return { text: firstW ? `${it.ch}-এ ${firstW}` : letterSpoken, lang: 'bn-IN' };
+    }
+    if (vLang === 'en' || vLang === 'hi') {
+      return { text: String(it.rhyme || it.ch).trim(), lang: langCode };
+    }
+    return { text: letterSpoken, lang: langCode };
+  }
+
+  function speakVarno(ch, letterFallback, forceLang) {
+    const vLang = (forceLang === 'bn' || forceLang === 'en' || forceLang === 'hi') ? forceLang : activeVarnoLang();
+    let entry = null;
+    if (vLang === 'en') entry = EN_ALPHA.find((x) => x.ch === ch);
+    else if (vLang === 'hi') entry = HI_SWAR.find((x) => x.ch === ch) || HI_BYANJON.find((x) => x.ch === ch);
+    else entry = SWAR.find((x) => x.ch === ch) || BYANJON.find((x) => x.ch === ch);
+
+    if (!entry) entry = { ch: ch || letterFallback || '', name: letterFallback || ch, words: [] };
+    const { text, lang } = buildVarnoSpeech(entry, vLang);
+    speakText(text, lang, { force: true, mode: 'rhyme' });
+    if (root.LeoMascot && root.LeoMascot.setBubble) root.LeoMascot.setBubble(text);
+  }
+
+  function closeActiveView() {
+    if (root.HanumanChalisa && root.HanumanChalisa.isOpen && root.HanumanChalisa.isOpen()) {
+      root.HanumanChalisa.close();
+      return true;
+    }
+    if (WORLD_TABS.has(_tab) && root.WorldCatalog && root.WorldCatalog.hasOpenDetail && root.WorldCatalog.hasOpenDetail()) {
+      root.WorldCatalog.closeDetail();
+      return true;
+    }
+    if (_tab === 'trace' || _tab === 'draw' || _tab === 'odd-one' || _tab === 'word-build') {
+      stopAutoRead();
+      if (root.NaturalAmbientAudio && root.NaturalAmbientAudio.stop) root.NaturalAmbientAudio.stop();
+      _tab = 'varno';
+      if (root.UIRenderer) root.UIRenderer.renderScreen('adarshalipi');
+      return true;
+    }
+    return false;
+  }
 
   function stopAutoRead() {
     _autoToken += 1;
@@ -342,8 +552,9 @@
 
   function setTab(t) {
     stopAutoRead();
-    if (root.HanumanChalisa && t !== 'prayers' && root.HanumanChalisa.stop) {
-      root.HanumanChalisa.stop();
+    if (root.HanumanChalisa && t !== 'prayers') {
+      if (root.HanumanChalisa.forceClose) root.HanumanChalisa.forceClose();
+      else if (root.HanumanChalisa.stop) root.HanumanChalisa.stop();
     }
     _tab = t;
     if (t === 'numbers') {
@@ -442,39 +653,194 @@
    * Section Renderers
    * -------------------------------------------------------------------------- */
   function renderVarno() {
-    const list = _varnoSub === 'swar' ? SWAR : BYANJON;
-    const showTrans = root.RhythmKidsUI && root.RhythmKidsUI.getShowTranslations ? root.RhythmKidsUI.getShowTranslations() : false;
+    const vLang = activeVarnoLang();
     const g = getLang();
-    const fmtWord = (w) => (g === 'bn' && !showTrans) ? String(w).replace(/\s*\([^)]*\)/g, '').trim() : String(w);
+    const showTrans = root.RhythmKidsUI && root.RhythmKidsUI.getShowTranslations ? root.RhythmKidsUI.getShowTranslations() : false;
+    const fmtWord = (w) => (vLang === 'bn' && !showTrans) ? String(w).replace(/\s*\([^)]*\)/g, '').trim() : String(w);
+
+    const lblRhyme = vLang === 'en' ? '🎵 Rhyme Line' : vLang === 'hi' ? '🎵 लय में पाठ' : '🎵 ছন্দে পাঠ';
+    const lblWords = vLang === 'en' ? '📖 Words Mode' : vLang === 'hi' ? '📖 शब्द पाठ' : '📖 শব্দ পাঠ';
+    const lblLetter = vLang === 'en' ? '🔤 Letter Only' : vLang === 'hi' ? '🔤 केवल अक्षर' : '🔤 শুধু অক্ষর';
+    const hearLbl = vLang === 'en' ? '🔊 Listen' : vLang === 'hi' ? '🔊 सुनें' : '🔊 শুনুন';
+    const writeLbl = vLang === 'en' ? '✍️ Trace' : vLang === 'hi' ? '✍️ लिखें' : '✍️ লেখো';
+
+    const langSwitch = `
+      <div class="grid grid-cols-3 gap-1.5 rounded-2xl bg-slate-950/55 border border-white/15 p-1">
+        <button type="button" onclick="Adarshalipi.setVarnoLang('bn')" class="py-1.5 rounded-xl text-[10.5px] font-black transition-all ${vLang === 'bn' ? 'bg-amber-400 text-slate-950 shadow' : 'text-amber-100/80'}">বাংলা বর্ণমালা</button>
+        <button type="button" onclick="Adarshalipi.setVarnoLang('en')" class="py-1.5 rounded-xl text-[10.5px] font-black transition-all ${vLang === 'en' ? 'bg-cyan-400 text-slate-950 shadow' : 'text-cyan-100/80'}">English Aa–Zz</button>
+        <button type="button" onclick="Adarshalipi.setVarnoLang('hi')" class="py-1.5 rounded-xl text-[10.5px] font-black transition-all ${vLang === 'hi' ? 'bg-orange-400 text-slate-950 shadow' : 'text-orange-100/80'}">हिन्दी वर्णमाला</button>
+      </div>
+    `;
+
+    const modeSwitch = `
+      <div class="grid grid-cols-3 gap-1.5 rounded-2xl bg-slate-950/65 border border-white/15 p-1">
+        <button type="button" onclick="Adarshalipi.setVarnoReadMode('rhyme')" class="py-1.5 rounded-xl text-[10px] font-black transition-all ${_varnoReadMode === 'rhyme' ? 'bg-emerald-400 text-slate-950 shadow' : 'text-emerald-100/80'}">${lblRhyme}</button>
+        <button type="button" onclick="Adarshalipi.setVarnoReadMode('words')" class="py-1.5 rounded-xl text-[10px] font-black transition-all ${_varnoReadMode === 'words' ? 'bg-amber-400 text-slate-950 shadow' : 'text-amber-100/80'}">${lblWords}</button>
+        <button type="button" onclick="Adarshalipi.setVarnoReadMode('letter')" class="py-1.5 rounded-xl text-[10px] font-black transition-all ${_varnoReadMode === 'letter' ? 'bg-sky-400 text-slate-950 shadow' : 'text-sky-100/80'}">${lblLetter}</button>
+      </div>
+    `;
+
+    if (vLang === 'en') {
+      return `
+        <div class="space-y-3">
+          ${langSwitch}
+          ${modeSwitch}
+          <div class="grid grid-cols-2 gap-2.5">
+            ${EN_ALPHA.map((it) => `
+              <div class="glossy-3d-card rounded-2xl p-3 border border-cyan-300/25 flex flex-col gap-2">
+                <div class="flex items-center gap-2.5">
+                  ${badgeSvg(it.ch + it.small, '#0284c7', '#6366f1')}
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xl leading-none">${it.icon}</div>
+                    <div class="text-[10px] font-bold text-cyan-200 mt-1 truncate">Phonics: ${esc(it.phonetic)}</div>
+                  </div>
+                </div>
+                <div class="text-[10.5px] font-bold text-emerald-200 bg-emerald-500/10 border border-emerald-400/25 rounded-lg px-2 py-1 leading-snug">${esc(it.rhyme)}</div>
+                <div class="text-[10.5px] font-semibold text-white/85 leading-snug">${it.words.map((w) => esc(w)).join(' · ')}</div>
+                <div class="grid grid-cols-2 gap-1.5 mt-auto">
+                  <button type="button" onclick="Adarshalipi.speakVarno('${jsStr(it.ch)}','${jsStr(it.ch)}','en')" class="btn-3d py-1.5 rounded-xl bg-emerald-500/25 border border-emerald-400/45 text-[10px] font-bold text-emerald-100">${hearLbl}</button>
+                  <button type="button" onclick="Adarshalipi.openTrace('${jsStr(it.ch)}')" class="btn-3d py-1.5 rounded-xl bg-amber-400/25 border border-amber-300/45 text-[10px] font-bold text-amber-100">${writeLbl}</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="glossy-3d-card rounded-2xl p-3 border border-amber-300/30 space-y-2">
+            <div class="font-display font-black text-xs text-amber-200">✨ High-Frequency Sight Words (${EN_SIGHT_WORDS.length})</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${EN_SIGHT_WORDS.map((sw) => `
+                <button type="button" onclick="Adarshalipi.speakText('${jsStr(sw.w + '. ' + sw.ex)}','en-IN',{force:true,mode:'rhyme'})" class="btn-3d px-2.5 py-1.5 rounded-xl bg-slate-900/75 border border-cyan-300/30 text-xs font-black text-white">${esc(sw.w)}</button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    if (vLang === 'hi') {
+      const list = _varnoSub === 'swar' ? HI_SWAR : HI_BYANJON;
+      return `
+        <div class="space-y-3">
+          ${langSwitch}
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="Adarshalipi.setVarnoSub('swar')" class="btn-3d py-2.5 rounded-2xl text-xs font-black ${_varnoSub === 'swar' ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950' : 'glass-card text-amber-100'}">स्वर (अ–अः · ${HI_SWAR.length})</button>
+            <button type="button" onclick="Adarshalipi.setVarnoSub('byanjon')" class="btn-3d py-2.5 rounded-2xl text-xs font-black ${_varnoSub === 'byanjon' ? 'bg-gradient-to-r from-cyan-400 to-indigo-500 text-slate-950' : 'glass-card text-cyan-100'}">व्यंजन (क–ज्ञ · ${HI_BYANJON.length})</button>
+          </div>
+          ${modeSwitch}
+          <div class="grid grid-cols-2 gap-2.5">
+            ${list.map((it) => `
+              <div class="glossy-3d-card rounded-2xl p-3 border border-orange-300/25 flex flex-col gap-2">
+                <div class="flex items-center gap-2.5">
+                  ${badgeSvg(it.ch, _varnoSub === 'swar' ? '#f97316' : '#0284c7', _varnoSub === 'swar' ? '#ea580c' : '#4f46e5')}
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xl leading-none">${it.icon}</div>
+                    <div class="text-[10px] font-bold text-amber-200 mt-1 truncate">${esc(it.name || it.ch)}</div>
+                  </div>
+                </div>
+                <div class="text-[10.5px] font-bold text-emerald-200 bg-emerald-500/10 border border-emerald-400/25 rounded-lg px-2 py-1 leading-snug">${esc(it.rhyme)}</div>
+                <div class="text-[10.5px] font-semibold text-white/85 leading-snug">${it.words.map((w) => esc(w)).join(' · ')}</div>
+                <div class="grid grid-cols-2 gap-1.5 mt-auto">
+                  <button type="button" onclick="Adarshalipi.speakVarno('${jsStr(it.ch)}','${jsStr(it.name || it.ch)}','hi')" class="btn-3d py-1.5 rounded-xl bg-emerald-500/25 border border-emerald-400/45 text-[10px] font-bold text-emerald-100">${hearLbl}</button>
+                  <button type="button" onclick="Adarshalipi.openTrace('${jsStr(it.ch)}')" class="btn-3d py-1.5 rounded-xl bg-amber-400/25 border border-amber-300/45 text-[10px] font-bold text-amber-100">${writeLbl}</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    const list = _varnoSub === 'swar' ? SWAR : BYANJON;
     return `
       <div class="space-y-3">
+        ${langSwitch}
         <div class="grid grid-cols-2 gap-2">
           <button type="button" onclick="Adarshalipi.setVarnoSub('swar')" class="btn-3d py-2.5 rounded-2xl text-xs font-black ${_varnoSub === 'swar' ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950' : 'glass-card text-amber-100'}">স্বরবর্ণ (অ–ঔ · ১১)</button>
           <button type="button" onclick="Adarshalipi.setVarnoSub('byanjon')" class="btn-3d py-2.5 rounded-2xl text-xs font-black ${_varnoSub === 'byanjon' ? 'bg-gradient-to-r from-cyan-400 to-indigo-500 text-slate-950' : 'glass-card text-cyan-100'}">ব্যঞ্জনবর্ণ (ক–ঁ · ৩৯)</button>
         </div>
+        ${modeSwitch}
         <div class="grid grid-cols-2 gap-2.5">
-          ${list.map((it) => `
+          ${list.map((it) => {
+            const rk = getRhymePhraseObj(it.ch);
+            const phrase = rk && rk.word ? rk.word : '';
+            const safeLetter = jsStr(it.name || it.ch);
+            return `
             <div class="glossy-3d-card rounded-2xl p-3 border border-amber-300/25 flex flex-col gap-2">
               <div class="flex items-center gap-2.5">
                 ${badgeSvg(it.ch, _varnoSub === 'swar' ? '#f59e0b' : '#0284c7', _varnoSub === 'swar' ? '#ea580c' : '#6366f1')}
                 <div class="min-w-0 flex-1">
-                  <div class="text-xl leading-none">${it.icon}</div>
+                  <div class="text-xl leading-none">${rk && rk.icon ? rk.icon : it.icon}</div>
                   <div class="text-[10px] font-bold text-amber-200 mt-1 truncate">${esc(it.name || it.ch)}</div>
                 </div>
               </div>
-              <div class="text-[11px] font-semibold text-white/95 leading-snug">${it.words.map((w) => esc(fmtWord(w))).join(' · ')}</div>
+              ${phrase ? `<div class="text-[10.5px] font-bold text-emerald-200 bg-emerald-500/10 border border-emerald-400/25 rounded-lg px-2 py-1 leading-snug">${esc(phrase)}</div>` : ''}
+              <div class="text-[10.5px] font-semibold text-white/85 leading-snug">${it.words.map((w) => esc(fmtWord(w))).join(' · ')}</div>
               <div class="grid grid-cols-2 gap-1.5 mt-auto">
-                <button type="button" onclick="Adarshalipi.speakText('${jsStr(it.speak)}','bn-IN',{force:true})" class="btn-3d py-1.5 rounded-xl bg-emerald-500/25 border border-emerald-400/45 text-[10px] font-bold text-emerald-100">🔊 শুনুন</button>
-                <button type="button" onclick="Adarshalipi.openTrace('${jsStr(it.ch)}')" class="btn-3d py-1.5 rounded-xl bg-amber-400/25 border border-amber-300/45 text-[10px] font-bold text-amber-100">✍️ লেখো</button>
+                <button type="button" onclick="Adarshalipi.speakVarno('${jsStr(it.ch)}','${safeLetter}','bn')" class="btn-3d py-1.5 rounded-xl bg-emerald-500/25 border border-emerald-400/45 text-[10px] font-bold text-emerald-100">${hearLbl}</button>
+                <button type="button" onclick="Adarshalipi.openTrace('${jsStr(it.ch)}')" class="btn-3d py-1.5 rounded-xl bg-amber-400/25 border border-amber-300/45 text-[10px] font-bold text-amber-100">${writeLbl}</button>
               </div>
             </div>
-          `).join('')}
+          `;
+          }).join('')}
         </div>
       </div>
     `;
   }
 
   function renderMatra() {
+    const vLang = activeVarnoLang();
+    if (vLang === 'hi') {
+      return `
+        <div class="space-y-4">
+          <section class="glossy-3d-card rounded-3xl p-3.5 border border-orange-400/35 space-y-2.5">
+            <div class="font-display font-black text-xs text-amber-200">🔤 हिन्दी मात्राएँ (क के साथ)</div>
+            <div class="grid grid-cols-2 gap-2">
+              ${HI_MATRAS.map((m) => `
+                <button type="button" onclick="Adarshalipi.speakText('${jsStr(m.spell)}','hi-IN',{force:true})" class="btn-3d rounded-2xl p-3 bg-slate-900/70 border border-orange-400/30 text-left space-y-0.5">
+                  <div class="flex items-center justify-between">
+                    <span class="font-display font-black text-2xl text-amber-300">${esc(m.example)}</span>
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-orange-400/20 text-orange-200 font-bold">${esc(m.sign)}</span>
+                  </div>
+                  <div class="text-[11px] font-bold text-white">${esc(m.name)}</div>
+                  <div class="text-[10px] text-amber-100/85">${esc(m.word)}</div>
+                </button>
+              `).join('')}
+            </div>
+          </section>
+          <section class="glossy-3d-card rounded-3xl p-3.5 border border-fuchsia-400/35 space-y-2.5">
+            <div class="font-display font-black text-xs text-fuchsia-200">🧩 संयुक्ताक्षर (क्ष, त्र, ज्ञ, श्र)</div>
+            <div class="grid grid-cols-2 gap-2">
+              ${HI_SAMYUKT.map((j) => `
+                <button type="button" onclick="Adarshalipi.speakText('${jsStr(j.speak)}','hi-IN',{force:true})" class="btn-3d rounded-2xl p-3 bg-slate-900/70 border border-fuchsia-400/30 text-left space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="font-display font-black text-3xl text-white">${esc(j.conj)}</span>
+                    <span class="text-xs text-fuchsia-300">🔊</span>
+                  </div>
+                  <div class="text-[11px] font-black text-amber-300">${esc(j.brk)} = ${esc(j.conj)}</div>
+                  <div class="text-[10px] text-slate-200">${j.words.map((w) => esc(w)).join(', ')}</div>
+                </button>
+              `).join('')}
+            </div>
+          </section>
+        </div>
+      `;
+    }
+    if (vLang === 'en') {
+      return `
+        <div class="space-y-3">
+          <div class="glossy-3d-card rounded-3xl p-3.5 border border-cyan-400/35 space-y-2.5">
+            <div class="font-display font-black text-xs text-cyan-200">✨ English Vowel Sounds & Sight Words (${EN_SIGHT_WORDS.length})</div>
+            <div class="grid grid-cols-2 gap-2">
+              ${EN_SIGHT_WORDS.map((sw) => `
+                <button type="button" onclick="Adarshalipi.speakText('${jsStr(sw.w + '. ' + sw.ex)}','en-IN',{force:true,mode:'rhyme'})" class="btn-3d rounded-2xl p-3 bg-slate-900/70 border border-cyan-300/30 text-left space-y-0.5">
+                  <div class="font-display font-black text-lg text-amber-300">${esc(sw.w)}</div>
+                  <div class="text-[10.5px] text-slate-200">${esc(sw.ex)}</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
     return `
       <div class="space-y-4">
         <section class="glossy-3d-card rounded-3xl p-3.5 border border-cyan-400/35 space-y-2.5">
@@ -579,7 +945,7 @@
               </div>
               <div class="grid grid-cols-2 gap-1.5">
                 ${Array.from({ length: 10 }, (_, i) => i + 1).map((m) => `
-                  <button type="button" onclick="Adarshalipi.speakText('${_numLang === 'en' ? `${_tableNum} times ${m} is ${_tableNum * m}` : `${_tableNum} গুণ ${m} সমান ${_tableNum * m}`}','${lc}',{force:true})" class="btn-3d py-2 px-2.5 rounded-xl bg-slate-900/75 border border-white/15 flex items-center justify-between text-xs font-bold text-white tabular-nums">
+                  <button type="button" onclick="Adarshalipi.speakText('${_numLang === 'en' ? `${_tableNum} times ${m} is ${_tableNum * m}` : _numLang === 'hi' ? `${_tableNum} गुणा ${m} बराबर ${_tableNum * m}` : `${_tableNum} গুণ ${m} সমান ${_tableNum * m}`}','${lc}',{force:true})" class="btn-3d py-2 px-2.5 rounded-xl bg-slate-900/75 border border-white/15 flex items-center justify-between text-xs font-bold text-white tabular-nums">
                     <span>${fmt(_tableNum)} × ${fmt(m)}</span>
                     <span class="text-amber-300 font-black">= ${fmt(_tableNum * m)}</span>
                   </button>
@@ -861,10 +1227,17 @@
     const g = getLang();
     const lc = g === 'bn' ? 'bn-IN' : g === 'hi' ? 'hi-IN' : 'en-IN';
     if (_tab === 'varno') {
-      const list = _varnoSub === 'swar' ? SWAR : BYANJON;
-      return list.map((it) => ({ text: it.speak, lang: 'bn-IN', mode: 'rhyme' }));
+      const vLang = activeVarnoLang();
+      const list = vLang === 'en' ? EN_ALPHA : vLang === 'hi' ? (_varnoSub === 'swar' ? HI_SWAR : HI_BYANJON) : (_varnoSub === 'swar' ? SWAR : BYANJON);
+      return list.map((it) => {
+        const built = buildVarnoSpeech(it, vLang);
+        return { text: built.text, lang: built.lang, mode: 'rhyme' };
+      });
     }
     if (_tab === 'matra') {
+      const vLang = activeVarnoLang();
+      if (vLang === 'hi') return HI_MATRAS.map((m) => ({ text: m.spell, lang: 'hi-IN', mode: 'rhyme' }));
+      if (vLang === 'en') return EN_SIGHT_WORDS.map((sw) => ({ text: `${sw.w}. ${sw.ex}`, lang: 'en-IN', mode: 'rhyme' }));
       return MATRAS.map((m) => ({ text: m.spell(_selCons), lang: 'bn-IN', mode: 'rhyme' }));
     }
     if (_tab === 'days') {
@@ -895,7 +1268,7 @@
       const nlc = _numLang === 'bn' ? 'bn-IN' : _numLang === 'hi' ? 'hi-IN' : 'en-IN';
       if (_numTab === 'table') {
         return Array.from({ length: 10 }, (_, i) => i + 1).map((m) => ({
-          text: _numLang === 'en' ? `${_tableNum} times ${m} is ${_tableNum * m}` : `${_tableNum} গুণ ${m} সমান ${_tableNum * m}`,
+          text: _numLang === 'en' ? `${_tableNum} times ${m} is ${_tableNum * m}` : _numLang === 'hi' ? `${_tableNum} गुणा ${m} बराबर ${_tableNum * m}` : `${_tableNum} গুণ ${m} সমান ${_tableNum * m}`,
           lang: nlc, mode: 'rhyme'
         }));
       }
@@ -1060,11 +1433,14 @@
   }
 
   root.Adarshalipi = {
-    SWAR, BYANJON, MATRAS, JUKTAKKHOR, MORAL_LESSONS, PRAYERS,
+    SWAR, BYANJON, MATRAS, JUKTAKKHOR, EN_ALPHA, EN_SIGHT_WORDS, HI_SWAR, HI_BYANJON, HI_MATRAS, HI_SAMYUKT,
+    MORAL_LESSONS, PRAYERS,
     DAYS_WEEK, MONTHS_BN, MONTHS_EN, SEASONS,
     WORLD_TABS: Array.from(WORLD_TABS),
     renderScreen, renderPrayersBody, renderDaysBody, renderMonthsBody, renderSeasonsBody, renderChoraBody,
-    setTab, setVarnoSub, setConsonant, setNumLang, setNumTab, setTableNum, setMonthSub,
-    openTrace, recitePrayer, reciteTable, speakText, sharePrayer, toggleAutoRead, stopAutoRead
+    setTab, setVarnoSub, setVarnoLang, setVarnoReadMode, getVarnoReadMode: () => _varnoReadMode, speakVarno,
+    setConsonant, setNumLang, setNumTab, setTableNum, setMonthSub,
+    getTab: () => _tab, closeActiveView,
+    openTrace, recitePrayer, reciteTable, speakText, sharePrayer, toggleAutoRead, stopAutoRead, getAutoReadItems
   };
 })(window);

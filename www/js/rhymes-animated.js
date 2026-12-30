@@ -740,8 +740,11 @@
     'bn-dhonodhanyo': 'audio/dhanadhanya.mp3'
   };
   const SYNC_LS_KEY = 'bc_lyric_sync_v1';
+  const CUSTOM_LYRICS_LS_KEY = 'bc_custom_lyrics_v1';
   let _syncMap = {}; // { [poemId]: number[] (seconds) }
+  let _customLyricsMap = {}; // { [poemId]: { [idx]: string } }
   let _syncAdjustMode = false;
+  let _editingLineIdx = -1;
   let _songDuration = 0;
 
   try {
@@ -749,8 +752,24 @@
     if (rawSync) _syncMap = JSON.parse(rawSync) || {};
   } catch (e) { _syncMap = {}; }
 
+  try {
+    const rawLy = localStorage.getItem(CUSTOM_LYRICS_LS_KEY);
+    if (rawLy) _customLyricsMap = JSON.parse(rawLy) || {};
+  } catch (e) { _customLyricsMap = {}; }
+
   function saveSyncMap() {
     try { localStorage.setItem(SYNC_LS_KEY, JSON.stringify(_syncMap)); } catch (e) {}
+  }
+
+  function saveCustomLyricsMap() {
+    try { localStorage.setItem(CUSTOM_LYRICS_LS_KEY, JSON.stringify(_customLyricsMap)); } catch (e) {}
+  }
+
+  function getLines(poem) {
+    if (!poem || !Array.isArray(poem.lines)) return [];
+    const overrides = _customLyricsMap[poem.id];
+    if (!overrides) return poem.lines;
+    return poem.lines.map((ln, i) => (typeof overrides[i] === 'string' && overrides[i].trim() ? overrides[i] : ln));
   }
 
   function getEmbeddedMp3(id) {
@@ -834,6 +853,7 @@
 
   function toggleSyncAdjust() {
     _syncAdjustMode = !_syncAdjustMode;
+    _editingLineIdx = -1;
     if (root.SoundManager) root.SoundManager.click();
     if (root.UIRenderer && root.Router && root.Router.currentScreen === 'rhymes-studio') {
       root.UIRenderer.renderScreen('rhymes-studio');
@@ -844,12 +864,67 @@
 
   function resetSyncTimes(id) {
     delete _syncMap[id];
+    delete _customLyricsMap[id];
+    _editingLineIdx = -1;
     saveSyncMap();
-    const p = POEMS.find((x) => x.id === id);
-    if (p) updateTimeBadges(p);
-    if (root.UIRenderer && root.UIRenderer.showToast) {
-      root.UIRenderer.showToast('⏱️ ডিফল্ট লিরিক টাইমিং রিসেট হয়েছে।', '✅', 'border-cyan-300');
+    saveCustomLyricsMap();
+    if (root.UIRenderer && root.Router && root.Router.currentScreen === 'rhymes-studio') {
+      root.UIRenderer.renderScreen('rhymes-studio');
     }
+    const p = POEMS.find((x) => x.id === id);
+    if (p) setTimeout(() => { updateTimeBadges(p); startSceneCanvas(p); }, 40);
+    if (root.UIRenderer && root.UIRenderer.showToast) {
+      root.UIRenderer.showToast('⏱️ ডিফল্ট লিরিক ও টাইমিং রিসেট হয়েছে।', '✅', 'border-cyan-300');
+    }
+  }
+
+  function nudgeLineTime(id, idx, delta) {
+    const poem = POEMS.find((x) => x.id === id);
+    if (!poem) return false;
+    if (!Array.isArray(_syncMap[id]) || _syncMap[id].length !== poem.lines.length) {
+      _syncMap[id] = getLineTimestamps(poem, _songDuration);
+    }
+    const next = Math.max(0, Number((Number(_syncMap[id][idx] || 0) + Number(delta || 0)).toFixed(2)));
+    _syncMap[id][idx] = next;
+    saveSyncMap();
+    updateTimeBadges(poem);
+    return true;
+  }
+
+  function openLineEdit(idx) {
+    _editingLineIdx = _editingLineIdx === idx ? -1 : idx;
+    if (root.UIRenderer && root.Router && root.Router.currentScreen === 'rhymes-studio') {
+      root.UIRenderer.renderScreen('rhymes-studio');
+    }
+    const p = POEMS.find((x) => x.id === _activeId);
+    if (p) setTimeout(() => {
+      startSceneCanvas(p);
+      const inp = document.getElementById(`rhyme-edit-inp-${idx}`);
+      if (inp) { inp.focus(); try { inp.select(); } catch (e) {} }
+    }, 40);
+  }
+
+  function editLineText(id, idx, newText) {
+    const poem = POEMS.find((x) => x.id === id);
+    if (!poem || idx < 0 || idx >= poem.lines.length) return false;
+    const clean = String(newText == null ? '' : newText).trim();
+    if (!_customLyricsMap[id]) _customLyricsMap[id] = {};
+    if (!clean || clean === poem.lines[idx]) {
+      delete _customLyricsMap[id][idx];
+      if (!Object.keys(_customLyricsMap[id]).length) delete _customLyricsMap[id];
+    } else {
+      _customLyricsMap[id][idx] = clean;
+    }
+    saveCustomLyricsMap();
+    _editingLineIdx = -1;
+    if (root.UIRenderer && root.Router && root.Router.currentScreen === 'rhymes-studio') {
+      root.UIRenderer.renderScreen('rhymes-studio');
+    }
+    setTimeout(() => startSceneCanvas(poem), 40);
+    if (root.UIRenderer && root.UIRenderer.showToast) {
+      root.UIRenderer.showToast(`✏️ লাইন ${idx + 1} আপডেট হয়েছে`, '✅', 'border-emerald-400');
+    }
+    return true;
   }
 
   function stampLineTime(id, idx) {
@@ -1040,16 +1115,43 @@
         ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
 
         if (isNight) {
-          // Moon & fireflies
+          // Moonlit bamboo grove (বাঁশবাগান) & glowing animated fireflies (জোনাকি) for কাজলা দিদি
+          ctx.fillStyle = 'rgba(254,249,195,0.18)';
+          ctx.beginPath(); ctx.arc(W * 0.78, 42, 34, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#fef08a';
           ctx.beginPath(); ctx.arc(W * 0.78, 42, 20, 0, Math.PI * 2); ctx.fill();
-          pts.slice(0, 14).forEach((p) => {
-            const fx = (p.x + Math.sin(t + p.ph) * 18 + W) % W;
-            const fy = H * 0.4 + Math.cos(t * 0.9 + p.ph) * 35;
-            const a = 0.35 + 0.65 * Math.abs(Math.sin(t * 2 + p.ph));
-            ctx.fillStyle = `rgba(253,224,71,${a.toFixed(2)})`;
-            ctx.beginPath(); ctx.arc(fx, fy, 3, 0, Math.PI * 2); ctx.fill();
+          // Ground bank
+          ctx.fillStyle = '#052e16';
+          ctx.fillRect(0, H * 0.76, W, H * 0.24);
+          // Bamboo grove stalks + swaying leaves (বাঁশবাগান)
+          [0.08, 0.16, 0.24, 0.86, 0.93].forEach((bxFrac, bi) => {
+            const bx = W * bxFrac;
+            const sw = Math.sin(t * 1.3 + bi * 1.4) * 5;
+            ctx.strokeStyle = bi % 2 === 0 ? '#14532d' : '#166534';
+            ctx.lineWidth = bi === 1 || bi === 3 ? 7 : 5;
+            ctx.beginPath(); ctx.moveTo(bx, H * 0.84); ctx.quadraticCurveTo(bx + sw * 0.5, H * 0.44, bx + sw, 0); ctx.stroke();
+            ctx.strokeStyle = 'rgba(134,239,172,0.45)'; ctx.lineWidth = 1.5;
+            [0.2, 0.38, 0.56, 0.72].forEach((ny) => {
+              const nx = bx + sw * (1 - ny);
+              ctx.beginPath(); ctx.moveTo(nx - 4, H * ny); ctx.lineTo(nx + 4, H * ny); ctx.stroke();
+              // Bamboo leaf sprays
+              ctx.fillStyle = '#15803d';
+              ctx.beginPath(); ctx.ellipse(nx + (bi < 3 ? 11 : -11), H * ny - 3, 10, 3, bi < 3 ? -0.35 : 0.35, 0, Math.PI * 2); ctx.fill();
+            });
           });
+          // Glowing fireflies
+          pts.slice(0, 16).forEach((p) => {
+            const fx = (p.x + Math.sin(t * 1.1 + p.ph) * 20 + W) % W;
+            const fy = H * 0.32 + Math.cos(t * 0.9 + p.ph) * 42;
+            const a = 0.35 + 0.65 * Math.abs(Math.sin(t * 2.2 + p.ph));
+            ctx.fillStyle = `rgba(253,224,71,${(a * 0.35).toFixed(2)})`;
+            ctx.beginPath(); ctx.arc(fx, fy, 7, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = `rgba(254,249,195,${a.toFixed(2)})`;
+            ctx.beginPath(); ctx.arc(fx, fy, 2.6, 0, Math.PI * 2); ctx.fill();
+          });
+          // Subtle warm cottage lantern on left bank
+          ctx.fillStyle = '#451a03'; ctx.fillRect(W * 0.44, H * 0.62, 16, 18);
+          ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(W * 0.44 + 8, H * 0.71, 6, 0, Math.PI * 2); ctx.fill();
         } else {
           // Flowing blue river & swaying white kash flowers
           ctx.fillStyle = '#fde047';
@@ -1544,19 +1646,20 @@
           ctx.font = '22px serif'; ctx.fillText('🎶', ex + 42, ey - 24 + Math.sin(t * 4) * 5);
         }
       } else if (sc === 'flag') {
-        // Respectful, dignified Indian National Flag (Tiranga) — exact 3:2 proportions, golden sunrise over green fields/river & lotus for Vande Mataram
+        // Respectful, dignified Indian National Flag (Tiranga) — bright sky-blue & golden sunrise over lush green fields
         const sky = ctx.createLinearGradient(0, 0, 0, H);
-        sky.addColorStop(0, '#0f172a');
-        sky.addColorStop(0.52, '#1e293b');
-        sky.addColorStop(0.76, '#7c2d12');
-        sky.addColorStop(1, '#064e3b');
+        sky.addColorStop(0, '#0284c7');
+        sky.addColorStop(0.45, '#7dd3fc');
+        sky.addColorStop(0.72, '#fef08a');
+        sky.addColorStop(0.84, '#fed7aa');
+        sky.addColorStop(1, '#15803d');
         ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-        // Calm golden sunrise glow over horizon
-        const rg = ctx.createRadialGradient(W * 0.5, H * 0.78, 6, W * 0.5, H * 0.78, 120);
-        rg.addColorStop(0, 'rgba(253,224,71,0.42)'); rg.addColorStop(0.6, 'rgba(251,146,60,0.14)'); rg.addColorStop(1, 'rgba(251,146,60,0)');
+        // Warm bright golden sunrise glow over horizon
+        const rg = ctx.createRadialGradient(W * 0.5, H * 0.78, 8, W * 0.5, H * 0.78, 130);
+        rg.addColorStop(0, 'rgba(254,240,138,0.85)'); rg.addColorStop(0.45, 'rgba(251,191,36,0.35)'); rg.addColorStop(1, 'rgba(251,146,60,0)');
         ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
-        // Serene green fields at bottom
-        ctx.fillStyle = '#065f46'; ctx.fillRect(0, H * 0.78, W, H * 0.22);
+        // Lush green fields at bottom
+        ctx.fillStyle = '#15803d'; ctx.fillRect(0, H * 0.78, W, H * 0.22);
         // 3:2 exact proportion flag sizing
         const fh = Math.min(108, H * 0.56);
         const fw = fh * 1.5; // exact 3:2 ratio
@@ -1711,7 +1814,127 @@
           ctx.font = '40px serif'; ctx.textAlign = 'center';
           ctx.fillText('🛏️', W * 0.32, H * 0.78 + Math.sin(t * 1.4) * 3);
         }
-      } else if (sc === 'cockatoo-tree' || sc === 'squirrel-guava' || sc === 'lichu-garden' || sc === 'jungle-ajogor') {
+      } else if (sc === 'cockatoo-tree') {
+        // White Cockatoo with raised yellow crest (ঝুঁটি) perched on branch (NOT green parrot!)
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, '#38bdf8'); sky.addColorStop(0.7, '#bae6fd'); sky.addColorStop(1, '#dcfce7');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(W * 0.85, 34, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#15803d'; ctx.fillRect(0, H * 0.80, W, H * 0.20);
+        // Diagonal leafy branch
+        ctx.strokeStyle = '#78350f'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(0, H * 0.60); ctx.quadraticCurveTo(W * 0.45, H * 0.56, W * 0.84, H * 0.64); ctx.stroke();
+        // Green leaves along branch
+        ctx.fillStyle = '#16a34a';
+        [[0.14, 0.55], [0.22, 0.62], [0.72, 0.58], [0.80, 0.63]].forEach(([lx, ly]) => {
+          ctx.beginPath(); ctx.ellipse(W * lx, H * ly, 14, 6, Math.sin(t * 2 + lx * 8) * 0.15, 0, Math.PI * 2); ctx.fill();
+        });
+        // White Cockatoo body perched on branch
+        const cx = W * 0.49, cy = H * 0.46 + Math.sin(t * 2.8) * 2.5;
+        ctx.save(); ctx.translate(cx, cy);
+        // Tail feathers
+        ctx.fillStyle = '#e2e8f0';
+        ctx.beginPath(); ctx.moveTo(-16, 14); ctx.lineTo(-34, 42); ctx.lineTo(-10, 26); ctx.closePath(); ctx.fill();
+        // Body (pure snow white)
+        ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.ellipse(0, 6, 22, 28, 0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Wing fold
+        ctx.fillStyle = '#f1f5f9';
+        ctx.beginPath(); ctx.ellipse(-7, 8, 12, 20, 0.25, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Head
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(10, -22, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        // Iconic Raised Yellow Crest (ঝুঁটি) bobbing playfully!
+        const crestBob = Math.sin(t * 4.2) * 0.12;
+        ctx.save(); ctx.translate(6, -34); ctx.rotate(-0.2 + crestBob);
+        ctx.fillStyle = '#facc15'; ctx.strokeStyle = '#eab308'; ctx.lineWidth = 1;
+        [-12, -4, 4, 12].forEach((dx, ci) => {
+          ctx.beginPath(); ctx.moveTo(0, 4); ctx.quadraticCurveTo(dx - 5, -20 - ci * 2, dx + 6, -26 + ci * 2); ctx.quadraticCurveTo(dx + 2, -10, 2, 4); ctx.closePath(); ctx.fill(); ctx.stroke();
+        });
+        ctx.restore();
+        // Dark curved beak & eye
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath(); ctx.moveTo(22, -24); ctx.quadraticCurveTo(36, -22, 30, -11); ctx.quadraticCurveTo(25, -16, 21, -18); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.arc(15, -25, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(16, -26, 1, 0, Math.PI * 2); ctx.fill();
+        // Cute pale yellow cheek
+        ctx.fillStyle = 'rgba(253,224,71,0.6)'; ctx.beginPath(); ctx.arc(16, -18, 4, 0, Math.PI * 2); ctx.fill();
+        // Feet gripping branch
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-4, 30); ctx.lineTo(-4, 38); ctx.moveTo(8, 30); ctx.lineTo(8, 38); ctx.stroke();
+        ctx.restore();
+      } else if (sc === 'lichu-garden') {
+        // Lush lychee tree with bright red-pink clustered lychees + naughty boy + gardener
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, '#38bdf8'); sky.addColorStop(0.68, '#bae6fd'); sky.addColorStop(1, '#dcfce7');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(W * 0.86, 32, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#15803d'; ctx.fillRect(0, H * 0.74, W, H * 0.26);
+        const sw = Math.sin(t * 1.9) * 3.5;
+        // Lychee tree trunk & wide green canopy
+        ctx.fillStyle = '#78350f'; ctx.fillRect(W * 0.28, H * 0.38, 22, H * 0.40);
+        ctx.fillStyle = '#15803d';
+        ctx.beginPath(); ctx.arc(W * 0.31 + sw, H * 0.32, 46, 0, Math.PI * 2); ctx.arc(W * 0.19 + sw, H * 0.38, 30, 0, Math.PI * 2); ctx.arc(W * 0.43 + sw, H * 0.38, 32, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#16a34a';
+        ctx.beginPath(); ctx.arc(W * 0.31 + sw, H * 0.26, 32, 0, Math.PI * 2); ctx.fill();
+        // Bright red-pink lychee clusters (লিচুর থোকা)
+        [[0.18, 0.36], [0.27, 0.28], [0.35, 0.35], [0.43, 0.39], [0.24, 0.44]].forEach(([gx, gy], ci) => {
+          const cx = W * gx + sw, cy = H * gy + Math.sin(t * 2.5 + ci) * 1.8;
+          [[-5, 0], [5, 0], [0, 6], [-3, 9], [4, 8]].forEach(([ox, oy]) => {
+            ctx.fillStyle = '#e11d48'; ctx.beginPath(); ctx.arc(cx + ox, cy + oy, 5.2, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fda4af'; ctx.beginPath(); ctx.arc(cx + ox - 1.5, cy + oy - 1.5, 1.5, 0, Math.PI * 2); ctx.fill();
+          });
+        });
+        // Naughty boy reaching up & gardener waving gently
+        const hop = Math.abs(Math.sin(t * 3.4)) * 9;
+        ctx.font = '34px serif'; ctx.textAlign = 'center';
+        ctx.fillText('🧒', W * 0.50, H * 0.72 - hop);
+        ctx.fillText('👨‍🌾', W * 0.76, H * 0.74);
+        ctx.font = '18px serif';
+        ctx.fillText('🧺', W * 0.58, H * 0.76);
+      } else if (sc === 'squirrel-guava') {
+        // Striped squirrel perched on guava tree eating green-pink guava (পেয়ারা গাছ)
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, '#0ea5e9'); sky.addColorStop(0.7, '#bae6fd'); sky.addColorStop(1, '#dcfce7');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(W * 0.84, 34, 18, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#15803d'; ctx.fillRect(0, H * 0.78, W, H * 0.22);
+        const sw = Math.sin(t * 1.7) * 3;
+        // Guava tree trunk & branches
+        ctx.fillStyle = '#92400e'; ctx.fillRect(W * 0.22, H * 0.40, 20, H * 0.42);
+        ctx.strokeStyle = '#92400e'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(W * 0.26, H * 0.46); ctx.quadraticCurveTo(W * 0.50, H * 0.42, W * 0.72, H * 0.49); ctx.stroke();
+        ctx.fillStyle = '#16a34a';
+        ctx.beginPath(); ctx.arc(W * 0.24 + sw, H * 0.32, 42, 0, Math.PI * 2); ctx.arc(W * 0.38 + sw, H * 0.36, 30, 0, Math.PI * 2); ctx.fill();
+        // Green guavas with pink centers peeking on branch
+        [[0.18, 0.35], [0.30, 0.31], [0.40, 0.39], [0.68, 0.44]].forEach(([gx, gy]) => {
+          ctx.fillStyle = '#84cc16'; ctx.beginPath(); ctx.arc(W * gx + sw, H * gy, 9, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#65a30d'; ctx.fillRect(W * gx + sw - 1.5, H * gy - 12, 3, 4);
+        });
+        // Striped squirrel eating guava on the right branch
+        const sx = W * 0.58, sy = H * 0.40 + Math.sin(t * 3.5) * 2;
+        ctx.save(); ctx.translate(sx, sy);
+        // Fluffy curved tail
+        ctx.fillStyle = '#b45309';
+        ctx.beginPath(); ctx.ellipse(-18, -8, 10, 22, -0.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fde68a';
+        ctx.beginPath(); ctx.ellipse(-20, -10, 4, 15, -0.5, 0, Math.PI * 2); ctx.fill();
+        // Body + 3 classic dark stripes
+        ctx.fillStyle = '#d97706';
+        ctx.beginPath(); ctx.ellipse(0, 6, 15, 18, 0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#451a03'; ctx.lineWidth = 2;
+        [-4, 1, 6].forEach((ox) => {
+          ctx.beginPath(); ctx.moveTo(ox - 5, -6); ctx.quadraticCurveTo(ox - 10, 8, ox - 3, 18); ctx.stroke();
+        });
+        // Head + ears + eye
+        ctx.fillStyle = '#d97706'; ctx.beginPath(); ctx.arc(10, -10, 10, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(7, -20, 3, 5, -0.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#0f172a'; ctx.beginPath(); ctx.arc(14, -12, 2.2, 0, Math.PI * 2); ctx.fill();
+        // Guava held in paws (pink bite mark!)
+        ctx.fillStyle = '#84cc16'; ctx.beginPath(); ctx.arc(20, -1, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fb7185'; ctx.beginPath(); ctx.arc(18, -2, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      } else if (sc === 'jungle-ajogor') {
         const sky = ctx.createLinearGradient(0, 0, 0, H);
         sky.addColorStop(0, '#0ea5e9'); sky.addColorStop(0.7, '#bae6fd'); sky.addColorStop(1, '#dcfce7');
         ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
@@ -1721,19 +1944,9 @@
         ctx.fillStyle = '#78350f'; ctx.fillRect(W * 0.22, H * 0.42, 18, H * 0.36);
         ctx.fillStyle = '#16a34a';
         ctx.beginPath(); ctx.arc(W * 0.25 + sw, H * 0.36, 40, 0, Math.PI * 2); ctx.arc(W * 0.34 + sw, H * 0.42, 28, 0, Math.PI * 2); ctx.fill();
-        // Fruits depending on poem
-        const fruitCol = sc === 'lichu-garden' ? '#ef4444' : sc === 'squirrel-guava' ? '#84cc16' : '#f59e0b';
-        [[0.20, 0.34], [0.28, 0.39], [0.35, 0.43], [0.24, 0.46]].forEach(([fx, fy]) => {
-          ctx.fillStyle = fruitCol; ctx.beginPath(); ctx.arc(W * fx + sw, H * fy, 6, 0, Math.PI * 2); ctx.fill();
-        });
-        // Animated hero icon bouncing near tree
         ctx.font = '44px serif'; ctx.textAlign = 'center';
-        const hop = Math.abs(Math.sin(t * 3.1)) * 12;
-        ctx.fillText(poem.icon, W * 0.66, H * 0.70 - hop);
-        // Fluttering little bird
-        const bx = ((t * 48) % (W + 40)) - 20, by = H * 0.24 + Math.sin(t * 4) * 10;
-        ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(bx - 8, by + Math.sin(t * 12) * 4); ctx.quadraticCurveTo(bx, by - 6, bx + 8, by + Math.sin(t * 12) * 4); ctx.stroke();
+        const hop = Math.abs(Math.sin(t * 3.1)) * 10;
+        ctx.fillText(poem.icon, W * 0.64, H * 0.70 - hop);
       } else if (sc === 'river-boat' || sc === 'pigeons-river') {
         const sky = ctx.createLinearGradient(0, 0, 0, H);
         sky.addColorStop(0, '#38bdf8'); sky.addColorStop(0.55, '#e0f2fe'); sky.addColorStop(1, '#0284c7');
@@ -1787,35 +2000,96 @@
         });
         ctx.font = '38px serif'; ctx.textAlign = 'center';
         ctx.fillText(poem.icon, W * 0.5, H * 0.78);
-      } else if (sc === 'mama-bari' || sc === 'swing-cradle' || sc === 'khoka-study' || sc === 'hero-palanquin' || sc === 'nature-teacher' || sc === 'wonderland' || sc === 'village-courtyard') {
+      } else if (sc === 'swing-cradle') {
+        // Warm shaded Bengali veranda / tree cradle (দোলনা) with gentle pendulum lullaby motion — NO snow/red ribbon!
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#312e81'); bg.addColorStop(0.55, '#6d28d9'); bg.addColorStop(1, '#f59e0b');
+        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+        // Soft evening veranda roof beam & warm hanging lantern
+        ctx.fillStyle = '#451a03'; ctx.fillRect(0, 0, W, 22);
+        ctx.fillStyle = '#78350f'; ctx.fillRect(W * 0.06, 22, 16, H); ctx.fillRect(W * 0.88, 22, 16, H);
+        ctx.fillStyle = '#292524'; ctx.fillRect(0, H * 0.82, W, H * 0.18);
+        // Warm glowing lantern (left)
+        ctx.fillStyle = 'rgba(253,224,71,0.22)'; ctx.beginPath(); ctx.arc(W * 0.22, 54, 24, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(W * 0.22, 22); ctx.lineTo(W * 0.22, 42); ctx.stroke();
+        ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(W * 0.22, 54, 8, 0, Math.PI * 2); ctx.fill();
+        // Swinging wooden baby cradle (দোলনা) suspended from beam
+        const angle = Math.sin(t * 1.9) * 0.16;
+        ctx.save(); ctx.translate(W * 0.5, 22); ctx.rotate(angle);
+        ctx.strokeStyle = '#d97706'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-28, 0); ctx.lineTo(-34, H * 0.44); ctx.moveTo(28, 0); ctx.lineTo(34, H * 0.44); ctx.stroke();
+        // Cradle wooden basket
+        ctx.fillStyle = '#92400e'; ctx.strokeStyle = '#fef3c7'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-44, H * 0.44); ctx.lineTo(44, H * 0.44); ctx.quadraticCurveTo(38, H * 0.62, 0, H * 0.62); ctx.quadraticCurveTo(-38, H * 0.62, -44, H * 0.44); ctx.closePath(); ctx.fill(); ctx.stroke();
+        // Cozy baby blanket & pillow
+        ctx.fillStyle = '#fbcfe8'; ctx.beginPath(); ctx.ellipse(0, H * 0.46, 30, 8, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '26px serif'; ctx.textAlign = 'center'; ctx.fillText('👶', 0, H * 0.46);
+        ctx.restore();
+      } else if (sc === 'mama-bari') {
+        // Sunny rural Bengali courtyard (মামাবাড়ি) with mango trees & thatched veranda — NO snow!
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, '#0ea5e9'); sky.addColorStop(0.62, '#bae6fd'); sky.addColorStop(1, '#fef08a');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(W * 0.84, 34, 20, 0, Math.PI * 2); ctx.fill();
+        // Warm sunny green yard & mud path
+        ctx.fillStyle = '#15803d'; ctx.fillRect(0, H * 0.68, W, H * 0.32);
+        ctx.fillStyle = '#eab308'; ctx.fillRect(W * 0.34, H * 0.72, W * 0.32, H * 0.28);
+        // Classic village house with terracotta roof
+        ctx.fillStyle = '#fef3c7'; ctx.fillRect(W * 0.30, H * 0.44, W * 0.40, H * 0.28);
+        ctx.fillStyle = '#b45309';
+        ctx.beginPath(); ctx.moveTo(W * 0.24, H * 0.46); ctx.lineTo(W * 0.50, H * 0.26); ctx.lineTo(W * 0.76, H * 0.46); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#78350f'; ctx.fillRect(W * 0.46, H * 0.55, 24, H * 0.17);
+        // Mango trees on both sides with golden mangoes
+        [0.14, 0.86].forEach((tx, ti) => {
+          ctx.fillStyle = '#78350f'; ctx.fillRect(W * tx - 7, H * 0.46, 14, H * 0.28);
+          ctx.fillStyle = '#16a34a'; ctx.beginPath(); ctx.arc(W * tx, H * 0.40, 32, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#f59e0b';
+          [[-10, -4], [8, 2], [0, 12]].forEach(([mx, my]) => {
+            ctx.beginPath(); ctx.ellipse(W * tx + mx, H * 0.40 + my, 4.5, 6, 0.2, 0, Math.PI * 2); ctx.fill();
+          });
+        });
+        // Happy kid hopping in courtyard
+        ctx.font = '30px serif'; ctx.textAlign = 'center';
+        ctx.fillText('🧒', W * 0.50, H * 0.84 - Math.abs(Math.sin(t * 3.2)) * 8);
+      } else if (sc === 'wonderland') {
+        // Playful whimsical wonderland (মজার দেশ) with colorful hills, smiling sun-moon & floating clouds
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, '#ec4899'); sky.addColorStop(0.5, '#a855f7'); sky.addColorStop(1, '#38bdf8');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        // Rainbow arch
+        ['#ef4444', '#f59e0b', '#fde047', '#22c55e', '#3b82f6'].forEach((col, ri) => {
+          ctx.strokeStyle = col; ctx.lineWidth = 6;
+          ctx.beginPath(); ctx.arc(W * 0.5, H * 0.78, 86 - ri * 7, Math.PI, 0); ctx.stroke();
+        });
+        // Whimsical candy hills
+        ctx.fillStyle = '#14b8a6'; ctx.beginPath(); ctx.arc(W * 0.24, H * 1.04, H * 0.52, Math.PI, 0); ctx.fill();
+        ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.arc(W * 0.78, H * 1.04, H * 0.56, Math.PI, 0); ctx.fill();
+        // Playful floating upside-down wonderland icons
+        const items = [['🐟', 0.22, 0.28], ['🕊️', 0.76, 0.24], ['🎈', 0.50, 0.22], ['⭐', 0.14, 0.52], ['🌈', 0.84, 0.54]];
+        ctx.font = '26px serif'; ctx.textAlign = 'center';
+        items.forEach(([ic, ix, iy], ii) => {
+          ctx.fillText(ic, W * ix + Math.sin(t * 2 + ii) * 8, H * iy + Math.cos(t * 2.4 + ii) * 6);
+        });
+        ctx.font = '44px serif';
+        ctx.fillText('🎭', W * 0.5, H * 0.68 + Math.sin(t * 3) * 8);
+      } else if (sc === 'khoka-study' || sc === 'hero-palanquin' || sc === 'nature-teacher' || sc === 'village-courtyard') {
         const palettes = {
-          'mama-bari': ['#0ea5e9', '#fef08a'],
-          'swing-cradle': ['#7c3aed', '#fbcfe8'],
           'khoka-study': ['#2563eb', '#bae6fd'],
           'hero-palanquin': ['#ea580c', '#fde047'],
           'nature-teacher': ['#0284c7', '#86efac'],
-          'wonderland': ['#ec4899', '#38bdf8'],
           'village-courtyard': ['#f59e0b', '#fef3c7']
         };
         const [c1, c2] = palettes[sc] || ['#38bdf8', '#fef9c3'];
         const sky = ctx.createLinearGradient(0, 0, 0, H);
         sky.addColorStop(0, c1); sky.addColorStop(1, c2);
         ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-        // Rolling meadow
         ctx.fillStyle = '#15803d';
         ctx.beginPath(); ctx.arc(W * 0.25, H * 1.06, H * 0.58, Math.PI, 0); ctx.fill();
         ctx.fillStyle = '#16a34a';
         ctx.beginPath(); ctx.arc(W * 0.76, H * 1.08, H * 0.62, Math.PI, 0); ctx.fill();
-        // Floating sparkles/leaves
-        pts.slice(0, 12).forEach((p) => {
-          ctx.fillStyle = 'rgba(255,255,255,0.6)';
-          ctx.beginPath(); ctx.arc((p.x + t * 18) % W, (p.y + Math.sin(t * 2 + p.ph) * 14 + H) % (H * 0.7), 3, 0, Math.PI * 2); ctx.fill();
-        });
-        // Animated central emblem
         ctx.font = '50px serif'; ctx.textAlign = 'center';
-        const sw = sc === 'swing-cradle' ? Math.sin(t * 2.4) * 26 : 0;
-        const bob = Math.sin(t * 2.8) * 7;
-        ctx.fillText(poem.icon, W * 0.5 + sw, H * 0.62 + bob);
+        ctx.fillText(poem.icon, W * 0.5, H * 0.62 + Math.sin(t * 2.8) * 7);
       } else {
         // Morning / Meadow / Farm / Sheep / Wall / Hill / Hatti cheerful sunlit landscape
         const sky = ctx.createLinearGradient(0, 0, 0, H);
@@ -1871,7 +2145,7 @@
   function sharePoem(id) {
     const p = POEMS.find((x) => x.id === id);
     if (!p) return;
-    const text = `${p.author}\n\n${p.lines.join('\n')}`;
+    const text = `${p.author}\n\n${getLines(p).join('\n')}`;
     if (root.SocialPolish && root.SocialPolish.share) {
       root.SocialPolish.share({ title: p.title, text });
     } else if (navigator.share) {
@@ -1980,16 +2254,17 @@
     const lc = poem.lang === 'bn' ? 'bn-IN' : poem.lang === 'hi' ? 'hi-IN' : 'en-IN';
     const vMode = poem.voiceMode === 'anthem' ? 'anthem' : 'rhyme';
     const rate = vMode === 'anthem' ? 0.85 : 0.90;
-    for (let i = 0; i < poem.lines.length; i++) {
+    const lines = getLines(poem);
+    for (let i = 0; i < lines.length; i++) {
       if (myTok !== _playToken) break;
       _lineIdx = i;
       highlightLine(i);
       if (root.HumanVoiceEngine) {
-        await root.HumanVoiceEngine.speak(poem.lines[i], lc, { force: true, mode: vMode, rate, pitch: 1.04 });
+        await root.HumanVoiceEngine.speak(lines[i], lc, { force: true, mode: vMode, rate, pitch: 1.04 });
       } else if (root.NaturalVoiceEngine) {
-        await root.NaturalVoiceEngine.speak(poem.lines[i], lc, { force: true, mode: vMode, rate, pitch: 1.04 });
+        await root.NaturalVoiceEngine.speak(lines[i], lc, { force: true, mode: vMode, rate, pitch: 1.04 });
       } else if (root.VoiceEngine) {
-        await root.VoiceEngine.speak(poem.lines[i], lc, { force: true, rate, pitch: 1.04, chime: false, haptic: false });
+        await root.VoiceEngine.speak(lines[i], lc, { force: true, rate, pitch: 1.04, chime: false, haptic: false });
       } else {
         await new Promise((r) => setTimeout(r, 1700));
       }
@@ -2005,11 +2280,12 @@
     }
     document.querySelectorAll('[data-rhyme-line]').forEach((el) => {
       const i = Number(el.getAttribute('data-rhyme-line'));
+      const modeCls = _syncAdjustMode ? 'flex-col gap-1.5' : 'items-center justify-center';
       if (i === idx) {
-        el.className = 'w-full flex items-center justify-center rounded-xl px-3 py-2 bg-amber-400/30 border border-amber-300 text-amber-100 font-black text-sm transition-all scale-[1.02]';
+        el.className = `w-full flex ${modeCls} rounded-xl px-3 py-2 bg-amber-400/30 border border-amber-300 text-amber-100 font-black text-sm transition-all scale-[1.02]`;
         try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
       } else {
-        el.className = 'w-full flex items-center justify-center rounded-xl px-3 py-1.5 text-white/90 font-semibold text-sm transition-all hover:bg-white/10';
+        el.className = `w-full flex ${modeCls} rounded-xl px-3 py-1.5 text-white/90 font-semibold text-sm transition-all hover:bg-white/10`;
       }
     });
   }
@@ -2018,6 +2294,7 @@
     stop();
     _activeId = id;
     _lineIdx = -1;
+    _editingLineIdx = -1;
     _songDuration = 0;
     getCustomSong(id).then(() => {});
     if (root.SoundManager) root.SoundManager.click();
@@ -2081,6 +2358,7 @@
               ${root.NaturalAmbientAudio && root.NaturalAmbientAudio.renderMiniControl
                 ? root.NaturalAmbientAudio.renderMiniControl('general', p.ambient || 'none', `UIRenderer.renderScreen('rhymes-studio')`)
                 : ''}
+              ${root.HumanVoiceEngine && root.HumanVoiceEngine.renderSpeedVolumeBar ? root.HumanVoiceEngine.renderSpeedVolumeBar('rhyme') : ''}
               <div class="flex items-center justify-between gap-2 flex-wrap">
                 <div class="min-w-0">
                   <div class="font-display font-black text-sm text-amber-200">${p.icon} ${esc(p.title)}</div>
@@ -2097,15 +2375,13 @@
                 <span id="rhyme-time-label" class="text-[10px] font-mono text-amber-200 tabular-nums shrink-0">0:00 / ${fmtTime(_songDuration)}</span>
               </div>
               <div class="flex items-center gap-2">
-                <button type="button" onclick="RhymesStudio.pickCustomAudio('${p.id}')" class="btn-3d flex-1 py-2 px-3 rounded-xl bg-amber-400/15 border border-amber-300/45 text-[10.5px] font-black text-amber-200">${_customFlags[p.id] ? (g === 'bn' ? '🎵 অরিজিনাল অডিও পরিবর্তন করুন' : g === 'hi' ? '🎵 ऑडियो बदलें' : '🎵 Replace Custom MP3') : (g === 'bn' ? '🎵 অরিজিনাল অডিও সেট করুন' : g === 'hi' ? '🎵 ओरिजिनल ऑडियो चुनें' : '🎵 Pick Custom MP3 from Device')}</button>
+                <button type="button" onclick="RhymesStudio.pickCustomAudio('${p.id}')" class="btn-3d flex-1 py-2 px-3 rounded-xl bg-amber-400/15 border border-amber-300/45 text-[10.5px] font-black text-amber-200">${_customFlags[p.id] ? (g === 'bn' ? '🎵 নিজের গান পরিবর্তন করুন' : g === 'hi' ? '🎵 ऑडियो बदलें' : '🎵 Replace Custom MP3') : (g === 'bn' ? '🎵 নিজের গান / অডিও সেট করুন' : g === 'hi' ? '🎵 अपना गाना / ऑडियो चुनें' : '🎵 Set Custom Song / Audio')}</button>
                 ${_customFlags[p.id] ? `<button type="button" onclick="RhymesStudio.clearCustomAudio('${p.id}')" class="btn-3d px-3 py-2 rounded-xl bg-rose-500/20 border border-rose-400/40 text-[10.5px] font-black text-rose-200">🗑️</button>` : ''}
               </div>
-              ${(getEmbeddedMp3(p.id) || _customFlags[p.id]) ? `
-                <div class="flex items-center justify-between gap-2">
-                  <button type="button" onclick="RhymesStudio.toggleSyncAdjust()" class="px-2.5 py-1 rounded-full text-[9.5px] font-bold border transition-all ${_syncAdjustMode ? 'bg-emerald-400/25 border-emerald-300 text-emerald-200' : 'bg-white/5 border-white/15 text-slate-300'}">${_syncAdjustMode ? '⏱️ লিরিক সিঙ্ক: চালু (ট্যাপ করে টাইম সেট)' : '⏱️ লিরিক সিঙ্ক অ্যাডজাস্ট'}</button>
-                  ${_syncAdjustMode ? `<button type="button" onclick="RhymesStudio.resetSyncTimes('${p.id}')" class="px-2.5 py-1 rounded-full text-[9.5px] font-bold bg-rose-500/15 border border-rose-300/35 text-rose-200">↺ রিসেট</button>` : ''}
-                </div>
-              ` : ''}
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <button type="button" onclick="RhymesStudio.toggleSyncAdjust()" class="px-2.5 py-1 rounded-full text-[9.5px] font-bold border transition-all ${_syncAdjustMode ? 'bg-emerald-400/25 border-emerald-300 text-emerald-200' : 'bg-white/5 border-white/15 text-slate-300'}">${_syncAdjustMode ? '⏱️ লিরিক টাইমিং অ্যাডজাস্ট: চালু' : '⏱️ লিরিক টাইমিং অ্যাডজাস্ট'}</button>
+                ${_syncAdjustMode ? `<button type="button" onclick="RhymesStudio.resetSyncTimes('${p.id}')" class="px-2.5 py-1 rounded-full text-[9.5px] font-bold bg-rose-500/15 border border-rose-300/35 text-rose-200">↺ রিসেট</button>` : ''}
+              </div>
               ${root.HumanVoiceEngine && root.HumanVoiceEngine.renderModeBar ? root.HumanVoiceEngine.renderModeBar({
                 mode: _isPlaying ? 'auto' : 'self',
                 isPlaying: _isPlaying,
@@ -2113,10 +2389,33 @@
                 selfJs: `RhymesStudio.stop(); RhymesStudio.highlightLine(-1);`
               }) : ''}
               <div class="glossy-3d-card rounded-3xl p-4 space-y-1.5 text-center border border-white/20">
-                ${p.lines.map((ln, idx) => {
+                ${getLines(p).map((ln, idx) => {
                   const times = getLineTimestamps(p, _songDuration);
                   const hasCustom = Array.isArray(_syncMap[p.id]) && typeof _syncMap[p.id][idx] === 'number';
-                  return `<button type="button" data-rhyme-line="${idx}" onclick="RhymesStudio.speakLine('${p.id}', ${idx})" class="w-full flex items-center justify-center rounded-xl px-3 py-1.5 text-white/90 font-semibold text-sm transition-all hover:bg-white/10"><span>${esc(ln)}</span><span data-sync-ts="${idx}" class="${_syncAdjustMode ? `ml-2 text-[10px] font-mono px-1.5 py-0.5 rounded-md ${hasCustom ? 'bg-emerald-400/30 text-emerald-200 border border-emerald-300/50' : 'bg-white/10 text-amber-200/85'}` : 'hidden'}">${_syncAdjustMode ? fmtTime(times[idx] || 0) : ''}</span></button>`;
+                  if (!_syncAdjustMode) {
+                    return `<button type="button" data-rhyme-line="${idx}" onclick="RhymesStudio.speakLine('${p.id}', ${idx})" class="w-full flex items-center justify-center rounded-xl px-3 py-1.5 text-white/90 font-semibold text-sm transition-all hover:bg-white/10"><span>${esc(ln)}</span><span data-sync-ts="${idx}" class="hidden"></span></button>`;
+                  }
+                  const isEditing = _editingLineIdx === idx;
+                  return `
+                    <div data-rhyme-line="${idx}" class="w-full flex flex-col gap-1.5 rounded-xl px-3 py-1.5 text-white/90 font-semibold text-sm transition-all hover:bg-white/10">
+                      <div class="flex items-center justify-between gap-2 flex-wrap">
+                        <span role="button" tabindex="0" onclick="RhymesStudio.speakLine('${p.id}', ${idx})" class="flex-1 text-left cursor-pointer">${esc(ln)}</span>
+                        <div class="flex items-center gap-1 shrink-0">
+                          <span data-sync-ts="${idx}" class="text-[10px] font-mono px-1.5 py-0.5 rounded-md ${hasCustom ? 'bg-emerald-400/30 text-emerald-200 border border-emerald-300/50' : 'bg-white/10 text-amber-200/85'}">${fmtTime(times[idx] || 0)}</span>
+                          <button type="button" onclick="RhymesStudio.nudgeLineTime('${p.id}', ${idx}, -0.5)" class="px-1.5 py-0.5 rounded-md bg-white/10 border border-white/20 text-[10px] font-black text-cyan-200">−.5</button>
+                          <button type="button" onclick="RhymesStudio.nudgeLineTime('${p.id}', ${idx}, 0.5)" class="px-1.5 py-0.5 rounded-md bg-white/10 border border-white/20 text-[10px] font-black text-cyan-200">+.5</button>
+                          <button type="button" onclick="RhymesStudio.openLineEdit(${idx})" class="px-1.5 py-0.5 rounded-md bg-amber-400/20 border border-amber-300/40 text-[10px] font-black text-amber-200">✏️</button>
+                        </div>
+                      </div>
+                      ${isEditing ? `
+                        <div class="flex items-center gap-1.5">
+                          <input id="rhyme-edit-inp-${idx}" type="text" value="${esc(ln)}" onkeydown="if(event.key==='Enter')RhymesStudio.editLineText('${p.id}',${idx},this.value)" class="flex-1 rounded-lg bg-slate-950/80 border border-cyan-300/50 px-2.5 py-1.5 text-xs text-white" />
+                          <button type="button" onclick="RhymesStudio.editLineText('${p.id}', ${idx}, document.getElementById('rhyme-edit-inp-${idx}').value)" class="px-2.5 py-1.5 rounded-lg bg-emerald-400 text-slate-950 text-[10px] font-black">✓</button>
+                          <button type="button" onclick="RhymesStudio.openLineEdit(-1)" class="px-2 py-1.5 rounded-lg bg-white/10 text-slate-200 text-[10px] font-black">✕</button>
+                        </div>
+                      ` : ''}
+                    </div>
+                  `;
                 }).join('')}
               </div>
             </div>
@@ -2172,7 +2471,8 @@
 
   function speakLine(id, idx) {
     const p = POEMS.find((x) => x.id === id);
-    if (!p || !p.lines[idx]) return;
+    const lines = getLines(p);
+    if (!p || !lines[idx]) return;
     // If Sync-Adjust mode is ON while audio is loaded/playing, stamp current playback timestamp for this line
     if (_syncAdjustMode && _songAudioEl) {
       stampLineTime(id, idx);
@@ -2206,9 +2506,9 @@
     const lc = p.lang === 'bn' ? 'bn-IN' : p.lang === 'hi' ? 'hi-IN' : 'en-IN';
     const mode = p.voiceMode === 'anthem' ? 'anthem' : 'rhyme';
     if (root.HumanVoiceEngine) {
-      root.HumanVoiceEngine.speak(p.lines[idx], lc, { force: true, mode, pitch: 1.04 });
+      root.HumanVoiceEngine.speak(lines[idx], lc, { force: true, mode, pitch: 1.04 });
     } else if (root.NaturalVoiceEngine) {
-      root.NaturalVoiceEngine.speak(p.lines[idx], lc, { force: true, mode, pitch: 1.04 });
+      root.NaturalVoiceEngine.speak(lines[idx], lc, { force: true, mode, pitch: 1.04 });
     }
   }
 
@@ -2229,6 +2529,10 @@
     toggleSyncAdjust,
     resetSyncTimes,
     stampLineTime,
+    nudgeLineTime,
+    openLineEdit,
+    editLineText,
+    getLines,
     sharePoem,
     pickCustomAudio,
     clearCustomAudio,

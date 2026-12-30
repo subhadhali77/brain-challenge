@@ -1,0 +1,584 @@
+================================================================================
+BRAIN CHALLENGE — COMPLETE A-TO-Z PROJECT AUDIT REPORT
+Generated: 2026-12-29
+Package ID: com.subha.brainchallenge
+Android Build: compileSdk 36 | versionCode 18 | versionName "1.1.7" | portrait
+Web Directory: www/ (www/index.html + 21 JS modules + 1 MP3 audio file)
+================================================================================
+
+CRITICAL PROJECT-STATE ALERTS
+--------------------------------------------------------------------------------
+1. DELETED MODULE WITH ACTIVE REFERENCES — www/js/achievement-system.js
+   - www/js/achievement-system.js has been deleted from disk.
+   - www/index.html (line 4086) still loads <script src="js/achievement-system.js"></script> (404).
+   - AchievementSystem is still referenced in:
+       www/index.html, www/js/adarshalipi.js, www/js/arcade-games.js,
+       www/js/epic-heritage.js, www/js/kids-studio.js,
+       www/js/rhymes-animated.js, www/js/spoken-english-coach.js,
+       www/js/tracing-validator.js, www/js/voice-and-kids.js
+   - Impact: Stars, XP, Trophies, Badges, Rank, and Confetti currently fall
+     back to 0 / null / hidden, and the "trophies" route redirects to Home.
+
+2. AUDIO ASSETS ON DISK (www/audio/)
+   - Present (1 file):
+       www/audio/gita-theme.mp3 (195 KB)
+   - Referenced in code but MISSING from www/audio/:
+       audio/ramayana-theme.mp3       (EpicMusicEngine -> Web Audio synth fallback)
+       audio/mahabharata-theme.mp3    (EpicMusicEngine -> Web Audio synth fallback)
+       audio/jana-gana-mana.mp3       (RhymesStudio    -> ambient 'patriotic' + TTS)
+       audio/vande-mataram.mp3        (RhymesStudio    -> ambient 'patriotic' + TTS)
+       audio/dhanadhanya.mp3          (RhymesStudio    -> ambient 'patriotic' + TTS)
+       audio/ambient-*.mp3 (11 files) (NaturalAmbientAudio -> Web Audio synth fallback)
+
+3. UNUSED MASCOT IMAGES ON DISK
+   - app/src/main/res/drawable/ contains 5 mascot images:
+       leo_celebrate_1798187277472.jpg
+       leo_encourage_1798187275981.jpg
+       leo_happy_1798187275433.jpg
+       leo_idle_1798187275450.jpg
+       leo_talking_1798187276289.jpg
+   - None of these are referenced anywhere in www/index.html or www/js/*.js.
+
+4. STALE HOME SCREEN LABEL
+   - The Home screen Study Zone card still reads "ছড়া ও কবিতা (২৫)" /
+     "बालगीत (25)" / "Rhymes (25)", while RhymesStudio.POEMS actually contains
+     46 poems/songs (32 Bengali, 8 English, 6 Hindi).
+
+5. ANDROID & SERVER CONFIGURATION
+   - capacitor.config.json: appId "com.subha.brainchallenge", appName "Brain Challenge", webDir "www"
+   - AndroidManifest.xml: portrait locked, INTERNET permission, AdMob App ID
+     ca-app-pub-4053690236550719~2994781571
+   - package.json: Capacitor 9, AdMob 9, TTS 8.0.2, Device 9, Social Login 9, Express 5.3.0
+   - server.js: Express server serving www/, /assets, and /privacy-policy.html on port 3000
+   - public/assets/aistudio/: google-services JSON copies and 2 reference screenshots
+   - assets/icon.png: app icon asset
+
+
+================================================================================
+FILE INVENTORY (www/)
+================================================================================
+www/index.html                     (4,109 lines)  Core shell, Router, StateStore, SoundManager,
+                                                  Quiz/Exam/Memory engines, KidsArena, Settings, Terms
+www/audio/gita-theme.mp3           (195 KB)       Looping Bhagavad Gita background theme
+www/js/adarshalipi.js              (1,070 lines)  Digital Adarshalipi & Bornoporichoy (21 tabs)
+www/js/arcade-games.js             (2,259 lines)  18 mini-games hub & gameplay engines
+www/js/epic-heritage.js            (911 lines)    Ramayana, Mahabharata & Gita UI & quizzes
+www/js/epic-music-engine.js        (342 lines)    Epic MP3/IndexedDB/Web Audio music + ducking
+www/js/gita-data.js                (489 lines)    18 Gita chapters, 54 shlokas, 8 life guides, 45 quiz Qs
+www/js/hanuman-chalisa.js          (478 lines)    22-slide Hanuman Chalisa + diya/petal canvas + audio
+www/js/human-voice-engine.js       (401 lines)    Neural voice engine + IndexedDB cache + ducking
+www/js/kids-studio.js              (628 lines)    Tracing host, Drawing/Coloring, Odd One Out, Word Builder
+www/js/natural-ambient-audio.js    (769 lines)    Organic ambient audio, Ektara pluck & subject Foley
+www/js/natural-voice.js            (583 lines)    NaturalVoiceEngine + Capacitor TTS + Settings panel
+www/js/practical-knowledge.js      (205 lines)    Modern Knowledge (42) & Health Vitals (36)
+www/js/quiz-engine-plus.js         (649 lines)    Extended quiz banks & word/synonym generators
+www/js/real-photo-cache.js         (233 lines)    Wikimedia/Wikipedia REST real photo fetcher & cache
+www/js/rhymes-animated.js          (2,239 lines)  46 poems/songs + 35 live Canvas 2D scenes + lyric sync
+www/js/social-polish.js            (390 lines)    Leaderboard sync, bot peers, share, rating modal
+www/js/spoken-english-coach.js     (768 lines)    54-level Spoken English Coach, Grammar Lab & mic
+www/js/tracing-validator.js        (637 lines)    Sequential checkpoint tracing & mask validation
+www/js/voice-and-kids.js           (1,528 lines)  Legacy VoiceEngine, KidsLocale, LeoMascot, RhythmKidsUI
+www/js/world-art-pack.js           (312 lines)    Additional custom inline SVGs for WorldCatalog
+www/js/world-catalog.js            (1,085 lines)  344-item catalog (294 non-color + 50 color swatches)
+www/js/world-vector-icons.js       (303 lines)    Custom 80x80 inline SVGs (firefly, Odd One Out, etc.)
+
+
+================================================================================
+1. ALL MAIN SCREENS, TABS, CATEGORIES & SUB-MENUS
+================================================================================
+
+A. Router Screens (www/index.html -> Router.navigate)
+--------------------------------------------------------------------------------
+- splash          : Launch splash screen
+- login           : Google Sign-In (@capgo/capacitor-social-login)
+- lang-gate       : Language selection gate (English, বাংলা, हिन्दी)
+- home            : Main dashboard with:
+                    * Header: Profile avatar/name, Language chip, Star count, Settings
+                    * Hero buttons: 18-Game Arcade, Spoken English (54 levels),
+                      Play Now (Quiz Categories), Test Exam Hub
+                    * Study Zone (3 cards): Adarshalipi, Rhymes & Poems (labeled 25,
+                      actually 46), Prayers & Mantras
+                    * Epic Heritage & Gita banner (Ramayana, Mahabharata, Bhagavad Gita)
+                    * Quick row: Rewards/Trophies, Ranks/Leaderboard, Profile, Settings
+                    * 4 featured quiz categories + View All
+- trophies        : AchievementSystem.renderTrophyScreen()
+                    [CURRENTLY FALLS BACK TO HOME because achievement-system.js is deleted]
+- kids-arena      : Legacy Kids Learning Arena with tabs:
+                    swar, byanjon, chora, numbers, namta (1–20 tables), animals, fruits,
+                    flowers, birds, sea, insects, vehicles, colors, tracing, balloon,
+                    shadow, odd, counting, word, hi_swar, hi_vyanjan, en_phonics
+- spoken-english  : SpokenEnglishCoach (54 progressive lessons, Endless practice,
+                    Grammar Lab, phrase TTS, word-tile builder, SpeechRecognition mic)
+- arcade-hub      : 18-Game Arcade selection hub
+- arcade-play     : Active mini-game view
+- adarshalipi     : Digital Adarshalipi & Bornoporichoy (21 tabs, listed in Section B)
+- prayers         : Direct shortcut opening Adarshalipi on the 'prayers' tab
+- rhymes-studio   : Animated Trilingual Rhymes & Patriotic Songs (46 poems/songs)
+- epic-heritage   : Ramayana (7 Kandas), Mahabharata (4 Parva groups),
+                    Bhagavad Gita (18 chapters / 700 totalVerses metadata,
+                    54 curated shlokas, 8 Life Solutions, 45-question Gita Quiz)
+- exam-hub / exam-play / exam-result : Timed mock Test Exam flow
+- categories / levels / gameplay / level-complete :
+                    15 Core Quiz Categories:
+                      1. ca2026          - 2026 Current Affairs / সাম্প্রতিক সাধারণ জ্ঞান
+                      2. india_polity    - India: History & Polity / ভারত: ইতিহাস ও সংবিধান
+                      3. science_space   - Science & Space Tech / বিজ্ঞান ও মহাকাশ প্রযুক্তি
+                      4. reasoning       - Logical Reasoning / যুক্তি ও নম্বর সিরিজ
+                      5. word_spelling   - Word & Spelling / শব্দ ও বানান চ্যালেঞ্জ
+                      6. math            - Speed Math / গণিত চ্যালেঞ্জ
+                      7. gk              - General Knowledge / সাধারণ জ্ঞান
+                      8. science         - Science / বিজ্ঞান
+                      9. sports          - Sports / খেলাধুলা
+                     10. movies          - Movies / সিনেমা
+                     11. history         - History / ইতিহাস
+                     12. tech            - Technology / প্রযুক্তি ও AI
+                     13. geography       - Geography / ভূগোল
+                     14. music           - Music / সংগীত
+                     15. animals         - Animals / প্রাণীজগৎ
+                    2 Practical Knowledge Extra Categories:
+                     16. modern_knowledge - দৈনন্দিন ও জরুরি জ্ঞান (42 items)
+                     17. health_vitals    - স্বাস্থ্য পরিমাপ ও মানবদেহ (36 items)
+- memory-hub / memory-play : 3D Card Match Matrix & Neural Pulse Sequence
+- leaderboard     : SocialPolish cloud/bot-peer leaderboard & share rank
+- profile         : Saved player name, avatar picker, rank/stars (stars/rank require
+                    deleted AchievementSystem)
+- settings        : Audio & Sound Controls (Test Audio, SFX ON/OFF, Voice Reader toggle,
+                    Voice Volume slider, Voice Speed slider, Vibration ON/OFF),
+                    NaturalVoiceEngine.renderSettingsPanel(),
+                    Age Mode selector (Kids Safe Mode / Full Arena Mode),
+                    Language selector (English / বাংলা / हिन्दी),
+                    Rate Card (SocialPolish), Fair Play & Terms button
+- terms           : In-app Fair Play & Terms screen (Skill-Based Educational Policy,
+                    Zero-Tolerance Anti-Cheat & Child Safety / Google Play Families Policy).
+                    NOTE: Does NOT link to standalone root privacy-policy.html.
+- Legacy aliases  : wallet, baby-hub, refer, age-gate (fall back to trophies / home)
+
+B. Digital Adarshalipi & Bornoporichoy — All 21 Tabs (www/js/adarshalipi.js)
+--------------------------------------------------------------------------------
+ 1. varno      - অ ক বর্ণমালা (11 স্বরবর্ণ + 39 ব্যঞ্জনবর্ণ)
+ 2. matra      - কার ও যুক্তাক্ষর (10 Matras + 18 Juktakkhor)
+ 3. chora      - একে চন্দ্র (counting rhyme)
+ 4. animals    - স্থলজ প্রাণী (42 items)
+ 5. fruits     - ফল ও সবজি (46 items)
+ 6. flowers    - ফুল (42 items)
+ 7. birds      - পাখি (42 items)
+ 8. sea        - জলজ প্রাণী (40 items)
+ 9. insects    - পোকামাকড় (40 items)
+10. vehicles   - যানবাহন (42 items)
+11. colors     - রং (50 color swatches)
+12. days       - ৭ দিন
+13. months     - ১২ মাস (Bengali & English sub-tabs)
+14. seasons    - ৬ ঋতু (গ্রীষ্ম, বর্ষা, শরৎ, হেমন্ত, শীত, বসন্ত)
+15. moral      - নীতিবাক্য পাঠ (14 moral lessons)
+16. numbers    - ১–১০০ ও নামতা
+17. prayers    - প্রার্থনা ও মন্ত্র (5 prayers + Hanuman Chalisa launcher)
+18. trace      - হাতেখড়ি (KidsStudio + TracingValidator)
+19. draw       - আঁকা ও রঙ (KidsStudio Drawing & Coloring Studio)
+20. odd-one    - বেমানান খোঁজো (KidsStudio Odd One Out)
+21. word-build - শব্দ গঠন (KidsStudio Word Builder)
+
+C. Epic Heritage & Bhagavad Gita Sub-Sections (epic-heritage.js + gita-data.js)
+--------------------------------------------------------------------------------
+- Ramayana (7 Kandas): বালকাণ্ড, অযোধ্যাকাণ্ড, অরণ্যকাণ্ড, কিষ্কিন্ধ্যাকাণ্ড,
+  সুন্দরকাণ্ড, যুদ্ধকাণ্ড, উত্তরকাণ্ড
+- Mahabharata (4 Parva groups): আদিপর্ব, সভা ও বনপর্ব, বিরাট ও উদ্যোগপর্ব,
+  ভীষ্ম থেকে স্বর্গারোহণপর্ব
+- Bhagavad Gita: 18 Chapters (totalVerses metadata: 700), 54 curated shlokas,
+  45-question Gita Quiz, and 8 Life Solutions:
+    1. পরীক্ষার ভয় ও চাপ (Exam Fear & Stress)
+    2. রাগ নিয়ন্ত্রণ (Controlling Anger)
+    3. পড়াশোনায় মনোযোগ বাড়ানো (Improving Focus)
+    4. মিষ্টি ও সত্য কথা বলা (Kind & Truthful Speech)
+    5. ব্যর্থতা ও হতাশা কাটানো (Handling Setbacks)
+    6. ক্ষমা ও দয়ালু মন (Forgiveness & Kindness)
+    7. সুস্থ অভ্যাস ও শৃঙ্খলা (Healthy Habits & Sleep)
+    8. সততা ও বন্ধুদের চাপ (Honesty & Peer Pressure)
+
+D. Safe Mode / Full Arena & Privacy Policy
+--------------------------------------------------------------------------------
+- Age Mode Toggle: "Kids Safe Mode" (ফ্যামিলি সেফ মোড) vs. "Full Arena Mode"
+  inside Settings.
+- Standalone Privacy Policy (privacy-policy.html, served by server.js):
+  Sections: 1. Information We Collect, 2. How We Use Your Information,
+  3. Third-Party Services (Firebase & AdMob), 4. Data Security & Retention,
+  5. Account & Data Deletion Policy, 6. Children's Privacy (COPPA/kids),
+  7. Changes to This Privacy Policy, 8. Contact Us.
+  NOTE: No "Fair Play" section inside privacy-policy.html; Fair Play lives in
+  the in-app screenTerms() view.
+
+
+================================================================================
+2. COMPLETE LIST OF RHYMES, PATRIOTIC SONGS & PRAYERS
+================================================================================
+Duplicate Check Summary:
+- Rhymes & Patriotic Songs: 46 total -> 0 DUPLICATE IDs, 0 DUPLICATE TITLES
+- Prayers & Hanuman Chalisa: 6 total -> 0 DUPLICATES
+
+NOTE ON SOUND EFFECTS IN RHYMES:
+- The legacy `sfx:` metadata field on each poem object is UNUSED by playback.
+- Active ambient sound routes exclusively through NaturalAmbientAudio.play(poem.ambient).
+- Special one-shot effect: NaturalAmbientAudio.playEktaraPluck() triggers on line 7
+  of "অ-এ অজগর আসছে তেড়ে" (bn-o-ajogor).
+- All 3 patriotic MP3 paths listed in RhymesStudio.EMBEDDED_MP3 are currently
+  missing from www/audio/.
+
+A. BENGALI RHYMES & POEMS (29) + PATRIOTIC SONGS (3) = 32 TOTAL
+--------------------------------------------------------------------------------
+ID                   | Lv | Lines | Scene Animation    | Active Audio     | Title
+---------------------|----|-------|--------------------|------------------|-----------------------------
+bn-aam-pata          | 1  | 6     | mango-horse        | none             | আম পাতা জোড়া জোড়া
+bn-ata-gache         | 1  | 4     | ata-dalim *        | parrot-bee       | আতা গাছে তোতা পাখি
+bn-chand-mama        | 1  | 7     | moon               | lullaby          | আয় আয় চাঁদ মামা
+bn-khokon            | 1  | 8     | khokon-river       | river            | খোকন খোকন ডাক পাড়ি
+bn-hatti             | 1  | 7     | hatti              | none             | হাট্টিমাটিম টিম
+bn-aay-brishti       | 1  | 8     | rain-thunder **    | rain             | আয় বৃষ্টি ঝেঁপে
+bn-o-ajogor          | 1  | 8     | ajogor-story ***   | none + Ektara L7 | অ-এ অজগর আসছে তেড়ে
+bn-ko-kakatuar       | 1  | 8     | cockatoo-tree      | none             | ক-এ কাকাতুয়ার মাথায় ঝুঁটি
+bn-chand-utheche     | 1  | 8     | moon-kadamba       | lullaby          | চাঁদ উঠেছে ফুল ফুটেছে
+bn-tai-tai           | 1  | 8     | mama-bari          | none             | তাই তাই তাই, মামা বাড়ি যাই
+bn-dol-dol-duluni    | 1  | 8     | swing-cradle       | lullaby          | দোল দোল দুলুনি
+bn-noton-noton       | 1  | 8     | pigeons-river      | birds            | নোটন নোটন পায়রাগুলি
+bn-ghumpari          | 1  | 8     | lullaby-night      | lullaby          | ঘুমপাড়ানি মাসি-পিসি
+bn-choto-khoka       | 1  | 8     | khoka-study        | none             | ছোট খোকা বলে অ আ
+bn-mojar-desh        | 1  | 8     | wonderland         | none             | মজার দেশ
+bn-khoka-jabe        | 1  | 8     | river-boat         | river            | খোকা যাবে মাছ ধরতে
+bn-panta-buri        | 1  | 6     | village-courtyard  | none             | পান্তা বুড়ি
+bn-adarsho-chele     | 2  | 14    | dawn-prayer        | birds            | আদর্শ ছেলে
+bn-amader-choto-nodi | 2  | 12    | river              | river            | আমাদের ছোট নদী
+bn-talgach           | 2  | 24    | talgach            | palm-rustle      | তালগাছ
+bn-brishti-pore      | 2  | 8     | rain-thunder **    | rain             | বৃষ্টি পড়ে টাপুর টুপুর
+bn-birpurush         | 2  | 10    | hero-palanquin     | none             | বীরপুরুষ
+bn-prabhati          | 2  | 8     | dawn-birds         | birds            | প্রভাতী (ভোর হলো দোর খোলো)
+bn-kathbirali        | 2  | 7     | squirrel-guava     | birds            | কাঠবিড়ালি! কাঠবিড়ালি!
+bn-lichu-chor        | 2  | 8     | lichu-garden       | birds            | লিচু চোর
+bn-sobar-ami-chatro  | 2  | 12    | nature-teacher     | none             | সবার আমি ছাত্র
+bn-sokale-uthiya     | 2  | 8     | dawn-prayer        | birds            | সকালে উঠিয়া আমি মনে মনে বলি
+bn-pakhi-sob         | 2  | 6     | dawn-birds         | birds            | পাখী সব করে রব
+bn-kajla-didi        | 2  | 7     | lantern            | lullaby          | কাজলা দিদি
+bn-dhonodhanyo [PAT] | 3  | 25    | flag ****          | patriotic        | ধনধান্য পুষ্পভরা
+bn-jana-gana-mana[PA]| 3  | 7     | flag ****          | patriotic        | জনগণমন-অধিনায়ক জয় হে
+bn-vande-mataram[PAT]| 3  | 29    | flag ****          | patriotic        | বন্দে মাতরম্
+
+Scene Notes:
+  *   ata-dalim    : Green parrot on custard-apple branch + pomegranate + hexagonal honeycomb & bees
+  **  rain-thunder : Monsoon clouds, falling rain, gentle lightning, water ripples & bobbing paper boat
+  *** ajogor-story : Switches line-by-line with _lineIdx (0 python, 1 mango picking, 2 mouse,
+                     3 eagle, 4 camel, 5 ocean waves, 6 meditating Rishi, 7 Baul playing Ektara)
+  ****flag         : Waving Indian Tricolour (24-spoke #000080 Ashoka Chakra) over sunrise horizon,
+                     green fields, plus lotus motif for Vande Mataram.
+  [PAT] MP3 maps   : bn-jana-gana-mana -> audio/jana-gana-mana.mp3 (MISSING)
+                     bn-vande-mataram  -> audio/vande-mataram.mp3  (MISSING)
+                     bn-dhonodhanyo    -> audio/dhanadhanya.mp3    (MISSING)
+
+B. ENGLISH RHYMES (8)
+--------------------------------------------------------------------------------
+en-twinkle     | Lv 1 | 8 lines | twinkle     | lullaby | Twinkle, Twinkle, Little Star
+en-johny       | Lv 1 | 8 lines | morning     | none    | Johny Johny Yes Papa
+en-baa-baa     | Lv 1 | 6 lines | sheep       | none    | Baa, Baa, Black Sheep
+en-humpty      | Lv 1 | 4 lines | wall        | none    | Humpty Dumpty
+en-jack-jill   | Lv 1 | 8 lines | hill        | river   | Jack and Jill
+en-macdonald   | Lv 2 | 8 lines | farm        | none    | Old MacDonald Had a Farm
+en-wheels-bus  | Lv 2 | 8 lines | bus         | none    | Wheels on the Bus
+en-jingle-bells| Lv 3 | 8 lines | snow        | chimes  | Jingle Bells, Jingle Bells
+
+C. HINDI RHYMES (5) + PATRIOTIC SONG (1) = 6 TOTAL
+--------------------------------------------------------------------------------
+hi-machli      | Lv 1 | 6 lines | fish        | river     | मछली जल की रानी है
+hi-chanda-mama | Lv 1 | 8 lines | moon        | lullaby   | चंदा मामा दूर के
+hi-ek-do-teen  | Lv 1 | 6 lines | morning     | none      | एक दो तीन चार
+hi-titli-udi   | Lv 2 | 6 lines | butterfly   | none      | तितली उड़ी
+hi-nani-morni  | Lv 2 | 6 lines | parrot-tree | none      | नानी तेरी मोरनी को
+hi-hum-honge   | Lv 3 | 6 lines | flag ****   | patriotic | हम होंगे कामयाब
+
+D. PRAYERS & MANTRAS (www/js/adarshalipi.js + www/js/hanuman-chalisa.js)
+--------------------------------------------------------------------------------
+1. saraswati-pushpanjali : দেবী সরস্বতী পুষ্পাঞ্জলি মন্ত্র (bn-IN, TTS recitation, no canvas)
+2. saraswati-pranam      : দেবী সরস্বতী প্রণাম মন্ত্র (bn-IN, TTS recitation, no canvas)
+3. itni-shakti           : প্রাতঃকালীন প্রার্থনা / इतनी शक्ति हमें देना दाता (hi-IN, Bengali + Hindi)
+4. thank-you-god         : সকালের কৃতজ্ঞতা প্রার্থনা / Thank You God for the World So Sweet (en-IN)
+5. asato-ma              : শান্তি ও আলোর শ্লোক (বৃহদারণ্যক উপনিষদ) / असतो मा सद्गमय (hi-IN)
+6. শ্রী হনুমান চালিশা (hanuman-chalisa.js):
+   - 22 paginated slides:
+       Slide  0    : প্রারম্ভিক দোহা (4 lines)
+       Slides 1–20 : All 40 complete Chaupais (2 Chaupais per slide)
+       Slide  21   : সমাপনী দোহা (2 lines)
+   - Features: Large Bengali text, simple Bengali meaning (সরল অর্থ), line-by-line
+     voice highlighting, Slow (0.8x) recitation toggle, auto-advance toggle.
+   - Animation: <canvas> diya & falling flower petals animation.
+   - Audio: Dedicated NaturalAmbientAudio.play('devotional', 'chalisa')
+     (tanpura Sa-Pa drone + bansuri flute + temple bell synth).
+
+
+================================================================================
+3. ALL MINI-GAMES & IQ ACTIVITIES
+================================================================================
+
+A. 18 Mini-Games in Arcade Hub (www/js/arcade-games.js)
+--------------------------------------------------------------------------------
+ 1. arrow-tap (Arrow Tap Away / তীর জট পাজল)
+    - 4x4 to 6x6 peelable grid; tap unblocked outward arrows to clear board (3 hearts).
+    - Educational prompts: No (pure spatial/logic puzzle).
+
+ 2. neon-xo (Neon Tic Tac Toe / নিয়ন টিক ট্যাক টো)
+    - 3x3 X/O game vs AI or 2-Player local mode.
+    - Educational prompts: No (pure strategy game).
+
+ 3. road-hop (Safe Road Hop / সেফ রোড হপ)
+    - Hop row-by-row (5–9 rows) tapping the stone with the target letter/symbol.
+    - Educational prompts: YES (letter/symbol recognition).
+
+ 4. match3 (Fruity Match-3 / ফ্রুটি ম্যাচ-৩)
+    - 5x5 swap & match-3 fruit grid to reach target score.
+    - Educational prompts: No (pure arcade puzzle).
+
+ 5. piggy-bank (Piggy Bank Counter / পিগি ব্যাংক গণনা)
+    - Catch/tap the option matching the target addition sum (a + b).
+    - Educational prompts: YES (arithmetic sums).
+
+ 6. animal-race (Animal Sprint Race / অ্যানিম্যাল স্প্রিন্ট)
+    - Tap the prompted target color (RED/BLUE/GREEN/YELLOW) to race ahead of bot to goal 6.
+    - Educational prompts: YES (color/word matching).
+
+ 7. kitchen-chef (Yummy Kitchen Chef / ইয়াম্মি কিচেন শেফ)
+    - Build a 3–5 item healthy food plate order using emoji items (🍎🥕🥦🍌🥛🍇).
+    - Educational prompts: Light theme (memory/sequencing of healthy foods).
+
+ 8. balloon-pop (Magic Balloon Pop / ম্যাজিক বেলুন পপ)
+    - Pop floating balloons matching the prompted letter or shape (5-pop goal).
+    - Educational prompts: YES (letter/shape recognition).
+
+ 9. shape-jigsaw (Shape & Jigsaw / শেপ ও জিগস)
+    - Drag/tap pieces onto matching silhouettes.
+    - Educational prompts: Spatial/shape matching (no text Q&A).
+
+10. matrix-flip (Card Match Matrix — 3D Flip)
+    - Flip 3D cards to match pairs while counting moves.
+    - Educational prompts: No (memory matching game).
+
+11. word-rocket (Word Spelling Rocket / শব্দ রকেট বানান)
+    - 3-round unscramble tile game with trilingual clues (EN/BN/HI) and icons.
+    - Educational prompts: YES (spelling & vocabulary).
+
+12. math-bridge (Math Bridge Builder / গণিত সেতু নির্মাতা)
+    - Solve +, − (and × from level 2+) equations to place bridge planks.
+    - Educational prompts: YES (arithmetic).
+
+13. flag-explorer (Flag & Map Explorer / পতাকা ও মানচিত্র)
+    - Identify inline-SVG country flags with trilingual names & capitals.
+    - Educational prompts: YES (geography).
+
+14. pattern-lock (Pattern & Logic Lock / প্যাটার্ন ও লজিক লক)
+    - Crack numeric sequence locks across 3 rotating pattern rules.
+    - Educational prompts: YES (IQ/logic sequences).
+
+15. sky-aviator (Sky Aviator Flight / স্কাই অ্যাভিয়েটর ফ্লাইট)
+    - Flight multiplier arcade game; solving math questions boosts multiplier & delays turbulence.
+    - Educational prompts: HYBRID (arcade + math boost questions).
+
+16. meteor-blaster (Meteor Math Blaster / উল্কা গণিত ব্লাস্টার)
+    - Canvas shooter (3 shields); blast meteors carrying the right answer to the equation.
+    - Educational prompts: HYBRID (arcade shooter + math equations).
+
+17. merge-2048 (2048 Number Merge / ২০৪৮ নম্বর মার্জ)
+    - Swipe/arrow-slide 4x4 grid to merge matching tiles.
+    - Educational prompts: No (pure number-merge puzzle).
+
+18. neural-pulse (Neural Pulse Sequence)
+    - Launches MemoryEngine.startSequenceMode() audio + visual sequence repeat.
+    - Educational prompts: No (memory/IQ sequence recall).
+
+B. Other IQ & Educational Games Outside Arcade Hub
+--------------------------------------------------------------------------------
+- KidsStudio (inside Adarshalipi tabs):
+  * Odd One Out (odd-one): 7 category pools (ফল, পাখি, যানবাহন, ফুল, জলজ প্রাণী,
+    স্থলজ প্রাণী, পোকামাকড়), 41 unique items rendered as custom inline SVGs,
+    Bengali TTS prompts/feedback + authentic subject sounds.
+  * Word Builder (word-build): 20 Bengali word-clue tile puzzles with distractors & TTS.
+- Legacy screenKidsArena(): Older tabs for balloon, shadow, odd, counting, word,
+  plus namta, numbers, hi_swar, hi_vyanjan, en_phonics.
+- Quiz & Mock Test Engine: 15 core quiz categories + 2 practical knowledge banks +
+  timed Exam Hub.
+- Epic Heritage Quiz: 45 Gita quiz questions + chapter quizzes.
+- Spoken English Coach: 54 levels + Endless mode + Grammar Lab + mic speech check.
+
+
+================================================================================
+4. HANDWRITING TRACING & DRAWING STUDIO STATUS
+================================================================================
+
+A. Letter Tracing (www/js/tracing-validator.js + www/js/kids-studio.js)
+--------------------------------------------------------------------------------
+- Characters Supported:
+    * 11 স্বরবর্ণ (অ–ঔ)
+    * 39 ব্যঞ্জনবর্ণ (ক–ঁ)
+    * 10 সংখ্যা (১–১০)
+- Modes:
+    * trace (দাগ মেনে লেখো): Dotted glyph outline, directional arrows, numbered
+      checkpoints (1..N), animated ✍️ guide hand.
+    * look (দেখে নিজে লেখো): Blank canvas with notebook ruling lines only.
+- EXACT STROKE ORDER & VALIDATION LOGIC (CRITICAL FINDING FOR 'অ'):
+    * There are NO hand-authored authentic Bengali stroke-order definitions inside
+      tracing-validator.js.
+    * buildGlyphMask() rasterizes the target font glyph
+      (bold 162px "Hind Siliguri") onto an offscreen canvas.
+    * buildSequentialCheckpoints() samples up to 8 checkpoints across a 3x3 grid
+      over the rasterized glyph pixels.
+    * It sorts checkpoints by: pts.sort((a, b) => (a.y - b.y) * 1.4 + (a.x - b.x))
+      and then walks nearest-neighbor.
+    * CONSEQUENCE: For 'অ', checkpoints start at the TOPMOST-LEFTMOST pixel
+      (near the top matra), NOT the traditional Bengali handwriting order
+      (starting from the central loop and finishing with the matra).
+- Thresholds & Rules:
+    * PATH_TOLERANCE_PX = 24 px
+    * CHECKPOINT_HIT_RADIUS = 28 px
+    * MIN_ACCURACY = 70%
+    * Sequential enforcement: Skipping ahead warns "আগে X নম্বর বিন্দু ছুঁয়ে যাও!".
+    * Auto-complete (trace mode): cpTotal >= 5, ALL checkpoints hit in order,
+      coverage >= 0.65 (65%), accuracy >= 70%.
+    * Manual "✓ হয়ে গেছে" (checkNow):
+        - trace mode: all sequential, totalPts >= 18, coverage >= 62%, accuracy >= 70%
+        - look mode : totalPts >= 16, coverage >= 55%, accuracy >= 55%
+
+B. Drawing & Coloring Studio (www/js/kids-studio.js)
+--------------------------------------------------------------------------------
+- Modes:
+    * নিজে আঁকি (Freehand drawing on #FFFDF7 canvas, 320x260)
+    * রঙ করি (Coloring book with 6 procedural Canvas 2D line-art templates)
+- 6 Coloring Templates:
+    1. apple     (আপেল)
+    2. fish      (মাছ)
+    3. flower    (ফুল)
+    4. butterfly (প্রজাপতি)
+    5. boat      (নৌকা)
+    6. palm      (তালগাছ)
+- Tools Available:
+    * 12-color swatch palette
+    * 4 brush sizes (4 px, 8 px, 14 px, 22 px)
+    * Paint Bucket (iterative floodFill that protects dark outline strokes)
+    * Eraser
+    * Undo (stack of up to 15 canvas ImageData snapshots)
+    * Clear canvas / reset outline
+    * "✨ দারুণ হয়েছে! স্টার নাও" button (star reward currently no-op while
+      achievement-system.js is deleted)
+
+
+================================================================================
+5. VISUALS & AUDIO AUDIT
+================================================================================
+
+A. Visuals Breakdown (Real Photos vs. SVG vs. Plain Text Emojis)
+--------------------------------------------------------------------------------
+1. WorldCatalog (294 non-color items + 50 color swatches = 344 total):
+   - Real Photos (real-photo-cache.js): Fetched online from Wikimedia/Wikipedia
+     REST API via [data-wiki-key] and cached in localStorage ('bc_real_photo_urls_v2').
+     Only 2 <img> tags exist in the entire www/ codebase (both in world-catalog.js).
+     SVGs stay visible offline or until naturalWidth > 0 is confirmed.
+   - Custom Inline SVGs (CUSTOM_SVGS across world-catalog.js, world-art-pack.js,
+     world-vector-icons.js): 136 items:
+       * flowers  : 42 / 42 custom SVG
+       * fruits   : 22 / 46 custom SVG  (24 generated template SVG)
+       * birds    : 19 / 42 custom SVG  (23 generated template SVG)
+       * insects  : 18 / 40 custom SVG  (22 generated template SVG; firefly is custom SVG!)
+       * sea      : 14 / 40 custom SVG  (26 generated template SVG)
+       * vehicles : 13 / 42 custom SVG  (29 generated template SVG)
+       * animals  :  8 / 42 custom SVG  (34 generated template SVG)
+       * colors   : 50 swatches
+   - Generated Category-Template SVGs (buildVectorArtwork): 158 items.
+   - <text> Emoji Fallbacks inside WorldCatalog.renderIllustration(): 0.
+   - Odd One Out (41 unique items across 7 pools): 41 / 41 have custom inline SVGs.
+
+2. Animated Canvas Scenes:
+   - rhymes-animated.js: 35 live Canvas 2D scene renderers (incl. ata-dalim,
+     ajogor-story, flag, rain-thunder with paper boat, talgach).
+   - hanuman-chalisa.js: Live Canvas 2D diya & falling petal animation.
+   - arcade-games.js: flag-explorer uses inline SVGs; sky-aviator & meteor-blaster
+     use live Canvas 2D.
+
+3. Where Plain Text Emojis Are Still Used:
+   - KidsStudio.WORD_PUZZLES: 27 emoji icon strings (🥭, 💧, 📚, 🏠, etc.).
+   - KidsStudio.COLORING_PAGES tab chip icons (🍎, 🐟, 🌸, 🦋, ⛵, 🌴).
+   - TracingValidator animated demo hand (✍️).
+   - ArcadeGames card icons, hearts, shields, and kitchen-chef food items.
+   - Home screen / Study Zone / Adarshalipi buttons, quiz category icons, and
+     legacy screenKidsArena tabs.
+
+4. Unused Image Assets:
+   - 5 leo_*.jpg mascot images in app/src/main/res/drawable/ are unreferenced in www/.
+
+B. Audio, Voice Engines & Gita/Bhajan Background Music Audit
+--------------------------------------------------------------------------------
+1. Voice / TTS Engines (3 overlapping modules):
+   - HumanVoiceEngine (human-voice-engine.js):
+       Edge Neural voice IDs (bn-IN-TanishaaNeural, hi-IN-SwaraNeural, en-IN-NeerjaNeural),
+       IndexedDB audio cache, calls NaturalAmbientAudio.setDuck().
+   - NaturalVoiceEngine (natural-voice.js):
+       Same Edge Neural voice IDs + Capacitor TTS + Settings panel UI.
+   - VoiceEngine (voice-and-kids.js):
+       Legacy TTS fallback + KidsLocale + LeoMascot + RhythmKidsUI.
+
+2. Ambient & Organic Foley (natural-ambient-audio.js):
+   - TRACK_MAP defines 11 ambient tracks:
+       rain, breeze, palm-rustle, river, birds, night, lullaby,
+       chimes, patriotic, parrot-bee, devotional
+   - Zero ambient-*.mp3 files exist on disk -> all run via Web Audio API synthesis.
+   - Includes:
+       * playEktaraPluck()    : Resonant Ektara string pluck (used on bn-o-ajogor L7)
+       * playChime(kind)      : Warm acoustic gentle / checkpoint / success / bell
+       * playSubjectSound(k)  : Realistic-style short sounds for dog, cat, lion, tiger,
+                                cow, honeybee, parrot/sparrow/myna/kingfisher/pigeon/
+                                rooster/cuckoo, train, duck, frog, rain; otherwise
+                                soft gentle UI tap chime.
+   - Independent mute & volume slider persisted in localStorage.
+
+3. Epic / Gita / Bhajan Audio (epic-music-engine.js):
+   - Gita       : www/audio/gita-theme.mp3 EXISTS (195 KB). Loops at 25% volume,
+                  ducks to 10% during narration, Web Audio Raga Yaman fallback.
+   - Ramayana   : audio/ramayana-theme.mp3 MISSING -> Web Audio tanpura + Bhupali flute synth.
+   - Mahabharata: audio/mahabharata-theme.mp3 MISSING -> Web Audio tanpura + heroic raga + mridangam.
+   - Hanuman Chalisa: Uses NaturalAmbientAudio.play('devotional', 'chalisa')
+     (tanpura Sa-Pa drone + bansuri flute + temple bell synth).
+
+4. Remaining Harsh / Synthetic Oscillators:
+   - rhymes-animated.js : 0 raw AudioContext / createOscillator calls (clean).
+   - www/index.html     : SoundManager.incorrect() uses a 200 Hz sawtooth oscillator.
+   - arcade-games.js    : 11 direct SoundManager.playTone() calls,
+                          1 SoundManager.incorrect() call,
+                          9 sawtooth/square oscillator references,
+                          0 calls to NaturalAmbientAudio.
+
+C. Back Arrow (←), Home Button (🏠) & Android Hardware Back Button Wiring
+--------------------------------------------------------------------------------
+- Router.historyStack (www/index.html line 1963):
+    Pushes { screen, params } on navigate() (except splash, login, age-gate) and
+    syncs with window.history.pushState({ bcScreen }).
+
+- Top-bar Back Arrow (←) -> Router.goBack():
+    1. Stops HumanVoiceEngine, NaturalVoiceEngine, VoiceEngine.
+    2. Stops WorldCatalog.stopAutoRead() and Adarshalipi.stopAutoRead().
+    3. Stops EpicMusicEngine (only when leaving epic-heritage).
+    4. Stops RhymesStudio (only when leaving rhymes-studio).
+    5. Plays SoundManager.click().
+    6. Pops one step back from historyStack (or navigates to 'home' if empty).
+
+- Top-bar Home Button (🏠):
+    1. Stops voices, auto-read, and EpicMusicEngine.
+    2. Calls Router.navigate('home').
+
+- Android Hardware Back & Browser popstate -> handleBackPress() (lines 4037–4069):
+    1. Stops HumanVoiceEngine, NaturalVoiceEngine, VoiceEngine, WorldCatalog auto-read,
+       Adarshalipi auto-read, and EpicMusicEngine.
+    2. Closes #modal-container if open.
+    3. Calls RhymesStudio.closeActiveView() if on 'rhymes-studio'.
+    4. Calls EpicHeritage.closeActiveView() if on 'epic-heritage'.
+    5. Calls Router.goBack() if currentScreen !== 'home'.
+    6. Calls Capacitor.Plugins.App.exitApp() when already on 'home'.
+
+- Two Navigation Gaps Found:
+    1. handleBackPress() does NOT explicitly call HanumanChalisa.close() when
+       Hanuman Chalisa is open inside Adarshalipi ('prayers' tab).
+    2. Router.navigate(), Router.goBack(), and handleBackPress() do NOT globally
+       call NaturalAmbientAudio.stop() (relying on module-level close/stop hooks).
+
+================================================================================
+END OF REPORT
+================================================================================

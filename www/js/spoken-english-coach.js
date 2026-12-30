@@ -396,34 +396,80 @@
     if (root.UIRenderer) root.UIRenderer.renderScreen('spoken-english');
   }
 
-  function openLesson(levelNum) {
-    const found = LESSONS.find((l) => l.level === levelNum) || LESSONS[0];
-    _activeLesson = found;
-    _view = 'lesson';
-    setupLessonWords(found.en);
-    if (root.UIRenderer) root.UIRenderer.renderScreen('spoken-english');
-    speakPhrase(found.en, 0.90);
+  const DYN_SUBJECTS = [
+    { en: 'I', bn: 'আমি', hi: 'मैं', verbS: false },
+    { en: 'We', bn: 'আমরা', hi: 'हम', verbS: false },
+    { en: 'You', bn: 'তুমি', hi: 'तुम', verbS: false },
+    { en: 'My friend', bn: 'আমার বন্ধু', hi: 'मेरा दोस्त', verbS: true },
+    { en: 'Our teacher', bn: 'আমাদের শিক্ষক', hi: 'हमारे शिक्षक', verbS: true }
+  ];
+  const DYN_ACTIONS = [
+    { en: 'practice speaking', enS: 'practices speaking', bn: 'কথা বলার চর্চা করি', hi: 'बोलने का अभ्यास करता है', tip: 'Use simple present for daily habits.' },
+    { en: 'learn new words', enS: 'learns new words', bn: 'নতুন শব্দ শিখি', hi: 'नए शब्द सीखता है', tip: 'Daily vocabulary boosts fluency!' },
+    { en: 'help younger kids', enS: 'helps younger kids', bn: 'ছোটদের সাহায্য করি', hi: 'छोटे बच्चों की मदद करता है', tip: 'Kindness shines in simple sentences.' },
+    { en: 'solve brain puzzles', enS: 'solves brain puzzles', bn: 'মজার পাজল সমাধান করি', hi: 'ब्रेन पज़ल हल करता है', tip: 'Great action phrase for interviews!' },
+    { en: 'read story books', enS: 'reads story books', bn: 'গল্পের বই পড়ি', hi: 'कहानी की किताबें पढ़ता है', tip: 'Reading aloud sharpens pronunciation.' },
+    { en: 'ask polite questions', enS: 'asks polite questions', bn: 'ভদ্রভাবে প্রশ্ন করি', hi: 'विनम्र प्रश्न पूछता है', tip: 'Say "polite questions" naturally.' }
+  ];
+  const DYN_TIMES = [
+    { en: 'every morning', bn: 'প্রতিদিন সকালে', hi: 'हर सुबह' },
+    { en: 'after school', bn: 'স্কুলের পরে', hi: 'स्कूल के बाद' },
+    { en: 'with confidence', bn: 'আত্মবিশ্বাসের সাথে', hi: 'आत्मविश्वास के साथ' },
+    { en: 'at home', bn: 'বাড়িতে', hi: 'घर पर' },
+    { en: 'in class', bn: 'ক্লাসে', hi: 'कक्षा में' },
+    { en: 'with a smile', bn: 'হাসিমুখে', hi: 'मुस्कान के साथ' }
+  ];
+
+  function generateDynamicLesson(levelNum) {
+    const lv = Math.max(55, Math.floor(Number(levelNum) || 55));
+    if (lv % 2 === 1 && ENDLESS_POOL.length) {
+      const pick = ENDLESS_POOL[(lv - 55) % ENDLESS_POOL.length];
+      return {
+        level: lv, tier: 'infinite',
+        en: pick.en, bn: pick.bn, hi: pick.hi,
+        topic: `Live Q&A #${lv}`,
+        pronBn: pick.en, pronHi: pick.en,
+        tipEn: pick.tip, tipBn: pick.tip, tipHi: pick.tip
+      };
+    }
+    const seed = lv * 7;
+    const s = DYN_SUBJECTS[seed % DYN_SUBJECTS.length];
+    const a = DYN_ACTIONS[(seed + Math.floor(lv / 2)) % DYN_ACTIONS.length];
+    const tm = DYN_TIMES[(seed + Math.floor(lv / 3)) % DYN_TIMES.length];
+    const verb = s.verbS ? a.enS : a.en;
+    const en = `${s.en} ${verb} ${tm.en}.`;
+    return {
+      level: lv, tier: 'infinite',
+      en,
+      bn: `${s.bn} ${tm.bn} ${a.bn}।`,
+      hi: `${s.hi} ${tm.hi} ${a.hi}।`,
+      topic: `Infinite #${lv}`,
+      pronBn: en, pronHi: en,
+      tipEn: a.tip, tipBn: a.tip, tipHi: a.tip
+    };
   }
 
-  function openEndless() {
-    const pick = ENDLESS_POOL[Math.floor(Math.random() * ENDLESS_POOL.length)];
-    _activeLesson = {
-      level: 0,
-      tier: 'endless',
-      en: pick.en,
-      bn: pick.bn,
-      hi: pick.hi,
-      topic: 'Endless Practice',
-      pronBn: pick.en,
-      pronHi: pick.en,
-      tipEn: pick.tip,
-      tipBn: pick.tip,
-      tipHi: pick.tip
-    };
-    _view = 'endless';
-    setupLessonWords(pick.en);
+  function openLesson(levelNum) {
+    const lv = Math.max(1, Math.floor(Number(levelNum) || 1));
+    const found = lv <= LESSONS.length ? LESSONS.find((l) => l.level === lv) : generateDynamicLesson(lv);
+    _activeLesson = found || LESSONS[0];
+    _view = lv > LESSONS.length ? 'endless' : 'lesson';
+    setupLessonWords(_activeLesson.en);
     if (root.UIRenderer) root.UIRenderer.renderScreen('spoken-english');
-    speakPhrase(pick.en, 0.90);
+    speakPhrase(_activeLesson.en, 0.90);
+  }
+
+  function openEndless(nextLv) {
+    const baseLv = Number(_prog.highestInfinite || 54);
+    const lv = Math.max(55, Number(nextLv) || (baseLv + 1));
+    _prog.highestInfinite = lv;
+    saveProgress();
+    const dyn = generateDynamicLesson(lv);
+    _activeLesson = dyn;
+    _view = 'endless';
+    setupLessonWords(dyn.en);
+    if (root.UIRenderer) root.UIRenderer.renderScreen('spoken-english');
+    speakPhrase(dyn.en, 0.90);
   }
 
   function openGrammarLab() {
@@ -634,7 +680,8 @@
       const nativeMean = lang === 'bn' ? L.bn : lang === 'hi' ? L.hi : L.bn;
       const nativePron = lang === 'bn' ? L.pronBn : lang === 'hi' ? L.pronHi : '';
       const tip = lang === 'bn' ? L.tipBn : lang === 'hi' ? L.tipHi : L.tipEn;
-      const hasNext = L.level > 0 && L.level < LESSONS.length;
+      const hasNext = true; // Level 1..54 unique topics + Level 55..∞ dynamic Q&A
+      const nextLv = Math.max(1, (Number(L.level) || 54) + 1);
       return `
         <div class="flex-1 flex flex-col overflow-hidden screen-transition">
           <header class="flex items-center justify-between gap-2 px-3 pt-3 pb-2 shrink-0 bg-slate-950/60 backdrop-blur-md border-b border-white/10">
@@ -642,7 +689,7 @@
               <button onclick="SoundManager.click(); SpokenEnglishCoach.openHub()" class="btn-3d w-9 h-9 rounded-xl glass-card flex items-center justify-center text-white">←</button>
               <button onclick="SoundManager.click(); Router.navigate('home')" aria-label="Home" class="btn-3d w-9 h-9 rounded-xl glass-card flex items-center justify-center text-white text-sm">🏠</button>
             </div>
-            <h1 class="font-display font-black text-sm text-white truncate">${L.level > 0 ? `${esc(t.levelWord)} ${L.level}/54` : esc(t.endlessBtn)}</h1>
+            <h1 class="font-display font-black text-sm text-white truncate">${L.level <= 54 ? `${esc(t.levelWord)} ${L.level}/54` : `${esc(t.levelWord)} ${L.level} (∞)`}</h1>
             <span class="text-[11px] font-bold text-amber-300 whitespace-nowrap">${esc(L.topic)}</span>
           </header>
           <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-[84px] space-y-3 pt-2">
@@ -682,8 +729,8 @@
               ${renderFeedbackCard(_feedback)}
 
               ${_feedback && _feedback.ok ? `
-                <button type="button" onclick="${L.level > 0 ? (hasNext ? `SpokenEnglishCoach.openLesson(${L.level + 1})` : 'SpokenEnglishCoach.openEndless()') : 'SpokenEnglishCoach.openEndless()'}" class="btn-3d btn-3d-pink w-full py-3 rounded-2xl font-display font-black text-xs text-white">
-                  ${esc(hasNext ? t.nextBtn : t.endlessBtn)} →
+                <button type="button" onclick="${nextLv <= 54 ? `SpokenEnglishCoach.openLesson(${nextLv})` : `SpokenEnglishCoach.openEndless(${nextLv})`}" class="btn-3d btn-3d-pink w-full py-3 rounded-2xl font-display font-black text-xs text-white">
+                  ${esc(hasNext ? `${t.nextBtn} (${nextLv})` : t.endlessBtn)} →
                 </button>
               ` : ''}
             </section>

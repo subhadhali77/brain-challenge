@@ -1,0 +1,1931 @@
+/**
+ * Brain Challenge — Crystal Arcade Plus (Pure Procedural HTML5 Canvas 2D + Web Audio API)
+ * Lightweight, zero-bloat premium dark-neon / crystal-glass games:
+ *  1. Crystal-Glass Water Color Sort Puzzle (tilted pouring, bubbles, meniscus, musical notes ♪♫, soundwave bars, crystal tung-tung-tung & water acoustics)
+ *  2. Classic & Junior Chess (dark marble + gold/cyan neon, legal moves, check/checkmate, AI, 2P, Friend Room Code)
+ *  3. 4-Player Ludo Arena (2-4 players, AI bots, Pass & Play, Friend Room Code, 3D dice)
+ *  4. Snakes & Ladders (10x10 glassmorphic board, glowing snakes & golden ladders, 2-4 players, AI bots, Friend Room Code)
+ *  5. Junior 4x4 & Classic 9x9 Sudoku (infinite procedural generator, conflict highlight, hint)
+ *  + Shared 6-digit Firebase Room Code Sync & WhatsApp/Native Share helper
+ */
+(function (root) {
+  'use strict';
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function getLang() {
+    return root.getGlobalLang ? root.getGlobalLang() : 'en';
+  }
+
+  function rewardGameWin(gameId, stars = 2, xp = 25) {
+    if (root.AchievementSystem && root.AchievementSystem.recordWin) {
+      root.AchievementSystem.recordWin({ source: 'arcade', stars, xp });
+    }
+    if (root.AchievementSystem && root.AchievementSystem.spawnConfetti) {
+      root.AchievementSystem.spawnConfetti(34);
+    }
+    if (root.AdMobEngine && root.AdMobEngine.recordLevelComplete) {
+      root.AdMobEngine.recordLevelComplete();
+    }
+    try {
+      const key = 'bc_arcade_levels_v1';
+      const lv = JSON.parse(localStorage.getItem(key) || '{}');
+      lv[gameId] = (Number(lv[gameId]) || 1) + 1;
+      localStorage.setItem(key, JSON.stringify(lv));
+    } catch (e) {}
+  }
+
+  function getLv(gameId) {
+    try {
+      const lv = JSON.parse(localStorage.getItem('bc_arcade_levels_v1') || '{}');
+      return Math.max(1, Number(lv[gameId]) || 1);
+    } catch (e) { return 1; }
+  }
+
+  /* --------------------------------------------------------------------------
+   * A. CRYSTAL & NATURAL WATER WEB AUDIO ENGINE (Zero harsh synthetic beeps)
+   * -------------------------------------------------------------------------- */
+  const CrystalAudio = {
+    ctx: null,
+    enabled: true,
+    ensure() {
+      if (!this.enabled) return null;
+      const AC = root.AudioContext || root.webkitAudioContext;
+      if (!AC) return null;
+      if (!this.ctx) this.ctx = new AC();
+      if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+      return this.ctx;
+    },
+    getVol() {
+      const bg = (root.HumanVoiceEngine && typeof root.HumanVoiceEngine.getBgVolume === 'function')
+        ? root.HumanVoiceEngine.getBgVolume()
+        : 0.65;
+      return Math.max(0.18, Math.min(1, bg * 1.25));
+    },
+    tapTung(pitchMult = 1.0) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const t = ctx.currentTime;
+      const v = this.getVol() * 0.22;
+      const base = 784 * pitchMult; // G5 crystal glass ping
+      [1, 2.01, 3.04].forEach((m, i) => {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(base * m, t);
+        const amp = i === 0 ? v : i === 1 ? v * 0.36 : v * 0.14;
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(amp, t + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + (i === 0 ? 0.42 : 0.22));
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(t); osc.stop(t + 0.45);
+      });
+    },
+    playWaterPour(fillStart = 0.2, fillEnd = 0.8, dur = 0.65) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const t0 = ctx.currentTime;
+      const v = this.getVol();
+
+      // 1. Soft bandpass filtered noise for realistic water flow
+      const bufLen = Math.floor(ctx.sampleRate * dur);
+      const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufLen; i++) data[i] = (Math.random() * 2 - 1) * 0.55;
+      const noise = ctx.createBufferSource();
+      noise.buffer = buf;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.value = 3.2;
+      bp.frequency.setValueAtTime(620 + fillStart * 720, t0);
+      bp.frequency.linearRampToValueAtTime(760 + fillEnd * 980, t0 + dur);
+      const ng = ctx.createGain();
+      ng.gain.setValueAtTime(0.0001, t0);
+      ng.gain.linearRampToValueAtTime(v * 0.14, t0 + 0.06);
+      ng.gain.setValueAtTime(v * 0.13, t0 + dur * 0.72);
+      ng.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      noise.connect(bp); bp.connect(ng); ng.connect(ctx.destination);
+      noise.start(t0); noise.stop(t0 + dur + 0.02);
+
+      // 2. Resonant rising bubble drops + crystal "tung-tung-tung" harmonic chimes
+      const steps = 4;
+      for (let k = 0; k < steps; k++) {
+        const dt = t0 + (k / steps) * (dur * 0.82);
+        const r = fillStart + (fillEnd - fillStart) * (k / steps);
+        const bFreq = 380 + r * 520 + (k % 2) * 35;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(bFreq, dt);
+        osc.frequency.exponentialRampToValueAtTime(bFreq * 1.38, dt + 0.08);
+        g.gain.setValueAtTime(0.0001, dt);
+        g.gain.linearRampToValueAtTime(v * 0.11, dt + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, dt + 0.11);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(dt); osc.stop(dt + 0.13);
+
+        // Soft harmonic crystal "tung"
+        const pingNotes = [523.25, 659.25, 783.99, 1046.5];
+        const ch = ctx.createOscillator();
+        const cg = ctx.createGain();
+        ch.type = 'sine';
+        ch.frequency.setValueAtTime(pingNotes[k % pingNotes.length], dt + 0.03);
+        cg.gain.setValueAtTime(0.0001, dt + 0.03);
+        cg.gain.linearRampToValueAtTime(v * 0.08, dt + 0.04);
+        cg.gain.exponentialRampToValueAtTime(0.0001, dt + 0.34);
+        ch.connect(cg); cg.connect(ctx.destination);
+        ch.start(dt + 0.03); ch.stop(dt + 0.36);
+      }
+    },
+    playCrystalArpeggio() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const t0 = ctx.currentTime;
+      const v = this.getVol() * 0.17;
+      const notes = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98];
+      notes.forEach((f, i) => {
+        const dt = t0 + i * 0.085;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, dt);
+        g.gain.setValueAtTime(0.0001, dt);
+        g.gain.linearRampToValueAtTime(v, dt + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, dt + 0.72);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(dt); osc.stop(dt + 0.75);
+      });
+    },
+    playSlide(freq = 440) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const t0 = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, t0);
+      osc.frequency.exponentialRampToValueAtTime(freq * 1.18, t0 + 0.09);
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.linearRampToValueAtTime(this.getVol() * 0.12, t0 + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.14);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(t0); osc.stop(t0 + 0.15);
+    },
+    playDiceRoll() {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const t0 = ctx.currentTime;
+      const v = this.getVol() * 0.12;
+      for (let i = 0; i < 4; i++) {
+        const dt = t0 + i * 0.07;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(220 + Math.random() * 160, dt);
+        osc.frequency.exponentialRampToValueAtTime(110, dt + 0.045);
+        g.gain.setValueAtTime(v, dt);
+        g.gain.exponentialRampToValueAtTime(0.0001, dt + 0.05);
+        osc.connect(g); g.connect(ctx.destination);
+        osc.start(dt); osc.stop(dt + 0.055);
+      }
+    }
+  };
+
+  /* --------------------------------------------------------------------------
+   * B. FRIEND ROOM CODE MULTIPLAYER ENGINE (Firebase Firestore + Offline Fallback)
+   * -------------------------------------------------------------------------- */
+  const ROOM_TTL_MS = 2 * 60 * 60 * 1000; // Auto-expire rooms after 2 hours
+  const VALID_ROOM_RE = /^[A-Za-z0-9]{6}$/;
+  const ALLOWED_GAMES = new Set(['water-sort', 'chess', 'ludo', 'snakes-ladders', 'neon-xo']);
+  let _timers = [];
+  function trackTimeout(fn, ms) {
+    const id = setTimeout(() => { _timers = _timers.filter((x) => x !== id); fn(); }, ms);
+    _timers.push(id);
+    return id;
+  }
+  function clearAllTimers() {
+    _timers.forEach((id) => clearTimeout(id));
+    _timers = [];
+  }
+
+  const FriendRooms = {
+    code: '',
+    gameId: '',
+    role: 'host', // host | guest
+    status: '',
+    hostUid: '',
+    guestUid: '',
+    unsub: null,
+    onRemoteState: null,
+
+    genCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    },
+
+    sanitizeCode(input) {
+      return String(input || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 6);
+    },
+
+    isValidCode(code) {
+      return VALID_ROOM_RE.test(String(code || ''));
+    },
+
+    myUid() {
+      const fb = root.FirebaseBackend;
+      return (fb && fb.uid) ? String(fb.uid) : this.role;
+    },
+
+    leave() {
+      if (typeof this.unsub === 'function') {
+        try { this.unsub(); } catch (e) {}
+      }
+      this.unsub = null;
+      this.code = '';
+      this.status = '';
+      this.hostUid = '';
+      this.guestUid = '';
+      this.onRemoteState = null;
+    },
+
+    create(gameId, initialState, onUpdate) {
+      if (!ALLOWED_GAMES.has(gameId)) return '';
+      this.leave();
+      this.code = this.genCode();
+      this.gameId = gameId;
+      this.role = 'host';
+      this.hostUid = this.myUid();
+      this.guestUid = '';
+      this.onRemoteState = onUpdate;
+      const now = Date.now();
+      const fb = root.FirebaseBackend;
+      if (fb && fb.db && typeof fb.db.collection === 'function') {
+        try {
+          this.status = 'live';
+          const ref = fb.db.collection('arcade_rooms').doc(this.code);
+          const payload = JSON.stringify(initialState).slice(0, 16000);
+          ref.set({
+            gameId,
+            hostUid: this.hostUid,
+            guestUid: '',
+            stateJson: payload,
+            updatedBy: this.hostUid,
+            turnOwnerUid: this.hostUid,
+            updatedAt: now,
+            expiresAt: now + ROOM_TTL_MS
+          }).catch(() => {});
+          this.unsub = ref.onSnapshot((doc) => {
+            if (!doc || !doc.exists) return;
+            const d = doc.data() || {};
+            if (d.expiresAt && Number(d.expiresAt) < Date.now()) {
+              this.leave();
+              return;
+            }
+            if (d.guestUid) this.guestUid = String(d.guestUid);
+            if (d.updatedBy === this.myUid()) return;
+            try {
+              const parsed = JSON.parse(d.stateJson || '{}');
+              if (this.onRemoteState && parsed && typeof parsed === 'object') this.onRemoteState(parsed);
+            } catch (e) {}
+          }, () => { this.status = 'local'; });
+        } catch (e) { this.status = 'local'; }
+      } else {
+        this.status = 'local';
+      }
+      return this.code;
+    },
+
+    join(gameId, codeInput, onUpdate) {
+      const clean = this.sanitizeCode(codeInput);
+      if (!this.isValidCode(clean) || !ALLOWED_GAMES.has(gameId)) return false;
+      this.leave();
+      this.code = clean;
+      this.gameId = gameId;
+      this.role = 'guest';
+      this.guestUid = this.myUid();
+      this.onRemoteState = onUpdate;
+      const fb = root.FirebaseBackend;
+      if (fb && fb.db && typeof fb.db.collection === 'function') {
+        try {
+          this.status = 'live';
+          const ref = fb.db.collection('arcade_rooms').doc(this.code);
+          ref.get().then((snap) => {
+            if (!snap || !snap.exists) return;
+            const d = snap.data() || {};
+            if (d.expiresAt && Number(d.expiresAt) < Date.now()) {
+              ref.delete().catch(() => {});
+              this.leave();
+              if (root.UIRenderer && root.UIRenderer.showToast) root.UIRenderer.showToast('এই রুমের মেয়াদ শেষ হয়ে গেছে!', '⏳');
+              return;
+            }
+            if (d.gameId && d.gameId !== gameId) return;
+            this.hostUid = String(d.hostUid || '');
+            if (!d.guestUid) {
+              ref.set({ guestUid: this.guestUid, updatedAt: Date.now() }, { merge: true }).catch(() => {});
+            }
+          }).catch(() => {});
+          this.unsub = ref.onSnapshot((doc) => {
+            if (!doc || !doc.exists) return;
+            const d = doc.data() || {};
+            if (d.expiresAt && Number(d.expiresAt) < Date.now()) { this.leave(); return; }
+            if (d.updatedBy === this.myUid()) return;
+            try {
+              const parsed = JSON.parse(d.stateJson || '{}');
+              if (this.onRemoteState && parsed && typeof parsed === 'object') this.onRemoteState(parsed);
+            } catch (e) {}
+          }, () => { this.status = 'local'; });
+        } catch (e) { this.status = 'local'; }
+      } else {
+        this.status = 'local';
+      }
+      return true;
+    },
+
+    push(stateObj) {
+      if (!this.code || !this.isValidCode(this.code) || !ALLOWED_GAMES.has(this.gameId)) return;
+      const payload = JSON.stringify(stateObj);
+      if (payload.length > 16000) return;
+      const now = Date.now();
+      const fb = root.FirebaseBackend;
+      if (fb && fb.db && typeof fb.db.collection === 'function') {
+        try {
+          fb.db.collection('arcade_rooms').doc(this.code).set({
+            gameId: this.gameId,
+            hostUid: this.hostUid || this.myUid(),
+            guestUid: this.guestUid || '',
+            stateJson: payload,
+            updatedBy: this.myUid(),
+            updatedAt: now,
+            expiresAt: now + ROOM_TTL_MS
+          }, { merge: true }).catch(() => {});
+        } catch (e) {}
+      }
+    },
+
+    share(gameTitle, code) {
+      const c = this.sanitizeCode(code || this.code);
+      if (!c) return;
+      const cleanTitle = String(gameTitle || 'Game').replace(/[<>]/g, '');
+      const msg = `🎮 আসো "${cleanTitle}" খেলি! আমার ৬-অক্ষরের রুম কোড: ${c}\n(Brain Challenge → Friends Room → Join ${c})`;
+      if (root.SocialPolish && root.SocialPolish.share) {
+        root.SocialPolish.share({ title: `${cleanTitle} Room #${c}`, text: msg });
+      } else if (navigator.share) {
+        navigator.share({ title: cleanTitle, text: msg }).catch(() => {});
+      }
+    },
+
+    renderRoomPanel(gameId, gameTitle, createFnName, joinFnName) {
+      const g = getLang();
+      const inpId = `room-inp-${esc(gameId)}`;
+      const safeCreate = String(createFnName || '');
+      const safeJoin = String(joinFnName || '');
+      return `
+        <div class="rounded-2xl p-3 bg-slate-950/70 border border-cyan-400/40 shadow-[0_0_20px_rgba(34,211,238,0.18)] space-y-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-[10.5px] font-black text-cyan-200">${this.code && this.gameId === gameId ? `🌐 Room: <span class="text-amber-300 font-mono text-sm tracking-widest">${esc(this.code)}</span>` : (g === 'bn' ? '🌐 বন্ধুদের সাথে রুম কোডে খেলো' : '🌐 Play with Friend Room Code')}</span>
+            ${this.code && this.gameId === gameId ? `<button type="button" onclick="CrystalArcadePlus.FriendRooms.share('${esc(gameTitle)}','${esc(this.code)}')" class="btn-3d px-2.5 py-1 rounded-xl bg-emerald-500 text-slate-950 text-[10px] font-black">📲 WhatsApp / Share</button>` : ''}
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="${esc(safeCreate)}" class="btn-3d px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 text-[10.5px] font-black shrink-0">+ রুম তৈরি</button>
+            <input id="${inpId}" type="text" maxlength="6" placeholder="6-char code" class="flex-1 min-w-0 rounded-xl bg-slate-900 border border-white/25 px-2.5 py-1.5 text-xs font-mono uppercase text-white text-center tracking-widest" style="user-select:text;-webkit-user-select:text;" />
+            <button type="button" onclick="${esc(safeJoin)}(document.getElementById('${inpId}').value)" class="btn-3d px-3 py-1.5 rounded-xl bg-fuchsia-500 text-white text-[10.5px] font-black shrink-0">Join</button>
+          </div>
+          <div class="text-[9.5px] text-slate-300">${this.status === 'live' ? '🟢 লাইভ ফায়ারবেস সিঙ্ক চালু (২ ঘণ্টায় স্বয়ংক্রিয় মেয়াদোত্তীর্ণ)' : '🔵 অফলাইন/Pass & Play রেডি · বন্ধু যোগ দিতে একই কোড ব্যবহার করুন'}</div>
+        </div>
+      `;
+    }
+  };
+
+  function redrawArcade() {
+    if (root.UIRenderer && root.Router && root.Router.currentScreen === 'arcade-play') {
+      root.UIRenderer.renderScreen('arcade-play');
+    }
+  }
+
+  function gameTopBar(icon, title, lv, rightHtml = '') {
+    return `
+      <header class="flex items-center justify-between gap-2 px-3 pt-3 pb-2 shrink-0 bg-slate-950/70 backdrop-blur-md border-b border-white/10">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="CrystalArcadePlus.cleanup(); if(window.SoundManager)SoundManager.click(); ArcadeGames.openHub()" class="btn-3d w-9 h-9 rounded-xl glass-card flex items-center justify-center text-white text-base">←</button>
+          <button type="button" onclick="CrystalArcadePlus.cleanup(); if(window.SoundManager)SoundManager.click(); Router.navigate('home')" class="btn-3d w-9 h-9 rounded-xl glass-card flex items-center justify-center text-white text-sm">🏠</button>
+        </div>
+        <div class="min-w-0 text-center flex-1">
+          <h1 class="font-display font-black text-[13px] text-white truncate">${icon} ${esc(title)}</h1>
+          <div class="text-[10px] font-bold text-amber-300 tabular-nums">Lv ${lv}</div>
+        </div>
+        <div class="shrink-0">${rightHtml}</div>
+      </header>
+    `;
+  }
+
+  /* ==========================================================================
+   * 1. CRYSTAL-GLASS WATER COLOR SORT PUZZLE
+   * ========================================================================== */
+  const WS_COLORS = [
+    { id: 0, main: '#06b6d4', hi: '#67e8f9', deep: '#0e7490', glow: 'rgba(34,211,238,0.65)' }, // Cyan
+    { id: 1, main: '#ec4899', hi: '#f9a8d4', deep: '#9d174d', glow: 'rgba(236,72,153,0.65)' }, // Pink
+    { id: 2, main: '#f59e0b', hi: '#fde68a', deep: '#b45309', glow: 'rgba(251,191,36,0.65)' }, // Gold
+    { id: 3, main: '#10b981', hi: '#6ee7b7', deep: '#047857', glow: 'rgba(16,185,129,0.65)' }, // Emerald
+    { id: 4, main: '#8b5cf6', hi: '#ddd6fe', deep: '#5b21b6', glow: 'rgba(139,92,246,0.65)' }, // Violet
+    { id: 5, main: '#ef4444', hi: '#fca5a5', deep: '#991b1b', glow: 'rgba(239,68,68,0.65)' },  // Ruby
+    { id: 6, main: '#3b82f6', hi: '#93c5fd', deep: '#1d4ed8', glow: 'rgba(59,130,246,0.65)' }, // Sapphire
+    { id: 7, main: '#f97316', hi: '#fdba74', deep: '#c2410c', glow: 'rgba(249,115,22,0.65)' }  // Tangerine
+  ];
+
+  let _ws = {
+    mode: 'solo', // solo | ai | 2p | room
+    diff: 'easy', // easy | medium | hard
+    soundOn: true,
+    tubes: [],
+    initialTubes: [],
+    cap: 4,
+    sel: -1,
+    moves: 0,
+    turn: 0, // for 2p
+    status: 'play',
+    extraAdded: false,
+    pourAnim: null, // { from, to, colorId, count, startTs, dur }
+    notes: [],
+    bubbles: Array.from({ length: 22 }, () => ({ t: Math.random(), x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.2, s: 0.12 + Math.random() * 0.25 })),
+    hintPair: null,
+    raf: null,
+    tubeRects: []
+  };
+
+  function wsClone(tubes) { return tubes.map((t) => t.slice()); }
+
+  function wsIsSolved(tubes, cap = 4) {
+    return tubes.every((t) => t.length === 0 || (t.length === cap && t.every((c) => c === t[0])));
+  }
+
+  function wsCanPour(tubes, from, to, cap = 4) {
+    if (from === to || from < 0 || to < 0 || from >= tubes.length || to >= tubes.length) return 0;
+    const s = tubes[from], d = tubes[to];
+    if (!s.length || d.length >= cap) return 0;
+    const col = s[s.length - 1];
+    if (d.length && d[d.length - 1] !== col) return 0;
+    // Count contiguous top block of col
+    let run = 0;
+    for (let i = s.length - 1; i >= 0 && s[i] === col; i--) run++;
+    // Avoid useless full-mono transfer into empty tube
+    if (d.length === 0 && run === s.length) return 0;
+    return Math.min(run, cap - d.length);
+  }
+
+  function wsTubeTargetForLevel(diff, lv) {
+    // Progressive scaling: Lv 1-2: 5 tubes; Lv 3-5: 6-7; Lv 6-10: 8-9; Lv 11+: 10-12
+    const level = Math.max(1, Number(lv) || 1);
+    let totalTubes;
+    if (level <= 2) totalTubes = 5;
+    else if (level <= 5) totalTubes = level === 3 ? 6 : 7;
+    else if (level <= 10) totalTubes = level <= 7 ? 8 : 9;
+    else totalTubes = Math.min(12, 10 + ((level - 11) % 3));
+    if (diff === 'hard') totalTubes = Math.max(totalTubes, Math.min(12, totalTubes + 1));
+    else if (diff === 'easy' && level <= 2) totalTubes = 5;
+    const empties = totalTubes >= 11 ? 3 : 2;
+    const nCol = Math.max(3, Math.min(WS_COLORS.length, totalTubes - empties));
+    const finalEmpties = totalTubes - nCol;
+    return { nCol, empties: finalEmpties, totalTubes };
+  }
+
+  function wsGenerate(diff, level) {
+    const lv = level || getLv('water-sort');
+    const cfg = wsTubeTargetForLevel(diff, lv);
+    const nCol = cfg.nCol;
+    const empties = cfg.empties;
+    const cap = 4;
+    let pool = [];
+    for (let c = 0; c < nCol; c++) for (let k = 0; k < cap; k++) pool.push(c);
+    for (let pass = 0; pass < 3; pass++) {
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+      }
+    }
+    const tubes = [];
+    for (let c = 0; c < nCol; c++) tubes.push(pool.slice(c * cap, (c + 1) * cap));
+    for (let e = 0; e < empties; e++) tubes.push([]);
+    if (wsIsSolved(tubes, cap)) {
+      const a = tubes[0].pop(); tubes[0].push(tubes[1].pop()); tubes[1].push(a);
+    }
+    return tubes;
+  }
+
+  function initWaterSort(resetDiff) {
+    if (resetDiff) _ws.diff = resetDiff;
+    if (_ws.raf) { cancelAnimationFrame(_ws.raf); _ws.raf = null; }
+    _ws.tubes = wsGenerate(_ws.diff, getLv('water-sort'));
+    _ws.initialTubes = wsClone(_ws.tubes);
+    _ws.sel = -1;
+    _ws.moves = 0;
+    _ws.turn = 0;
+    _ws.status = 'play';
+    _ws.extraAdded = false;
+    _ws.pourAnim = null;
+    _ws.notes = [];
+    _ws.hintPair = null;
+    CrystalAudio.enabled = _ws.soundOn;
+  }
+
+  function wsRestart() {
+    _ws.tubes = wsClone(_ws.initialTubes);
+    _ws.sel = -1;
+    _ws.moves = 0;
+    _ws.status = 'play';
+    _ws.pourAnim = null;
+    _ws.hintPair = null;
+    if (_ws.soundOn) CrystalAudio.tapTung(0.95);
+    wsDrawLoopStart();
+    redrawArcade();
+  }
+
+  function wsToggleSound() {
+    _ws.soundOn = !_ws.soundOn;
+    CrystalAudio.enabled = _ws.soundOn;
+    if (_ws.soundOn) CrystalAudio.tapTung(1.15);
+    redrawArcade();
+  }
+
+  function wsSetMode(m) {
+    _ws.mode = m;
+    if (m !== 'room') FriendRooms.leave();
+    initWaterSort();
+    redrawArcade();
+  }
+
+  function wsSetDiff(d) {
+    initWaterSort(d);
+    if (_ws.soundOn) CrystalAudio.tapTung(1.05);
+    redrawArcade();
+  }
+
+  function wsAddExtraTube() {
+    if (_ws.extraAdded || _ws.tubes.length >= 12) return;
+    _ws.tubes.push([]);
+    _ws.extraAdded = true;
+    if (_ws.soundOn) CrystalAudio.tapTung(1.3);
+    if (root.UIRenderer && root.UIRenderer.showToast) {
+      root.UIRenderer.showToast('🧪 নতুন ক্রিস্টাল টিউব যোগ হয়েছে!', '✨', 'border-cyan-300');
+    }
+    wsDrawLoopStart();
+    redrawArcade();
+  }
+
+  function wsFindHint() {
+    let best = null;
+    for (let i = 0; i < _ws.tubes.length; i++) {
+      for (let j = 0; j < _ws.tubes.length; j++) {
+        const cnt = wsCanPour(_ws.tubes, i, j, _ws.cap);
+        if (cnt > 0) {
+          const d = _ws.tubes[j];
+          const score = (d.length > 0 ? 10 : 1) + cnt * 2;
+          if (!best || score > best.score) best = { from: i, to: j, score };
+        }
+      }
+    }
+    return best;
+  }
+
+  function wsHint() {
+    const h = wsFindHint();
+    if (!h) {
+      if (root.UIRenderer && root.UIRenderer.showToast) root.UIRenderer.showToast('💡 আর চাল নেই — "নতুন টিউব" নাও বা আবার শুরু করো!', '🧪');
+      return;
+    }
+    _ws.hintPair = [h.from, h.to];
+    _ws.sel = h.from;
+    if (_ws.soundOn) CrystalAudio.tapTung(1.22);
+    wsDrawLoopStart();
+  }
+
+  function wsExecutePour(from, to) {
+    const cnt = wsCanPour(_ws.tubes, from, to, _ws.cap);
+    if (!cnt) return false;
+    const s = _ws.tubes[from];
+    const d = _ws.tubes[to];
+    const colId = s[s.length - 1];
+    const fillStart = d.length / _ws.cap;
+    const fillEnd = (d.length + cnt) / _ws.cap;
+    const dur = 540;
+
+    _ws.sel = -1;
+    _ws.hintPair = null;
+    _ws.pourAnim = { from, to, colorId: colId, count: cnt, startTs: performance.now(), dur, applied: false };
+
+    // Spawn luminous floating musical notes beside pouring stream
+    const toRect = _ws.tubeRects[to] || { cx: 170, y: 120 };
+    for (let k = 0; k < 5; k++) {
+      _ws.notes.push({
+        x: toRect.cx + (Math.random() - 0.5) * 28,
+        y: toRect.y + 8 + Math.random() * 14,
+        vx: (Math.random() - 0.5) * 18,
+        vy: -34 - Math.random() * 24,
+        glyph: k % 2 === 0 ? '♪' : '♫',
+        color: WS_COLORS[colId % WS_COLORS.length].hi,
+        born: performance.now() + k * 70,
+        life: 950
+      });
+    }
+
+    if (_ws.soundOn) CrystalAudio.playWaterPour(fillStart, fillEnd, dur / 1000);
+    setTimeout(() => {
+      for (let i = 0; i < cnt; i++) d.push(s.pop());
+      _ws.moves += 1;
+      _ws.turn = 1 - _ws.turn;
+      if (_ws.pourAnim) _ws.pourAnim.applied = true;
+
+      // Check completed tube chime
+      if (d.length === _ws.cap && d.every((c) => c === d[0])) {
+        if (_ws.soundOn) CrystalAudio.playCrystalArpeggio();
+      }
+      if (wsIsSolved(_ws.tubes, _ws.cap)) {
+        _ws.status = 'win';
+        if (_ws.soundOn) CrystalAudio.playCrystalArpeggio();
+        rewardGameWin('water-sort', 3, 30);
+      }
+      if (_ws.mode === 'room') FriendRooms.push({ tubes: _ws.tubes, moves: _ws.moves, turn: _ws.turn });
+      redrawArcade();
+      wsDrawLoopStart();
+      if (_ws.status === 'play' && _ws.mode === 'ai' && _ws.turn === 1) {
+        setTimeout(() => {
+          if (_ws.status !== 'play' || _ws.pourAnim) return;
+          const aiMove = wsFindHint();
+          if (aiMove) wsExecutePour(aiMove.from, aiMove.to);
+        }, 420);
+      }
+    }, Math.round(dur * 0.72));
+
+    setTimeout(() => { _ws.pourAnim = null; wsDrawLoopStart(); }, dur + 80);
+    wsDrawLoopStart();
+    return true;
+  }
+
+  function wsTapTube(idx) {
+    if (_ws.status !== 'play' || _ws.pourAnim) return;
+    if (idx < 0 || idx >= _ws.tubes.length) return;
+    if (_ws.sel === -1) {
+      if (!_ws.tubes[idx].length) return;
+      _ws.sel = idx;
+      if (_ws.soundOn) CrystalAudio.tapTung(0.95 + idx * 0.05);
+      wsDrawLoopStart();
+      return;
+    }
+    if (_ws.sel === idx) {
+      _ws.sel = -1;
+      if (_ws.soundOn) CrystalAudio.tapTung(0.82);
+      wsDrawLoopStart();
+      return;
+    }
+    if (wsCanPour(_ws.tubes, _ws.sel, idx, _ws.cap) > 0) {
+      wsExecutePour(_ws.sel, idx);
+    } else {
+      if (_ws.tubes[idx].length) {
+        _ws.sel = idx;
+        if (_ws.soundOn) CrystalAudio.tapTung(0.95 + idx * 0.05);
+      } else {
+        _ws.sel = -1;
+      }
+      wsDrawLoopStart();
+    }
+  }
+
+  function drawRoundedTube(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x, y + h - r);
+    ctx.arcTo(x, y + h, x + r, y + h, r);
+    ctx.lineTo(x + w - r, y + h);
+    ctx.arcTo(x + w, y + h, x + w, y + h - r, r);
+    ctx.lineTo(x + w, y);
+    ctx.closePath();
+  }
+
+  function drawWaterSortFrame() {
+    if (typeof document !== 'undefined' && document.hidden) { _ws.raf = null; return; }
+    const canvas = document.getElementById('ws-canvas');
+    if (!canvas || !canvas.isConnected) { _ws.raf = null; return; }
+    const dpr = Math.min(2, root.devicePixelRatio || 1);
+    const W = Math.max(300, canvas.clientWidth || 330);
+    const H = 310;
+    if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const now = performance.now();
+
+    // Sleek dark obsidian neon studio background matching Neon Tic-Tac-Toe
+    const bg = ctx.createRadialGradient(W * 0.5, H * 0.35, 16, W * 0.5, H * 0.5, W * 0.78);
+    bg.addColorStop(0, '#1e1b4b');
+    bg.addColorStop(0.55, '#0b1026');
+    bg.addColorStop(1, '#05040f');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+    // Subtle ambient bokeh sparkles
+    for (let i = 0; i < 6; i++) {
+      const bx = (Math.sin(now * 0.0004 + i * 2.1) * 0.4 + 0.5) * W;
+      const by = (Math.cos(now * 0.0003 + i * 1.4) * 0.32 + 0.45) * H;
+      const rg = ctx.createRadialGradient(bx, by, 2, bx, by, 54);
+      rg.addColorStop(0, i % 2 === 0 ? 'rgba(34,211,238,0.11)' : 'rgba(236,72,153,0.10)');
+      rg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
+    }
+
+    const total = _ws.tubes.length;
+    const cols = total <= 5 ? total : Math.ceil(total / 2);
+    const rows = total <= 5 ? 1 : 2;
+    const tubeW = Math.min(48, Math.floor((W - 44 - (cols - 1) * 14) / cols));
+    const tubeH = rows === 1 ? 168 : 112;
+    const gapX = Math.max(10, Math.min(20, Math.floor((W - 36 - cols * tubeW) / Math.max(1, cols - 1))));
+    const rackPad = 14;
+
+    _ws.tubeRects = [];
+    for (let r = 0; r < rows; r++) {
+      const startIdx = r * cols;
+      const rowCount = Math.min(cols, total - startIdx);
+      const rowW = rowCount * tubeW + (rowCount - 1) * gapX;
+      const x0 = (W - rowW) / 2;
+      const y0 = rows === 1 ? 82 : (r === 0 ? 32 : 168);
+
+      // Translucent crystal glass rack shelf
+      const shelfY = y0 + tubeH - 2;
+      ctx.save();
+      const sg = ctx.createLinearGradient(0, shelfY, 0, shelfY + 14);
+      sg.addColorStop(0, 'rgba(148,210,255,0.34)');
+      sg.addColorStop(1, 'rgba(56,189,248,0.06)');
+      ctx.fillStyle = sg;
+      ctx.strokeStyle = 'rgba(125,211,252,0.42)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(x0 - rackPad, shelfY, rowW + rackPad * 2, 12, 6) : ctx.rect(x0 - rackPad, shelfY, rowW + rackPad * 2, 12);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+
+      for (let c = 0; c < rowCount; c++) {
+        const i = startIdx + c;
+        const tx = x0 + c * (tubeW + gapX);
+        const isSel = _ws.sel === i;
+        const ty = y0 - (isSel ? 18 : 0);
+        _ws.tubeRects[i] = { x: tx, y: ty, w: tubeW, h: tubeH, cx: tx + tubeW / 2 };
+
+        // Determine animated tilt if this tube is pouring
+        let drawX = tx, drawY = ty, rot = 0;
+        if (_ws.pourAnim && _ws.pourAnim.from === i) {
+          const p = Math.min(1, (now - _ws.pourAnim.startTs) / _ws.pourAnim.dur);
+          const ease = p < 0.25 ? p / 0.25 : p > 0.78 ? (1 - p) / 0.22 : 1;
+          const dest = _ws.tubeRects[_ws.pourAnim.to];
+          const targetX = dest ? dest.x + (dest.x > tx ? -tubeW * 0.65 : tubeW * 0.65) : tx;
+          const targetY = dest ? Math.max(16, dest.y - 44) : ty - 24;
+          drawX = tx + (targetX - tx) * ease;
+          drawY = ty + (targetY - ty) * ease;
+          rot = (dest && dest.x >= tx ? 1 : -1) * 0.88 * ease;
+        }
+
+        const tube = _ws.tubes[i] || [];
+        const topCol = tube.length ? WS_COLORS[tube[tube.length - 1] % WS_COLORS.length] : null;
+        const isHint = _ws.hintPair && (_ws.hintPair[0] === i || _ws.hintPair[1] === i);
+
+        ctx.save();
+        ctx.translate(drawX + tubeW / 2, drawY + tubeH / 2);
+        ctx.rotate(rot);
+        ctx.translate(-tubeW / 2, -tubeH / 2);
+
+        const rad = tubeW / 2 - 2;
+
+        // Luminous colored rim glow under selected / hint / completed tube
+        if (isSel || isHint || (tube.length === _ws.cap && tube.every((x) => x === tube[0]))) {
+          ctx.shadowColor = isHint ? '#fde047' : (topCol ? topCol.glow : 'rgba(56,189,248,0.8)');
+          ctx.shadowBlur = 18;
+        }
+
+        // Clip interior of crystal glass tube for layered liquid
+        ctx.save();
+        drawRoundedTube(ctx, 2, 4, tubeW - 4, tubeH - 6, rad - 2);
+        ctx.clip();
+
+        // Dark translucent glass interior
+        const gi = ctx.createLinearGradient(0, 0, tubeW, 0);
+        gi.addColorStop(0, 'rgba(255,255,255,0.12)');
+        gi.addColorStop(0.5, 'rgba(15,23,42,0.38)');
+        gi.addColorStop(1, 'rgba(125,211,252,0.16)');
+        ctx.fillStyle = gi; ctx.fillRect(0, 0, tubeW, tubeH);
+
+        const segH = (tubeH - 18) / _ws.cap;
+        for (let sIdx = 0; sIdx < tube.length; sIdx++) {
+          const colObj = WS_COLORS[tube[sIdx] % WS_COLORS.length];
+          const ly = tubeH - 3 - (sIdx + 1) * segH;
+          const lg = ctx.createLinearGradient(0, ly, tubeW, ly + segH);
+          lg.addColorStop(0, colObj.hi);
+          lg.addColorStop(0.35, colObj.main);
+          lg.addColorStop(1, colObj.deep);
+          ctx.fillStyle = lg;
+          ctx.fillRect(0, ly, tubeW, segH + 1);
+
+          // Curved meniscus glossy surface on topmost liquid layer
+          if (sIdx === tube.length - 1) {
+            const wave = Math.sin(now * 0.005 + i) * 1.4;
+            ctx.fillStyle = colObj.hi;
+            ctx.beginPath();
+            ctx.ellipse(tubeW / 2, ly + 1 + wave * 0.4, tubeW / 2 - 2, 4.2, 0, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // Subtle rising luminous bubbles inside filled liquid
+        if (tube.length) {
+          const fillTop = tubeH - 3 - tube.length * segH;
+          _ws.bubbles.forEach((b, bi) => {
+            if (bi % total !== i) return;
+            const prog = ((now * 0.0005 * (1 + b.s) + b.t) % 1);
+            const by = tubeH - 8 - prog * Math.max(8, tubeH - 10 - fillTop);
+            const bx = 8 + b.x * (tubeW - 16) + Math.sin(now * 0.004 + bi) * 1.5;
+            ctx.fillStyle = 'rgba(255,255,255,0.52)';
+            ctx.beginPath(); ctx.arc(bx, by, b.r, 0, Math.PI * 2); ctx.fill();
+          });
+        }
+        ctx.restore();
+
+        // Outer crystal glass walls + glossy specular reflection streak
+        drawRoundedTube(ctx, 1, 3, tubeW - 2, tubeH - 4, rad);
+        ctx.strokeStyle = isHint ? '#fde047' : isSel ? '#67e8f9' : 'rgba(224,242,254,0.68)';
+        ctx.lineWidth = isSel || isHint ? 2.6 : 1.7;
+        ctx.stroke();
+
+        // Glowing rim ellipse at mouth of glass tube
+        ctx.beginPath();
+        ctx.ellipse(tubeW / 2, 3.5, tubeW / 2 - 0.5, 4.5, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = topCol ? topCol.hi : 'rgba(186,230,253,0.85)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Specular crystal highlight vertical band
+        ctx.fillStyle = 'rgba(255,255,255,0.28)';
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(7, 12, 4.2, tubeH - 36, 2) : ctx.rect(7, 12, 4.2, tubeH - 36);
+        ctx.fill();
+
+        ctx.restore();
+      }
+    }
+
+    // Curved luminous pouring liquid stream + miniature soundwave bars!
+    if (_ws.pourAnim) {
+      const p = Math.min(1, (now - _ws.pourAnim.startTs) / _ws.pourAnim.dur);
+      if (p > 0.14 && p < 0.86) {
+        const dest = _ws.tubeRects[_ws.pourAnim.to];
+        const src = _ws.tubeRects[_ws.pourAnim.from];
+        if (dest && src) {
+          const colObj = WS_COLORS[_ws.pourAnim.colorId % WS_COLORS.length];
+          const sx = dest.cx + (src.x > dest.x ? 12 : -12);
+          const sy = Math.max(24, dest.y - 26);
+          const fillH = (_ws.tubes[_ws.pourAnim.to].length / _ws.cap) * (dest.h - 20);
+          const ey = dest.y + dest.h - 10 - fillH;
+
+          ctx.save();
+          ctx.shadowColor = colObj.glow;
+          ctx.shadowBlur = 14;
+          ctx.strokeStyle = colObj.main;
+          ctx.lineWidth = 7;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.quadraticCurveTo(dest.cx, sy + 16, dest.cx, ey);
+          ctx.stroke();
+          ctx.strokeStyle = colObj.hi;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          // Miniature animated soundwave bars beside stream!
+          const bx0 = dest.cx + (src.x > dest.x ? -28 : 18);
+          for (let k = 0; k < 4; k++) {
+            const bh = 6 + Math.abs(Math.sin(now * 0.018 + k * 1.1)) * 16;
+            ctx.fillStyle = '#67e8f9';
+            ctx.fillRect(bx0 + k * 4.5, dest.y - 6 - bh / 2, 2.5, bh);
+          }
+          ctx.restore();
+        }
+      }
+    }
+
+    // Floating glowing musical notes ♪ ♫
+    _ws.notes = _ws.notes.filter((n) => now - n.born < n.life);
+    _ws.notes.forEach((n) => {
+      if (now < n.born) return;
+      const age = (now - n.born) / n.life;
+      const alpha = Math.max(0, 1 - age);
+      const px = n.x + (n.vx * age);
+      const py = n.y + (n.vy * age);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.font = 'bold 17px sans-serif';
+      ctx.fillStyle = n.color;
+      ctx.shadowColor = n.color;
+      ctx.shadowBlur = 10;
+      ctx.fillText(n.glyph, px, py);
+      ctx.restore();
+    });
+
+    // Keep animating smoothly while pouring, floating notes, or bubbles shimmer
+    _ws.raf = requestAnimationFrame(drawWaterSortFrame);
+  }
+
+  function wsDrawLoopStart() {
+    if (_ws.raf) cancelAnimationFrame(_ws.raf);
+    _ws.raf = requestAnimationFrame(drawWaterSortFrame);
+  }
+
+  function wsHandleCanvasClick(e) {
+    const canvas = document.getElementById('ws-canvas');
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const pt = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
+    const x = pt.clientX - rect.left;
+    const y = pt.clientY - rect.top;
+    for (let i = 0; i < _ws.tubeRects.length; i++) {
+      const tr = _ws.tubeRects[i];
+      if (!tr) continue;
+      if (x >= tr.x - 8 && x <= tr.x + tr.w + 8 && y >= tr.y - 24 && y <= tr.y + tr.h + 12) {
+        wsTapTube(i);
+        return;
+      }
+    }
+  }
+
+  function wsCreateRoom() {
+    const code = FriendRooms.create('water-sort', { tubes: _ws.tubes, moves: _ws.moves, turn: _ws.turn }, (remote) => {
+      if (remote && Array.isArray(remote.tubes)) {
+        _ws.tubes = remote.tubes;
+        _ws.moves = remote.moves || _ws.moves;
+        _ws.turn = remote.turn || 0;
+        redrawArcade();
+        wsDrawLoopStart();
+      }
+    });
+    if (root.UIRenderer && root.UIRenderer.showToast) root.UIRenderer.showToast(`🌐 Room Code: ${code}`, '✨', 'border-cyan-300');
+    redrawArcade();
+  }
+  function wsJoinRoom(code) {
+    if (!FriendRooms.join('water-sort', code, (remote) => {
+      if (remote && Array.isArray(remote.tubes)) {
+        _ws.tubes = remote.tubes;
+        _ws.moves = remote.moves || _ws.moves;
+        _ws.turn = remote.turn || 0;
+        redrawArcade();
+        wsDrawLoopStart();
+      }
+    })) {
+      if (root.UIRenderer && root.UIRenderer.showToast) root.UIRenderer.showToast('সঠিক ৬-সংখ্যার কোড লিখুন!', '⚠️');
+      return;
+    }
+    _ws.mode = 'room';
+    redrawArcade();
+  }
+
+  function renderWaterSort() {
+    if (!_ws.tubes.length) initWaterSort();
+    setTimeout(wsDrawLoopStart, 40);
+    return `
+      ${gameTopBar('🧪', 'ওয়াটার কালার সর্ট পাজল', getLv('water-sort'), `<span class="text-xs font-black text-cyan-300 tabular-nums">চাল: ${_ws.moves}</span>`)}
+      <div class="flex-1 overflow-y-auto no-scrollbar px-3.5 pb-[86px] pt-2 space-y-2.5">
+        <div class="grid grid-cols-3 gap-1.5">
+          ${[['ai', '🤖 বনাম AI'], ['2p', '👥 2-প্লেয়ার'], ['room', '🌐 বন্ধুদের সাথে']].map(([k, lbl]) => `
+            <button type="button" onclick="CrystalArcadePlus.wsSetMode('${k}')" class="btn-3d py-2 rounded-xl text-[10.5px] font-black border ${_ws.mode === k ? 'bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 border-white' : 'glass-card text-white border-white/15'}">${lbl}</button>
+          `).join('')}
+        </div>
+
+        ${_ws.mode === 'room' ? FriendRooms.renderRoomPanel('water-sort', 'Water Color Sort', 'CrystalArcadePlus.wsCreateRoom()', 'CrystalArcadePlus.wsJoinRoom') : ''}
+
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex gap-1.5">
+            ${[['easy', 'সহজ'], ['medium', 'মাঝারি'], ['hard', 'কঠিন']].map(([d, lbl]) => `
+              <button type="button" onclick="CrystalArcadePlus.wsSetDiff('${d}')" class="btn-3d px-3 py-1 rounded-full text-[10.5px] font-black border ${_ws.diff === d ? 'bg-amber-400 text-slate-950 border-white' : 'glass-card text-indigo-100 border-white/15'}">${lbl}</button>
+            `).join('')}
+          </div>
+          <button type="button" onclick="CrystalArcadePlus.wsToggleSound()" class="btn-3d px-2.5 py-1 rounded-full text-[10px] font-black border ${_ws.soundOn ? 'bg-emerald-500/25 border-emerald-300 text-emerald-200 shadow-[0_0_12px_rgba(16,185,129,0.4)]' : 'bg-white/5 border-white/15 text-slate-300'}">${_ws.soundOn ? '🔊 জলের মিষ্টি শব্দ চালু' : '🔇 শব্দ বন্ধ'}</button>
+        </div>
+
+        <div class="rounded-3xl overflow-hidden border-2 border-cyan-400/50 shadow-[0_0_28px_rgba(34,211,238,0.22)] bg-[#05040f]">
+          <canvas id="ws-canvas" onclick="CrystalArcadePlus.wsHandleCanvasClick(event)" class="w-full block cursor-pointer" style="height:310px;"></canvas>
+        </div>
+
+        ${_ws.status === 'win' ? `
+          <div class="rounded-2xl p-3 bg-emerald-500/20 border-2 border-emerald-300 text-center space-y-2">
+            <div class="font-display font-black text-sm text-emerald-200">🎉 অসাধারণ! সব ক্রিস্টাল টিউব সাজানো হয়েছে! (+৩ ⭐)</div>
+            <button type="button" onclick="CrystalArcadePlus.initWaterSort(); CrystalArcadePlus.redrawArcade();" class="btn-3d btn-3d-gold w-full py-2.5 rounded-xl font-black text-xs text-slate-950">পরের লেভেল →</button>
+          </div>
+        ` : ''}
+
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="CrystalArcadePlus.wsRestart()" class="btn-3d py-2.5 rounded-2xl glass-card border border-white/20 text-[11px] font-black text-white">🔄 আবার শুরু</button>
+          <button type="button" onclick="CrystalArcadePlus.wsHint()" class="btn-3d py-2.5 rounded-2xl bg-amber-400/20 border border-amber-300/60 text-[11px] font-black text-amber-200">💡 ইঙ্গিত</button>
+          <button type="button" ${_ws.extraAdded ? 'disabled' : ''} onclick="CrystalArcadePlus.wsAddExtraTube()" class="btn-3d py-2.5 rounded-2xl bg-cyan-500/20 border border-cyan-300/55 text-[11px] font-black text-cyan-200 ${_ws.extraAdded ? 'opacity-40' : ''}">➕ নতুন টিউব</button>
+        </div>
+      </div>
+    `;
+  }
+
+  /* ==========================================================================
+   * 2. CLASSIC & JUNIOR CHESS (Dark Marble & Gold/Cyan Neon)
+   * ========================================================================== */
+  const CHESS_GLYPHS = {
+    wp: '♙', wr: '♖', wn: '♘', wb: '♗', wq: '♕', wk: '♔',
+    bp: '♟', br: '♜', bn: '♞', bb: '♝', bq: '♛', bk: '♚'
+  };
+  const PIECE_VAL = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
+
+  let _ch = {
+    mode: 'ai', diff: 'easy', board: [], turn: 'w', sel: -1, legal: [], lastMove: null, status: 'play', msg: ''
+  };
+
+  function initChess() {
+    const back = ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'];
+    const b = Array(64).fill('');
+    for (let c = 0; c < 8; c++) {
+      b[c] = 'b' + back[c];
+      b[8 + c] = 'bp';
+      b[48 + c] = 'wp';
+      b[56 + c] = 'w' + back[c];
+    }
+    _ch = { mode: _ch.mode || 'ai', diff: _ch.diff || 'easy', board: b, turn: 'w', sel: -1, legal: [], lastMove: null, status: 'play', msg: '' };
+  }
+
+  function chMovesFor(b, idx, checkSafety = true) {
+    const p = b[idx];
+    if (!p) return [];
+    const col = p[0], type = p[1];
+    const r = Math.floor(idx / 8), c = idx % 8;
+    const moves = [];
+    const add = (tr, tc) => {
+      if (tr < 0 || tr > 7 || tc < 0 || tc > 7) return false;
+      const ti = tr * 8 + tc;
+      if (b[ti] && b[ti][0] === col) return false;
+      moves.push(ti);
+      return !b[ti];
+    };
+    if (type === 'p') {
+      const dir = col === 'w' ? -1 : 1;
+      const nr = r + dir;
+      if (nr >= 0 && nr <= 7 && !b[nr * 8 + c]) {
+        moves.push(nr * 8 + c);
+        if ((col === 'w' && r === 6) || (col === 'b' && r === 1)) {
+          if (!b[(r + dir * 2) * 8 + c]) moves.push((r + dir * 2) * 8 + c);
+        }
+      }
+      [-1, 1].forEach((dc) => {
+        const tc = c + dc;
+        if (nr >= 0 && nr <= 7 && tc >= 0 && tc <= 7) {
+          const ti = nr * 8 + tc;
+          if (b[ti] && b[ti][0] !== col) moves.push(ti);
+        }
+      });
+    } else if (type === 'n') {
+      [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]].forEach(([dr,dc]) => add(r+dr, c+dc));
+    } else if (type === 'k') {
+      for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (dr || dc) add(r+dr, c+dc);
+    } else {
+      const dirs = [];
+      if (type === 'b' || type === 'q') dirs.push([-1,-1],[-1,1],[1,-1],[1,1]);
+      if (type === 'r' || type === 'q') dirs.push([-1,0],[1,0],[0,-1],[0,1]);
+      dirs.forEach(([dr, dc]) => {
+        let tr = r + dr, tc = c + dc;
+        while (add(tr, tc)) { tr += dr; tc += dc; }
+      });
+    }
+    if (!checkSafety) return moves;
+    return moves.filter((to) => {
+      const nb = b.slice();
+      nb[to] = nb[idx]; nb[idx] = '';
+      return !chInCheck(nb, col);
+    });
+  }
+
+  function chInCheck(b, col) {
+    const kIdx = b.indexOf(col + 'k');
+    if (kIdx < 0) return true;
+    const opp = col === 'w' ? 'b' : 'w';
+    for (let i = 0; i < 64; i++) {
+      if (b[i] && b[i][0] === opp) {
+        if (chMovesFor(b, i, false).includes(kIdx)) return true;
+      }
+    }
+    return false;
+  }
+
+  function chAllMoves(b, col) {
+    const out = [];
+    for (let i = 0; i < 64; i++) {
+      if (b[i] && b[i][0] === col) {
+        chMovesFor(b, i, true).forEach((to) => out.push({ from: i, to }));
+      }
+    }
+    return out;
+  }
+
+  function chApplyMove(from, to) {
+    const p = _ch.board[from];
+    _ch.board[to] = p;
+    _ch.board[from] = '';
+    // Pawn auto-promotion to Queen
+    if (p[1] === 'p' && (Math.floor(to / 8) === 0 || Math.floor(to / 8) === 7)) {
+      _ch.board[to] = p[0] + 'q';
+    }
+    _ch.lastMove = [from, to];
+    _ch.sel = -1;
+    _ch.legal = [];
+    _ch.turn = _ch.turn === 'w' ? 'b' : 'w';
+    CrystalAudio.playSlide(480);
+
+    const nextMoves = chAllMoves(_ch.board, _ch.turn);
+    const inChk = chInCheck(_ch.board, _ch.turn);
+    if (!nextMoves.length) {
+      if (inChk) {
+        const winner = _ch.turn === 'w' ? 'Black' : 'White';
+        _ch.status = 'mate';
+        _ch.msg = `👑 কিস্তিমাত! ${winner === 'White' ? 'সাদা (Gold)' : 'কালো (Cyan)'} জয়ী!`;
+        CrystalAudio.playCrystalArpeggio();
+        if (winner === 'White' || _ch.mode !== 'ai') rewardGameWin('chess', 3, 40);
+      } else {
+        _ch.status = 'draw';
+        _ch.msg = '🤝 খেলা ড্র (Stalemate)!';
+      }
+    } else if (inChk) {
+      _ch.msg = '⚡ কিস্তি (CHECK)!';
+    } else {
+      _ch.msg = '';
+    }
+    if (_ch.mode === 'room') FriendRooms.push({ board: _ch.board, turn: _ch.turn, lastMove: _ch.lastMove, msg: _ch.msg, status: _ch.status });
+    redrawArcade();
+
+    if (_ch.status === 'play' && _ch.mode === 'ai' && _ch.turn === 'b') {
+      setTimeout(() => {
+        if (_ch.status !== 'play' || _ch.turn !== 'b') return;
+        const mvs = chAllMoves(_ch.board, 'b');
+        if (!mvs.length) return;
+        let pick = mvs[Math.floor(Math.random() * mvs.length)];
+        if (_ch.diff !== 'easy') {
+          let bestSc = -999;
+          mvs.forEach((m) => {
+            const cap = _ch.board[m.to];
+            let sc = cap ? PIECE_VAL[cap[1]] * 10 : 0;
+            const tr = Math.floor(m.to / 8), tc = m.to % 8;
+            sc += (3.5 - Math.abs(3.5 - tr)) * 0.4 + (3.5 - Math.abs(3.5 - tc)) * 0.4 + Math.random() * 0.8;
+            if (sc > bestSc) { bestSc = sc; pick = m; }
+          });
+        }
+        chApplyMove(pick.from, pick.to);
+      }, 360);
+    }
+  }
+
+  function chTap(idx) {
+    if (_ch.status !== 'play') return;
+    if (_ch.mode === 'ai' && _ch.turn === 'b') return;
+    if (_ch.legal.includes(idx) && _ch.sel >= 0) {
+      chApplyMove(_ch.sel, idx);
+      return;
+    }
+    const p = _ch.board[idx];
+    if (p && p[0] === _ch.turn) {
+      _ch.sel = idx;
+      _ch.legal = chMovesFor(_ch.board, idx, true);
+      CrystalAudio.tapTung(1.05);
+      redrawArcade();
+    } else {
+      _ch.sel = -1;
+      _ch.legal = [];
+      redrawArcade();
+    }
+  }
+
+  function chSetMode(m, d) {
+    _ch.mode = m;
+    if (d) _ch.diff = d;
+    if (m !== 'room') FriendRooms.leave();
+    initChess();
+    redrawArcade();
+  }
+  function chCreateRoom() {
+    FriendRooms.create('chess', { board: _ch.board, turn: _ch.turn }, (r) => {
+      if (r && Array.isArray(r.board)) { _ch.board = r.board; _ch.turn = r.turn || 'w'; _ch.lastMove = r.lastMove || null; _ch.msg = r.msg || ''; _ch.status = r.status || 'play'; redrawArcade(); }
+    });
+    redrawArcade();
+  }
+  function chJoinRoom(c) {
+    FriendRooms.join('chess', c, (r) => {
+      if (r && Array.isArray(r.board)) { _ch.board = r.board; _ch.turn = r.turn || 'w'; _ch.lastMove = r.lastMove || null; _ch.msg = r.msg || ''; _ch.status = r.status || 'play'; redrawArcade(); }
+    });
+    _ch.mode = 'room'; redrawArcade();
+  }
+
+  function renderChess() {
+    if (!_ch.board.length) initChess();
+    return `
+      ${gameTopBar('♟️', 'ক্লাসিক ও জুনিয়র দাবা', getLv('chess'), `<span class="text-xs font-black ${_ch.turn === 'w' ? 'text-amber-300' : 'text-cyan-300'}">${_ch.turn === 'w' ? '● সাদা (Gold)' : '● কালো (Cyan)'}</span>`)}
+      <div class="flex-1 overflow-y-auto no-scrollbar px-3 pb-[86px] pt-2 space-y-2.5">
+        <div class="grid grid-cols-3 gap-1.5">
+          ${[['ai', '🤖 বনাম AI'], ['2p', '👥 2-প্লেয়ার'], ['room', '🌐 বন্ধুদের সাথে']].map(([k, l]) => `
+            <button type="button" onclick="CrystalArcadePlus.chSetMode('${k}')" class="btn-3d py-2 rounded-xl text-[10.5px] font-black border ${_ch.mode === k ? 'bg-amber-400 text-slate-950 border-white' : 'glass-card text-white border-white/15'}">${l}</button>
+          `).join('')}
+        </div>
+        ${_ch.mode === 'ai' ? `<div class="grid grid-cols-3 gap-1.5">${[['easy','সহজ'],['medium','মাঝারি'],['hard','কঠিন']].map(([d,l]) => `<button type="button" onclick="CrystalArcadePlus.chSetMode('ai','${d}')" class="py-1 rounded-xl text-[10px] font-black border ${_ch.diff === d ? 'bg-cyan-400 text-slate-950 border-white' : 'glass-card text-slate-200 border-white/10'}">${l}</button>`).join('')}</div>` : ''}
+        ${_ch.mode === 'room' ? FriendRooms.renderRoomPanel('chess', 'Chess Master', 'CrystalArcadePlus.chCreateRoom()', 'CrystalArcadePlus.chJoinRoom') : ''}
+        ${_ch.msg ? `<div class="text-center text-xs font-black text-amber-200 bg-amber-500/20 border border-amber-300/50 rounded-xl py-1.5">${esc(_ch.msg)}</div>` : ''}
+        <div class="mx-auto rounded-2xl p-2 bg-[#0b0818] border-2 border-amber-400/55 shadow-[0_0_26px_rgba(251,191,36,0.22)]" style="max-width:348px;">
+          <div class="grid grid-cols-8 gap-0 rounded-xl overflow-hidden border border-white/15">
+            ${_ch.board.map((p, i) => {
+              const r = Math.floor(i / 8), c = i % 8;
+              const dark = (r + c) % 2 === 1;
+              const isSel = _ch.sel === i;
+              const isLegal = _ch.legal.includes(i);
+              const isLast = _ch.lastMove && (_ch.lastMove[0] === i || _ch.lastMove[1] === i);
+              const bg = isSel ? 'bg-amber-400/55' : isLast ? 'bg-cyan-500/28' : (dark ? 'bg-[#171230]' : 'bg-[#2a234f]');
+              const pCol = p ? (p[0] === 'w' ? 'text-amber-200 drop-shadow-[0_0_8px_rgba(251,191,36,0.9)]' : 'text-cyan-300 drop-shadow-[0_0_8px_rgba(34,211,238,0.9)]') : '';
+              return `<button type="button" onclick="CrystalArcadePlus.chTap(${i})" class="aspect-square relative flex items-center justify-center ${bg} text-[22px] leading-none">${p ? `<span class="${pCol}">${CHESS_GLYPHS[p]}</span>` : ''}${isLegal ? `<span class="absolute w-3 h-3 rounded-full ${p ? 'ring-2 ring-rose-400' : 'bg-cyan-300/80 shadow-[0_0_8px_#22d3ee]'}"></span>` : ''}</button>`;
+            }).join('')}
+          </div>
+        </div>
+        <button type="button" onclick="CrystalArcadePlus.initChess(); CrystalArcadePlus.redrawArcade();" class="btn-3d btn-3d-gold w-full py-2.5 rounded-2xl font-black text-xs text-slate-950">🔄 নতুন খেলা</button>
+      </div>
+    `;
+  }
+
+  /* ==========================================================================
+   * 3. 4-PLAYER LUDO ARENA (2-4 Players, AI Bots, Pass & Play, Room Code)
+   * ========================================================================== */
+  const LUDO_COLORS = [
+    { name: 'লাল', hex: '#f43f5e', cls: 'bg-rose-500', text: 'text-rose-300' },
+    { name: 'নীল', hex: '#22d3ee', cls: 'bg-cyan-400', text: 'text-cyan-300' },
+    { name: 'সোনালি', hex: '#facc15', cls: 'bg-amber-400', text: 'text-amber-300' },
+    { name: 'সবুজ', hex: '#10b981', cls: 'bg-emerald-400', text: 'text-emerald-300' }
+  ];
+  // 52-cell ring starting positions per color (every player travels 0..50 on track + 51..56 home)
+  let _ludo = {
+    mode: 'pass', // pass | ai | room
+    count: 4,
+    turn: 0,
+    dice: 6,
+    rolled: false,
+    tokens: [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]], // 0 = yard, 1..56 = progress, 57 = finished
+    winner: -1,
+    msg: 'ডাইস ঘোরান!'
+  };
+
+  function initLudo(count) {
+    if (count) _ludo.count = Math.max(2, Math.min(4, count));
+    _ludo.turn = 0; _ludo.dice = 6; _ludo.rolled = false; _ludo.winner = -1;
+    _ludo.tokens = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+    _ludo.msg = `${LUDO_COLORS[0].name} প্লেয়ার ডাইস ঘোরান!`;
+  }
+  function ludoCanMove(p, ti, d) {
+    const pos = _ludo.tokens[p][ti];
+    if (pos === 57) return false;
+    if (pos === 0) return d === 6;
+    return pos + d <= 57;
+  }
+  function ludoNextTurn(extra) {
+    if (!extra) _ludo.turn = (_ludo.turn + 1) % _ludo.count;
+    _ludo.rolled = false;
+    _ludo.msg = `${LUDO_COLORS[_ludo.turn].name} প্লেয়ারের চাল!`;
+    if (_ludo.mode === 'room') FriendRooms.push(_ludo);
+    redrawArcade();
+    if (_ludo.winner < 0 && _ludo.mode === 'ai' && _ludo.turn > 0) {
+      setTimeout(() => { if (_ludo.winner < 0 && _ludo.turn > 0) ludoRoll(); }, 550);
+    }
+  }
+  function ludoMoveToken(ti) {
+    if (!_ludo.rolled || _ludo.winner >= 0) return;
+    const p = _ludo.turn;
+    const d = _ludo.dice;
+    if (!ludoCanMove(p, ti, d)) return;
+    let pos = _ludo.tokens[p][ti];
+    _ludo.tokens[p][ti] = pos === 0 ? 1 : pos + d;
+    CrystalAudio.playSlide(460 + _ludo.tokens[p][ti] * 5);
+
+    // Check capture on shared ring (positions 1..51 mapped to 0..51)
+    const np = _ludo.tokens[p][ti];
+    let captured = false;
+    if (np >= 1 && np <= 51) {
+      const globalCell = (np - 1 + p * 13) % 52;
+      const safeCells = [0, 8, 13, 21, 26, 34, 39, 47];
+      if (!safeCells.includes(globalCell)) {
+        for (let op = 0; op < _ludo.count; op++) {
+          if (op === p) continue;
+          for (let ot = 0; ot < 4; ot++) {
+            const opos = _ludo.tokens[op][ot];
+            if (opos >= 1 && opos <= 51 && ((opos - 1 + op * 13) % 52) === globalCell) {
+              _ludo.tokens[op][ot] = 0;
+              captured = true;
+              CrystalAudio.tapTung(1.38);
+            }
+          }
+        }
+      }
+    }
+
+    if (_ludo.tokens[p].every((x) => x === 57)) {
+      _ludo.winner = p;
+      _ludo.msg = `🏆 ${LUDO_COLORS[p].name} প্লেয়ার চ্যাম্পিয়ন!`;
+      CrystalAudio.playCrystalArpeggio();
+      rewardGameWin('ludo', 3, 35);
+      redrawArcade();
+      return;
+    }
+    ludoNextTurn(d === 6 || captured);
+  }
+  function ludoRoll() {
+    if (_ludo.rolled || _ludo.winner >= 0) return;
+    CrystalAudio.playDiceRoll();
+    const d = 1 + Math.floor(Math.random() * 6);
+    _ludo.dice = d;
+    _ludo.rolled = true;
+    const valid = [0,1,2,3].filter((ti) => ludoCanMove(_ludo.turn, ti, d));
+    if (!valid.length) {
+      _ludo.msg = `🎲 ${d} উঠেছে — কোনো চাল নেই!`;
+      redrawArcade();
+      setTimeout(() => ludoNextTurn(false), 680);
+      return;
+    }
+    _ludo.msg = `🎲 ${d} উঠেছে! গুটি বেছে নাও।`;
+    redrawArcade();
+    if ((_ludo.mode === 'ai' && _ludo.turn > 0) || valid.length === 1) {
+      setTimeout(() => { if (_ludo.rolled && _ludo.winner < 0) ludoMoveToken(valid[0]); }, 520);
+    }
+  }
+  function ludoSetMode(m, count) {
+    _ludo.mode = m;
+    if (m !== 'room') FriendRooms.leave();
+    initLudo(count || _ludo.count);
+    redrawArcade();
+  }
+  function ludoCreateRoom() {
+    FriendRooms.create('ludo', _ludo, (r) => { if (r && Array.isArray(r.tokens)) { Object.assign(_ludo, r); redrawArcade(); } });
+    redrawArcade();
+  }
+  function ludoJoinRoom(c) {
+    FriendRooms.join('ludo', c, (r) => { if (r && Array.isArray(r.tokens)) { Object.assign(_ludo, r); redrawArcade(); } });
+    _ludo.mode = 'room'; redrawArcade();
+  }
+
+  // Exact 52-cell outer cross-shaped Ludo track coordinates on 15x15 grid ([row, col])
+  const LUDO_TRACK_52 = [
+    [6,1],[6,2],[6,3],[6,4],[6,5],
+    [5,6],[4,6],[3,6],[2,6],[1,6],[0,6],
+    [0,7],
+    [0,8],[1,8],[2,8],[3,8],[4,8],[5,8],
+    [6,9],[6,10],[6,11],[6,12],[6,13],[6,14],
+    [7,14],
+    [8,14],[8,13],[8,12],[8,11],[8,10],[8,9],
+    [9,8],[10,8],[11,8],[12,8],[13,8],[14,8],
+    [14,7],
+    [14,6],[13,6],[12,6],[11,6],[10,6],[9,6],
+    [8,5],[8,4],[8,3],[8,2],[8,1],[8,0],
+    [7,0],[6,0]
+  ];
+  const LUDO_HOME_LANES = [
+    [[7,1],[7,2],[7,3],[7,4],[7,5]],        // P0 Red (Top-Left yard, starts at track[0])
+    [[1,7],[2,7],[3,7],[4,7],[5,7]],        // P1 Blue/Cyan (Top-Right yard, starts at track[13])
+    [[7,13],[7,12],[7,11],[7,10],[7,9]],    // P2 Gold (Bottom-Right yard, starts at track[26])
+    [[13,7],[12,7],[11,7],[10,7],[9,7]]     // P3 Green (Bottom-Left yard, starts at track[39])
+  ];
+  const LUDO_YARD_SLOTS = [
+    [[1.6,1.6],[1.6,3.4],[3.4,1.6],[3.4,3.4]],       // Red Top-Left
+    [[1.6,10.6],[1.6,12.4],[3.4,10.6],[3.4,12.4]],   // Blue Top-Right
+    [[10.6,10.6],[10.6,12.4],[12.4,10.6],[12.4,12.4]], // Gold Bottom-Right
+    [[10.6,1.6],[10.6,3.4],[12.4,1.6],[12.4,3.4]]    // Green Bottom-Left
+  ];
+  const LUDO_SAFE_IDX = [0, 8, 13, 21, 26, 34, 39, 47];
+  let _ludoTokenHits = [];
+
+  function ludoTokenGridPos(p, ti, pos) {
+    if (pos === 0) return LUDO_YARD_SLOTS[p][ti];
+    if (pos >= 1 && pos <= 51) return LUDO_TRACK_52[(pos - 1 + p * 13) % 52];
+    if (pos >= 52 && pos <= 56) return LUDO_HOME_LANES[p][pos - 52];
+    const finOff = [[7,6.65],[6.65,7],[7,7.35],[7.35,7]][p];
+    return [finOff[0] + (ti % 2 - 0.5) * 0.25, finOff[1] + (Math.floor(ti / 2) - 0.5) * 0.25];
+  }
+
+  function drawLudoBoard() {
+    const canvas = document.getElementById('ludo-canvas');
+    if (!canvas || !canvas.isConnected) return;
+    const dpr = Math.min(2, root.devicePixelRatio || 1);
+    const size = Math.min(344, Math.max(280, canvas.clientWidth || 330));
+    canvas.width = Math.round(size * dpr);
+    canvas.height = Math.round(size * dpr);
+    canvas.style.height = size + 'px';
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cs = size / 15;
+
+    // Clean warm ivory-slate classic board surface
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, size, size);
+
+    // Draw 15x15 base tiles
+    for (let r = 0; r < 15; r++) {
+      for (let c = 0; c < 15; c++) {
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(c * cs + 0.5, r * cs + 0.5, cs - 1, cs - 1);
+      }
+    }
+
+    // Draw 4 Colored Home Yards (6x6 corners)
+    const yards = [
+      { r: 0, c: 0, col: '#e11d48', lite: '#ffe4e6' }, // P0 Red
+      { r: 0, c: 9, col: '#0891b2', lite: '#cffafe' }, // P1 Cyan
+      { r: 9, c: 9, col: '#d97706', lite: '#fef3c7' }, // P2 Gold
+      { r: 9, c: 0, col: '#059669', lite: '#d1fae5' }  // P3 Green
+    ];
+    yards.forEach((y, p) => {
+      const x = y.c * cs, yy = y.r * cs, w = 6 * cs;
+      ctx.fillStyle = y.col;
+      ctx.fillRect(x, yy, w, w);
+      ctx.fillStyle = _ludo.turn === p && _ludo.winner < 0 ? '#ffffff' : y.lite;
+      ctx.fillRect(x + cs * 0.9, yy + cs * 0.9, w - cs * 1.8, w - cs * 1.8);
+      ctx.strokeStyle = y.col;
+      ctx.lineWidth = _ludo.turn === p ? 2.5 : 1.2;
+      ctx.strokeRect(x + cs * 0.9, yy + cs * 0.9, w - cs * 1.8, w - cs * 1.8);
+      // 4 circular token base wells
+      LUDO_YARD_SLOTS[p].forEach(([sr, sc]) => {
+        ctx.beginPath();
+        ctx.arc((sc + 0.5) * cs, (sr + 0.5) * cs, cs * 0.62, 0, Math.PI * 2);
+        ctx.fillStyle = y.col + '33';
+        ctx.fill();
+        ctx.strokeStyle = y.col;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      });
+    });
+
+    // Draw Home Stretch Lanes (5 tiles each)
+    LUDO_HOME_LANES.forEach((lane, p) => {
+      ctx.fillStyle = LUDO_COLORS[p].hex;
+      lane.forEach(([r, c]) => ctx.fillRect(c * cs + 0.5, r * cs + 0.5, cs - 1, cs - 1));
+    });
+
+    // Draw 52 outer track tiles + color starts + safe stars
+    LUDO_TRACK_52.forEach(([r, c], idx) => {
+      const startPlayer = idx === 0 ? 0 : idx === 13 ? 1 : idx === 26 ? 2 : idx === 39 ? 3 : -1;
+      ctx.fillStyle = startPlayer >= 0 ? LUDO_COLORS[startPlayer].hex : '#f1f5f9';
+      ctx.fillRect(c * cs + 0.5, r * cs + 0.5, cs - 1, cs - 1);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 0.6;
+      ctx.strokeRect(c * cs + 0.5, r * cs + 0.5, cs - 1, cs - 1);
+      if (LUDO_SAFE_IDX.includes(idx)) {
+        ctx.fillStyle = startPlayer >= 0 ? '#ffffff' : '#f59e0b';
+        ctx.font = `bold ${Math.round(cs * 0.62)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('★', (c + 0.5) * cs, (r + 0.54) * cs);
+      }
+    });
+
+    // Center Finish Triangle (4 colorful triangles)
+    const cx = 7.5 * cs, cy = 7.5 * cs;
+    const xL = 6 * cs, xR = 9 * cs, yT = 6 * cs, yB = 9 * cs;
+    const tris = [
+      { pts: [[xL, yT], [xL, yB], [cx, cy]], col: '#e11d48' }, // Red Left
+      { pts: [[xL, yT], [xR, yT], [cx, cy]], col: '#0891b2' }, // Cyan Top
+      { pts: [[xR, yT], [xR, yB], [cx, cy]], col: '#d97706' }, // Gold Right
+      { pts: [[xL, yB], [xR, yB], [cx, cy]], col: '#059669' }  // Green Bottom
+    ];
+    tris.forEach((tr) => {
+      ctx.beginPath();
+      ctx.moveTo(tr.pts[0][0], tr.pts[0][1]);
+      ctx.lineTo(tr.pts[1][0], tr.pts[1][1]);
+      ctx.lineTo(tr.pts[2][0], tr.pts[2][1]);
+      ctx.closePath();
+      ctx.fillStyle = tr.col;
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    });
+    ctx.fillStyle = '#fef08a';
+    ctx.font = `bold ${Math.round(cs * 0.9)}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('🏆', cx, cy);
+
+    // Draw glossy animated tokens & store hit-boxes for direct canvas taps
+    _ludoTokenHits = [];
+    for (let p = 0; p < _ludo.count; p++) {
+      for (let ti = 0; ti < 4; ti++) {
+        const pos = _ludo.tokens[p][ti];
+        const [gr, gc] = ludoTokenGridPos(p, ti, pos);
+        const tx = (gc + 0.5) * cs;
+        const ty = (gr + 0.5) * cs;
+        const isCan = (_ludo.turn === p && _ludo.rolled && _ludo.winner < 0 && ludoCanMove(p, ti, _ludo.dice));
+        const rad = pos === 0 ? cs * 0.42 : cs * 0.36;
+
+        ctx.save();
+        if (isCan) {
+          ctx.shadowColor = '#fde047';
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.arc(tx, ty, rad + 3.5, 0, Math.PI * 2);
+          ctx.strokeStyle = '#fde047';
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.arc(tx, ty, rad, 0, Math.PI * 2);
+        ctx.fillStyle = LUDO_COLORS[p].hex;
+        ctx.fill();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        // glossy highlight dot
+        ctx.beginPath();
+        ctx.arc(tx - rad * 0.28, ty - rad * 0.28, rad * 0.28, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+        ctx.fill();
+        ctx.restore();
+
+        _ludoTokenHits.push({ p, ti, x: tx, y: ty, r: rad + 8 });
+      }
+    }
+  }
+
+  function ludoCanvasTap(e) {
+    const canvas = document.getElementById('ludo-canvas');
+    if (!canvas || !_ludo.rolled || _ludo.winner >= 0) return;
+    const rect = canvas.getBoundingClientRect();
+    const pt = (e.touches && e.touches[0]) || e;
+    const x = pt.clientX - rect.left;
+    const y = pt.clientY - rect.top;
+    for (const hit of _ludoTokenHits) {
+      if (hit.p !== _ludo.turn) continue;
+      if (Math.hypot(x - hit.x, y - hit.y) <= hit.r) {
+        ludoMoveToken(hit.ti);
+        return;
+      }
+    }
+  }
+
+  function renderLudo() {
+    const activeCol = LUDO_COLORS[_ludo.turn];
+    trackTimeout(drawLudoBoard, 30);
+    return `
+      ${gameTopBar('🎲', '৪-প্লেয়ার লুডো অ্যারেনা', getLv('ludo'), `<span class="text-xs font-black ${activeCol.text}">● ${activeCol.name}</span>`)}
+      <div class="flex-1 overflow-y-auto no-scrollbar px-3 pb-[88px] pt-2 space-y-2.5">
+        <div class="grid grid-cols-3 gap-1.5">
+          ${[['ai','🤖 বনাম AI'],['pass','👥 Pass & Play'],['room','🌐 বন্ধুদের সাথে']].map(([k,l]) => `<button type="button" onclick="CrystalArcadePlus.ludoSetMode('${k}')" class="btn-3d py-2 rounded-xl text-[10.5px] font-black border ${_ludo.mode === k ? 'bg-cyan-400 text-slate-950 border-white' : 'glass-card text-white border-white/15'}">${l}</button>`).join('')}
+        </div>
+        <div class="flex items-center justify-center gap-2">
+          ${[2,3,4].map((n) => `<button type="button" onclick="CrystalArcadePlus.ludoSetMode('${_ludo.mode}',${n})" class="px-3 py-1 rounded-full text-[10.5px] font-black border ${_ludo.count === n ? 'bg-amber-400 text-slate-950 border-white' : 'glass-card text-indigo-100 border-white/15'}">${n} জন</button>`).join('')}
+        </div>
+        ${_ludo.mode === 'room' ? FriendRooms.renderRoomPanel('ludo', '4-Player Ludo Arena', 'CrystalArcadePlus.ludoCreateRoom()', 'CrystalArcadePlus.ludoJoinRoom') : ''}
+
+        <div class="text-center text-xs font-black text-amber-200">${esc(_ludo.msg)}</div>
+
+        <div class="mx-auto rounded-2xl overflow-hidden border-2 border-amber-300/65 shadow-[0_0_26px_rgba(251,191,36,0.28)] bg-slate-950" style="max-width:344px;">
+          <canvas id="ludo-canvas" onclick="CrystalArcadePlus.ludoCanvasTap(event)" class="w-full block cursor-pointer" style="height:344px;"></canvas>
+        </div>
+
+        <div class="flex items-center justify-center gap-3">
+          <button type="button" onclick="CrystalArcadePlus.ludoRoll()" class="btn-3d w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-300 via-orange-400 to-rose-500 border-2 border-white shadow-[0_0_20px_rgba(251,191,36,0.45)] flex items-center justify-center text-4xl text-slate-950 font-black">${['','⚀','⚁','⚂','⚃','⚄','⚅'][_ludo.dice] || '🎲'}</button>
+          <div class="text-left space-y-1">
+            <div class="text-xs font-black text-white">${_ludo.rolled ? `🎲 ${_ludo.dice} উঠেছে — গুটি ট্যাপ করো!` : 'ডাইস ছুঁড়ুন!'}</div>
+            <div class="flex gap-1.5 flex-wrap">
+              ${_ludo.tokens[_ludo.turn].map((pos, ti) => {
+                const can = _ludo.rolled && _ludo.winner < 0 && ludoCanMove(_ludo.turn, ti, _ludo.dice);
+                return `<button type="button" ${can ? '' : 'disabled'} onclick="CrystalArcadePlus.ludoMoveToken(${ti})" class="btn-3d px-2.5 py-1 rounded-lg text-[10px] font-black border ${can ? `${activeCol.cls} border-white text-slate-950` : 'bg-white/10 border-white/15 text-slate-400'}">G${ti + 1}${pos === 57 ? '🏁' : pos === 0 ? '🏠' : ':' + pos}</button>`;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+        <button type="button" onclick="CrystalArcadePlus.initLudo(${_ludo.count}); CrystalArcadePlus.redrawArcade();" class="btn-3d btn-3d-gold w-full py-2.5 rounded-2xl font-black text-xs text-slate-950">🔄 নতুন লুডো খেলা</button>
+      </div>
+    `;
+  }
+
+  /* ==========================================================================
+   * 4. SNAKES & LADDERS (সাপ-লুডো — 10x10 Glassmorphic Board)
+   * ========================================================================== */
+  const LADDERS = { 4: 25, 13: 46, 33: 49, 42: 63, 50: 69, 62: 81, 74: 92 };
+  const SNAKES = { 27: 5, 40: 3, 43: 18, 54: 31, 66: 45, 76: 58, 89: 53, 99: 41 };
+  let _snk = { mode: 'pass', count: 2, turn: 0, dice: 1, pos: [1, 1, 1, 1], winner: -1, msg: 'ডাইস ঘোরান!' };
+
+  function initSnakes(count) {
+    if (count) _snk.count = Math.max(2, Math.min(4, count));
+    _snk.turn = 0; _snk.dice = 1; _snk.pos = [1, 1, 1, 1]; _snk.winner = -1;
+    _snk.msg = `${LUDO_COLORS[0].name} প্লেয়ার ডাইস ঘোরান!`;
+  }
+  function snkRoll() {
+    if (_snk.winner >= 0) return;
+    CrystalAudio.playDiceRoll();
+    const d = 1 + Math.floor(Math.random() * 6);
+    _snk.dice = d;
+    const p = _snk.turn;
+    let np = _snk.pos[p] + d;
+    let note = `${LUDO_COLORS[p].name}: ${d} উঠেছে`;
+    if (np > 100) np = _snk.pos[p];
+    else {
+      if (LADDERS[np]) { np = LADDERS[np]; note += ' → 🪜 মইয়ে উঠে গেল!'; CrystalAudio.playCrystalArpeggio(); }
+      else if (SNAKES[np]) { np = SNAKES[np]; note += ' → 🐍 সাপে কাটল!'; CrystalAudio.tapTung(0.65); }
+      else CrystalAudio.playSlide(420 + np * 3);
+    }
+    _snk.pos[p] = np;
+    _snk.msg = note;
+    if (np === 100) {
+      _snk.winner = p;
+      _snk.msg = `🏆 ${LUDO_COLORS[p].name} প্লেয়ার ১০০ ঘরে পৌঁছে জিতেছে!`;
+      CrystalAudio.playCrystalArpeggio();
+      rewardGameWin('snakes-ladders', 3, 25);
+    } else {
+      _snk.turn = (_snk.turn + 1) % _snk.count;
+    }
+    if (_snk.mode === 'room') FriendRooms.push(_snk);
+    redrawArcade();
+    if (_snk.winner < 0 && _snk.mode === 'ai' && _snk.turn > 0) {
+      setTimeout(() => { if (_snk.winner < 0 && _snk.turn > 0) snkRoll(); }, 550);
+    }
+  }
+  function snkSetMode(m, count) { _snk.mode = m; if (m !== 'room') FriendRooms.leave(); initSnakes(count || _snk.count); redrawArcade(); }
+  function snkCreateRoom() { FriendRooms.create('snakes-ladders', _snk, (r) => { if (r && Array.isArray(r.pos)) { Object.assign(_snk, r); redrawArcade(); } }); redrawArcade(); }
+  function snkJoinRoom(c) { FriendRooms.join('snakes-ladders', c, (r) => { if (r && Array.isArray(r.pos)) { Object.assign(_snk, r); redrawArcade(); } }); _snk.mode = 'room'; redrawArcade(); }
+
+  function snkCellCenter(num, cs) {
+    const idx = Math.max(0, Math.min(99, num - 1));
+    const row = Math.floor(idx / 10);
+    const colInRow = idx % 10;
+    const col = row % 2 === 0 ? colInRow : 9 - colInRow;
+    const drawRow = 9 - row;
+    return { x: (col + 0.5) * cs, y: (drawRow + 0.5) * cs };
+  }
+
+  function drawSnakesBoard() {
+    const canvas = document.getElementById('snk-canvas');
+    if (!canvas || !canvas.isConnected) return;
+    const dpr = Math.min(2, root.devicePixelRatio || 1);
+    const size = Math.min(344, Math.max(280, canvas.clientWidth || 330));
+    canvas.width = Math.round(size * dpr);
+    canvas.height = Math.round(size * dpr);
+    canvas.style.height = size + 'px';
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const cs = size / 10;
+
+    // 1. Crisp 10x10 glassmorphic numbered board
+    for (let row = 9; row >= 0; row--) {
+      for (let col = 0; col < 10; col++) {
+        const num = row % 2 === 0 ? row * 10 + col + 1 : row * 10 + (10 - col);
+        const drawRow = 9 - row;
+        const x = col * cs, y = drawRow * cs;
+        const alt = (row + col) % 2 === 0;
+        ctx.fillStyle = num === 100 ? '#f59e0b' : (alt ? '#1e1b4b' : '#0f172a');
+        ctx.fillRect(x, y, cs, cs);
+        ctx.strokeStyle = 'rgba(148,163,184,0.22)';
+        ctx.lineWidth = 0.8;
+        ctx.strokeRect(x, y, cs, cs);
+        ctx.fillStyle = num === 100 ? '#0f172a' : 'rgba(226,232,240,0.82)';
+        ctx.font = `bold ${Math.round(cs * 0.28)}px sans-serif`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(String(num), x + 2.5, y + 2);
+      }
+    }
+
+    // 2. 3D Glowing Golden Ladders
+    Object.entries(LADDERS).forEach(([fromS, toS]) => {
+      const a = snkCellCenter(Number(fromS), cs);
+      const b = snkCellCenter(Number(toS), cs);
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = (-dy / len) * (cs * 0.16);
+      const ny = (dx / len) * (cs * 0.16);
+
+      ctx.save();
+      ctx.shadowColor = 'rgba(251,191,36,0.75)';
+      ctx.shadowBlur = 10;
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 3.6;
+      ctx.lineCap = 'round';
+      // Rails
+      ctx.beginPath(); ctx.moveTo(a.x + nx, a.y + ny); ctx.lineTo(b.x + nx, b.y + ny); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(a.x - nx, a.y - ny); ctx.lineTo(b.x - nx, b.y - ny); ctx.stroke();
+      // Rungs
+      const rungs = Math.max(4, Math.floor(len / (cs * 0.42)));
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = 2.4;
+      for (let i = 1; i < rungs; i++) {
+        const t = i / rungs;
+        const rx = a.x + dx * t, ry = a.y + dy * t;
+        ctx.beginPath(); ctx.moveTo(rx + nx, ry + ny); ctx.lineTo(rx - nx, ry - ny); ctx.stroke();
+      }
+      ctx.restore();
+    });
+
+    // 3. Curved Patterned Coiled Snakes (head, eyes, forked tongue, body pattern)
+    const snakeColors = ['#ef4444', '#ec4899', '#8b5cf6', '#f97316', '#10b981', '#06b6d4', '#e11d48', '#a855f7'];
+    Object.entries(SNAKES).forEach(([headS, tailS], si) => {
+      const h = snkCellCenter(Number(headS), cs);
+      const t = snkCellCenter(Number(tailS), cs);
+      const dx = t.x - h.x, dy = t.y - h.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const px = -dy / len, py = dx / len;
+      const amp = Math.min(24, len * 0.19) * (si % 2 === 0 ? 1 : -1);
+      const c1x = h.x + dx * 0.33 + px * amp;
+      const c1y = h.y + dy * 0.33 + py * amp;
+      const c2x = h.x + dx * 0.66 - px * amp;
+      const c2y = h.y + dy * 0.66 - py * amp;
+      const bodyCol = snakeColors[si % snakeColors.length];
+
+      ctx.save();
+      ctx.shadowColor = bodyCol;
+      ctx.shadowBlur = 7;
+      // Outer dark rim
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 9.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(h.x, h.y); ctx.bezierCurveTo(c1x, c1y, c2x, c2y, t.x, t.y); ctx.stroke();
+      // Main curved snake body
+      ctx.strokeStyle = bodyCol;
+      ctx.lineWidth = 6.5;
+      ctx.stroke();
+      // Patterned diamond stripe dashes
+      ctx.strokeStyle = 'rgba(254,240,138,0.75)';
+      ctx.lineWidth = 2.4;
+      ctx.setLineDash([4, 6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Snake head + eyes + tongue
+      ctx.fillStyle = bodyCol;
+      ctx.beginPath(); ctx.arc(h.x, h.y, 7.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(h.x - 2.6, h.y - 2, 1.8, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(h.x + 2.6, h.y - 2, 1.8, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.arc(h.x - 2.6, h.y - 2, 0.85, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(h.x + 2.6, h.y - 2, 0.85, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fb7185'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(h.x, h.y + 7); ctx.lineTo(h.x, h.y + 12); ctx.moveTo(h.x, h.y + 12); ctx.lineTo(h.x - 2.5, h.y + 15); ctx.moveTo(h.x, h.y + 12); ctx.lineTo(h.x + 2.5, h.y + 15); ctx.stroke();
+      ctx.restore();
+    });
+
+    // 4. Glossy Player Tokens
+    for (let p = 0; p < _snk.count; p++) {
+      const c = snkCellCenter(_snk.pos[p], cs);
+      const ox = (p % 2 - 0.5) * 8;
+      const oy = (Math.floor(p / 2) - 0.5) * 8;
+      ctx.save();
+      ctx.shadowColor = LUDO_COLORS[p].hex;
+      ctx.shadowBlur = 10;
+      ctx.beginPath();
+      ctx.arc(c.x + ox, c.y + oy, 6.2, 0, Math.PI * 2);
+      ctx.fillStyle = LUDO_COLORS[p].hex;
+      ctx.fill();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function renderSnakes() {
+    trackTimeout(drawSnakesBoard, 30);
+    return `
+      ${gameTopBar('🐍', 'সাপ-লুডো (Snakes & Ladders)', getLv('snakes-ladders'), `<span class="text-xs font-black ${LUDO_COLORS[_snk.turn].text}">● ${LUDO_COLORS[_snk.turn].name}</span>`)}
+      <div class="flex-1 overflow-y-auto no-scrollbar px-3 pb-[88px] pt-2 space-y-2">
+        <div class="grid grid-cols-3 gap-1.5">
+          ${[['ai','🤖 বনাম AI'],['pass','👥 Pass & Play'],['room','🌐 বন্ধুদের সাথে']].map(([k,l]) => `<button type="button" onclick="CrystalArcadePlus.snkSetMode('${k}')" class="btn-3d py-1.5 rounded-xl text-[10px] font-black border ${_snk.mode === k ? 'bg-emerald-400 text-slate-950 border-white' : 'glass-card text-white border-white/15'}">${l}</button>`).join('')}
+        </div>
+        <div class="flex items-center justify-center gap-2">
+          ${[2,3,4].map((n) => `<button type="button" onclick="CrystalArcadePlus.snkSetMode('${_snk.mode}',${n})" class="px-3 py-0.5 rounded-full text-[10px] font-black border ${_snk.count === n ? 'bg-amber-400 text-slate-950 border-white' : 'glass-card text-indigo-100 border-white/15'}">${n} জন</button>`).join('')}
+        </div>
+        ${_snk.mode === 'room' ? FriendRooms.renderRoomPanel('snakes-ladders', 'Snakes & Ladders', 'CrystalArcadePlus.snkCreateRoom()', 'CrystalArcadePlus.snkJoinRoom') : ''}
+        <div class="text-center text-[11px] font-black text-amber-200">${esc(_snk.msg)}</div>
+        <div class="mx-auto rounded-2xl overflow-hidden border-2 border-emerald-400/55 shadow-[0_0_24px_rgba(16,185,129,0.22)] bg-[#090418]" style="max-width:344px;">
+          <canvas id="snk-canvas" class="w-full block" style="height:344px;"></canvas>
+        </div>
+        <div class="flex items-center justify-center gap-3">
+          <button type="button" onclick="CrystalArcadePlus.snkRoll()" class="btn-3d btn-3d-gold px-6 py-3 rounded-2xl font-display font-black text-base text-slate-950">🎲 ${['','⚀','⚁','⚂','⚃','⚄','⚅'][_snk.dice]} ডাইস ঘোরান</button>
+          <button type="button" onclick="CrystalArcadePlus.initSnakes(${_snk.count}); CrystalArcadePlus.redrawArcade();" class="btn-3d px-4 py-3 rounded-2xl glass-card border border-white/20 text-xs font-black text-white">🔄</button>
+        </div>
+      </div>
+    `;
+  }
+
+  /* ==========================================================================
+   * 5. JUNIOR 4x4 & CLASSIC 9x9 SUDOKU (Procedural Infinite Generator)
+   * ========================================================================== */
+  let _sdk = { size: 4, sol: [], grid: [], fixed: [], sel: -1, status: 'play' };
+
+  function buildSudoku(size) {
+    const box = size === 4 ? 2 : 3;
+    const base = [];
+    for (let r = 0; r < size; r++) {
+      const row = [];
+      for (let c = 0; c < size; c++) row.push(((r * box + Math.floor(r / box) + c) % size) + 1);
+      base.push(row);
+    }
+    // Shuffle digits randomly
+    const digits = Array.from({ length: size }, (_, i) => i + 1).sort(() => Math.random() - 0.5);
+    const sol = [];
+    for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) sol.push(digits[base[r][c] - 1]);
+    const holes = size === 4 ? 6 : 38;
+    const grid = sol.slice();
+    const idxs = Array.from({ length: size * size }, (_, i) => i).sort(() => Math.random() - 0.5);
+    for (let k = 0; k < holes; k++) grid[idxs[k]] = 0;
+    const fixed = grid.map((v) => v > 0);
+    return { sol, grid, fixed };
+  }
+
+  function initSudoku(size) {
+    const s = size || _sdk.size || 4;
+    const p = buildSudoku(s);
+    _sdk = { size: s, sol: p.sol, grid: p.grid, fixed: p.fixed, sel: -1, status: 'play' };
+  }
+  function sdkSelect(i) { _sdk.sel = i; CrystalAudio.tapTung(1.05); redrawArcade(); }
+  function sdkPut(num) {
+    if (_sdk.sel < 0 || _sdk.fixed[_sdk.sel] || _sdk.status !== 'play') return;
+    _sdk.grid[_sdk.sel] = num;
+    CrystalAudio.tapTung(num ? 0.92 + num * 0.05 : 0.72);
+    if (_sdk.grid.every((v, i) => v === _sdk.sol[i])) {
+      _sdk.status = 'win';
+      CrystalAudio.playCrystalArpeggio();
+      rewardGameWin('sudoku', 3, 30);
+    }
+    redrawArcade();
+  }
+  function sdkHint() {
+    const empty = _sdk.grid.findIndex((v, i) => v !== _sdk.sol[i]);
+    if (empty < 0) return;
+    _sdk.grid[empty] = _sdk.sol[empty];
+    _sdk.sel = empty;
+    CrystalAudio.tapTung(1.3);
+    if (_sdk.grid.every((v, i) => v === _sdk.sol[i])) { _sdk.status = 'win'; CrystalAudio.playCrystalArpeggio(); rewardGameWin('sudoku', 2, 20); }
+    redrawArcade();
+  }
+
+  function renderSudoku() {
+    if (!_sdk.grid.length) initSudoku(4);
+    const n = _sdk.size;
+    const box = n === 4 ? 2 : 3;
+    return `
+      ${gameTopBar('🔢', 'সুডোকু (Junior 4×4 / Classic 9×9)', getLv('sudoku'), `<button type="button" onclick="CrystalArcadePlus.sdkHint()" class="px-2.5 py-1 rounded-xl bg-amber-400/20 border border-amber-300/50 text-[10.5px] font-black text-amber-200">💡 ইঙ্গিত</button>`)}
+      <div class="flex-1 overflow-y-auto no-scrollbar px-3.5 pb-[86px] pt-2 space-y-3">
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="CrystalArcadePlus.initSudoku(4); CrystalArcadePlus.redrawArcade();" class="btn-3d py-2 rounded-xl text-xs font-black border ${n === 4 ? 'bg-cyan-400 text-slate-950 border-white' : 'glass-card text-white border-white/15'}">🌱 জুনিয়র 4×4</button>
+          <button type="button" onclick="CrystalArcadePlus.initSudoku(9); CrystalArcadePlus.redrawArcade();" class="btn-3d py-2 rounded-xl text-xs font-black border ${n === 9 ? 'bg-fuchsia-500 text-white border-white' : 'glass-card text-white border-white/15'}">🧠 ক্লাসিক 9×9</button>
+        </div>
+        <div class="mx-auto rounded-2xl p-2 bg-[#090418] border-2 border-cyan-400/50 shadow-[0_0_24px_rgba(34,211,238,0.2)]" style="max-width:348px;">
+          <div class="grid gap-1" style="grid-template-columns:repeat(${n},minmax(0,1fr));">
+            ${_sdk.grid.map((v, i) => {
+              const r = Math.floor(i / n), c = i % n;
+              const wrong = v > 0 && v !== _sdk.sol[i];
+              const isSel = _sdk.sel === i;
+              const br = (c + 1) % box === 0 && c < n - 1 ? 'border-r-2 border-r-amber-300/60' : '';
+              const bb = (r + 1) % box === 0 && r < n - 1 ? 'border-b-2 border-b-amber-300/60' : '';
+              return `<button type="button" onclick="CrystalArcadePlus.sdkSelect(${i})" class="aspect-square rounded-lg flex items-center justify-center font-display font-black ${n === 4 ? 'text-2xl' : 'text-sm'} border ${br} ${bb} ${isSel ? 'bg-cyan-400/35 border-cyan-300 text-white' : _sdk.fixed[i] ? 'bg-white/12 border-white/15 text-amber-200' : wrong ? 'bg-rose-500/30 border-rose-400 text-rose-200' : 'bg-slate-900/70 border-white/10 text-cyan-200'}">${v || ''}</button>`;
+            }).join('')}
+          </div>
+        </div>
+        <div class="grid gap-1.5" style="grid-template-columns:repeat(${n === 4 ? 5 : 5},minmax(0,1fr));">
+          ${Array.from({ length: n }, (_, k) => `<button type="button" onclick="CrystalArcadePlus.sdkPut(${k + 1})" class="btn-3d py-2.5 rounded-xl bg-indigo-500/35 border border-cyan-300/40 font-display font-black text-base text-white">${k + 1}</button>`).join('')}
+          <button type="button" onclick="CrystalArcadePlus.sdkPut(0)" class="btn-3d py-2.5 rounded-xl bg-rose-500/25 border border-rose-400/40 text-xs font-black text-rose-200">⌫</button>
+        </div>
+        ${_sdk.status === 'win' ? `<div class="rounded-2xl p-3 bg-emerald-500/20 border border-emerald-300 text-center font-black text-xs text-emerald-200">🎉 সুডোকু সম্পূর্ণ! (+৩ ⭐)</div>` : ''}
+        <button type="button" onclick="CrystalArcadePlus.initSudoku(${n}); CrystalArcadePlus.redrawArcade();" class="btn-3d btn-3d-gold w-full py-2.5 rounded-2xl font-black text-xs text-slate-950">🔄 নতুন পাজল</button>
+      </div>
+    `;
+  }
+
+  function cleanup() {
+    if (_ws.raf) { cancelAnimationFrame(_ws.raf); _ws.raf = null; }
+    clearAllTimers();
+  }
+
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && _ws.raf) { cancelAnimationFrame(_ws.raf); _ws.raf = null; }
+      else if (!document.hidden && document.getElementById('ws-canvas')) wsDrawLoopStart();
+    });
+  }
+
+  root.CrystalArcadePlus = {
+    CrystalAudio,
+    FriendRooms,
+    cleanup,
+    redrawArcade,
+    // Water Sort
+    initWaterSort, renderWaterSort, wsGenerate, wsTubeTargetForLevel, wsHandleCanvasClick, wsTapTube, wsRestart, wsHint, wsAddExtraTube, wsToggleSound, wsSetMode, wsSetDiff, wsCreateRoom, wsJoinRoom,
+    // Chess
+    initChess, renderChess, chTap, chSetMode, chCreateRoom, chJoinRoom,
+    // Ludo
+    initLudo, renderLudo, drawLudoBoard, ludoCanvasTap, ludoRoll, ludoMoveToken, ludoSetMode, ludoCreateRoom, ludoJoinRoom,
+    // Snakes & Ladders
+    initSnakes, renderSnakes, drawSnakesBoard, snkRoll, snkSetMode, snkCreateRoom, snkJoinRoom,
+    // Sudoku
+    initSudoku, renderSudoku, sdkSelect, sdkPut, sdkHint
+  };
+})(window);

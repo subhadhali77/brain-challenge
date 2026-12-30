@@ -138,30 +138,133 @@
    * 3.2 KIDS FREEHAND DRAWING & COLORING BOOK STUDIO (ছবি আঁকা ও রঙ করার খাতা)
    * -------------------------------------------------------------------------- */
   const PALETTE = ['#EF4444','#F97316','#FACC15','#22C55E','#06B6D4','#2563EB','#8B5CF6','#EC4899','#92400E','#0F172A','#64748B','#FFFFFF'];
+  const COLORING_CATEGORIES = [
+    { id: 'nature', label: 'প্রকৃতি ও ঘরবাড়ি', icon: '🏡' },
+    { id: 'animals', label: 'পশু ও পাখি', icon: '🦋' },
+    { id: 'fruits', label: 'ফল ও ফুল', icon: '🌸' },
+    { id: 'vehicles', label: 'যানবাহন', icon: '🚗' },
+    { id: 'shapes', label: 'জ্যামিতিক শেপ', icon: '🔷' },
+    { id: 'festive', label: 'উৎসব ও খেলনা', icon: '🪁' }
+  ];
+
   const COLORING_PAGES = [
-    { id: 'apple', label: 'আপেল', icon: '🍎' },
-    { id: 'fish', label: 'মাছ', icon: '🐟' },
-    { id: 'flower', label: 'ফুল', icon: '🌸' },
-    { id: 'butterfly', label: 'প্রজাপতি', icon: '🦋' },
-    { id: 'boat', label: 'নৌকা', icon: '⛵' },
-    { id: 'palm', label: 'তালগাছ', icon: '🌴' }
+    // nature (7)
+    { id: 'palm', cat: 'nature', label: 'তালগাছ', icon: '🌴' },
+    { id: 'house', cat: 'nature', label: 'ঘরবাড়ি', icon: '🏠' },
+    { id: 'sun', cat: 'nature', label: 'সূর্য', icon: '☀️' },
+    { id: 'cloud_rain', cat: 'nature', label: 'মেঘ ও বৃষ্টি', icon: '🌧️' },
+    { id: 'mountain', cat: 'nature', label: 'পাহাড়', icon: '⛰️' },
+    { id: 'rainbow', cat: 'nature', label: 'রংধনু', icon: '🌈' },
+    { id: 'moon_stars', cat: 'nature', label: 'চাঁদ ও তারা', icon: '🌙' },
+    // animals (7)
+    { id: 'fish', cat: 'animals', label: 'মাছ', icon: '🐟' },
+    { id: 'butterfly', cat: 'animals', label: 'প্রজাপতি', icon: '🦋' },
+    { id: 'cat', cat: 'animals', label: 'বিড়াল', icon: '🐱' },
+    { id: 'duck', cat: 'animals', label: 'হাঁস', icon: '🦆' },
+    { id: 'elephant', cat: 'animals', label: 'হাতি', icon: '🐘' },
+    { id: 'bird', cat: 'animals', label: 'পাখি', icon: '🐦' },
+    { id: 'turtle', cat: 'animals', label: 'কচ্ছপ', icon: '🐢' },
+    // fruits (7)
+    { id: 'apple', cat: 'fruits', label: 'আপেল', icon: '🍎' },
+    { id: 'mango', cat: 'fruits', label: 'আম', icon: '🥭' },
+    { id: 'banana', cat: 'fruits', label: 'কলা', icon: '🍌' },
+    { id: 'grapes', cat: 'fruits', label: 'আঙুর', icon: '🍇' },
+    { id: 'flower', cat: 'fruits', label: 'ফুল', icon: '🌸' },
+    { id: 'lotus', cat: 'fruits', label: 'পদ্ম', icon: '🪷' },
+    { id: 'sunflower', cat: 'fruits', label: 'সূর্যমুখী', icon: '🌻' },
+    // vehicles (7)
+    { id: 'boat', cat: 'vehicles', label: 'নৌকা', icon: '⛵' },
+    { id: 'car', cat: 'vehicles', label: 'গাড়ি', icon: '🚗' },
+    { id: 'bus', cat: 'vehicles', label: 'বাস', icon: '🚌' },
+    { id: 'train', cat: 'vehicles', label: 'ট্রেন', icon: '🚂' },
+    { id: 'airplane', cat: 'vehicles', label: 'উড়োজাহাজ', icon: '✈️' },
+    { id: 'rocket', cat: 'vehicles', label: 'রকেট', icon: '🚀' },
+    { id: 'bicycle', cat: 'vehicles', label: 'সাইকেল', icon: '🚲' },
+    // shapes (7)
+    { id: 'circle_art', cat: 'shapes', label: 'বৃত্ত নকশা', icon: '⭕' },
+    { id: 'star', cat: 'shapes', label: 'তারা', icon: '⭐' },
+    { id: 'heart', cat: 'shapes', label: 'হৃদয়', icon: '❤️' },
+    { id: 'triangle', cat: 'shapes', label: 'ত্রিভুজ', icon: '🔺' },
+    { id: 'hexagon', cat: 'shapes', label: 'ষড়ভুজ', icon: '⬡' },
+    { id: 'diamond', cat: 'shapes', label: 'হীরা', icon: '💎' },
+    { id: 'mandala', cat: 'shapes', label: 'মন্ডলা আর্ট', icon: '✳️' },
+    // festive (7)
+    { id: 'kite', cat: 'festive', label: 'ঘুড়ি', icon: '🪁' },
+    { id: 'balloon', cat: 'festive', label: 'বেলুন', icon: '🎈' },
+    { id: 'diya', cat: 'festive', label: 'প্রদীপ', icon: '🪔' },
+    { id: 'umbrella', cat: 'festive', label: 'ছাতা', icon: '☂️' },
+    { id: 'gift', cat: 'festive', label: 'উপহার', icon: '🎁' },
+    { id: 'icecream', cat: 'festive', label: 'আইসক্রিম', icon: '🍦' },
+    { id: 'drum', cat: 'festive', label: 'ঢোল', icon: '🥁' }
   ];
 
   let _drawMode = 'free'; // 'free' | 'color'
   let _drawColor = '#EF4444';
   let _brushSize = 8;
   let _isEraser = false;
-  let _useBucket = true;
+  let _useBucket = false;
+  let _colorCat = 'fruits';
   let _colorPage = 'apple';
+  let _mandalaSeed = 1;
   let _undoStack = [];
   let _drawCtx = null;
+
+  function seededRand(seed) {
+    let s = seed % 2147483647;
+    if (s <= 0) s += 2147483646;
+    return () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+  }
+
+  function drawRegularPoly(ctx, cx, cy, r, sides, rot = -Math.PI / 2) {
+    ctx.beginPath();
+    for (let i = 0; i < sides; i++) {
+      const a = rot + (i * Math.PI * 2) / sides;
+      const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath(); ctx.stroke();
+  }
+
+  function drawStar(ctx, cx, cy, outerR, innerR, pts = 5) {
+    ctx.beginPath();
+    for (let i = 0; i < pts * 2; i++) {
+      const r = i % 2 === 0 ? outerR : innerR;
+      const a = -Math.PI / 2 + (i * Math.PI) / pts;
+      const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.closePath(); ctx.stroke();
+  }
+
+  function drawMandalaOutline(ctx, cx, cy, seed) {
+    const rnd = seededRand(seed);
+    const petals = 6 + Math.floor(rnd() * 6) * 2; // 6,8,10,12,14,16
+    const layers = 2 + Math.floor(rnd() * 2);
+    ctx.beginPath(); ctx.arc(cx, cy, 108, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, 86, 0, Math.PI * 2); ctx.stroke();
+    for (let l = 0; l < layers; l++) {
+      const dist = l === 0 ? 52 : 76;
+      const pw = l === 0 ? 22 : 14;
+      const ph = l === 0 ? 12 + rnd() * 6 : 10 + rnd() * 5;
+      for (let i = 0; i < petals; i++) {
+        const a = (i * Math.PI * 2) / petals + l * (Math.PI / petals);
+        ctx.save();
+        ctx.translate(cx + Math.cos(a) * dist, cy + Math.sin(a) * dist);
+        ctx.rotate(a);
+        ctx.beginPath(); ctx.ellipse(0, 0, pw, ph, 0, 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+    }
+    ctx.beginPath(); ctx.arc(cx, cy, 28, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.stroke();
+    drawStar(ctx, cx, cy, 24, 11, Math.min(8, petals));
+  }
 
   function drawOutlineOnCanvas(ctx, pageId, w, h) {
     ctx.save();
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, w, h);
     ctx.strokeStyle = '#111827';
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 3.5;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
@@ -177,8 +280,7 @@
       ctx.beginPath(); ctx.moveTo(cx, cy - 52); ctx.quadraticCurveTo(cx + 6, cy - 88, cx + 16, cy - 92); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(cx + 4, cy - 68); ctx.quadraticCurveTo(cx + 42, cy - 102, cx + 56, cy - 72); ctx.quadraticCurveTo(cx + 28, cy - 50, cx + 4, cy - 68); ctx.closePath(); ctx.stroke();
     } else if (pageId === 'fish') {
-      ctx.beginPath();
-      ctx.ellipse(cx - 12, cy, 80, 48, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(cx - 12, cy, 80, 48, 0, 0, Math.PI * 2); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(cx + 66, cy); ctx.lineTo(cx + 114, cy - 42); ctx.lineTo(cx + 104, cy); ctx.lineTo(cx + 114, cy + 42); ctx.closePath(); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(cx - 32, cy - 44); ctx.quadraticCurveTo(cx, cy - 82, cx + 28, cy - 44); ctx.closePath(); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(cx - 24, cy + 44); ctx.quadraticCurveTo(cx, cy + 74, cx + 22, cy + 44); ctx.closePath(); ctx.stroke();
@@ -196,29 +298,21 @@
       ctx.beginPath(); ctx.moveTo(cx, cy + 88); ctx.quadraticCurveTo(cx - 52, cy + 56, cx - 56, cy + 92); ctx.quadraticCurveTo(cx - 28, cy + 108, cx, cy + 88); ctx.closePath(); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(cx, cy + 88); ctx.quadraticCurveTo(cx + 52, cy + 56, cx + 56, cy + 92); ctx.quadraticCurveTo(cx + 28, cy + 108, cx, cy + 88); ctx.closePath(); ctx.stroke();
     } else if (pageId === 'butterfly') {
-      // Upper wings
       ctx.beginPath(); ctx.ellipse(cx - 52, cy - 26, 46, 36, -0.35, 0, Math.PI * 2); ctx.stroke();
       ctx.beginPath(); ctx.ellipse(cx + 52, cy - 26, 46, 36, 0.35, 0, Math.PI * 2); ctx.stroke();
-      // Lower wings
       ctx.beginPath(); ctx.ellipse(cx - 40, cy + 32, 34, 28, 0.35, 0, Math.PI * 2); ctx.stroke();
       ctx.beginPath(); ctx.ellipse(cx + 40, cy + 32, 34, 28, -0.35, 0, Math.PI * 2); ctx.stroke();
-      // Body & head
       ctx.beginPath(); ctx.ellipse(cx, cy + 4, 12, 54, 0, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.arc(cx, cy - 58, 12, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(cx - 6, cy - 68); ctx.quadraticCurveTo(cx - 26, cy - 96, cx - 32, cy - 86); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(cx + 6, cy - 68); ctx.quadraticCurveTo(cx + 26, cy - 96, cx + 32, cy - 86); ctx.stroke();
     } else if (pageId === 'boat') {
-      // Hull
       ctx.beginPath(); ctx.moveTo(cx - 98, cy + 28); ctx.lineTo(cx + 98, cy + 28); ctx.lineTo(cx + 64, cy + 72); ctx.lineTo(cx - 64, cy + 72); ctx.closePath(); ctx.stroke();
-      // Mast
       ctx.beginPath(); ctx.moveTo(cx, cy + 28); ctx.lineTo(cx, cy - 82); ctx.stroke();
-      // Sails
       ctx.beginPath(); ctx.moveTo(cx - 4, cy - 78); ctx.lineTo(cx - 76, cy + 16); ctx.lineTo(cx - 4, cy + 16); ctx.closePath(); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(cx + 4, cy - 68); ctx.lineTo(cx + 66, cy + 16); ctx.lineTo(cx + 4, cy + 16); ctx.closePath(); ctx.stroke();
-      // Water line
       ctx.beginPath(); ctx.moveTo(14, cy + 76); ctx.quadraticCurveTo(cx - 60, cy + 62, cx, cy + 76); ctx.quadraticCurveTo(cx + 60, cy + 90, w - 14, cy + 76); ctx.stroke();
-    } else {
-      // Palm tree (তালগাছ)
+    } else if (pageId === 'palm') {
       ctx.beginPath(); ctx.moveTo(cx - 12, cy + 104); ctx.quadraticCurveTo(cx - 4, cy + 10, cx - 6, cy - 34); ctx.lineTo(cx + 6, cy - 34); ctx.quadraticCurveTo(cx + 8, cy + 10, cx + 14, cy + 104); ctx.closePath(); ctx.stroke();
       const fronds = [[-82,-54],[-68,-94],[-18,-108],[24,-104],[72,-88],[84,-46]];
       fronds.forEach(([dx, dy]) => {
@@ -229,42 +323,323 @@
       });
       ctx.beginPath(); ctx.arc(cx - 10, cy - 22, 10, 0, Math.PI * 2); ctx.stroke();
       ctx.beginPath(); ctx.arc(cx + 10, cy - 22, 10, 0, Math.PI * 2); ctx.stroke();
+    } else if (pageId === 'house') {
+      ctx.strokeRect(cx - 72, cy - 6, 144, 92);
+      ctx.beginPath(); ctx.moveTo(cx - 92, cy - 6); ctx.lineTo(cx, cy - 88); ctx.lineTo(cx + 92, cy - 6); ctx.closePath(); ctx.stroke();
+      ctx.strokeRect(cx - 18, cy + 32, 36, 54);
+      ctx.strokeRect(cx - 56, cy + 16, 26, 26);
+      ctx.strokeRect(cx + 30, cy + 16, 26, 26);
+      ctx.strokeRect(cx + 36, cy - 66, 22, 36);
+    } else if (pageId === 'sun') {
+      ctx.beginPath(); ctx.arc(cx, cy, 48, 0, Math.PI * 2); ctx.stroke();
+      for (let i = 0; i < 12; i++) {
+        const a = (i * Math.PI * 2) / 12;
+        ctx.save(); ctx.translate(cx + Math.cos(a) * 78, cy + Math.sin(a) * 78); ctx.rotate(a);
+        ctx.beginPath(); ctx.moveTo(-16, -9); ctx.lineTo(18, 0); ctx.lineTo(-16, 9); ctx.closePath(); ctx.stroke(); ctx.restore();
+      }
+      ctx.beginPath(); ctx.arc(cx - 16, cy - 8, 5, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + 16, cy - 8, 5, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy + 6, 18, 0.2, Math.PI - 0.2); ctx.stroke();
+    } else if (pageId === 'cloud_rain') {
+      ctx.beginPath(); ctx.moveTo(cx - 66, cy - 4); ctx.arc(cx - 46, cy - 28, 30, Math.PI * 0.6, Math.PI * 1.65); ctx.arc(cx, cy - 48, 36, Math.PI * 0.95, Math.PI * 1.95); ctx.arc(cx + 46, cy - 26, 28, Math.PI * 1.25, Math.PI * 0.45); ctx.closePath(); ctx.stroke();
+      [[-50, 26], [-18, 44], [18, 28], [50, 46]].forEach(([dx, dy]) => {
+        ctx.beginPath(); ctx.moveTo(cx + dx, cy + dy); ctx.quadraticCurveTo(cx + dx + 13, cy + dy + 24, cx + dx, cy + dy + 34); ctx.quadraticCurveTo(cx + dx - 13, cy + dy + 24, cx + dx, cy + dy); ctx.closePath(); ctx.stroke();
+      });
+    } else if (pageId === 'mountain') {
+      ctx.beginPath(); ctx.moveTo(cx - 132, cy + 88); ctx.lineTo(cx - 46, cy - 66); ctx.lineTo(cx + 42, cy + 88); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - 26, cy + 88); ctx.lineTo(cx + 58, cy - 42); ctx.lineTo(cx + 136, cy + 88); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + 84, cy - 72, 26, 0, Math.PI * 2); ctx.stroke();
+    } else if (pageId === 'rainbow') {
+      [110, 92, 74, 56, 38].forEach((r) => {
+        ctx.beginPath(); ctx.arc(cx, cy + 68, r, Math.PI, 0); ctx.stroke();
+      });
+      ctx.beginPath(); ctx.moveTo(cx - 110, cy + 68); ctx.lineTo(cx + 110, cy + 68); ctx.stroke();
+    } else if (pageId === 'moon_stars') {
+      ctx.beginPath(); ctx.arc(cx - 16, cy, 62, 0.5, Math.PI * 2 - 0.5); ctx.quadraticCurveTo(cx - 2, cy, cx - 16 + Math.cos(0.5) * 62, cy + Math.sin(0.5) * 62); ctx.closePath(); ctx.stroke();
+      drawStar(ctx, cx + 68, cy - 44, 24, 10, 5);
+      drawStar(ctx, cx + 82, cy + 28, 18, 8, 5);
+      drawStar(ctx, cx + 32, cy + 68, 15, 7, 5);
+    } else if (pageId === 'cat') {
+      ctx.beginPath(); ctx.arc(cx, cy + 8, 60, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - 50, cy - 22); ctx.lineTo(cx - 58, cy - 82); ctx.lineTo(cx - 14, cy - 48); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx + 50, cy - 22); ctx.lineTo(cx + 58, cy - 82); ctx.lineTo(cx + 14, cy - 48); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx - 22, cy - 6, 8, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + 22, cy - 6, 8, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - 8, cy + 12); ctx.lineTo(cx + 8, cy + 12); ctx.lineTo(cx, cy + 22); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - 32, cy + 20); ctx.lineTo(cx - 82, cy + 14); ctx.moveTo(cx - 32, cy + 28); ctx.lineTo(cx - 82, cy + 34); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx + 32, cy + 20); ctx.lineTo(cx + 82, cy + 14); ctx.moveTo(cx + 32, cy + 28); ctx.lineTo(cx + 82, cy + 34); ctx.stroke();
+    } else if (pageId === 'duck') {
+      ctx.beginPath(); ctx.ellipse(cx + 6, cy + 24, 72, 42, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx - 48, cy - 36, 30, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - 76, cy - 34); ctx.lineTo(cx - 108, cy - 24); ctx.lineTo(cx - 76, cy - 16); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(cx + 14, cy + 22, 34, 20, -0.2, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx - 56, cy - 42, 5, 0, Math.PI * 2); ctx.stroke();
+    } else if (pageId === 'elephant') {
+      ctx.beginPath(); ctx.ellipse(cx - 66, cy - 4, 34, 46, -0.2, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(cx + 66, cy - 4, 34, 46, 0.2, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy - 10, 52, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.rect(cx - 12, cy + 12, 24, 76); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx - 20, cy - 20, 7, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + 20, cy - 20, 7, 0, Math.PI * 2); ctx.stroke();
+    } else if (pageId === 'bird') {
+      ctx.beginPath(); ctx.ellipse(cx, cy + 10, 56, 38, -0.2, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx - 46, cy - 28, 26, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - 72, cy - 28); ctx.lineTo(cx - 98, cy - 18); ctx.lineTo(cx - 70, cy - 12); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx + 48, cy - 4); ctx.lineTo(cx + 104, cy - 28); ctx.lineTo(cx + 96, cy + 16); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(cx + 4, cy + 12, 28, 16, 0.2, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx - 52, cy - 32, 4, 0, Math.PI * 2); ctx.stroke();
+    } else if (pageId === 'turtle') {
+      ctx.beginPath(); ctx.arc(cx, cy + 12, 68, Math.PI, 0); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(cx - 84, cy + 6, 20, 14, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeRect(cx - 44, cy + 12, 24, 30);
+      ctx.strokeRect(cx + 20, cy + 12, 24, 30);
+      drawRegularPoly(ctx, cx, cy - 18, 22, 6);
+    } else if (pageId === 'mango') {
+      ctx.beginPath(); ctx.moveTo(cx - 10, cy - 68);
+      ctx.bezierCurveTo(cx + 68, cy - 72, cx + 82, cy + 18, cx + 10, cy + 78);
+      ctx.bezierCurveTo(cx - 38, cy + 100, cx - 72, cy + 56, cx - 50, cy + 16);
+      ctx.bezierCurveTo(cx - 34, cy - 16, cx - 64, cy - 64, cx - 10, cy - 68);
+      ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - 6, cy - 68); ctx.quadraticCurveTo(cx + 38, cy - 102, cx + 62, cy - 72); ctx.quadraticCurveTo(cx + 24, cy - 48, cx - 6, cy - 68); ctx.closePath(); ctx.stroke();
+    } else if (pageId === 'banana') {
+      ctx.beginPath(); ctx.moveTo(cx - 66, cy - 52);
+      ctx.quadraticCurveTo(cx + 8, cy + 48, cx + 76, cy + 36);
+      ctx.quadraticCurveTo(cx + 12, cy + 102, cx - 80, cy - 12);
+      ctx.closePath(); ctx.stroke();
+    } else if (pageId === 'grapes') {
+      const pts = [[-26,-34],[0,-34],[26,-34],[-38,-8],[-12,-8],[14,-8],[40,-8],[-26,18],[0,18],[26,18],[-12,44],[14,44],[0,68]];
+      pts.forEach(([dx, dy]) => { ctx.beginPath(); ctx.arc(cx + dx, cy + dy, 16, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.stroke(); });
+      ctx.beginPath(); ctx.moveTo(cx, cy - 50); ctx.lineTo(cx, cy - 86); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(cx + 26, cy - 74, 24, 12, -0.35, 0, Math.PI * 2); ctx.stroke();
+    } else if (pageId === 'lotus') {
+      [-1.0, -0.5, 0, 0.5, 1.0].forEach((ang, i) => {
+        ctx.save(); ctx.translate(cx, cy + 30); ctx.rotate(ang);
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(-22, -48, 0, i === 2 ? -96 : -78); ctx.quadraticCurveTo(22, -48, 0, 0); ctx.closePath(); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.stroke();
+        ctx.restore();
+      });
+      ctx.beginPath(); ctx.ellipse(cx, cy + 42, 86, 18, 0, 0, Math.PI * 2); ctx.stroke();
+    } else if (pageId === 'sunflower') {
+      for (let i = 0; i < 12; i++) {
+        const a = (i * Math.PI * 2) / 12;
+        ctx.save(); ctx.translate(cx + Math.cos(a) * 58, cy + Math.sin(a) * 58); ctx.rotate(a);
+        ctx.beginPath(); ctx.ellipse(0, 0, 26, 12, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      }
+      ctx.beginPath(); ctx.arc(cx, cy, 38, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.stroke();
+    } else if (pageId === 'car') {
+      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(cx - 104, cy - 4, 208, 52, 16) : ctx.rect(cx - 104, cy - 4, 208, 52); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - 64, cy - 4); ctx.lineTo(cx - 34, cy - 52); ctx.lineTo(cx + 42, cy - 52); ctx.lineTo(cx + 72, cy - 4); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx - 56, cy + 48, 22, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + 56, cy + 48, 22, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.stroke();
+    } else if (pageId === 'bus') {
+      ctx.strokeRect(cx - 108, cy - 48, 216, 92);
+      for (let i = 0; i < 4; i++) ctx.strokeRect(cx - 94 + i * 48, cy - 32, 36, 30);
+      ctx.beginPath(); ctx.arc(cx - 62, cy + 46, 22, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + 62, cy + 46, 22, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.stroke();
+    } else if (pageId === 'train') {
+      ctx.strokeRect(cx - 98, cy - 16, 134, 62);
+      ctx.strokeRect(cx - 98, cy - 62, 64, 46);
+      ctx.strokeRect(cx + 4, cy - 58, 24, 42);
+      ctx.beginPath(); ctx.arc(cx - 68, cy + 48, 22, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx - 12, cy + 48, 18, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + 30, cy + 48, 18, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + 16, cy - 82, 16, 0, Math.PI * 2); ctx.stroke();
+    } else if (pageId === 'airplane') {
+      ctx.beginPath(); ctx.ellipse(cx, cy, 102, 24, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - 12, cy - 16); ctx.lineTo(cx - 46, cy - 78); ctx.lineTo(cx + 12, cy - 18); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - 12, cy + 16); ctx.lineTo(cx - 46, cy + 78); ctx.lineTo(cx + 12, cy + 18); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - 88, cy - 14); ctx.lineTo(cx - 108, cy - 54); ctx.lineTo(cx - 66, cy - 18); ctx.closePath(); ctx.stroke();
+    } else if (pageId === 'rocket') {
+      ctx.beginPath(); ctx.moveTo(cx, cy - 96); ctx.quadraticCurveTo(cx + 44, cy - 26, cx + 32, cy + 54); ctx.lineTo(cx - 32, cy + 54); ctx.quadraticCurveTo(cx - 44, cy - 26, cx, cy - 96); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy - 18, 18, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - 32, cy + 20); ctx.lineTo(cx - 68, cy + 68); ctx.lineTo(cx - 32, cy + 54); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx + 32, cy + 20); ctx.lineTo(cx + 68, cy + 68); ctx.lineTo(cx + 32, cy + 54); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - 18, cy + 54); ctx.lineTo(cx, cy + 102); ctx.lineTo(cx + 18, cy + 54); ctx.closePath(); ctx.stroke();
+    } else if (pageId === 'bicycle') {
+      ctx.beginPath(); ctx.arc(cx - 68, cy + 32, 36, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx + 68, cy + 32, 36, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - 68, cy + 32); ctx.lineTo(cx - 12, cy + 32); ctx.lineTo(cx + 26, cy - 18); ctx.lineTo(cx - 30, cy - 18); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx + 68, cy + 32); ctx.lineTo(cx + 26, cy - 18); ctx.lineTo(cx + 14, cy - 42); ctx.stroke();
+    } else if (pageId === 'circle_art') {
+      [96, 72, 48, 24].forEach((r) => { ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke(); });
+      for (let i = 0; i < 8; i++) {
+        const a = (i * Math.PI) / 4;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * 96, cy + Math.sin(a) * 96); ctx.stroke();
+      }
+    } else if (pageId === 'star') {
+      drawStar(ctx, cx, cy, 94, 42, 5);
+      drawStar(ctx, cx, cy, 42, 18, 5);
+    } else if (pageId === 'heart') {
+      ctx.beginPath(); ctx.moveTo(cx, cy + 78);
+      ctx.bezierCurveTo(cx - 118, cy + 16, cx - 96, cy - 86, cx, cy - 28);
+      ctx.bezierCurveTo(cx + 96, cy - 86, cx + 118, cy + 16, cx, cy + 78);
+      ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy + 44);
+      ctx.bezierCurveTo(cx - 68, cy + 8, cx - 54, cy - 48, cx, cy - 12);
+      ctx.bezierCurveTo(cx + 54, cy - 48, cx + 68, cy + 8, cx, cy + 44);
+      ctx.closePath(); ctx.stroke();
+    } else if (pageId === 'triangle') {
+      drawRegularPoly(ctx, cx, cy + 12, 98, 3);
+      drawRegularPoly(ctx, cx, cy + 12, 56, 3, Math.PI / 2);
+    } else if (pageId === 'hexagon') {
+      drawRegularPoly(ctx, cx, cy, 92, 6);
+      drawRegularPoly(ctx, cx, cy, 56, 6, 0);
+      ctx.beginPath(); ctx.arc(cx, cy, 26, 0, Math.PI * 2); ctx.stroke();
+    } else if (pageId === 'diamond') {
+      ctx.beginPath(); ctx.moveTo(cx - 62, cy - 46); ctx.lineTo(cx + 62, cy - 46); ctx.lineTo(cx + 96, cy - 8); ctx.lineTo(cx, cy + 88); ctx.lineTo(cx - 96, cy - 8); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - 96, cy - 8); ctx.lineTo(cx + 96, cy - 8); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - 42, cy - 8); ctx.lineTo(cx, cy + 88); ctx.lineTo(cx + 42, cy - 8); ctx.lineTo(cx, cy - 46); ctx.closePath(); ctx.stroke();
+    } else if (pageId === 'mandala') {
+      drawMandalaOutline(ctx, cx, cy, _mandalaSeed);
+    } else if (pageId === 'kite') {
+      ctx.beginPath(); ctx.moveTo(cx, cy - 88); ctx.lineTo(cx + 68, cy - 14); ctx.lineTo(cx, cy + 60); ctx.lineTo(cx - 68, cy - 14); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy - 88); ctx.lineTo(cx, cy + 60); ctx.moveTo(cx - 68, cy - 14); ctx.lineTo(cx + 68, cy - 14); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy + 60); ctx.lineTo(cx - 24, cy + 94); ctx.lineTo(cx + 24, cy + 94); ctx.closePath(); ctx.stroke();
+    } else if (pageId === 'balloon') {
+      ctx.beginPath(); ctx.ellipse(cx, cy - 26, 62, 74, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - 10, cy + 48); ctx.lineTo(cx + 10, cy + 48); ctx.lineTo(cx, cy + 60); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy + 60); ctx.quadraticCurveTo(cx + 24, cy + 84, cx - 8, cy + 112); ctx.stroke();
+    } else if (pageId === 'diya') {
+      ctx.beginPath(); ctx.moveTo(cx - 92, cy + 18); ctx.quadraticCurveTo(cx, cy + 86, cx + 92, cy + 18); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy - 82); ctx.quadraticCurveTo(cx + 38, cy - 22, cx, cy + 16); ctx.quadraticCurveTo(cx - 38, cy - 22, cx, cy - 82); ctx.closePath(); ctx.stroke();
+    } else if (pageId === 'umbrella') {
+      ctx.beginPath(); ctx.arc(cx, cy + 6, 86, Math.PI, 0); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy - 80); ctx.lineTo(cx, cy + 6); ctx.moveTo(cx - 42, cy - 68); ctx.lineTo(cx - 36, cy + 6); ctx.moveTo(cx + 42, cy - 68); ctx.lineTo(cx + 36, cy + 6); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx, cy + 6); ctx.lineTo(cx, cy + 78); ctx.arc(cx - 14, cy + 78, 14, 0, Math.PI); ctx.stroke();
+    } else if (pageId === 'gift') {
+      ctx.strokeRect(cx - 68, cy - 18, 136, 98);
+      ctx.strokeRect(cx - 76, cy - 42, 152, 24);
+      ctx.strokeRect(cx - 14, cy - 42, 28, 122);
+      ctx.beginPath(); ctx.ellipse(cx - 28, cy - 58, 28, 16, -0.35, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(cx + 28, cy - 58, 28, 16, 0.35, 0, Math.PI * 2); ctx.stroke();
+    } else if (pageId === 'icecream') {
+      ctx.beginPath(); ctx.moveTo(cx - 42, cy - 4); ctx.lineTo(cx, cy + 98); ctx.lineTo(cx + 42, cy - 4); ctx.closePath(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy - 28, 44, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy - 66, 26, 0, Math.PI * 2); ctx.fillStyle = '#FFFFFF'; ctx.fill(); ctx.stroke();
+    } else {
+      // drum (ঢোল)
+      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(cx - 86, cy - 42, 172, 84, 24) : ctx.rect(cx - 86, cy - 42, 172, 84); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(cx - 72, cy, 20, 42, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(cx + 72, cy, 20, 42, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cx - 56, cy - 40); ctx.lineTo(cx - 22, cy + 40); ctx.lineTo(cx + 12, cy - 40); ctx.lineTo(cx + 48, cy + 40); ctx.stroke();
     }
     ctx.restore();
   }
 
-  // Fast iterative flood fill for Coloring Book paint bucket
+  let _savedCanvasSnapshot = null; // Preserves user's drawing when toggling tools or re-rendering
+  let _savedCanvasKey = '';
+
+  function snapshotCanvas() {
+    const canvas = document.getElementById('ks-draw-canvas');
+    if (!canvas || !_drawCtx) return;
+    try {
+      _savedCanvasSnapshot = _drawCtx.getImageData(0, 0, canvas.width, canvas.height);
+      _savedCanvasKey = _drawMode === 'color' ? `color:${_colorPage}:${_mandalaSeed}` : 'free';
+    } catch (e) {}
+  }
+
+  // Fast scanline flood fill with anti-aliased edge protection (never wipes canvas or leaks through strokes)
   function floodFill(ctx, w, h, startX, startY, hexColor) {
     const img = ctx.getImageData(0, 0, w, h);
     const data = img.data;
-    const sx = Math.floor(startX), sy = Math.floor(startY);
-    if (sx < 0 || sy < 0 || sx >= w || sy >= h) return;
+    const sx = Math.max(0, Math.min(w - 1, Math.floor(startX)));
+    const sy = Math.max(0, Math.min(h - 1, Math.floor(startY)));
     const idx0 = (sy * w + sx) * 4;
-    const tr = data[idx0], tg = data[idx0 + 1], tb = data[idx0 + 2];
-    // Never overwrite dark outline strokes
-    if (tr < 70 && tg < 70 && tb < 70) return;
+    const tr = data[idx0], tg = data[idx0 + 1], tb = data[idx0 + 2], ta = data[idx0 + 3];
 
-    const hex = hexColor.replace('#', '');
-    const nr = parseInt(hex.slice(0, 2), 16);
-    const ng = parseInt(hex.slice(2, 4), 16);
-    const nb = parseInt(hex.slice(4, 6), 16);
-    if (Math.abs(tr - nr) < 10 && Math.abs(tg - ng) < 10 && Math.abs(tb - nb) < 10) return;
+    // Normalize transparent pixels to canvas paper white
+    const effTr = ta < 16 ? 255 : tr;
+    const effTg = ta < 16 ? 253 : tg;
+    const effTb = ta < 16 ? 247 : tb;
 
-    const match = (pos) => Math.abs(data[pos] - tr) < 38 && Math.abs(data[pos + 1] - tg) < 38 && Math.abs(data[pos + 2] - tb) < 38;
-    const stack = [[sx, sy]];
+    // Never flood over dark outline strokes
+    const startLum = 0.299 * effTr + 0.587 * effTg + 0.114 * effTb;
+    if (ta > 120 && startLum < 82) return false;
+
+    const hex = String(hexColor || '#22C55E').replace('#', '');
+    const nr = parseInt(hex.slice(0, 2), 16) || 0;
+    const ng = parseInt(hex.slice(2, 4), 16) || 0;
+    const nb = parseInt(hex.slice(4, 6), 16) || 0;
+    if (ta > 200 && Math.abs(effTr - nr) < 8 && Math.abs(effTg - ng) < 8 && Math.abs(effTb - nb) < 8) return false;
+
+    const tol = 32;
+    const isMatch = (pos) => {
+      const a = data[pos + 3];
+      const r = a < 16 ? 255 : data[pos];
+      const g = a < 16 ? 253 : data[pos + 1];
+      const b = a < 16 ? 247 : data[pos + 2];
+      // Treat any dark outline pixel as a hard barrier
+      const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+      if (a > 120 && lum < 105 && startLum > 140) return false;
+      const dr = r - effTr;
+      const dg = g - effTg;
+      const db = b - effTb;
+      return (dr * dr + dg * dg + db * db) <= tol * tol * 3;
+    };
+
     const visited = new Uint8Array(w * h);
-    while (stack.length) {
-      const [x, y] = stack.pop();
-      if (x < 0 || y < 0 || x >= w || y >= h) continue;
-      const p = y * w + x;
-      if (visited[p]) continue;
-      const pos = p * 4;
-      if (!match(pos)) continue;
-      visited[p] = 1;
-      data[pos] = nr; data[pos + 1] = ng; data[pos + 2] = nb; data[pos + 3] = 255;
-      stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+    const filled = [];
+    const stack = [sx, sy];
+
+    while (stack.length >= 2) {
+      const y = stack.pop();
+      let x = stack.pop();
+      if (y < 0 || y >= h) continue;
+
+      let left = x;
+      while (left > 0 && !visited[y * w + (left - 1)] && isMatch((y * w + (left - 1)) * 4)) left--;
+      let right = x;
+      while (right < w - 1 && !visited[y * w + (right + 1)] && isMatch((y * w + (right + 1)) * 4)) right++;
+
+      let addedUp = false;
+      let addedDown = false;
+      for (let cx = left; cx <= right; cx++) {
+        const p = y * w + cx;
+        if (visited[p]) continue;
+        const pos = p * 4;
+        if (!isMatch(pos)) continue;
+        visited[p] = 1;
+        data[pos] = nr; data[pos + 1] = ng; data[pos + 2] = nb; data[pos + 3] = 255;
+        filled.push(p);
+
+        if (y > 0) {
+          const upMatch = !visited[(y - 1) * w + cx] && isMatch(((y - 1) * w + cx) * 4);
+          if (upMatch && !addedUp) { stack.push(cx, y - 1); addedUp = true; }
+          else if (!upMatch) addedUp = false;
+        }
+        if (y < h - 1) {
+          const dnMatch = !visited[(y + 1) * w + cx] && isMatch(((y + 1) * w + cx) * 4);
+          if (dnMatch && !addedDown) { stack.push(cx, y + 1); addedDown = true; }
+          else if (!dnMatch) addedDown = false;
+        }
+      }
     }
+
+    // Soft 1-pixel anti-alias fringe seal so hand-drawn curves leave zero ugly white halo
+    for (let i = 0; i < filled.length; i++) {
+      const p = filled[i];
+      const y = Math.floor(p / w);
+      const x = p - y * w;
+      const nbs = [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]];
+      for (let k = 0; k < 4; k++) {
+        const nx = nbs[k][0], ny = nbs[k][1];
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+        const np = ny * w + nx;
+        if (visited[np]) continue;
+        const npos = np * 4;
+        const a = data[npos + 3];
+        const lum = 0.299 * data[npos] + 0.587 * data[npos + 1] + 0.114 * data[npos + 2];
+        // Fill light anti-aliased fringe pixels, NEVER overwrite crisp dark outline strokes
+        if (a > 120 && lum > 110 && lum < 235) {
+          data[npos] = Math.round(nr * 0.68 + data[npos] * 0.32);
+          data[npos + 1] = Math.round(ng * 0.68 + data[npos + 1] * 0.32);
+          data[npos + 2] = Math.round(nb * 0.68 + data[npos + 2] * 0.32);
+          data[npos + 3] = 255;
+        }
+      }
+    }
+
     ctx.putImageData(img, 0, 0);
+    return filled.length > 0;
   }
 
   function pushUndo(canvas) {
@@ -275,69 +650,154 @@
     } catch (e) {}
   }
 
+  function syncToolbarDom() {
+    const bBtn = document.getElementById('ks-bucket-btn');
+    if (bBtn) {
+      bBtn.className = `btn-3d px-2.5 py-1.5 rounded-xl text-[10px] font-black border ${_useBucket && !_isEraser ? 'bg-cyan-400 text-slate-950 border-white' : 'glass-card text-white border-white/15'}`;
+    }
+    const eBtn = document.getElementById('ks-eraser-btn');
+    if (eBtn) {
+      eBtn.className = `btn-3d px-2.5 py-1.5 rounded-xl text-[10px] font-black border ${_isEraser ? 'bg-rose-500 text-white border-rose-200' : 'glass-card text-rose-200 border-white/15'}`;
+    }
+    document.querySelectorAll('[data-ks-col]').forEach((el) => {
+      const active = el.getAttribute('data-ks-col') === _drawColor && !_isEraser;
+      el.classList.toggle('ring-2', active);
+      el.classList.toggle('ring-white', active);
+      el.classList.toggle('scale-110', active);
+    });
+  }
+
   function mountDrawingCanvas() {
     const canvas = document.getElementById('ks-draw-canvas');
     if (!canvas) return;
-    const ctx = canvas.getContext('2d');
+    const dpr = Math.max(1, Math.min(2, root.devicePixelRatio || 1));
+    const cssW = Math.max(280, Math.round(canvas.clientWidth || 320));
+    const cssH = 260;
+    const targetW = Math.round(cssW * dpr);
+    const targetH = Math.round(cssH * dpr);
+    if (canvas.width !== targetW || canvas.height !== targetH) {
+      canvas.width = targetW;
+      canvas.height = targetH;
+    }
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
     _drawCtx = ctx;
-    _undoStack = [];
-    if (_drawMode === 'color') drawOutlineOnCanvas(ctx, _colorPage, canvas.width, canvas.height);
-    else { ctx.fillStyle = '#FFFDF7'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+
+    const currentKey = _drawMode === 'color' ? `color:${_colorPage}:${_mandalaSeed}` : 'free';
+    if (_savedCanvasSnapshot && _savedCanvasKey === currentKey && _savedCanvasSnapshot.width === canvas.width && _savedCanvasSnapshot.height === canvas.height) {
+      ctx.putImageData(_savedCanvasSnapshot, 0, 0);
+    } else {
+      _undoStack = [];
+      if (_drawMode === 'color') drawOutlineOnCanvas(ctx, _colorPage, canvas.width, canvas.height);
+      else { ctx.fillStyle = '#FFFDF7'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
+      snapshotCanvas();
+    }
 
     let drawing = false;
     let last = null;
     const getPos = (e) => {
       const rect = canvas.getBoundingClientRect();
       const pt = (e.touches && e.touches[0]) || (e.changedTouches && e.changedTouches[0]) || e;
-      return { x: (pt.clientX - rect.left) * (canvas.width / rect.width), y: (pt.clientY - rect.top) * (canvas.height / rect.height) };
+      const sx = rect.width > 0 ? canvas.width / rect.width : 1;
+      const sy = rect.height > 0 ? canvas.height / rect.height : 1;
+      return {
+        x: Math.max(0, Math.min(canvas.width - 1, (pt.clientX - rect.left) * sx)),
+        y: Math.max(0, Math.min(canvas.height - 1, (pt.clientY - rect.top) * sy))
+      };
     };
 
     const down = (e) => {
       e.preventDefault();
       const p = getPos(e);
       pushUndo(canvas);
-      if (_drawMode === 'color' && _useBucket && !_isEraser) {
+      if (_useBucket && !_isEraser) {
         floodFill(ctx, canvas.width, canvas.height, p.x, p.y, _drawColor);
+        snapshotCanvas();
         chime('gentle');
         return;
       }
       drawing = true;
       last = p;
+      const brushPx = (_isEraser ? _brushSize * 1.8 : _brushSize) * dpr;
       ctx.beginPath();
-      ctx.arc(p.x, p.y, (_isEraser ? _brushSize * 1.8 : _brushSize) / 2, 0, Math.PI * 2);
-      ctx.fillStyle = _isEraser ? '#FFFFFF' : _drawColor;
+      ctx.arc(p.x, p.y, brushPx / 2, 0, Math.PI * 2);
+      ctx.fillStyle = _isEraser ? '#FFFDF7' : _drawColor;
       ctx.fill();
     };
     const move = (e) => {
       if (!drawing) return;
       e.preventDefault();
       const p = getPos(e);
+      const brushPx = (_isEraser ? _brushSize * 1.8 : _brushSize) * dpr;
       ctx.beginPath();
       ctx.moveTo(last.x, last.y);
       ctx.lineTo(p.x, p.y);
-      ctx.strokeStyle = _isEraser ? '#FFFFFF' : _drawColor;
-      ctx.lineWidth = _isEraser ? _brushSize * 1.8 : _brushSize;
+      ctx.strokeStyle = _isEraser ? '#FFFDF7' : _drawColor;
+      ctx.lineWidth = brushPx;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.stroke();
       last = p;
     };
-    const up = () => { drawing = false; last = null; };
+    const up = () => {
+      if (drawing) { drawing = false; last = null; snapshotCanvas(); }
+    };
 
     canvas.onmousedown = down; canvas.onmousemove = move; window.onmouseup = up;
     canvas.ontouchstart = down; canvas.ontouchmove = move; canvas.ontouchend = up;
+    syncToolbarDom();
   }
 
-  function setDrawMode(m) { _drawMode = m === 'color' ? 'color' : 'free'; _isEraser = false; chime('gentle'); redrawHost(); }
-  function setColorPage(id) { _colorPage = id; _isEraser = false; _useBucket = true; chime('gentle'); redrawHost(); }
-  function setDrawColor(hex) { _drawColor = hex; _isEraser = false; document.querySelectorAll('[data-ks-col]').forEach((el) => { el.classList.toggle('ring-2', el.getAttribute('data-ks-col') === hex); el.classList.toggle('ring-white', el.getAttribute('data-ks-col') === hex); el.classList.toggle('scale-110', el.getAttribute('data-ks-col') === hex); }); }
-  function setBrushSize(sz) { _brushSize = Number(sz) || 8; _isEraser = false; _useBucket = false; }
-  function toggleDrawEraser() { _isEraser = !_isEraser; chime('gentle'); redrawHost(); }
-  function toggleBucket() { _useBucket = !_useBucket; _isEraser = false; chime('gentle'); redrawHost(); }
+  function setDrawMode(m) {
+    snapshotCanvas();
+    _drawMode = m === 'color' ? 'color' : 'free';
+    _isEraser = false;
+    _useBucket = _drawMode === 'color';
+    _savedCanvasSnapshot = null;
+    _savedCanvasKey = '';
+    chime('gentle');
+    redrawHost();
+  }
+  function setColorCat(catId) {
+    _colorCat = catId;
+    const first = COLORING_PAGES.find((p) => p.cat === catId);
+    if (first) _colorPage = first.id;
+    _isEraser = false;
+    _useBucket = true;
+    _savedCanvasSnapshot = null;
+    _savedCanvasKey = '';
+    chime('gentle');
+    redrawHost();
+  }
+  function generateMandala() {
+    _drawMode = 'color';
+    _colorCat = 'shapes';
+    _colorPage = 'mandala';
+    _mandalaSeed = Math.floor(Math.random() * 99999) + 1;
+    _isEraser = false;
+    _useBucket = true;
+    _savedCanvasSnapshot = null;
+    _savedCanvasKey = '';
+    chime('gentle');
+    redrawHost();
+  }
+  function setColorPage(id) {
+    _colorPage = id;
+    _isEraser = false;
+    _useBucket = true;
+    _savedCanvasSnapshot = null;
+    _savedCanvasKey = '';
+    chime('gentle');
+    redrawHost();
+  }
+  function setDrawColor(hex) { _drawColor = hex; _isEraser = false; syncToolbarDom(); }
+  function setBrushSize(sz) { _brushSize = Number(sz) || 8; _isEraser = false; _useBucket = false; syncToolbarDom(); }
+  function toggleDrawEraser() { _isEraser = !_isEraser; if (_isEraser) _useBucket = false; chime('gentle'); syncToolbarDom(); }
+  function toggleBucket() { _useBucket = !_useBucket; _isEraser = false; chime('gentle'); syncToolbarDom(); }
   function undoDraw() {
     const canvas = document.getElementById('ks-draw-canvas');
     if (!canvas || !_drawCtx || !_undoStack.length) return;
     _drawCtx.putImageData(_undoStack.pop(), 0, 0);
+    snapshotCanvas();
     chime('gentle');
   }
   function clearDraw() {
@@ -346,6 +806,7 @@
     pushUndo(canvas);
     if (_drawMode === 'color') drawOutlineOnCanvas(_drawCtx, _colorPage, canvas.width, canvas.height);
     else { _drawCtx.fillStyle = '#FFFDF7'; _drawCtx.fillRect(0, 0, canvas.width, canvas.height); }
+    snapshotCanvas();
   }
   function finishArtwork() {
     chime('success');
@@ -360,18 +821,25 @@
 
   function renderDrawingStudio() {
     setTimeout(mountDrawingCanvas, 60);
+    const catPages = COLORING_PAGES.filter((pg) => pg.cat === _colorCat);
     return `
       <div class="space-y-2.5">
         <div class="grid grid-cols-2 gap-2">
           <button type="button" onclick="KidsStudio.setDrawMode('free')" class="btn-3d py-2 rounded-xl text-xs font-black border ${_drawMode === 'free' ? 'bg-amber-400 text-slate-950 border-amber-200' : 'glass-card text-white border-white/15'}">✏️ নিজে আঁকি</button>
-          <button type="button" onclick="KidsStudio.setDrawMode('color')" class="btn-3d py-2 rounded-xl text-xs font-black border ${_drawMode === 'color' ? 'bg-pink-400 text-slate-950 border-pink-200' : 'glass-card text-white border-white/15'}">🖍️ রঙ করি (৬ ছবি)</button>
+          <button type="button" onclick="KidsStudio.setDrawMode('color')" class="btn-3d py-2 rounded-xl text-xs font-black border ${_drawMode === 'color' ? 'bg-pink-400 text-slate-950 border-pink-200' : 'glass-card text-white border-white/15'}">🖍️ রঙ করি (${COLORING_PAGES.length}+ ছবি)</button>
         </div>
 
         ${_drawMode === 'color' ? `
-          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
-            ${COLORING_PAGES.map((pg) => `
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            ${COLORING_CATEGORIES.map((c) => `
+              <button type="button" onclick="KidsStudio.setColorCat('${c.id}')" class="btn-3d px-2.5 py-1.5 rounded-xl text-[10.5px] font-bold whitespace-nowrap shrink-0 border ${_colorCat === c.id ? 'bg-amber-400 text-slate-950 border-white font-black' : 'glass-card text-amber-100 border-white/15'}">${c.icon} ${c.label}</button>
+            `).join('')}
+          </div>
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1 items-center">
+            ${catPages.map((pg) => `
               <button type="button" onclick="KidsStudio.setColorPage('${pg.id}')" class="btn-3d px-3 py-1.5 rounded-xl text-[11px] font-bold whitespace-nowrap shrink-0 border ${_colorPage === pg.id ? 'bg-cyan-400 text-slate-950 border-white font-black' : 'glass-card text-white border-white/15'}">${pg.icon} ${pg.label}</button>
             `).join('')}
+            <button type="button" onclick="KidsStudio.generateMandala()" class="btn-3d px-3 py-1.5 rounded-xl text-[10.5px] font-black whitespace-nowrap shrink-0 bg-gradient-to-r from-fuchsia-500 to-amber-400 text-slate-950 border border-white/70">✨ নতুন শেপ তৈরি করো</button>
           </div>
         ` : ''}
 
@@ -393,8 +861,8 @@
               `).join('')}
             </div>
             <div class="flex items-center gap-1.5">
-              ${_drawMode === 'color' ? `<button type="button" onclick="KidsStudio.toggleBucket()" class="btn-3d px-2.5 py-1.5 rounded-xl text-[10px] font-black border ${_useBucket && !_isEraser ? 'bg-cyan-400 text-slate-950 border-white' : 'glass-card text-white border-white/15'}">🪣 ভরুন</button>` : ''}
-              <button type="button" onclick="KidsStudio.toggleDrawEraser()" class="btn-3d px-2.5 py-1.5 rounded-xl text-[10px] font-black border ${_isEraser ? 'bg-rose-500 text-white border-rose-200' : 'glass-card text-rose-200 border-white/15'}">🧽 রাবার</button>
+              <button id="ks-bucket-btn" type="button" onclick="KidsStudio.toggleBucket()" class="btn-3d px-2.5 py-1.5 rounded-xl text-[10px] font-black border ${_useBucket && !_isEraser ? 'bg-cyan-400 text-slate-950 border-white' : 'glass-card text-white border-white/15'}">🪣 ভরুন</button>
+              <button id="ks-eraser-btn" type="button" onclick="KidsStudio.toggleDrawEraser()" class="btn-3d px-2.5 py-1.5 rounded-xl text-[10px] font-black border ${_isEraser ? 'bg-rose-500 text-white border-rose-200' : 'glass-card text-rose-200 border-white/15'}">🧽 রাবার</button>
               <button type="button" onclick="KidsStudio.undoDraw()" class="btn-3d px-2.5 py-1.5 rounded-xl glass-card text-[10px] font-bold text-white border border-white/15">↩</button>
               <button type="button" onclick="KidsStudio.clearDraw()" class="btn-3d px-2.5 py-1.5 rounded-xl glass-card text-[10px] font-bold text-amber-200 border border-white/15">মুছুন</button>
             </div>
@@ -619,8 +1087,9 @@
   }
 
   root.KidsStudio = {
+    COLORING_CATEGORIES, COLORING_PAGES,
     renderTracing, setTraceGroup, setTraceChar, stepTraceChar,
-    renderDrawingStudio, setDrawMode, setColorPage, setDrawColor, setBrushSize, toggleDrawEraser, toggleBucket, undoDraw, clearDraw, finishArtwork,
+    renderDrawingStudio, setDrawMode, setColorCat, setColorPage, generateMandala, setDrawColor, setBrushSize, toggleDrawEraser, toggleBucket, undoDraw, clearDraw, finishArtwork,
     renderOddOneOut, pickOddCard, nextOddRound,
     renderWordBuilder, pickWbTile, clearWb, nextWb,
     speakBn

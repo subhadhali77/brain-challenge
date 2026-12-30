@@ -885,6 +885,7 @@
           <div class="text-[10px] font-bold text-amber-200/90 truncate">${_section === 'ramayana' ? (g === 'bn' ? '🎶 বাঁশি ও তানপুরা' : g === 'hi' ? '🎶 बाँसुरी व तानपूरा' : '🎶 Bansuri & Tanpura') : _section === 'mahabharata' ? (g === 'bn' ? '🎶 শঙ্খ ও মৃদঙ্গ' : g === 'hi' ? '🎶 शंख व मृदंग' : '🎶 Shankha & Mridangam') : (g === 'bn' ? '🎶 কৃষ্ণ বাঁশি · রাগ ইমন' : g === 'hi' ? '🎶 कृष्ण बाँसुरी · राग यमन' : '🎶 Krishna Flute · Raga Yaman')}</div>
           ${root.EpicMusicEngine && root.EpicMusicEngine.renderToggleBtn ? root.EpicMusicEngine.renderToggleBtn(_section) : ''}
         </div>
+        ${root.HumanVoiceEngine && root.HumanVoiceEngine.renderSpeedVolumeBar ? `<div class="px-3 pb-1 shrink-0">${root.HumanVoiceEngine.renderSpeedVolumeBar('epic')}</div>` : ''}
         <div class="px-3 pt-1 pb-2 grid grid-cols-3 gap-1.5 shrink-0">
           <button type="button" onclick="EpicHeritage.setSection('ramayana')" class="btn-3d py-2.5 rounded-xl text-[11px] font-black ${_section === 'ramayana' ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950' : 'glass-card text-amber-100'}">🏹 ${g === 'bn' ? 'রামায়ণ' : g === 'hi' ? 'रामायण' : 'Ramayana'}</button>
           <button type="button" onclick="EpicHeritage.setSection('mahabharata')" class="btn-3d py-2.5 rounded-xl text-[11px] font-black ${_section === 'mahabharata' ? 'bg-gradient-to-r from-amber-400 to-orange-500 text-slate-950' : 'glass-card text-amber-100'}">⚔️ ${g === 'bn' ? 'মহাভারত' : g === 'hi' ? 'महाभारत' : 'Mahabharata'}</button>

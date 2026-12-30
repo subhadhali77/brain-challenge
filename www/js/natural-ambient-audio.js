@@ -428,7 +428,7 @@
         osc.start();
         _nodes.push(osc, flt, g);
       });
-      // Soft Bansuri / Sitar serene phrase (Raga Desh / Bilawal inspired)
+      // Soft Bansuri + Sitar serene phrase (Raga Desh / Bilawal inspired)
       const phrase = [277.18, 311.13, 349.23, 415.30, 349.23, 311.13, 277.18, 246.94];
       let pi = 0;
       const playSerene = () => {
@@ -436,6 +436,7 @@
         const t0 = ctx.currentTime;
         const freq = phrase[pi % phrase.length];
         pi += 1;
+        // Bansuri flute tone
         const osc = ctx.createOscillator();
         const flt = ctx.createBiquadFilter();
         const g = ctx.createGain();
@@ -449,9 +450,25 @@
         g.gain.exponentialRampToValueAtTime(0.0001, t0 + 2.6);
         osc.connect(flt); flt.connect(g); g.connect(_masterGain);
         osc.start(t0); osc.stop(t0 + 2.7);
+        // Gentle Sitar harmonic pluck on alternate beats
+        if (pi % 2 === 1) {
+          const sOsc = ctx.createOscillator();
+          const sFlt = ctx.createBiquadFilter();
+          const sG = ctx.createGain();
+          sOsc.type = 'triangle';
+          sOsc.frequency.setValueAtTime(freq * 2, t0 + 0.08);
+          sFlt.type = 'bandpass';
+          sFlt.frequency.value = freq * 2.5;
+          sFlt.Q.value = 2.2;
+          sG.gain.setValueAtTime(0.0001, t0 + 0.08);
+          sG.gain.linearRampToValueAtTime(0.038, t0 + 0.11);
+          sG.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.55);
+          sOsc.connect(sFlt); sFlt.connect(sG); sG.connect(_masterGain);
+          sOsc.start(t0 + 0.08); sOsc.stop(t0 + 1.6);
+        }
       };
       _timers.push(setTimeout(playSerene, 600));
-      _timers.push(setInterval(playSerene, 2800));
+      _timers.push(setInterval(playSerene, 2600));
     } else if (type === 'chimes') {
       // Warm acoustic wind-chimes over soft quiet background
       const penta = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];

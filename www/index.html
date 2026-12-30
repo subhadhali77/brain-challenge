@@ -2,7 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="app-version" content="2.0.0" />
+  <meta name="app-build" content="19" />
   <title>BRAIN CHALLENGE — Neural & Kids Learning Arena</title>
   
   <script src="https://cdn.tailwindcss.com"></script>
@@ -140,12 +142,13 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      padding-bottom: 58px;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px));
       box-shadow: 0 0 60px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(157, 78, 221, 0.28);
     }
-    /* Guarantee 84px bottom clearance on every scrollable view above AdMob banner */
+    /* Guarantee bottom clearance above AdMob banner & Android 15 gesture bar */
     #screen-container .overflow-y-auto {
-      padding-bottom: 84px !important;
+      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
     .glass-card {
@@ -434,7 +437,7 @@
         wallet: 'Trophies & Themes', nextQuestion: 'NEXT QUESTION ➔', seeResults: 'SEE RESULTS 🏆',
         levelComplete: 'STAGE COMPLETE!', nextLevel: 'NEXT STAGE', home: 'Home',
         brilliant: 'Correct! Great job!', notQuite: 'Not quite right!', correctAns: 'Correct Answer:',
-        heroKicker: 'UNLIMITED LEARNING & ARCADE', heroSub: '18 Educational & Memory Games · 54 English Levels · 17 Quiz Categories',
+        heroKicker: 'UNLIMITED LEARNING & ARCADE', heroSub: '23 Premium Brain Games · Unlimited Spoken English · 17 Quiz Categories',
         kidsSafe: 'FAMILY SAFE', verified18: 'EXPLORER', dailyBonus: 'Daily Streak',
         checkedIn: 'Claimed', streak: 'Streak', days: 'Days', bonusBoost: 'Star Boost',
         today: 'Today', store: 'THEMES', listen: 'Listen', speakFact: 'Replay',
@@ -466,7 +469,7 @@
         wallet: 'ট্রফি ও থিম', nextQuestion: 'পরবর্তী প্রশ্ন ➔', seeResults: 'ফলাফল দেখুন 🏆',
         levelComplete: 'লেভেল সম্পন্ন!', nextLevel: 'পরবর্তী লেভেল', home: 'হোম',
         brilliant: 'সঠিক উত্তর! দারুণ!', notQuite: 'ভুল উত্তর!', correctAns: 'সঠিক উত্তর:',
-        heroKicker: 'অসীম জ্ঞান ও আর্কেড', heroSub: '১৮টি শিক্ষামূলক ও মেমোরি গেম · ৫৪ ইংলিশ লেভেল · ১৭টি কুইজ ক্যাটাগরি',
+        heroKicker: 'অসীম জ্ঞান ও আর্কেড', heroSub: '২৩টি প্রিমিয়াম ব্রেন গেম · আনলিমিটেড ইংলিশ · ১৭টি কুইজ ক্যাটাগরি',
         kidsSafe: 'নিরাপদ মোড', verified18: 'এক্সপ্লোরার', dailyBonus: 'ডেইলি স্ট্রিক',
         checkedIn: 'নেওয়া হয়েছে', streak: 'ধারা', days: 'দিন', bonusBoost: 'স্টার বুস্ট',
         today: 'আজ', store: 'থিম', listen: 'শুনুন', speakFact: 'আবার শুনুন',
@@ -498,7 +501,7 @@
         wallet: 'ट्रॉफी और थीम', nextQuestion: 'अगला प्रश्न ➔', seeResults: 'परिणाम देखें 🏆',
         levelComplete: 'लेवल पूरा हुआ!', nextLevel: 'अगला लेवल', home: 'होम',
         brilliant: 'सही जवाब! बहुत बढ़िया!', notQuite: 'गलत जवाब!', correctAns: 'सही उत्तर:',
-        heroKicker: 'असीमित ज्ञान और आर्केड', heroSub: '18 शैक्षिक व मेमोरी गेम · 54 इंग्लिश लेवल · 17 क्विज़ श्रेणियां',
+        heroKicker: 'असीमित ज्ञान और आर्केड', heroSub: '23 प्रीमियम ब्रेन गेम · अनलिमिटेड इंग्लिश · 17 क्विज़ श्रेणियां',
         kidsSafe: 'सुरक्षित मोड', verified18: 'एक्सप्लोरर', dailyBonus: 'डेली स्ट्रीक',
         checkedIn: 'ले लिया गया', streak: 'लगातार', days: 'दिन', bonusBoost: 'स्टार बूस्ट',
         today: 'आज', store: 'थीम', listen: 'सुनो', speakFact: 'दोबारा सुनें',
@@ -535,6 +538,43 @@
       plugin: null,
       initialized: false,
       isShowingAd: false,
+      completedLevelsSinceAd: 0,
+      lastInterstitialTs: 0,
+      INTERSTITIAL_EVERY_LEVELS: 3,
+      INTERSTITIAL_COOLDOWN_MS: 180000, // 3 minutes strictly enforced
+      PACING_KEY: 'bc_ad_pacing_v1',
+
+      loadPacing() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(this.PACING_KEY) || '{}');
+          if (raw && typeof raw === 'object') {
+            this.completedLevelsSinceAd = Math.max(0, Number(raw.completedLevelsSinceAd) || 0);
+            this.lastInterstitialTs = Math.max(0, Number(raw.lastInterstitialTs) || 0);
+          }
+        } catch (e) {}
+      },
+
+      savePacing() {
+        try {
+          localStorage.setItem(this.PACING_KEY, JSON.stringify({
+            completedLevelsSinceAd: this.completedLevelsSinceAd,
+            lastInterstitialTs: this.lastInterstitialTs
+          }));
+        } catch (e) {}
+      },
+
+      recordLevelComplete() {
+        this.loadPacing();
+        this.completedLevelsSinceAd += 1;
+        this.savePacing();
+      },
+
+      canShowInterstitial() {
+        this.loadPacing();
+        if (this.completedLevelsSinceAd < this.INTERSTITIAL_EVERY_LEVELS) return false;
+        if (Date.now() - this.lastInterstitialTs < this.INTERSTITIAL_COOLDOWN_MS) return false;
+        return true;
+      },
 
       getTodayKey() { return new Date().toISOString().slice(0, 10); },
 
@@ -563,6 +603,7 @@
       },
 
       async init() {
+        this.loadPacing();
         try {
           if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AdMob) {
             this.plugin = window.Capacitor.Plugins.AdMob;
@@ -608,8 +649,9 @@
         } catch (e) {}
       },
 
-      async showInterstitial() {
-        if (!this.plugin || !this.initialized) return;
+      async showInterstitial(force = false) {
+        if (!force && !this.canShowInterstitial()) return false;
+        if (!this.plugin || !this.initialized) return false;
         try {
           await this.plugin.prepareInterstitial({
             adId: ADMOB_CONFIG.interstitialId,
@@ -617,7 +659,13 @@
             isTesting: ADMOB_CONFIG.isTesting
           });
           await this.plugin.showInterstitial();
-        } catch (e) {}
+          this.completedLevelsSinceAd = 0;
+          this.lastInterstitialTs = Date.now();
+          this.savePacing();
+          return true;
+        } catch (e) {
+          return false;
+        }
       },
 
       async showRewardedAd(onRewardSuccess, skipCapCheck = false) {
@@ -1488,7 +1536,8 @@
         const lc = g === 'bn' ? 'bn-IN' : g === 'hi' ? 'hi-IN' : 'en-IN';
         if (b.char === this.balloonTarget) {
           b.popped = true;
-          SoundManager.playTone(150, 0.08, 'sawtooth', 0);
+          if (window.NaturalAmbientAudio && NaturalAmbientAudio.playChime) NaturalAmbientAudio.playChime('checkpoint');
+          else SoundManager.playTone(420, 0.08, 'sine', 0, 'ui');
           SoundManager.correct();
           const msg = window.LeoMascot ? LeoMascot.reactCorrect() : b.char;
           if (window.VoiceEngine && VoiceEngine.isEnabled()) {
@@ -1828,12 +1877,7 @@
           { q: 'Which is the national animal of India?', q_bn: 'ভারতের জাতীয় পশু কোনটি?', options: ['Asiatic Lion', 'Royal Bengal Tiger', 'Indian Elephant', 'Leopard'], options_bn: ['এশীয় সিংহ', 'রয়্যাল বেঙ্গল টাইগার', 'ভারতীয় হাতি', 'চিতাবাঘ'], answer: 1, exp: 'The Royal Bengal Tiger is India’s national animal.', exp_bn: 'রয়্যাল বেঙ্গল টাইগার ভারতের জাতীয় পশু।' }
         ]
       },
-      mockLeaderboard: [
-        { name: 'AaravX_Pro', avatar: '🐉', score: 18450, level: 42 },
-        { name: 'NovaQueen', avatar: '🦅', score: 16920, level: 39 },
-        { name: 'CyberRohan', avatar: '🤖', score: 15300, level: 35 },
-        { name: 'PriyaSpark', avatar: '🦉', score: 12800, level: 31 }
-      ]
+      mockLeaderboard: []
     };
 
     /* --------------------------------------------------------------------------
@@ -1870,7 +1914,8 @@
         voiceEnabled: true,
         sfxVolume: 0.85,
         ttsVolume: 1.0,
-        ttsRate: 0.98,
+        ttsRate: 1.05,
+        bgMusicVolume: 0.45,
         uiClicksEnabled: true,
         chimesEnabled: true,
         language: 'English',
@@ -1897,7 +1942,8 @@
           if (typeof this.state.settings.languageSelected !== 'boolean') this.state.settings.languageSelected = false;
           if (typeof this.state.settings.sfxVolume !== 'number') this.state.settings.sfxVolume = 0.85;
           if (typeof this.state.settings.ttsVolume !== 'number') this.state.settings.ttsVolume = 1.0;
-          if (typeof this.state.settings.ttsRate !== 'number') this.state.settings.ttsRate = 0.98;
+          if (typeof this.state.settings.ttsRate !== 'number') this.state.settings.ttsRate = 1.05;
+          if (typeof this.state.settings.bgMusicVolume !== 'number') this.state.settings.bgMusicVolume = 0.45;
           if (typeof this.state.settings.uiClicksEnabled !== 'boolean') this.state.settings.uiClicksEnabled = true;
           if (typeof this.state.settings.chimesEnabled !== 'boolean') this.state.settings.chimesEnabled = true;
         } catch (e) { this.state = JSON.parse(JSON.stringify(DefaultState)); }
@@ -1948,7 +1994,16 @@
         this.playTone(784, 0.14, 'triangle', 0.16, 'chime');
         this.playTone(1046, 0.28, 'sine', 0.24, 'chime');
       },
-      incorrect() { this.playTone(200, 0.20, 'sawtooth', 0, 'sfx'); },
+      incorrect() {
+        const s = (StateStore.state && StateStore.state.settings) || {};
+        if (s.soundEnabled === false) return;
+        if (window.NaturalAmbientAudio && NaturalAmbientAudio.playChime) {
+          NaturalAmbientAudio.playChime('gentle');
+          return;
+        }
+        this.playTone(293.66, 0.16, 'sine', 0, 'chime');
+        this.playTone(220, 0.22, 'sine', 0.09, 'chime');
+      },
       coin() { this.playTone(987, 0.1, 'sine', 0, 'chime'); this.playTone(1318, 0.22, 'sine', 0.07, 'chime'); }
     };
 
@@ -1959,6 +2014,33 @@
     /* --------------------------------------------------------------------------
      * 10. ROUTER, NON-REPEAT QUIZ ENGINE & TEST EXAM ENGINE (NO DOUBLE-TAP BUG)
      * -------------------------------------------------------------------------- */
+    function tryScrollActiveContainerToTop() {
+      const root = document.getElementById('screen-container') || document;
+      const candidates = root.querySelectorAll('.overflow-y-auto, [data-scroll-host], [style*="overflow-y"]');
+      let scrolled = null;
+      let maxTop = 100;
+      for (const el of candidates) {
+        if (el.offsetParent !== null && el.scrollTop > maxTop) {
+          maxTop = el.scrollTop;
+          scrolled = el;
+        }
+      }
+      if (!scrolled) {
+        if (window.scrollY > 100) {
+          try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+          return true;
+        }
+        const se = document.scrollingElement || document.documentElement;
+        if (se && se.scrollTop > 100) scrolled = se;
+      }
+      if (scrolled) {
+        try { scrolled.scrollTo({ top: 0, behavior: 'smooth' }); }
+        catch (e) { scrolled.scrollTop = 0; }
+        return true;
+      }
+      return false;
+    }
+
     const Router = {
       currentScreen: 'splash', params: {}, historyStack: [],
       navigate(screen, params = {}, skipPush = false) {
@@ -1968,8 +2050,14 @@
         if (this.currentScreen === 'arcade-play' && screen !== 'arcade-play' && window.ArcadeGames) ArcadeGames.clearTimers();
         if (this.currentScreen === 'rhymes-studio' && screen !== 'rhymes-studio' && window.RhymesStudio) RhymesStudio.stop();
         if (this.currentScreen === 'epic-heritage' && screen !== 'epic-heritage' && window.EpicMusicEngine) EpicMusicEngine.stop();
-        if (this.currentScreen === 'adarshalipi' && screen !== 'adarshalipi' && window.Adarshalipi && Adarshalipi.stopAutoRead) Adarshalipi.stopAutoRead();
+        if (this.currentScreen === 'essential-gk' && screen !== 'essential-gk' && window.PracticalKnowledge && PracticalKnowledge.stopAutoRead) PracticalKnowledge.stopAutoRead();
+        if ((this.currentScreen === 'adarshalipi' || this.currentScreen === 'prayers') && screen !== this.currentScreen) {
+          if (window.HanumanChalisa && HanumanChalisa.forceClose) HanumanChalisa.forceClose();
+          if (window.Adarshalipi && Adarshalipi.stopAutoRead) Adarshalipi.stopAutoRead();
+        }
+        if (screen === 'home' && window.HanumanChalisa && HanumanChalisa.forceClose) HanumanChalisa.forceClose();
         if (window.WorldCatalog && screen !== this.currentScreen && WorldCatalog.stopAutoRead) WorldCatalog.stopAutoRead();
+        if (window.NaturalAmbientAudio && NaturalAmbientAudio.stop) NaturalAmbientAudio.stop();
         if (window.HumanVoiceEngine && screen !== this.currentScreen) HumanVoiceEngine.stop();
         if (window.NaturalVoiceEngine && screen !== this.currentScreen) NaturalVoiceEngine.stop();
         if (window.VoiceEngine && screen !== this.currentScreen) VoiceEngine.stop();
@@ -1984,14 +2072,54 @@
           setTimeout(() => KidsEngine.initTracingCanvas(), 60);
         }
       },
-      goBack() {
+      goBack(forceExitSub = false) {
+        // Stage 1: ALWAYS close any open popup modal or WorldCatalog detail card first
+        const mc = document.getElementById('modal-container');
+        if (mc && mc.innerHTML.trim()) {
+          UIRenderer.closeModal();
+          return;
+        }
+        if (window.WorldCatalog && WorldCatalog.hasOpenDetail && WorldCatalog.hasOpenDetail()) {
+          WorldCatalog.closeDetail();
+          SoundManager.click();
+          return;
+        }
+        // Stage 2: Smooth-scroll active container to top if scrolled down (> 100px)
+        if (!forceExitSub && tryScrollActiveContainerToTop()) {
+          SoundManager.click();
+          return;
+        }
+        // Stage 3: Stop audio & close inner sub-view, or pop strictly ONE history step
         if (window.HumanVoiceEngine) HumanVoiceEngine.stop();
         if (window.NaturalVoiceEngine) NaturalVoiceEngine.stop();
         if (window.VoiceEngine) VoiceEngine.stop();
         if (window.WorldCatalog && WorldCatalog.stopAutoRead) WorldCatalog.stopAutoRead();
         if (window.Adarshalipi && Adarshalipi.stopAutoRead) Adarshalipi.stopAutoRead();
+        if (window.PracticalKnowledge && PracticalKnowledge.stopAutoRead) PracticalKnowledge.stopAutoRead();
+        if (window.NaturalAmbientAudio && NaturalAmbientAudio.stop) NaturalAmbientAudio.stop();
         if (window.EpicMusicEngine && this.currentScreen === 'epic-heritage') EpicMusicEngine.stop();
         if (window.RhymesStudio && this.currentScreen === 'rhymes-studio') RhymesStudio.stop();
+        if (this.currentScreen === 'rhymes-studio' && window.RhymesStudio && RhymesStudio.closeActiveView && RhymesStudio.closeActiveView()) {
+          SoundManager.click();
+          return;
+        }
+        if (this.currentScreen === 'epic-heritage' && window.EpicHeritage && EpicHeritage.closeActiveView && EpicHeritage.closeActiveView()) {
+          SoundManager.click();
+          return;
+        }
+        if ((this.currentScreen === 'adarshalipi' || this.currentScreen === 'prayers') && window.HanumanChalisa && HanumanChalisa.isOpen && HanumanChalisa.isOpen()) {
+          HanumanChalisa.close();
+          SoundManager.click();
+          return;
+        }
+        if ((this.currentScreen === 'adarshalipi' || this.currentScreen === 'prayers') && window.Adarshalipi && Adarshalipi.closeActiveView && Adarshalipi.closeActiveView()) {
+          SoundManager.click();
+          return;
+        }
+        if (this.currentScreen === 'essential-gk' && window.PracticalKnowledge && PracticalKnowledge.closeActiveView && PracticalKnowledge.closeActiveView()) {
+          SoundManager.click();
+          return;
+        }
         SoundManager.click();
         if (this.historyStack.length > 0) {
           const prev = this.historyStack.pop();
@@ -2125,6 +2253,7 @@
           }
         }
 
+        AdMobEngine.recordLevelComplete();
         await AdMobEngine.showInterstitial();
 
         Router.navigate('level-complete', {
@@ -2485,6 +2614,7 @@
         if (window.AchievementSystem) AchievementSystem.recordWin({ source: 'arcade', stars: 2, xp: 25 });
         if (SoundManager.celebrate) SoundManager.celebrate();
         else SoundManager.correct();
+        AdMobEngine.recordLevelComplete();
         await AdMobEngine.showInterstitial();
         UIRenderer.showToast('🎉 Memory Cleared! +2 Stars & +25 IQ XP!', '🧠', 'border-royalGold');
         Router.navigate('arcade-hub');
@@ -2552,6 +2682,7 @@
           case 'prayers': c.innerHTML = window.Adarshalipi ? Adarshalipi.renderScreen('prayers') : this.screenHome(); break;
           case 'rhymes-studio': c.innerHTML = window.RhymesStudio ? RhymesStudio.renderScreen() : this.screenHome(); break;
           case 'epic-heritage': c.innerHTML = window.EpicHeritage ? EpicHeritage.renderScreen() : this.screenHome(); break;
+          case 'essential-gk': c.innerHTML = window.PracticalKnowledge ? PracticalKnowledge.renderHubScreen(params.tab || null) : this.screenHome(); break;
           case 'exam-hub': c.innerHTML = this.screenExamHub(); break;
           case 'exam-play': c.innerHTML = this.screenExamPlay(); break;
           case 'exam-result': c.innerHTML = this.screenExamResult(params); break;
@@ -2689,12 +2820,52 @@
         } else if (fromSwitch) {
           Router.goBack();
         } else {
-          Router.navigate('home', {}, true);
+          if (!StateStore.state.settings.ageGroup) {
+            Router.navigate('age-gate', {}, true);
+          } else {
+            Router.navigate('home', {}, true);
+          }
         }
       },
 
       screenAgeGate() {
-        return this.screenHome();
+        const g = window.getGlobalLang ? getGlobalLang() : 'bn';
+        const heading = g === 'bn' ? 'আপনার বয়স নির্বাচন করুন' : g === 'hi' ? 'अपनी आयु चुनें' : 'Select Your Age Group';
+        const sub = g === 'bn'
+          ? 'Google Play পরিবারের সুরক্ষা নীতিমালা অনুযায়ী নিরাপদ বিজ্ঞাপন ও বিষয়বস্তু প্রদর্শনের জন্য আপনার বয়স বেছে নিন।'
+          : g === 'hi'
+            ? 'Google Play परिवार सुरक्षा नीति के अनुसार सुरक्षित सामग्री और विज्ञापनों के लिए अपना मोड चुनें।'
+            : 'Choose your mode so we can show age-appropriate content and Google Play Families-safe ads.';
+        return `
+          <div class="flex-1 flex flex-col items-center justify-center p-5 pb-10 overflow-y-auto no-scrollbar screen-transition">
+            <div class="w-full max-w-md glossy-3d-card rounded-3xl p-5 border-2 border-cyan-300/45 text-center space-y-4">
+              <div class="text-4xl">🛡️</div>
+              <h1 class="font-display font-black text-xl text-white">${heading}</h1>
+              <p class="text-xs text-indigo-100/90 leading-relaxed">${sub}</p>
+
+              <button type="button" onclick="UIRenderer.selectAgeGroup('under18')" class="btn-3d w-full rounded-2xl p-4 bg-gradient-to-r from-emerald-500/30 to-cyan-500/30 border-2 border-emerald-300/70 text-left flex items-center gap-3.5">
+                <span class="text-3xl shrink-0">🧸</span>
+                <div class="flex-1 min-w-0">
+                  <div class="font-display font-black text-sm text-emerald-200">${g === 'bn' ? '১৮ বছরের নিচে — শিশুদের নিরাপদ মোড' : g === 'hi' ? '18 वर्ष से कम — किड्स सेफ़ मोड' : 'Under 18 — Kids Safe Mode'}</div>
+                  <div class="text-[11px] text-emerald-100/85 mt-0.5">${g === 'bn' ? 'কেবল G-রেটেড, শিশু-নিরাপদ ও অ-ব্যক্তিগতকৃত বিজ্ঞাপন।' : g === 'hi' ? 'केवल G-रेटेड और बच्चों के लिए सुरक्षित विज्ञापन।' : 'Strictly G-rated, non-personalized child-directed ads.'}</div>
+                </div>
+                <span class="text-emerald-200 font-black">➔</span>
+              </button>
+
+              <button type="button" onclick="UIRenderer.selectAgeGroup('18plus')" class="btn-3d w-full rounded-2xl p-4 bg-gradient-to-r from-indigo-500/30 to-fuchsia-500/30 border-2 border-indigo-300/60 text-left flex items-center gap-3.5">
+                <span class="text-3xl shrink-0">🚀</span>
+                <div class="flex-1 min-w-0">
+                  <div class="font-display font-black text-sm text-indigo-100">${g === 'bn' ? '১৮ বছরের উপরে — ফুল ফ্যামিলি অ্যারিনা' : g === 'hi' ? '18 वर्ष से ऊपर — फुल फ़ैमिली अरीना' : '18+ — Full Family Arena'}</div>
+                  <div class="text-[11px] text-indigo-100/80 mt-0.5">${g === 'bn' ? 'সমস্ত কুইজ, বোর্ড গেম, মাল্টিপ্লেয়ার ও আর্কেড আনলক।' : g === 'hi' ? 'सभी क्विज़, बोर्ड गेम और मल्टीप्लेयर अनलॉक।' : 'Full access to all quizzes, multiplayer games & features.'}</div>
+                </div>
+                <span class="text-indigo-200 font-black">➔</span>
+              </button>
+
+              <div class="text-[10px] text-slate-300/85">${g === 'bn' ? 'আপনি পরে যেকোনো সময় Settings থেকে এটি পরিবর্তন করতে পারবেন।' : g === 'hi' ? 'आप बाद में इसे Settings से कभी भी बदल सकते हैं।' : 'You can change this anytime inside Settings.'}</div>
+              <button type="button" onclick="Router.navigate('terms')" class="text-[11px] font-bold text-cyan-300 underline">📜 ${g === 'bn' ? 'প্রাইভেসি নীতিমালা ও ডেভেলপার তথ্য দেখুন' : g === 'hi' ? 'गोपनीयता नीति और डेवलपर विवरण' : 'Read Privacy Policy & Developer Info'}</button>
+            </div>
+          </div>
+        `;
       },
 
       async selectAgeGroup(group) {
@@ -2766,8 +2937,8 @@
                 <div class="grid grid-cols-2 gap-2.5 mt-3.5">
                   <button onclick="SoundManager.click(); Router.navigate('arcade-hub')" class="btn-3d glossy-3d-card py-3.5 px-2.5 rounded-2xl text-left border border-cyan-300/50 bg-gradient-to-br from-fuchsia-600/75 via-purple-700/80 to-cyan-600/80">
                     <div class="text-2xl mb-1">🎮</div>
-                    <div class="font-display font-black text-[12px] text-white leading-tight">${curG === 'bn' ? '১৮টি মিনি গেম' : curG === 'hi' ? '18 मिनी गेम' : '18-Game Arcade'}</div>
-                    <div class="text-[10px] text-cyan-100/90 mt-0.5">${curG === 'bn' ? 'আর্কেড ও মেমোরি চ্যালেঞ্জ' : curG === 'hi' ? 'आर्केड व मेमोरी चैलेंज' : 'Arcade & Memory Arena'}</div>
+                    <div class="font-display font-black text-[12px] text-white leading-tight">${curG === 'bn' ? '২৩টি প্রিমিয়াম ব্রেন গেম' : curG === 'hi' ? '23 प्रीमियम ब्रेन गेम' : '23 Premium Brain Games'}</div>
+                    <div class="text-[10px] text-cyan-100/90 mt-0.5">${curG === 'bn' ? 'ওয়াটার সর্ট, দাবা, লুডো ও আরও' : curG === 'hi' ? 'वॉटर सॉर्ट, चेस, लूडो और अधिक' : 'Water Sort, Chess, Ludo & More'}</div>
                   </button>
                   <button onclick="SoundManager.click(); if(window.SpokenEnglishCoach){ SpokenEnglishCoach.openHub(); } Router.navigate('spoken-english')" class="btn-3d glossy-3d-card py-3.5 px-2.5 rounded-2xl text-left border border-emerald-300/50 bg-gradient-to-br from-emerald-600/80 to-teal-700/85">
                     <div class="text-2xl mb-1">🗣️</div>
@@ -2796,13 +2967,22 @@
                   </button>
                   <button onclick="SoundManager.click(); Router.navigate('rhymes-studio')" class="btn-3d glossy-3d-card rounded-2xl p-2.5 text-center border border-cyan-300/40 bg-gradient-to-br from-cyan-600/35 to-indigo-900/45 space-y-1">
                     <div class="text-2xl">🎵</div>
-                    <div class="font-display font-black text-[11px] text-cyan-100 leading-tight">${curG === 'bn' ? 'ছড়া ও কবিতা (২৫)' : curG === 'hi' ? 'बालगीत (25)' : 'Rhymes (25)'}</div>
+                    <div class="font-display font-black text-[11px] text-cyan-100 leading-tight">${curG === 'bn' ? 'ছড়া ও কবিতা (৪৬)' : curG === 'hi' ? 'बालगीत (46)' : 'Rhymes (46)'}</div>
                   </button>
                   <button onclick="SoundManager.click(); Router.navigate('prayers')" class="btn-3d glossy-3d-card rounded-2xl p-2.5 text-center border border-fuchsia-300/40 bg-gradient-to-br from-fuchsia-600/30 to-purple-900/50 space-y-1">
                     <div class="text-2xl">🪷</div>
                     <div class="font-display font-black text-[11px] text-fuchsia-100 leading-tight">${curG === 'bn' ? 'প্রার্থনা ও মন্ত্র' : curG === 'hi' ? 'प्रार्थना व मंत्र' : 'Prayers'}</div>
                   </button>
                 </div>
+                <button onclick="SoundManager.click(); Router.navigate('essential-gk')" class="btn-3d w-full glossy-3d-card rounded-2xl p-3 text-left border-2 border-emerald-400/55 bg-gradient-to-r from-emerald-950/75 via-teal-950/80 to-cyan-950/75 flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-2xl shrink-0 border border-emerald-100/50 shadow-lg">🌍</div>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-[9px] font-display font-black uppercase tracking-wider text-emerald-300">${curG === 'bn' ? 'মানবদেহ, পৃথিবী, দেশ ও রাজ্য GK' : curG === 'hi' ? 'शरीर, पृथ्वी, देश व राज्य GK' : 'BODY, EARTH, COUNTRIES & INDIA GK'}</div>
+                    <div class="font-display font-black text-[13px] text-white leading-tight mt-0.5">${curG === 'bn' ? 'মানবদেহ, মহাসাগর ও ভারতের ২৮ রাজ্য' : curG === 'hi' ? 'मानव शरीर, महासागर व 28 राज्य' : 'Human Body, Oceans & 28 States'}</div>
+                    <div class="text-[10px] text-emerald-100/85 mt-0.5">${curG === 'bn' ? '৫ মহাসাগর, ৭ মহাদেশ, ২৮ রাজ্য ও ৮ UT · অটো-রিড সহ' : curG === 'hi' ? '5 महासागर, 7 महाद्वीप, 28 राज्य व 8 UT · ऑटो-रीड' : '5 Oceans, 7 Continents, 28 States & 8 UTs + Auto-Read'}</div>
+                  </div>
+                  <span class="text-emerald-300 text-lg font-black shrink-0">→</span>
+                </button>
               </section>
 
               <!-- Separate Dignified Hub: Epic Heritage & Bhagavad Gita -->
@@ -3721,6 +3901,7 @@
               <div class="text-sm font-bold text-white tabular-nums">${t('scoreLabel')}: ${score} · ${accuracy}%</div>
               ${passed ? `<div class="font-display font-black text-base text-amber-200">+${Math.max(1, stars)} ⭐ · +${stars * 20 + 10} IQ XP</div>` : `<div class="text-xs font-bold text-rose-300">${t('needPass')}</div>`}
             </div>
+            ${passed ? `<button type="button" onclick="UIRenderer.doubleLevelCoins(20, this)" class="btn-3d w-full py-3 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 border border-emerald-200/70 font-display font-black text-xs text-slate-950 shadow-lg">🎬 ছোট ভিডিও দেখে +২০ বোনাস স্টার নিন</button>` : ''}
             <button onclick="GameplayEngine.start('${categoryId}', ${passed ? nextLevel : level})" class="btn-3d btn-3d-pink w-full py-3.5 rounded-2xl font-display font-black text-sm text-white">${passed ? `${t('nextLevel')} (${t('freshQs')}) ➔` : `🔄 ${t('tryAgain')}`}</button>
             <button onclick="Router.navigate('trophies')" class="btn-3d btn-3d-gold w-full py-2.5 rounded-2xl font-display font-black text-xs text-void">🏆 Trophy Shelf & Themes</button>
             <button onclick="Router.navigate('levels', { categoryId: '${categoryId}' })" class="btn-3d glass-card w-full py-2.5 rounded-2xl font-bold text-xs text-amber-300">${t('allLevels')}</button>
@@ -3730,13 +3911,14 @@
       },
 
       async doubleLevelCoins(bonus, btn) {
-        if (btn.disabled) return;
+        if (!btn || btn.disabled) return;
+        const starsAdd = Math.max(1, Number(bonus) || 20);
         await AdMobEngine.showRewardedAd(async () => {
-          if (window.AchievementSystem) AchievementSystem.recordWin({ source: 'quiz', stars: 2, xp: 25 });
+          if (window.AchievementSystem) AchievementSystem.recordWin({ source: 'quiz', stars: starsAdd, xp: 30 });
           btn.disabled = true;
-          btn.textContent = '✓ BONUS CLAIMED!';
+          btn.textContent = `✓ +${starsAdd} বোনাস স্টার যোগ হয়েছে!`;
           if (SoundManager.celebrate) SoundManager.celebrate();
-          this.showToast('+2 Bonus Stars & +25 IQ XP!', '⭐', 'border-royalGold');
+          this.showToast(`+${starsAdd} Bonus Stars & +30 IQ XP!`, '⭐', 'border-royalGold');
         });
       },
 
@@ -3770,6 +3952,9 @@
         StateStore.state.player.name = cleaned;
         StateStore.save();
         try { localStorage.setItem('bc_player_name', cleaned); } catch (e) {}
+        if (window.SocialPolish && SocialPolish.syncLocalPlayer) {
+          SocialPolish.syncLocalPlayer(StateStore.state.player);
+        }
         SoundManager.click();
         this.showToast(`Welcome, ${cleaned}!`, '✨', 'border-emerald-400');
         this.renderScreen('profile');
@@ -3779,6 +3964,9 @@
         if (!StateStore.state.player) StateStore.state.player = {};
         StateStore.state.player.avatar = avatarId;
         StateStore.save();
+        if (window.SocialPolish && SocialPolish.syncLocalPlayer) {
+          SocialPolish.syncLocalPlayer(StateStore.state.player);
+        }
         SoundManager.click();
         this.renderScreen('profile');
       },
@@ -3835,7 +4023,8 @@
                     ? `<button type="button" onclick="FirebaseBackend.signOut()" class="btn-3d w-full py-2.5 rounded-xl bg-white/10 border border-white/20 text-xs font-bold text-white">${curG === 'bn' ? 'সাইন আউট' : curG === 'hi' ? 'साइन आउट' : 'Sign Out'}</button>`
                     : `<button type="button" onclick="FirebaseBackend.signInWithGoogle().then(r=>{ if(!r.ok && UIRenderer.showToast) UIRenderer.showToast(r.msg,'⚠️','border-rose-500'); })" class="btn-3d w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500/25 to-indigo-500/35 border border-cyan-300/60 text-xs font-bold text-cyan-100">🔑 ${curG === 'bn' ? 'Google দিয়ে সাইন ইন (লাইভ লিডারবোর্ড)' : curG === 'hi' ? 'Google से साइन इन (लाइव लीडरबोर्ड)' : 'Sign in with Google (Live Leaderboard)'}</button>`
                   }
-                  <button type="button" onclick="UIRenderer.confirmDeleteAccount()" class="btn-3d w-full py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-[11px] font-bold text-rose-300">🗑️ ${curG === 'bn' ? 'অগ্রগতি ও স্টার রিসেট করুন' : curG === 'hi' ? 'प्रगति व स्टार रीसेट करें' : 'Reset Progress & Stars'}</button>
+                  <button type="button" onclick="Router.navigate('terms')" class="btn-3d w-full py-2.5 rounded-xl bg-cyan-500/15 border border-cyan-300/40 text-[11px] font-bold text-cyan-200">📜 ${curG === 'bn' ? 'প্রাইভেসি নীতিমালা ও ডেভেলপার তথ্য' : curG === 'hi' ? 'गोपनीयता नीति व डेवलपर जानकारी' : 'Privacy Policy & Developer Info'}</button>
+                  <button type="button" onclick="UIRenderer.confirmDeleteAccount()" class="btn-3d w-full py-2.5 rounded-xl bg-rose-500/15 border border-rose-500/40 text-[11px] font-bold text-rose-300">🗑️ অ্যাকাউন্ট ও ডেটা মুছুন (Reset / Delete Account)</button>
                 </div>
               </div>
               ${window.SocialPolish && SocialPolish.renderRateCard ? SocialPolish.renderRateCard() : ''}
@@ -3844,21 +4033,50 @@
         `;
       },
 
-      async confirmDeleteAccount() {
-        if (confirm('Are you sure? All your stars, trophies, quiz progress and levels will be reset.')) {
-          if (window.AchievementSystem && AchievementSystem.resetAll) AchievementSystem.resetAll();
-          try { localStorage.removeItem('bc_arcade_levels_v1'); localStorage.removeItem('bc_2048_best'); } catch (e) {}
-          await FirebaseBackend.requestAccountDeletion();
-          this.showToast('Progress & stars have been reset!', '🔄');
-          this.renderScreen('home');
-        }
+      confirmDeleteAccount() {
+        const g = window.getGlobalLang ? getGlobalLang() : 'bn';
+        const m = document.getElementById('modal-container');
+        if (!m) return;
+        m.style.display = 'block';
+        const title = g === 'bn' ? 'অ্যাকাউন্ট ও ডেটা মুছতে চান?' : g === 'hi' ? 'अकाउंट और डेटा हटाएँ?' : 'Delete Account & Reset Data?';
+        const body = g === 'bn'
+          ? 'আপনার সব স্টার, ট্রফি, কুইজ অগ্রগতি, সেভ করা লেভেল এবং লোকাল ডেটা স্থায়ীভাবে মুছে ফেলা হবে।'
+          : g === 'hi'
+            ? 'आपके सभी स्टार, ट्रॉफ़ी, क्विज़ प्रगति और स्थानीय डेटा स्थायी रूप से हट जाएंगे।'
+            : 'All your stars, trophies, quiz progress, levels, and saved local preferences will be permanently deleted.';
+        m.innerHTML = `
+          <div class="fixed inset-0 z-[110] bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) UIRenderer.closeModal()">
+            <div class="w-full max-w-sm glossy-3d-card rounded-3xl p-5 border-2 border-rose-400/60 text-center space-y-3.5" role="dialog" aria-modal="true">
+              <div class="text-4xl">🗑️</div>
+              <h3 class="font-display font-black text-base text-rose-200">${title}</h3>
+              <p class="text-xs text-indigo-100/90 leading-relaxed">${body}</p>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <button type="button" onclick="UIRenderer.closeModal()" class="btn-3d py-2.5 rounded-xl bg-white/10 border border-white/20 text-xs font-bold text-white">${g === 'bn' ? 'বাতিল' : g === 'hi' ? 'रद्द करें' : 'Cancel'}</button>
+                <button type="button" onclick="UIRenderer.executeDeleteAccount()" class="btn-3d py-2.5 rounded-xl bg-rose-600 border border-rose-300/60 text-xs font-black text-white">${g === 'bn' ? 'হ্যাঁ, মুছুন' : g === 'hi' ? 'हाँ, हटाएँ' : 'Yes, Delete'}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      async executeDeleteAccount() {
+        this.closeModal();
+        if (window.AchievementSystem && AchievementSystem.resetAll) AchievementSystem.resetAll();
+        if (window.SocialPolish && SocialPolish.IntegrityGuard && SocialPolish.IntegrityGuard.clear) SocialPolish.IntegrityGuard.clear();
+        try {
+          ['bc_arcade_levels_v1', 'bc_2048_best', 'bc_ad_pacing_v1', 'bc_lyric_sync_v1', 'bc_custom_lyrics_v1', 'bc_chalisa_sync_v1', 'bc_player_name', 'bc_integrity_v1', 'bc_spoken_english_v1'].forEach(k => localStorage.removeItem(k));
+        } catch (e) {}
+        await FirebaseBackend.requestAccountDeletion();
+        this.showToast('অ্যাকাউন্ট ও ডেটা মুছে ফেলা হয়েছে!', '🔄');
+        this.renderScreen('home');
       },
 
       screenSettings() {
         const s = StateStore.state.settings;
         const sfxPct = Math.round((typeof s.sfxVolume === 'number' ? s.sfxVolume : 0.85) * 100);
         const ttsPct = Math.round((typeof s.ttsVolume === 'number' ? s.ttsVolume : 1.0) * 100);
-        const rateVal = (typeof s.ttsRate === 'number' ? s.ttsRate : 0.98).toFixed(2);
+        const rateVal = (typeof s.ttsRate === 'number' ? s.ttsRate : 1.05).toFixed(2);
+        const bgVolPct = Math.round(((window.HumanVoiceEngine && typeof HumanVoiceEngine.getBgVolume === 'function') ? HumanVoiceEngine.getBgVolume() : (typeof s.bgMusicVolume === 'number' ? s.bgMusicVolume : 0.45)) * 100);
         return `
           <div class="flex-1 flex flex-col overflow-hidden screen-transition">
             ${this.renderTopBar({ title: t('settings') })}
@@ -3891,7 +4109,12 @@
 
                 <div class="space-y-1">
                   <div class="flex justify-between text-xs font-bold text-purple-100"><span>Voice Speed</span><span id="lbl-tts-rate" class="tabular-nums text-emerald-300">${rateVal}×</span></div>
-                  <input type="range" min="75" max="125" step="5" value="${Math.round(Number(rateVal) * 100)}" oninput="StateStore.state.settings.ttsRate=this.value/100; StateStore.save(); document.getElementById('lbl-tts-rate').textContent=(this.value/100).toFixed(2)+'×';" class="w-full accent-emerald-400" />
+                  <input type="range" min="70" max="140" step="5" value="${Math.round(Number(rateVal) * 100)}" oninput="const r=this.value/100; StateStore.state.settings.ttsRate=r; StateStore.save(); if(window.HumanVoiceEngine&&HumanVoiceEngine.setVoiceRate)HumanVoiceEngine.setVoiceRate(r); document.getElementById('lbl-tts-rate').textContent=r.toFixed(2)+'×';" class="w-full accent-emerald-400" />
+                </div>
+
+                <div class="space-y-1">
+                  <div class="flex justify-between text-xs font-bold text-purple-100"><span>🎶 Background Music Volume</span><span id="lbl-bg-vol" class="tabular-nums text-amber-300">${bgVolPct}%</span></div>
+                  <input type="range" min="0" max="100" step="5" value="${bgVolPct}" oninput="const v=this.value/100; StateStore.state.settings.bgMusicVolume=v; StateStore.save(); if(window.HumanVoiceEngine&&HumanVoiceEngine.setBgVolume)HumanVoiceEngine.setBgVolume(v); document.getElementById('lbl-bg-vol').textContent=this.value+'%';" class="w-full accent-amber-400" />
                 </div>
 
                 <div class="grid grid-cols-2 gap-2 pt-1">
@@ -3931,6 +4154,9 @@
                 <span class="font-bold text-sm text-electricCyan">📜 ${t('fairPlayTerms')}</span>
                 <span class="text-white">➔</span>
               </button>
+              <button type="button" onclick="UIRenderer.confirmDeleteAccount()" class="btn-3d w-full rounded-2xl p-3.5 bg-rose-500/15 border border-rose-400/50 text-xs font-black text-rose-200 flex items-center justify-center gap-2">
+                <span>🗑️ অ্যাকাউন্ট ও ডেটা মুছুন (Reset / Delete Account)</span>
+              </button>
             </div>
           </div>
         `;
@@ -3939,15 +4165,28 @@
       screenTerms() {
         return `
           <div class="flex-1 flex flex-col overflow-hidden screen-transition">
-            ${this.renderTopBar({ title: 'Fair Play & Terms', showCoins: false })}
-            <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3 text-xs text-purple-100 leading-relaxed">
-              <div class="glass-card rounded-2xl p-4 space-y-2 border-electricCyan/30">
-                <h3 class="font-display font-bold text-sm text-electricCyan">1. Skill-Based Educational Policy</h3>
-                <p>Brain Challenge is a free-to-play educational quiz, kids learning & puzzle game. It does not involve real-money deposits, betting, or gambling.</p>
-                <h3 class="font-display font-bold text-sm text-royalGold pt-2">2. Educational Stars, Trophies & Ranks</h3>
-                <p>Stars, IQ XP, trophies, themes, and badges are purely educational in-app achievements earned by completing quizzes, spoken English lessons, tracing boards, and arcade games. There are zero real-money rewards, cash prizes, or betting features anywhere in the app.</p>
-                <h3 class="font-display font-bold text-sm text-rose-300 pt-2">3. Zero-Tolerance Anti-Cheat & Child Safety</h3>
-                <p>One device is bound to one Google account. Under-18 users receive child-directed non-personalized ads in compliance with Google Play Families Policy.</p>
+            ${this.renderTopBar({ title: 'Privacy Policy & Terms', showCoins: false })}
+            <div class="flex-1 overflow-y-auto no-scrollbar p-4 pb-[88px] space-y-3 text-xs text-purple-100 leading-relaxed">
+              <div class="glossy-3d-card rounded-2xl p-4 space-y-2.5 border border-cyan-300/40">
+                <div class="text-[10.5px] font-black text-amber-300">Brain Challenge v2.0.0 (Build 19) · Effective Dec 29, 2026</div>
+                <div class="rounded-xl p-3 bg-slate-950/60 border border-cyan-300/30 space-y-0.5 text-[11.5px]">
+                  <div class="font-display font-black text-cyan-200">👨‍💻 Developer Information</div>
+                  <div><b>Name:</b> Subha Dhali (শুভ ঢালি)</div>
+                  <div><b>Email:</b> <a href="mailto:subhadhali77@gmail.com" class="text-cyan-300 underline">subhadhali77@gmail.com</a></div>
+                  <div><b>Phone:</b> <a href="tel:6291268069" class="text-cyan-300 underline">6291268069</a></div>
+                  <div><b>Location:</b> Kolkata, West Bengal, India</div>
+                </div>
+                <h3 class="font-display font-bold text-sm text-emerald-300 pt-1">1. Age Gate, COPPA & Families Policy</h3>
+                <p>Under-18 users receive Kids Safe Mode (<code>tagForChildDirectedTreatment: true</code>, <code>maxAdContentRating: 'G'</code>, non-personalized ads only, and no behavioral ad tracking). Parents can change modes anytime in Settings.</p>
+                <h3 class="font-display font-bold text-sm text-electricCyan pt-1">2. Firebase Leaderboard & Multiplayer Rooms</h3>
+                <p>Only your display name, chosen avatar, star/XP score, and temporary 6-character alphanumeric Friend Room states sync securely via HTTPS/Firebase. Rooms expire automatically and enforce strict turn ownership.</p>
+                <h3 class="font-display font-bold text-sm text-royalGold pt-1">3. Local Offline Storage</h3>
+                <p>Custom rhyme or heritage audio files (IndexedDB), freehand drawings, coloring pages, and lyric timing settings stay strictly on your device and are never uploaded.</p>
+                <h3 class="font-display font-bold text-sm text-amber-200 pt-1">4. Non-Intrusive Ads</h3>
+                <p>We keep one bottom Adaptive Banner, show interstitials only after 3 completed levels with a 3-minute cooldown, and offer optional Rewarded Video ads for +20 bonus stars. Zero real-money gambling or betting exists.</p>
+                <h3 class="font-display font-bold text-sm text-rose-300 pt-1">5. Account & Data Deletion</h3>
+                <p>You can permanently wipe all local and Firebase progress anytime using the button below or from Profile/Settings.</p>
+                <button type="button" onclick="UIRenderer.confirmDeleteAccount()" class="btn-3d w-full py-2.5 mt-1 rounded-xl bg-rose-500/20 border border-rose-400/55 text-[11px] font-black text-rose-200">🗑️ অ্যাকাউন্ট ও ডেটা মুছুন (Reset / Delete Account)</button>
               </div>
             </div>
           </div>
@@ -3974,19 +4213,43 @@
         vx: (Math.random() - 0.5) * 0.35,
         vy: (Math.random() - 0.5) * 0.35
       }));
+      let _particlesRaf = null;
       function draw() {
+        if (document.hidden) { _particlesRaf = null; return; }
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = 'rgba(0, 240, 255, 0.25)';
+        ctx.fillStyle = 'rgba(0, 240, 255, 0.22)';
         for (const d of dots) {
           d.x += d.vx; d.y += d.vy;
           if (d.x < 0 || d.x > canvas.width) d.vx *= -1;
           if (d.y < 0 || d.y > canvas.height) d.vy *= -1;
           ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
         }
-        requestAnimationFrame(draw);
+        _particlesRaf = requestAnimationFrame(draw);
       }
-      draw();
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && _particlesRaf) { cancelAnimationFrame(_particlesRaf); _particlesRaf = null; }
+        else if (!document.hidden && !_particlesRaf) _particlesRaf = requestAnimationFrame(draw);
+      });
+      _particlesRaf = requestAnimationFrame(draw);
     }
+
+    // Production WebView anti-tampering hardening (blocks right-click & unsafe string eval)
+    (function applyReleaseHardening() {
+      const isProd = !(location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+      if (isProd) {
+        document.addEventListener('contextmenu', (ev) => {
+          const tag = (ev.target && ev.target.tagName) || '';
+          if (tag !== 'INPUT' && tag !== 'TEXTAREA') ev.preventDefault();
+        });
+      }
+      try {
+        Object.defineProperty(window, 'eval', {
+          value: function () { throw new Error('Dynamic code execution is disabled.'); },
+          writable: false,
+          configurable: false
+        });
+      } catch (e) {}
+    })();
 
     // Expose core singletons & configs on window for modular learning/quiz scripts
     window.FIREBASE_CONFIG = FIREBASE_CONFIG;
@@ -4035,25 +4298,49 @@
     // Universal Android Hardware Back Button & Browser Back Navigation Handler
     (function setupHardwareBackNavigation() {
       function handleBackPress() {
-        if (window.HumanVoiceEngine) HumanVoiceEngine.stop();
-        if (window.NaturalVoiceEngine) NaturalVoiceEngine.stop();
-        if (window.VoiceEngine) VoiceEngine.stop();
-        if (window.WorldCatalog && WorldCatalog.stopAutoRead) WorldCatalog.stopAutoRead();
-        if (window.Adarshalipi && Adarshalipi.stopAutoRead) Adarshalipi.stopAutoRead();
-        if (window.EpicMusicEngine) EpicMusicEngine.stop();
+        // Stage 1: ALWAYS close any open popup modal or WorldCatalog detail card first
         const mc = document.getElementById('modal-container');
         if (mc && mc.innerHTML.trim()) {
           UIRenderer.closeModal();
           return;
         }
+        if (window.WorldCatalog && WorldCatalog.hasOpenDetail && WorldCatalog.hasOpenDetail()) {
+          WorldCatalog.closeDetail();
+          SoundManager.click();
+          return;
+        }
+        // Stage 2: Scroll active container to top before leaving screen
+        if (tryScrollActiveContainerToTop()) {
+          SoundManager.click();
+          return;
+        }
+        // Stage 3: Stop audio & close inner sub-view, or pop strictly ONE screen back
+        if (window.HumanVoiceEngine) HumanVoiceEngine.stop();
+        if (window.NaturalVoiceEngine) NaturalVoiceEngine.stop();
+        if (window.VoiceEngine) VoiceEngine.stop();
+        if (window.WorldCatalog && WorldCatalog.stopAutoRead) WorldCatalog.stopAutoRead();
+        if (window.Adarshalipi && Adarshalipi.stopAutoRead) Adarshalipi.stopAutoRead();
+        if (window.PracticalKnowledge && PracticalKnowledge.stopAutoRead) PracticalKnowledge.stopAutoRead();
+        if (window.NaturalAmbientAudio && NaturalAmbientAudio.stop) NaturalAmbientAudio.stop();
+        if (window.EpicMusicEngine) EpicMusicEngine.stop();
         if (window.Router && Router.currentScreen === 'rhymes-studio' && window.RhymesStudio && RhymesStudio.closeActiveView && RhymesStudio.closeActiveView()) {
           return;
         }
         if (window.Router && Router.currentScreen === 'epic-heritage' && window.EpicHeritage && EpicHeritage.closeActiveView && EpicHeritage.closeActiveView()) {
           return;
         }
+        if (window.Router && (Router.currentScreen === 'adarshalipi' || Router.currentScreen === 'prayers') && window.HanumanChalisa && HanumanChalisa.isOpen && HanumanChalisa.isOpen()) {
+          HanumanChalisa.close();
+          return;
+        }
+        if (window.Router && (Router.currentScreen === 'adarshalipi' || Router.currentScreen === 'prayers') && window.Adarshalipi && Adarshalipi.closeActiveView && Adarshalipi.closeActiveView()) {
+          return;
+        }
+        if (window.Router && Router.currentScreen === 'essential-gk' && window.PracticalKnowledge && PracticalKnowledge.closeActiveView && PracticalKnowledge.closeActiveView()) {
+          return;
+        }
         if (window.Router && Router.currentScreen && Router.currentScreen !== 'home') {
-          if (typeof Router.goBack === 'function') Router.goBack();
+          if (typeof Router.goBack === 'function') Router.goBack(true);
           else Router.navigate('home');
           return;
         }
@@ -4097,6 +4384,7 @@
 <script src="js/quiz-engine-plus.js"></script>
 <script src="js/practical-knowledge.js"></script>
 <script src="js/spoken-english-coach.js"></script>
+<script src="js/crystal-arcade-plus.js"></script>
 <script src="js/arcade-games.js"></script>
 <script src="js/kids-studio.js"></script>
 <script src="js/hanuman-chalisa.js"></script>

@@ -208,6 +208,222 @@
   let _tok = 0;
   let _bgRaf = null;
 
+  // Custom Audio (IndexedDB CustomSongAudio key 'hanuman_chalisa') + Lyric Timing/Text Sync
+  const CUSTOM_DB = 'CustomSongAudio';
+  const CUSTOM_STORE = 'songs';
+  const CUSTOM_AUDIO_KEY = 'hanuman_chalisa';
+  const HC_SYNC_LS_KEY = 'bc_chalisa_sync_v1';
+  let _customDbP = null;
+  let _hasCustomAudio = false;
+  let _hcAudioEl = null;
+  let _hcObjUrl = null;
+  let _syncAdjustMode = false;
+  let _editingLineIdx = -1;
+  let _hcSync = { offsets: {}, texts: {} }; // offsets: { "slide_line": sec }, texts: { "slide_line": str }
+
+  try {
+    const raw = localStorage.getItem(HC_SYNC_LS_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p && typeof p === 'object') {
+        _hcSync = { offsets: p.offsets || {}, texts: p.texts || {} };
+      }
+    }
+  } catch (e) {}
+
+  function saveHcSync() {
+    try { localStorage.setItem(HC_SYNC_LS_KEY, JSON.stringify(_hcSync)); } catch (e) {}
+  }
+
+  function lineKey(sIdx, lIdx) { return `${sIdx}_${lIdx}`; }
+
+  function getSlideLine(sIdx, lIdx) {
+    const slide = SLIDES[sIdx];
+    if (!slide || !slide.lines[lIdx]) return '';
+    const custom = _hcSync.texts && _hcSync.texts[lineKey(sIdx, lIdx)];
+    return (typeof custom === 'string' && custom.trim()) ? custom : slide.lines[lIdx];
+  }
+
+  function getLineOffset(sIdx, lIdx) {
+    const v = _hcSync.offsets && _hcSync.offsets[lineKey(sIdx, lIdx)];
+    return typeof v === 'number' && isFinite(v) ? v : 0;
+  }
+
+  function openSongDb() {
+    if (_customDbP) return _customDbP;
+    _customDbP = new Promise((resolve) => {
+      try {
+        if (typeof indexedDB === 'undefined') return resolve(null);
+        const req = indexedDB.open(CUSTOM_DB, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(CUSTOM_STORE)) db.createObjectStore(CUSTOM_STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch (e) { resolve(null); }
+    });
+    return _customDbP;
+  }
+
+  async function saveCustomAudio(blob) {
+    const db = await openSongDb();
+    if (!db) return false;
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(CUSTOM_STORE, 'readwrite');
+        tx.objectStore(CUSTOM_STORE).put(blob, CUSTOM_AUDIO_KEY);
+        tx.oncomplete = () => { _hasCustomAudio = true; resolve(true); };
+        tx.onerror = () => resolve(false);
+      } catch (e) { resolve(false); }
+    });
+  }
+
+  async function getCustomAudio() {
+    const db = await openSongDb();
+    if (!db) return null;
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(CUSTOM_STORE, 'readonly');
+        const req = tx.objectStore(CUSTOM_STORE).get(CUSTOM_AUDIO_KEY);
+        req.onsuccess = () => {
+          const b = req.result || null;
+          _hasCustomAudio = Boolean(b);
+          resolve(b);
+        };
+        req.onerror = () => resolve(null);
+      } catch (e) { resolve(null); }
+    });
+  }
+
+  async function removeCustomAudio() {
+    const db = await openSongDb();
+    if (!db) return false;
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(CUSTOM_STORE, 'readwrite');
+        tx.objectStore(CUSTOM_STORE).delete(CUSTOM_AUDIO_KEY);
+        tx.oncomplete = () => { _hasCustomAudio = false; resolve(true); };
+        tx.onerror = () => resolve(false);
+      } catch (e) { resolve(false); }
+    });
+  }
+
+  function stopCustomAudio() {
+    if (_hcAudioEl) {
+      try { _hcAudioEl.pause(); _hcAudioEl.src = ''; } catch (e) {}
+      _hcAudioEl = null;
+    }
+    if (_hcObjUrl) {
+      try { URL.revokeObjectURL(_hcObjUrl); } catch (e) {}
+      _hcObjUrl = null;
+    }
+  }
+
+  function pickCustomAudio() {
+    try {
+      const inp = document.createElement('input');
+      inp.type = 'file';
+      inp.accept = 'audio/*,.mp3,.m4a,.wav,.ogg';
+      inp.onchange = async () => {
+        const file = inp.files && inp.files[0];
+        if (!file) return;
+        const ok = await saveCustomAudio(file);
+        if (ok && root.UIRenderer && root.UIRenderer.showToast) {
+          root.UIRenderer.showToast('🎵 হনুমান চালিশার অডিও সেভ হয়েছে!', '✅', 'border-emerald-400');
+        }
+        redraw();
+        setTimeout(startDevotionalBg, 50);
+      };
+      inp.click();
+    } catch (e) {}
+  }
+
+  async function clearCustomAudio() {
+    stopCustomAudio();
+    await removeCustomAudio();
+    if (root.UIRenderer && root.UIRenderer.showToast) {
+      root.UIRenderer.showToast('কাস্টম অডিও সরানো হয়েছে।', '🗑️', 'border-amber-300');
+    }
+    redraw();
+    setTimeout(startDevotionalBg, 50);
+  }
+
+  function playCustomTrack() {
+    return new Promise(async (resolve) => {
+      const blob = await getCustomAudio();
+      if (!blob) return resolve(false);
+      try {
+        stopCustomAudio();
+        const url = URL.createObjectURL(blob);
+        _hcObjUrl = url;
+        const a = new Audio(url);
+        a.volume = (root.HumanVoiceEngine && typeof root.HumanVoiceEngine.getBgVolume === 'function')
+          ? Math.max(0.2, Math.min(1, root.HumanVoiceEngine.getBgVolume() * 1.4))
+          : 0.9;
+        _hcAudioEl = a;
+        if (root.NaturalAmbientAudio && root.NaturalAmbientAudio.stop) root.NaturalAmbientAudio.stop();
+        a.onended = () => { stopCustomAudio(); _isReading = false; redraw(); setTimeout(startDevotionalBg, 40); resolve(true); };
+        a.onerror = () => { stopCustomAudio(); resolve(false); };
+        await a.play();
+        resolve(true);
+      } catch (e) { stopCustomAudio(); resolve(false); }
+    });
+  }
+
+  function toggleSyncAdjust() {
+    _syncAdjustMode = !_syncAdjustMode;
+    _editingLineIdx = -1;
+    if (root.SoundManager) root.SoundManager.click();
+    redraw();
+    setTimeout(startDevotionalBg, 50);
+  }
+
+  function nudgeLineOffset(sIdx, lIdx, delta) {
+    const k = lineKey(sIdx, lIdx);
+    const next = Number((getLineOffset(sIdx, lIdx) + Number(delta || 0)).toFixed(1));
+    _hcSync.offsets[k] = next;
+    saveHcSync();
+    const badge = document.querySelector(`[data-hc-off="${lIdx}"]`);
+    if (badge) badge.textContent = `${next >= 0 ? '+' : ''}${next.toFixed(1)}s`;
+    return true;
+  }
+
+  function openLineEdit(lIdx) {
+    _editingLineIdx = _editingLineIdx === lIdx ? -1 : lIdx;
+    redraw();
+    setTimeout(() => {
+      startDevotionalBg();
+      const inp = document.getElementById(`hc-edit-inp-${lIdx}`);
+      if (inp) { inp.focus(); try { inp.select(); } catch (e) {} }
+    }, 50);
+  }
+
+  function editLineText(sIdx, lIdx, newText) {
+    const slide = SLIDES[sIdx];
+    if (!slide || !slide.lines[lIdx]) return false;
+    const k = lineKey(sIdx, lIdx);
+    const clean = String(newText == null ? '' : newText).trim();
+    if (!clean || clean === slide.lines[lIdx]) delete _hcSync.texts[k];
+    else _hcSync.texts[k] = clean;
+    saveHcSync();
+    _editingLineIdx = -1;
+    redraw();
+    setTimeout(startDevotionalBg, 50);
+    return true;
+  }
+
+  function resetSync() {
+    _hcSync = { offsets: {}, texts: {} };
+    _editingLineIdx = -1;
+    saveHcSync();
+    redraw();
+    setTimeout(startDevotionalBg, 50);
+    if (root.UIRenderer && root.UIRenderer.showToast) {
+      root.UIRenderer.showToast('⏱️ ডিফল্ট টাইমিং ও লেখা রিসেট হয়েছে।', '✅', 'border-cyan-300');
+    }
+  }
+
   function stopBgAnim() {
     if (_bgRaf) { cancelAnimationFrame(_bgRaf); _bgRaf = null; }
   }
@@ -296,6 +512,7 @@
     _isReading = false;
     _lineIdx = -1;
     stopBgAnim();
+    stopCustomAudio();
     if (root.HumanVoiceEngine) root.HumanVoiceEngine.stop();
     if (root.NaturalVoiceEngine) root.NaturalVoiceEngine.stop();
     if (root.NaturalAmbientAudio) root.NaturalAmbientAudio.stop();
@@ -303,15 +520,23 @@
 
   function open() {
     _isOpen = true;
-    startChalisaAudio();
-    if (root.NaturalAmbientAudio) root.NaturalAmbientAudio.playChime('bell');
+    getCustomAudio().then((b) => { if (b && _isOpen) { redraw(); setTimeout(startDevotionalBg, 50); } });
     redraw();
-    setTimeout(startDevotionalBg, 60);
+    setTimeout(() => {
+      if (!_isOpen) return;
+      startChalisaAudio();
+      if (root.NaturalAmbientAudio) root.NaturalAmbientAudio.playChime('bell');
+      startDevotionalBg();
+    }, 50);
+  }
+
+  function forceClose() {
+    stopChalisa();
+    _isOpen = false;
   }
 
   function close() {
-    stopChalisa();
-    _isOpen = false;
+    forceClose();
     redraw();
   }
 
@@ -319,6 +544,7 @@
     _tok += 1;
     _isReading = false;
     _lineIdx = -1;
+    _editingLineIdx = -1;
     _slideIdx = Math.max(0, Math.min(SLIDES.length - 1, idx));
     if (root.HumanVoiceEngine) root.HumanVoiceEngine.stop();
     redraw();
@@ -337,10 +563,22 @@
     });
   }
 
+  function speakLine(sIdx, lIdx) {
+    const txt = getSlideLine(sIdx, lIdx);
+    if (!txt) return;
+    const rate = _slowMode ? 0.80 : 0.90;
+    if (root.HumanVoiceEngine) {
+      root.HumanVoiceEngine.speak(txt, 'bn-IN', { force: true, mode: 'mantra', rate, pitch: 1.02 });
+    } else if (root.NaturalVoiceEngine) {
+      root.NaturalVoiceEngine.speak(txt, 'bn-IN', { force: true, mode: 'mantra', rate, pitch: 1.02 });
+    }
+  }
+
   async function readCurrentSlide(autoLoop = true) {
     if (_isReading) {
       _tok += 1;
       _isReading = false;
+      stopCustomAudio();
       if (root.HumanVoiceEngine) root.HumanVoiceEngine.stop();
       if (root.NaturalAmbientAudio) root.NaturalAmbientAudio.setDuck(false);
       redraw(); setTimeout(startDevotionalBg, 50);
@@ -350,6 +588,13 @@
     _isReading = true;
     const playBtn = document.getElementById('hc-play-btn');
     if (playBtn) playBtn.textContent = '⏹ থামান';
+
+    // Prefer user-selected custom audio MP3 if available
+    if (_hasCustomAudio) {
+      const ok = await playCustomTrack();
+      if (ok) return;
+    }
+
     if (root.NaturalAmbientAudio) root.NaturalAmbientAudio.setDuck(true);
 
     while (_isReading && myTok === _tok) {
@@ -358,16 +603,18 @@
         if (myTok !== _tok) break;
         _lineIdx = i;
         highlightLine(i);
+        const lineText = getSlideLine(_slideIdx, i);
+        const offMs = Math.max(0, Math.round(getLineOffset(_slideIdx, i) * 1000));
         const rate = _slowMode ? 0.80 : 0.90;
         if (root.HumanVoiceEngine) {
-          await root.HumanVoiceEngine.speak(slide.lines[i], 'bn-IN', { force: true, mode: 'mantra', rate, pitch: 1.02 });
+          await root.HumanVoiceEngine.speak(lineText, 'bn-IN', { force: true, mode: 'mantra', rate, pitch: 1.02 });
         } else if (root.NaturalVoiceEngine) {
-          await root.NaturalVoiceEngine.speak(slide.lines[i], 'bn-IN', { force: true, mode: 'mantra', rate, pitch: 1.02 });
+          await root.NaturalVoiceEngine.speak(lineText, 'bn-IN', { force: true, mode: 'mantra', rate, pitch: 1.02 });
         } else {
           await new Promise((r) => setTimeout(r, 2400));
         }
         if (myTok !== _tok) break;
-        await new Promise((r) => setTimeout(r, _slowMode ? 480 : 320));
+        await new Promise((r) => setTimeout(r, (_slowMode ? 480 : 320) + offMs));
       }
       if (myTok !== _tok) break;
       if (autoLoop && _autoAdvance && _slideIdx < SLIDES.length - 1) {
@@ -389,8 +636,9 @@
   }
 
   function redraw() {
-    if (root.UIRenderer && root.Router && root.Router.currentScreen === 'adarshalipi') {
-      root.UIRenderer.renderScreen('adarshalipi');
+    const cur = root.Router && root.Router.currentScreen;
+    if (root.UIRenderer && (cur === 'adarshalipi' || cur === 'prayers')) {
+      root.UIRenderer.renderScreen(cur);
     }
   }
 
@@ -423,6 +671,17 @@
         </div>
 
         ${ambientCtrl}
+        ${root.HumanVoiceEngine && root.HumanVoiceEngine.renderSpeedVolumeBar ? root.HumanVoiceEngine.renderSpeedVolumeBar('hc') : ''}
+
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="HanumanChalisa.pickCustomAudio()" class="btn-3d flex-1 py-2 px-3 rounded-xl bg-amber-400/15 border border-amber-300/45 text-[10.5px] font-black text-amber-200">${_hasCustomAudio ? '🎵 নিজের অডিও পরিবর্তন করুন' : '🎵 নিজের গান / অডিও সেট করুন'}</button>
+          ${_hasCustomAudio ? `<button type="button" onclick="HanumanChalisa.clearCustomAudio()" class="btn-3d px-3 py-2 rounded-xl bg-rose-500/20 border border-rose-400/40 text-[10.5px] font-black text-rose-200">🗑️</button>` : ''}
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <button type="button" onclick="HanumanChalisa.toggleSyncAdjust()" class="px-2.5 py-1 rounded-full text-[9.5px] font-bold border transition-all ${_syncAdjustMode ? 'bg-emerald-400/25 border-emerald-300 text-emerald-200' : 'bg-white/5 border-white/15 text-slate-200'}">${_syncAdjustMode ? '⏱️ লিরিক টাইমিং অ্যাডজাস্ট: চালু' : '⏱️ লিরিক টাইমিং অ্যাডজাস্ট'}</button>
+          ${_syncAdjustMode ? `<button type="button" onclick="HanumanChalisa.resetSync()" class="px-2.5 py-1 rounded-full text-[9.5px] font-bold bg-rose-500/15 border border-rose-300/35 text-rose-200">↺ রিসেট</button>` : ''}
+        </div>
 
         <div class="relative rounded-3xl overflow-hidden border-2 border-amber-300/65 shadow-2xl min-h-[370px] flex flex-col justify-between p-4">
           <canvas id="hc-bg-canvas" class="absolute inset-0 w-full h-full block"></canvas>
@@ -435,9 +694,32 @@
           </div>
 
           <div class="relative z-10 my-4 space-y-2 text-center bg-black/28 backdrop-blur-[2px] rounded-2xl p-3.5 border border-amber-200/25">
-            ${slide.lines.map((ln, idx) => `
-              <button type="button" data-hc-line="${idx}" onclick="HumanVoiceEngine && HumanVoiceEngine.speak('${esc(ln).replace(/'/g,"\\'")}','bn-IN',{force:true,mode:'mantra',rate:${_slowMode ? 0.80 : 0.90}})" class="w-full rounded-2xl px-3.5 py-2 ${_lineIdx === idx ? 'bg-amber-300/30 border border-amber-200 text-amber-50 font-black' : 'text-amber-100/95 font-bold hover:bg-white/10'} text-lg leading-relaxed transition-all">${esc(ln)}</button>
-            `).join('')}
+            ${slide.lines.map((rawLn, idx) => {
+              const ln = getSlideLine(_slideIdx, idx);
+              const off = getLineOffset(_slideIdx, idx);
+              if (!_syncAdjustMode) {
+                return `<button type="button" data-hc-line="${idx}" onclick="HanumanChalisa.speakLine(${_slideIdx}, ${idx})" class="w-full rounded-2xl px-3.5 py-2 ${_lineIdx === idx ? 'bg-amber-300/30 border border-amber-200 text-amber-50 font-black' : 'text-amber-100/95 font-bold hover:bg-white/10'} text-lg leading-relaxed transition-all">${esc(ln)}</button>`;
+              }
+              const isEd = _editingLineIdx === idx;
+              return `
+                <div data-hc-line="${idx}" class="w-full rounded-2xl px-3 py-2 ${_lineIdx === idx ? 'bg-amber-300/30 border border-amber-200 text-amber-50 font-black' : 'text-amber-100/95 font-bold bg-black/20'} space-y-1.5">
+                  <div role="button" tabindex="0" onclick="HanumanChalisa.speakLine(${_slideIdx}, ${idx})" class="text-base leading-relaxed cursor-pointer">${esc(ln)}</div>
+                  <div class="flex items-center justify-center gap-1.5 flex-wrap">
+                    <span data-hc-off="${idx}" class="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-black/40 text-amber-200">${off >= 0 ? '+' : ''}${off.toFixed(1)}s</span>
+                    <button type="button" onclick="HanumanChalisa.nudgeLineOffset(${_slideIdx}, ${idx}, -0.5)" class="px-2 py-0.5 rounded-md bg-white/15 border border-white/25 text-[10px] font-black text-cyan-200">−0.5s</button>
+                    <button type="button" onclick="HanumanChalisa.nudgeLineOffset(${_slideIdx}, ${idx}, 0.5)" class="px-2 py-0.5 rounded-md bg-white/15 border border-white/25 text-[10px] font-black text-cyan-200">+0.5s</button>
+                    <button type="button" onclick="HanumanChalisa.openLineEdit(${idx})" class="px-2 py-0.5 rounded-md bg-amber-400/25 border border-amber-300/50 text-[10px] font-black text-amber-100">✏️</button>
+                  </div>
+                  ${isEd ? `
+                    <div class="flex items-center gap-1.5 pt-1">
+                      <input id="hc-edit-inp-${idx}" type="text" value="${esc(ln)}" onkeydown="if(event.key==='Enter')HanumanChalisa.editLineText(${_slideIdx},${idx},this.value)" class="flex-1 rounded-lg bg-slate-950/90 border border-amber-300/60 px-2.5 py-1.5 text-xs text-white" />
+                      <button type="button" onclick="HanumanChalisa.editLineText(${_slideIdx}, ${idx}, document.getElementById('hc-edit-inp-${idx}').value)" class="px-2.5 py-1.5 rounded-lg bg-emerald-400 text-slate-950 text-[10px] font-black">✓</button>
+                      <button type="button" onclick="HanumanChalisa.openLineEdit(-1)" class="px-2 py-1.5 rounded-lg bg-white/10 text-slate-200 text-[10px] font-black">✕</button>
+                    </div>
+                  ` : ''}
+                </div>
+              `;
+            }).join('')}
           </div>
 
           <div class="relative z-10 mb-7 rounded-2xl bg-black/45 border border-amber-300/35 px-3.5 py-2.5 text-center">
@@ -466,11 +748,20 @@
     isOpen: () => _isOpen,
     open,
     close,
+    forceClose,
     stop: stopChalisa,
     goSlide,
     toggleSlow,
     toggleAutoAdvance,
     readCurrentSlide,
+    speakLine,
+    pickCustomAudio,
+    clearCustomAudio,
+    toggleSyncAdjust,
+    nudgeLineOffset,
+    openLineEdit,
+    editLineText,
+    resetSync,
     startDevotionalBg,
     renderLauncherCard,
     renderScreen
