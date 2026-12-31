@@ -437,7 +437,7 @@
         wallet: 'Trophies & Themes', nextQuestion: 'NEXT QUESTION ➔', seeResults: 'SEE RESULTS 🏆',
         levelComplete: 'STAGE COMPLETE!', nextLevel: 'NEXT STAGE', home: 'Home',
         brilliant: 'Correct! Great job!', notQuite: 'Not quite right!', correctAns: 'Correct Answer:',
-        heroKicker: 'UNLIMITED LEARNING & ARCADE', heroSub: '24 Premium Brain Games · Unlimited Spoken English · 17 Quiz Categories',
+        heroKicker: 'UNLIMITED LEARNING & ARCADE', heroSub: '25 Premium Brain Games · Unlimited Spoken English · 18 Quiz Categories',
         kidsSafe: 'FAMILY SAFE', verified18: 'EXPLORER', dailyBonus: 'Daily Streak',
         checkedIn: 'Claimed', streak: 'Streak', days: 'Days', bonusBoost: 'Star Boost',
         today: 'Today', store: 'THEMES', listen: 'Listen', speakFact: 'Replay',
@@ -469,7 +469,7 @@
         wallet: 'ট্রফি ও থিম', nextQuestion: 'পরবর্তী প্রশ্ন ➔', seeResults: 'ফলাফল দেখুন 🏆',
         levelComplete: 'লেভেল সম্পন্ন!', nextLevel: 'পরবর্তী লেভেল', home: 'হোম',
         brilliant: 'সঠিক উত্তর! দারুণ!', notQuite: 'ভুল উত্তর!', correctAns: 'সঠিক উত্তর:',
-        heroKicker: 'অসীম জ্ঞান ও আর্কেড', heroSub: '২৪টি প্রিমিয়াম ব্রেন গেম · আনলিমিটেড ইংলিশ · ১৭টি কুইজ ক্যাটাগরি',
+        heroKicker: 'অসীম জ্ঞান ও আর্কেড', heroSub: '২৫টি প্রিমিয়াম ব্রেন গেম · আনলিমিটেড ইংলিশ · ১৮টি কুইজ ক্যাটাগরি',
         kidsSafe: 'নিরাপদ মোড', verified18: 'এক্সপ্লোরার', dailyBonus: 'ডেইলি স্ট্রিক',
         checkedIn: 'নেওয়া হয়েছে', streak: 'ধারা', days: 'দিন', bonusBoost: 'স্টার বুস্ট',
         today: 'আজ', store: 'থিম', listen: 'শুনুন', speakFact: 'আবার শুনুন',
@@ -501,7 +501,7 @@
         wallet: 'ट्रॉफी और थीम', nextQuestion: 'अगला प्रश्न ➔', seeResults: 'परिणाम देखें 🏆',
         levelComplete: 'लेवल पूरा हुआ!', nextLevel: 'अगला लेवल', home: 'होम',
         brilliant: 'सही जवाब! बहुत बढ़िया!', notQuite: 'गलत जवाब!', correctAns: 'सही उत्तर:',
-        heroKicker: 'असीमित ज्ञान और आर्केड', heroSub: '24 प्रीमियम ब्रेन गेम · अनलिमिटेड इंग्लिश · 17 क्विज़ श्रेणियां',
+        heroKicker: 'असीमित ज्ञान और आर्केड', heroSub: '25 प्रीमियम ब्रेन गेम · अनलिमिटेड इंग्लिश · 18 क्विज़ श्रेणियां',
         kidsSafe: 'सुरक्षित मोड', verified18: 'एक्सप्लोरर', dailyBonus: 'डेली स्ट्रीक',
         checkedIn: 'ले लिया गया', streak: 'लगातार', days: 'दिन', bonusBoost: 'स्टार बूस्ट',
         today: 'आज', store: 'थीम', listen: 'सुनो', speakFact: 'दोबारा सुनें',
@@ -2903,7 +2903,7 @@
           ? `<div class="w-[34px] h-[34px] rounded-full bg-gradient-to-br ${chosenAvatar.bg} flex items-center justify-center text-base shrink-0 border-2 border-cyan-300/70 shadow-md">${chosenAvatar.emoji}</div>`
           : (window.AchievementSystem && AchievementSystem.renderAvatarBadge
               ? AchievementSystem.renderAvatarBadge(player.name, 34)
-              : `<div class="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-400 via-indigo-500 to-fuchsia-500 flex items-center justify-center text-sm font-black text-white shrink-0 border border-white/40">${escName.charAt(0).toUpperCase() || 'B'}</div>`);
+              : `<div class="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-400 via-indigo-500 to-fuchsia-500 flex items-center justify-center text-white shrink-0 border border-white/60 shadow"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2.2c-4.4 0-8 2.2-8 5v1.3a.5.5 0 0 0 .5.5h15a.5.5 0 0 0 .5-.5V19.2c0-2.8-3.6-5-8-5z"/></svg></div>`);
         const starCount = window.AchievementSystem ? AchievementSystem.getStars() : 0;
         const curG = window.getGlobalLang ? getGlobalLang() : 'en';
         const langChipLabel = curG === 'bn' ? 'বাংলা' : curG === 'hi' ? 'हिंदी' : 'EN';
@@ -2941,13 +2941,13 @@
                 <div class="grid grid-cols-2 gap-2.5 mt-3.5">
                   <button onclick="SoundManager.click(); Router.navigate('arcade-hub')" class="btn-3d glossy-3d-card py-3.5 px-2.5 rounded-2xl text-left border border-cyan-300/50 bg-gradient-to-br from-fuchsia-600/75 via-purple-700/80 to-cyan-600/80">
                     <div class="text-2xl mb-1">🎮</div>
-                    <div class="font-display font-black text-[12px] text-white leading-tight">${curG === 'bn' ? '২৪টি প্রিমিয়াম ব্রেন গেম' : curG === 'hi' ? '24 प्रीमियम ब्रेन गेम' : '24 Premium Brain Games'}</div>
-                    <div class="text-[10px] text-cyan-100/90 mt-0.5">${curG === 'bn' ? 'ওয়াটার সর্ট, দাবা, লুডো, ক্যারাম' : curG === 'hi' ? 'वॉटर सॉर्ट, चेस, लूडो, कैरम' : 'Water Sort, Chess, Ludo & Carrom'}</div>
+                    <div class="font-display font-black text-[12px] text-white leading-tight">${curG === 'bn' ? '২৫টি প্রিমিয়াম ব্রেন গেম' : curG === 'hi' ? '25 प्रीमियम ब्रेन गेम' : '25 Premium Brain Games'}</div>
+                    <div class="text-[10px] text-cyan-100/90 mt-0.5">${curG === 'bn' ? 'ছবি দেখে চেনা, লুডো, ক্যারাম' : curG === 'hi' ? 'तस्वीर पहचानो, लूडो, कैरम' : 'Photos, Water Sort, Ludo, Carrom'}</div>
                   </button>
                   <button onclick="SoundManager.click(); if(window.SpokenEnglishCoach){ SpokenEnglishCoach.openHub(); } Router.navigate('spoken-english')" class="btn-3d glossy-3d-card py-3.5 px-2.5 rounded-2xl text-left border border-emerald-300/50 bg-gradient-to-br from-emerald-600/80 to-teal-700/85">
                     <div class="text-2xl mb-1">🗣️</div>
                     <div class="font-display font-black text-[12px] text-white leading-tight">${curG === 'bn' ? 'স্পোকেন ইংলিশ' : curG === 'hi' ? 'स्पोकन इंग्लिश' : 'Spoken English'}</div>
-                    <div class="text-[10px] text-emerald-100/90 mt-0.5">${curG === 'bn' ? '৫৪ লেভেল ও গ্রামার' : curG === 'hi' ? '54 लेवल और ग्रामर' : '54 Levels & Lab'}</div>
+                    <div class="text-[10px] text-emerald-100/90 mt-0.5">${curG === 'bn' ? 'আনলিমিটেড লেভেল ও গ্রামার' : curG === 'hi' ? 'अनलिमिटेड लेवल और ग्रामर' : 'Unlimited Levels & Grammar'}</div>
                   </button>
                 </div>
 
@@ -3749,7 +3749,7 @@
         return `
           <div class="flex-1 flex flex-col overflow-hidden screen-transition">
             ${this.renderTopBar({ title: t('selectCategory') })}
-            <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6 grid grid-cols-2 gap-3">
+            <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-[84px] grid grid-cols-2 gap-3">
               ${GameData.categories.map(cat => `
                 <button onclick="SoundManager.click(); UIRenderer.selectedCategoryForLevels='${cat.id}'; Router.navigate('levels', { categoryId: '${cat.id}' })" class="btn-3d glass-card rounded-3xl p-4 text-left flex flex-col justify-between">
                   <div class="w-11 h-11 rounded-2xl bg-gradient-to-br ${cat.color} flex items-center justify-center text-2xl mb-3">${cat.icon}</div>
@@ -3774,11 +3774,13 @@
         const g = window.getGlobalLang ? getGlobalLang() : 'en';
         const chartHtml = (categoryId === 'health_vitals' && window.PracticalKnowledge && PracticalKnowledge.renderVitalsChart)
           ? PracticalKnowledge.renderVitalsChart(g)
-          : '';
+          : ((categoryId === 'india_world_leaders' && window.LeadersQuizData && LeadersQuizData.renderTimeline)
+            ? LeadersQuizData.renderTimeline(g)
+            : '');
         return `
           <div class="flex-1 flex flex-col overflow-hidden screen-transition">
             ${this.renderTopBar({ title: this.getCatTitle(cat) })}
-            <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-6">
+            <div class="flex-1 overflow-y-auto no-scrollbar px-4 pb-[84px]">
               <div class="pb-2">
                 <div class="glass-card rounded-2xl px-3 py-2 border-electricCyan/35 text-[10px] flex items-center justify-between text-purple-100">
                   <span>✨ ${g === 'bn' ? 'প্রতিটি লেভেলে নতুন ও ভিন্ন প্রশ্ন' : g === 'hi' ? 'हर लेवल में बिल्कुल नए प्रश्न' : 'Fresh zero-repeat questions every stage'}</span>
@@ -4268,6 +4270,36 @@
     window.Router = Router;
     window.UIRenderer = UIRenderer;
 
+    window.CURRENT_APP_VERSION_CODE = 21;
+    window.checkPlayStoreUpdate = async function() {
+      try {
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+        const fb = window.FirebaseBackend;
+        if (!fb || !fb.db || typeof fb.db.collection !== 'function') return;
+        const doc = await fb.db.collection('app_config').doc('version_info').get();
+        if (!doc || !doc.exists) return;
+        const info = doc.data() || {};
+        const latest = Number(info.latestVersionCode) || 0;
+        if (latest <= window.CURRENT_APP_VERSION_CODE) return;
+        const force = Boolean(info.forceUpdate);
+        const rawUrl = String(info.playStoreUrl || 'https://play.google.com/store/apps/details?id=com.subha.brainchallenge');
+        const safeUrl = /^https:\/\//i.test(rawUrl) ? rawUrl : 'https://play.google.com/store/apps/details?id=com.subha.brainchallenge';
+        const notes = String(info.releaseNotes || 'নতুন গেম, আরও উন্নত ভয়েস ও পারফরম্যান্স আপডেট যুক্ত হয়েছে!').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const safeHref = safeUrl.replace(/"/g, '&quot;');
+        UIRenderer.showModal(`
+          <div class="space-y-3 text-center">
+            <div class="text-4xl">🚀</div>
+            <h3 class="font-display font-black text-lg text-white">নতুন আপডেট উপলব্ধ</h3>
+            <p class="text-xs text-indigo-100/90 leading-relaxed">${notes}</p>
+            <div class="flex flex-col gap-2 pt-2">
+              <a href="${safeHref}" target="_blank" rel="noopener noreferrer" class="btn-3d btn-3d-gold w-full py-3 rounded-2xl font-display font-black text-sm text-slate-950 block">আপডেট করুন (Update Now)</a>
+              ${force ? '' : `<button type="button" onclick="UIRenderer.closeModal()" class="btn-3d glass-card w-full py-2.5 rounded-2xl text-xs font-bold text-slate-200">পরে করব (Later)</button>`}
+            </div>
+          </div>
+        `);
+      } catch (e) {}
+    };
+
     window.addEventListener('load', async () => {
       initParticles();
       StateStore.init();
@@ -4277,6 +4309,7 @@
       if (!isLoggedIn) {
         Router.navigate('login', {}, true);
       }
+      setTimeout(() => { if (window.checkPlayStoreUpdate) window.checkPlayStoreUpdate(); }, 2500);
     });
       window.checkAndPromptBengaliVoice = async function() {
       try {
@@ -4386,10 +4419,12 @@
 <script src="js/human-voice-engine.js"></script>
 <script src="js/voice-and-kids.js"></script>
 <script src="js/quiz-engine-plus.js"></script>
+<script src="js/leaders-quiz-data.js"></script>
 <script src="js/practical-knowledge.js"></script>
 <script src="js/spoken-english-coach.js"></script>
 <script src="js/room-voice-chat.js"></script>
 <script src="js/crystal-arcade-plus.js"></script>
+<script src="js/picture-mystery.js"></script>
 <script src="js/arcade-games.js"></script>
 <script src="js/kids-studio.js"></script>
 <script src="js/hanuman-chalisa.js"></script>

@@ -37,6 +37,7 @@
     { id: 'ludo', icon: '🎲', grad: 'from-rose-500 via-amber-400 to-emerald-500', en: '4-Player Ludo Arena', bn: '৪-প্লেয়ার লুডো অ্যারেনা', hi: '4-प्लेयर लूडो अरीना', subEn: '2–4P Pass, AI & Room', subBn: '২–৪ জন, AI ও রুম কোড', subHi: '2–4 खिलाड़ी, AI व रूम' },
     { id: 'snakes-ladders', icon: '🐍', grad: 'from-emerald-400 via-teal-500 to-amber-500', en: 'Snakes & Ladders', bn: 'সাপ-লুডো', hi: 'साँप-सीढ़ी', subEn: '2–4P classic neon board', subBn: '২–৪ জন, AI ও রুম কোড', subHi: '2–4 खिलाड़ी नियॉन बोर्ड' },
     { id: 'carrom', icon: '🎯', grad: 'from-amber-500 via-orange-600 to-yellow-800', en: 'Carrom Board 2D', bn: 'ক্যারাম বোর্ড', hi: 'कैरम बोर्ड 2D', subEn: 'Physics striker, AI & Room', subBn: 'রিয়ালিস্টিক ফিজিক্স ও রুম', subHi: 'फ़िज़िक्स स्ट्राइकर व रूम' },
+    { id: 'picture-mystery', icon: '📸', grad: 'from-sky-400 via-indigo-500 to-amber-500', en: 'Picture Mystery', bn: 'ছবি দেখে চেনা', hi: 'तस्वीर पहचानो', subEn: 'Real photos: Leaders & World', subBn: 'আসল ছবি দেখে চেনা (নেতা, প্রাণী)', subHi: 'असली तस्वीर से पहचानो' },
     { id: 'sudoku', icon: '🔢', grad: 'from-indigo-400 via-cyan-500 to-fuchsia-600', en: 'Sudoku 4×4 & 9×9', bn: 'সুডোকু (4×4 ও 9×9)', hi: 'सुडोकू 4×4 और 9×9', subEn: 'Junior & Classic infinite', subBn: 'জুনিয়র ও ক্লাসিক পাজল', subHi: 'जूनियर और क्लासिक पज़ल' },
     { id: 'arrow-tap', icon: '🏹', grad: 'from-cyan-400 via-blue-500 to-indigo-700', en: 'Arrow Tap Away', bn: 'তীর জট পাজল', hi: 'एरो टैप पज़ल', subEn: 'Clear arrows in order', subBn: 'সঠিক ক্রমে তীর সরাও', subHi: 'सही क्रम में तीर हटाओ' },
     { id: 'neon-xo', icon: '❌', grad: 'from-fuchsia-500 via-purple-600 to-cyan-500', en: 'Neon Tic Tac Toe', bn: 'নিয়ন টিক ট্যাক টো', hi: 'नियॉन टिक टैक टो', subEn: 'vs AI, 2P & Room Code', subBn: 'AI, 2P ও রুম কোড', subHi: 'AI, 2P व रूम कोड' },
@@ -59,9 +60,9 @@
   ];
 
   const UI = {
-    en: { hubTitle: '24-Game Crystal & Brain Arcade', hubSub: 'Water Sort, Chess, Ludo, Snakes, Carrom, Sudoku & More · Room Codes!', play: 'Play', lv: 'Lv', win: 'Stage Cleared!', nextLv: 'Next Stage', retry: 'Play Again', backHub: 'All Games', home: 'Home', hint: 'Hint', hearts: 'Lives', score: 'Score', moves: 'Moves' },
-    bn: { hubTitle: '২৪টি ক্রিস্টাল ও ব্রেন আর্কেড গেম', hubSub: 'ওয়াটার সর্ট, দাবা, লুডো, সাপ-লুডো, ক্যারাম, সুডোকু ও রুম কোড!', play: 'খেলো', lv: 'লেভেল', win: 'দারুণ জিতেছ!', nextLv: 'পরবর্তী লেভেল', retry: 'আবার খেলো', backHub: 'সব গেম', home: 'হোম', hint: 'হিন্ট', hearts: 'লাইফ', score: 'স্কোর', moves: 'চাল' },
-    hi: { hubTitle: '24-गेम क्रिस्टल व ब्रेन आर्केड', hubSub: 'वॉटर सॉर्ट, चेस, लूडो, साँप-सीढ़ी, कैरम, सुडोकू और रूम कोड!', play: 'खेलो', lv: 'लेवल', win: 'शाबाश! जीत गए!', nextLv: 'अगला लेवल', retry: 'फिर खेलो', backHub: 'सभी गेम', home: 'होम', hint: 'हिंट', hearts: 'दिल', score: 'स्कोर', moves: 'चाल' }
+    en: { hubTitle: '25-Game Crystal & Brain Arcade', hubSub: 'Real Photos, Water Sort, Chess, Ludo, Snakes, Carrom & Room Codes!', play: 'Play', lv: 'Lv', win: 'Stage Cleared!', nextLv: 'Next Stage', retry: 'Play Again', backHub: 'All Games', home: 'Home', hint: 'Hint', hearts: 'Lives', score: 'Score', moves: 'Moves' },
+    bn: { hubTitle: '২৫টি ক্রিস্টাল ও ব্রেন আর্কেড গেম', hubSub: 'ছবি দেখে চেনা, ওয়াটার সর্ট, দাবা, লুডো, সাপ-লুডো, ক্যারাম ও রুম কোড!', play: 'খেলো', lv: 'লেভেল', win: 'দারুণ জিতেছ!', nextLv: 'পরবর্তী লেভেল', retry: 'আবার খেলো', backHub: 'সব গেম', home: 'হোম', hint: 'হিন্ট', hearts: 'লাইফ', score: 'স্কোর', moves: 'চাল' },
+    hi: { hubTitle: '25-गेम क्रिस्टल व ब्रेन आर्केड', hubSub: 'तस्वीर पहचानो, वॉटर सॉर्ट, चेस, लूडो, साँप-सीढ़ी, कैरम और रूम कोड!', play: 'खेलो', lv: 'लेवल', win: 'शाबाश! जीत गए!', nextLv: 'अगला लेवल', retry: 'फिर खेलो', backHub: 'सभी गेम', home: 'होम', hint: 'हिंट', hearts: 'दिल', score: 'स्कोर', moves: 'चाल' }
   };
   function ui() { return UI[getLang()] || UI.en; }
 
@@ -2184,6 +2185,7 @@
     else if (gameId === 'ludo' && root.CrystalArcadePlus) root.CrystalArcadePlus.initLudo();
     else if (gameId === 'snakes-ladders' && root.CrystalArcadePlus) root.CrystalArcadePlus.initSnakes();
     else if (gameId === 'carrom' && root.CrystalArcadePlus && root.CrystalArcadePlus.initCarrom) root.CrystalArcadePlus.initCarrom();
+    else if (gameId === 'picture-mystery' && root.PictureMystery && root.PictureMystery.init) root.PictureMystery.init();
     else if (gameId === 'sudoku' && root.CrystalArcadePlus) root.CrystalArcadePlus.initSudoku(4);
     else if (gameId === 'arrow-tap') initArrowTap();
     else if (gameId === 'neon-xo') initNeonXo();
@@ -2270,6 +2272,7 @@
     else if (id === 'ludo' && root.CrystalArcadePlus) body = root.CrystalArcadePlus.renderLudo();
     else if (id === 'snakes-ladders' && root.CrystalArcadePlus) body = root.CrystalArcadePlus.renderSnakes();
     else if (id === 'carrom' && root.CrystalArcadePlus && root.CrystalArcadePlus.renderCarrom) body = root.CrystalArcadePlus.renderCarrom();
+    else if (id === 'picture-mystery' && root.PictureMystery && root.PictureMystery.render) body = root.PictureMystery.render();
     else if (id === 'sudoku' && root.CrystalArcadePlus) body = root.CrystalArcadePlus.renderSudoku();
     else if (id === 'arrow-tap') body = renderArrowTap(game);
     else if (id === 'neon-xo') body = renderNeonXo(game);

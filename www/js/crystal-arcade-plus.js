@@ -61,6 +61,9 @@
       return this.ctx;
     },
     getVol() {
+      const s = root.StateStore && root.StateStore.state && root.StateStore.state.settings;
+      if (s && s.soundEnabled === false) return 0;
+      if (s && typeof s.sfxVolume === 'number') return Math.max(0, Math.min(1, s.sfxVolume));
       const bg = (root.HumanVoiceEngine && typeof root.HumanVoiceEngine.getBgVolume === 'function')
         ? root.HumanVoiceEngine.getBgVolume()
         : 0.65;
@@ -1802,9 +1805,18 @@
         ctx.stroke();
         // glossy highlight dot
         ctx.beginPath();
-        ctx.arc(tx - rad * 0.28, ty - rad * 0.28, rad * 0.28, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+        ctx.arc(tx - rad * 0.28, ty - rad * 0.28, rad * 0.24, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255,255,255,0.45)';
         ctx.fill();
+        // Bold token number (1–4) matching G1–G4
+        ctx.fillStyle = '#0f172a';
+        ctx.font = `900 ${Math.max(9, Math.round(rad * 1.18))}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = 2.4;
+        ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+        ctx.strokeText(String(ti + 1), tx, ty + 0.5);
+        ctx.fillText(String(ti + 1), tx, ty + 0.5);
         ctx.restore();
 
         _ludoTokenHits.push({ p, ti, x: tx, y: ty, r: rad + 8 });
@@ -1887,8 +1899,13 @@
     ensureDiceStyles();
     _snkRolling = true;
     CrystalAudio.playDiceRoll();
-    const dBtn = document.getElementById('snk-dice-btn');
-    if (dBtn) { dBtn.classList.remove('bc-dice-spin'); void dBtn.offsetWidth; dBtn.classList.add('bc-dice-spin'); }
+    const cDice = document.getElementById('snk-center-dice');
+    if (cDice) {
+      cDice.classList.remove('opacity-0', 'scale-75', 'pointer-events-none', 'bc-dice-spin');
+      cDice.classList.add('opacity-100', 'scale-100');
+      void cDice.offsetWidth;
+      cDice.classList.add('bc-dice-spin');
+    }
     const d = 1 + Math.floor(Math.random() * 6);
     trackTimeout(() => {
       _snkRolling = false;
@@ -2098,12 +2115,16 @@
         </div>
         ${_snk.mode === 'room' ? FriendRooms.renderRoomPanel('snakes-ladders', 'Snakes & Ladders', 'CrystalArcadePlus.snkCreateRoom()', 'CrystalArcadePlus.snkJoinRoom') : ''}
         <div class="text-center text-[11px] font-black text-amber-200">${esc(_snk.msg)}</div>
-        <div class="mx-auto rounded-2xl overflow-hidden border-2 border-emerald-400/55 shadow-[0_0_24px_rgba(16,185,129,0.22)] bg-[#090418]" style="max-width:344px;">
+        <div class="relative mx-auto rounded-2xl overflow-hidden border-2 border-emerald-400/55 shadow-[0_0_24px_rgba(16,185,129,0.22)] bg-[#090418]" style="max-width:344px;">
           <canvas id="snk-canvas" class="w-full block" style="height:344px;"></canvas>
+          <div id="snk-center-dice" class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-3xl bg-gradient-to-br from-amber-200 via-yellow-400 to-orange-500 border-4 border-white shadow-[0_0_32px_rgba(251,191,36,0.75)] flex flex-col items-center justify-center transition-all duration-200 ${_snkRolling || _snk.dice ? 'opacity-95 scale-100' : 'opacity-0 scale-75'}" style="backdrop-filter:blur(4px);">
+            <span class="text-4xl leading-none text-slate-950 font-black">${['','⚀','⚁','⚂','⚃','⚄','⚅'][_snk.dice] || '🎲'}</span>
+            <span class="text-[11px] font-black text-slate-950 leading-none mt-0.5">${_snk.dice || ''}</span>
+          </div>
         </div>
         <div class="flex items-center justify-center gap-3">
           <div class="relative">
-            <button id="snk-dice-btn" type="button" onclick="CrystalArcadePlus.snkRoll()" class="btn-3d btn-3d-gold px-6 py-3 rounded-2xl font-display font-black text-base text-slate-950 flex items-center gap-2"><span class="text-2xl leading-none">${['','⚀','⚁','⚂','⚃','⚄','⚅'][_snk.dice] || '🎲'}</span><span>ডাইস ঘোরান</span></button>
+            <button id="snk-dice-btn" type="button" onclick="CrystalArcadePlus.snkRoll()" class="btn-3d btn-3d-gold px-6 py-3 rounded-2xl font-display font-black text-base text-slate-950 flex items-center gap-2"><span class="text-2xl leading-none">🎲</span><span>ডাইস ঘোরান</span></button>
             ${_snk.dice ? `<span class="bc-badge-pop absolute -top-2.5 -right-2.5 w-7 h-7 rounded-full bg-emerald-400 border-2 border-white text-slate-950 text-xs font-black flex items-center justify-center shadow-lg">${_snk.dice}</span>` : ''}
           </div>
           <button type="button" onclick="CrystalArcadePlus.initSnakes(${_snk.count}); CrystalArcadePlus.redrawArcade();" class="btn-3d px-4 py-3 rounded-2xl glass-card border border-white/20 text-xs font-black text-white">🔄</button>
@@ -2200,8 +2221,16 @@
   /* ==========================================================================
    * 6. REALISTIC CARROM BOARD (ক্যারাম — Aim-line, Friction, Rebounds, Wood Audio)
    * ========================================================================== */
+  const CR_RACKS = [
+    { id: 'classic', label: '⭕ গোল', name: 'Classic Circle' },
+    { id: 'diamond', label: '💎 ডায়মন্ড', name: 'Diamond' },
+    { id: 'star', label: '⭐ তারা', name: 'Star Rack' },
+    { id: 'triangle', label: '🔺 ত্রিভুজ', name: 'Triangle' },
+    { id: 'cross', label: '✚ চ্যালেঞ্জ', name: 'Challenge Cross' }
+  ];
   let _cr = {
     mode: 'pass', turn: 0, score: [0, 0], pieces: [], striker: null,
+    rackIdx: 0,
     aiming: false, aimX: 0, aimY: 0, dragX: 0, dragY: 0, moving: false,
     raf: null, msg: 'স্ট্রাইকার টেনে লক্ষ্য ঠিক করো!', winner: -1
   };
@@ -2209,16 +2238,45 @@
   const CR_POCKET_R = 19;
   const CR_FRICTION = 0.982;
 
-  function crCreatePieces() {
+  function crCreatePieces(rackId) {
     const c = CR_SIZE / 2;
+    const id = rackId || CR_RACKS[_cr.rackIdx % CR_RACKS.length].id;
     const out = [{ id: 'queen', kind: 'queen', x: c, y: c, vx: 0, vy: 0, r: 10, alive: true }];
-    for (let i = 0; i < 6; i++) {
-      const a = (i * Math.PI) / 3;
-      out.push({ id: 'w' + i, kind: i % 2 === 0 ? 'white' : 'black', x: c + Math.cos(a) * 23, y: c + Math.sin(a) * 23, vx: 0, vy: 0, r: 10, alive: true });
-    }
-    for (let i = 0; i < 6; i++) {
-      const a = (i * Math.PI) / 3 + Math.PI / 6;
-      out.push({ id: 'b' + i, kind: i % 2 === 0 ? 'black' : 'white', x: c + Math.cos(a) * 44, y: c + Math.sin(a) * 44, vx: 0, vy: 0, r: 10, alive: true });
+    const pushCoin = (cid, kind, x, y) => out.push({ id: cid, kind, x, y, vx: 0, vy: 0, r: 10, alive: true });
+    if (id === 'diamond') {
+      const pts = [[0,-25],[25,0],[0,25],[-25,0],[0,-50],[50,0],[0,50],[-50,0],[26,-26],[26,26],[-26,26],[-26,-26]];
+      pts.forEach(([dx, dy], i) => pushCoin('d' + i, i % 2 === 0 ? 'white' : 'black', c + dx, c + dy));
+    } else if (id === 'star') {
+      for (let i = 0; i < 5; i++) {
+        const a = (i * Math.PI * 2) / 5 - Math.PI / 2;
+        pushCoin('s1_' + i, 'white', c + Math.cos(a) * 26, c + Math.sin(a) * 26);
+        pushCoin('s2_' + i, 'black', c + Math.cos(a) * 50, c + Math.sin(a) * 50);
+      }
+      for (let i = 0; i < 2; i++) pushCoin('s3_' + i, i === 0 ? 'white' : 'black', c + (i === 0 ? -36 : 36), c + 24);
+    } else if (id === 'triangle') {
+      let idx = 0;
+      for (let row = 1; row <= 4; row++) {
+        for (let col = 0; col < row; col++) {
+          const x = c + (col - (row - 1) / 2) * 23;
+          const y = c - 38 + row * 21;
+          if (Math.hypot(x - c, y - c) < 16) continue;
+          pushCoin('t' + idx, idx % 2 === 0 ? 'white' : 'black', x, y);
+          idx++;
+        }
+      }
+    } else if (id === 'cross') {
+      [[-24,0],[24,0],[0,-24],[0,24],[-48,0],[48,0],[0,-48],[0,48],[-30,-30],[30,-30],[-30,30],[30,30]].forEach(([dx, dy], i) => {
+        pushCoin('x' + i, i % 2 === 0 ? 'white' : 'black', c + dx, c + dy);
+      });
+    } else {
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        pushCoin('w' + i, i % 2 === 0 ? 'white' : 'black', c + Math.cos(a) * 23, c + Math.sin(a) * 23);
+      }
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3 + Math.PI / 6;
+        pushCoin('b' + i, i % 2 === 0 ? 'black' : 'white', c + Math.cos(a) * 44, c + Math.sin(a) * 44);
+      }
     }
     return out;
   }
@@ -2227,13 +2285,21 @@
     _cr.striker = { x: CR_SIZE / 2, y: turnIdx === 0 ? CR_SIZE - 56 : 56, vx: 0, vy: 0, r: 13, alive: true };
   }
 
-  function initCarrom(mode) {
+  function initCarrom(mode, forceRackIdx) {
     if (_cr.raf) { cancelAnimationFrame(_cr.raf); _cr.raf = null; }
     if (mode) _cr.mode = mode;
+    if (typeof forceRackIdx === 'number') _cr.rackIdx = forceRackIdx % CR_RACKS.length;
+    else _cr.rackIdx = (getLv('carrom') - 1 + _cr.rackIdx) % CR_RACKS.length;
     _cr.turn = 0; _cr.score = [0, 0]; _cr.winner = -1; _cr.moving = false; _cr.aiming = false;
-    _cr.pieces = crCreatePieces();
+    _cr.pieces = crCreatePieces(CR_RACKS[_cr.rackIdx].id);
     crResetStriker(0);
-    _cr.msg = 'পিছনে টেনে স্ট্রাইকার ছাড়ো!';
+    _cr.msg = `${CR_RACKS[_cr.rackIdx].label} র‍্যাক — পিছনে টেনে স্ট্রাইকার ছাড়ো!`;
+  }
+
+  function crSetRack(idx) {
+    _cr.rackIdx = Math.max(0, Math.min(CR_RACKS.length - 1, idx));
+    initCarrom(_cr.mode, _cr.rackIdx);
+    redrawArcade();
   }
 
   function crSetMode(m) {
@@ -2445,13 +2511,16 @@
           ${[['pass','👥 2-প্লেয়ার'],['ai','🤖 বনাম AI'],['room','🌐 বন্ধুদের সাথে']].map(([k,l]) => `<button type="button" onclick="CrystalArcadePlus.crSetMode('${k}')" class="btn-3d py-2 rounded-xl text-[10.5px] font-black border ${_cr.mode === k ? 'bg-cyan-400 text-slate-950 border-white' : 'glass-card text-white border-white/15'}">${l}</button>`).join('')}
         </div>
         ${_cr.mode === 'room' ? FriendRooms.renderRoomPanel('carrom', 'Carrom Board', 'CrystalArcadePlus.crCreateRoom()', 'CrystalArcadePlus.crJoinRoom') : ''}
+        <div class="flex items-center justify-center gap-1 flex-wrap">
+          ${CR_RACKS.map((rk, i) => `<button type="button" onclick="CrystalArcadePlus.crSetRack(${i})" class="px-2 py-0.5 rounded-full text-[9.5px] font-black border ${_cr.rackIdx === i ? 'bg-amber-400 text-slate-950 border-white' : 'glass-card text-amber-100 border-white/15'}">${rk.label}</button>`).join('')}
+        </div>
         <div class="text-center text-xs font-black text-amber-200">${esc(_cr.msg)}</div>
         <div class="mx-auto rounded-2xl overflow-hidden border-2 border-amber-400/70 shadow-2xl" style="width:${CR_SIZE}px;max-width:100%;">
           <canvas id="carrom-canvas" class="w-full block touch-none cursor-pointer" style="height:${CR_SIZE}px;"
             onmousedown="CrystalArcadePlus.crPointerDown(event)" onmousemove="CrystalArcadePlus.crPointerMove(event)" onmouseup="CrystalArcadePlus.crPointerUp()"
             ontouchstart="CrystalArcadePlus.crPointerDown(event)" ontouchmove="CrystalArcadePlus.crPointerMove(event)" ontouchend="CrystalArcadePlus.crPointerUp()"></canvas>
         </div>
-        <button type="button" onclick="CrystalArcadePlus.initCarrom(); CrystalArcadePlus.redrawArcade();" class="btn-3d btn-3d-gold w-full py-2.5 rounded-2xl font-black text-xs text-slate-950">🔄 নতুন ক্যারাম বোর্ড</button>
+        <button type="button" onclick="CrystalArcadePlus.initCarrom('${_cr.mode}', ${(_cr.rackIdx + 1) % CR_RACKS.length}); CrystalArcadePlus.redrawArcade();" class="btn-3d btn-3d-gold w-full py-2.5 rounded-2xl font-black text-xs text-slate-950">🔄 পরবর্তী র‍্যাক / নতুন বোর্ড</button>
       </div>
     `;
   }
@@ -2493,7 +2562,7 @@
     // Snakes & Ladders
     initSnakes, renderSnakes, drawSnakesBoard, snkRoll, snkSetMode, snkCreateRoom, snkJoinRoom,
     // Carrom Board
-    initCarrom, renderCarrom, drawCarrom, crSetMode, crCreateRoom, crJoinRoom, crPointerDown, crPointerMove, crPointerUp,
+    initCarrom, renderCarrom, drawCarrom, crSetMode, crSetRack, CR_RACKS, crCreateRoom, crJoinRoom, crPointerDown, crPointerMove, crPointerUp,
     // Sudoku
     initSudoku, renderSudoku, sdkSelect, sdkPut, sdkHint
   };

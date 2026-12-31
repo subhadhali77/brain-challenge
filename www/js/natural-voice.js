@@ -181,7 +181,23 @@
   function sanitizePunctuationForTTS(raw, langCode = 'en-IN') {
     let s = String(raw || '')
       .replace(/<[^>]*>/g, ' ')
-      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ')
+      .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ');
+
+    if (/^bn|^hi/i.test(langCode)) {
+      // Authentic Sanskrit/Bengali phonetic cues applied ONLY to hidden TTS string (display stays 100% original)
+      s = s
+        .replace(/(^|\s)ওঁ(?=\s|$|[.,।॥!?])/g, '$1ওম্')
+        .replace(/নমঃ(?=\s|$|[.,।॥!?])/g, 'নমহ্')
+        .replace(/পুনঃ(?=\s|$|[.,।॥!?])/g, 'পুনহ্')
+        .replace(/প্রাতঃ(?=\s|$|[.,।॥!?])/g, 'প্রাতহ্')
+        .replace(/অন্তঃকরণ/g, 'অন্তহ্ করণ')
+        .replace(/দুঃখ/g, 'দুখ্খো')
+        .replace(/নিঃশব্দ/g, 'নিশব্দ')
+        .replace(/([\u0980-\u09FF])ঃ(?=\s|$|[.,।॥!?])/g, '$1হ্')
+        .replace(/বেদ-বেদান্ত-বেদাঙ্গ/g, 'বেদ বেদান্ত বেদাঙ্গ');
+    }
+
+    s = s
       // Replace Bengali danda / double danda with natural pause period so TTS never says "দাঁড়ি"
       .replace(/[।॥]+/g, '. ')
       // Strip all punctuation names TTS might read aloud

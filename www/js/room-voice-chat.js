@@ -17,13 +17,19 @@
   let _localStream = null;
   let _remoteAudio = null;
   let _unsubSig = null;
+  let _unsubChat = null;
   let _roomCode = '';
   let _role = 'host';
   let _micOn = false;
   let _spkOn = true;
+  let _chatOpen = false;
   let _status = 'idle'; // idle | connecting | live | error
   let _messages = []; // { id, text, from, ts }
+  let _chatLog = []; // { sender, text, ts }
   let _fadeTimers = [];
+  let _waveRaf = null;
+  let _meterCtx = null;
+  let _meterAnalyser = null;
   let _wasPausedByLifecycle = false;
 
   function esc(str) {
@@ -209,6 +215,86 @@
     } catch (e) {}
   }
 
+  function stopWaveMeter() {
+    if (_waveRaf) { cancelAnimationFrame(_waveRaf); _waveRaf = null; }
+    try { if (_meterCtx && _meterCtx.close) _meterCtx.close().catch(() => {}); } catch (e) {}
+    _meterCtx = null; _meterAnalyser = null;
+    const bars = typeof document !== 'undefined' ? document.querySelectorAll('.rvc-wave-bar') : [];
+    bars.forEach((b) => { b.style.height = '4px'; });
+  }
+
+  function startWaveMeter(stream) {
+    stopWaveMeter();
+    if (!stream || typeof root.AudioContext !== 'function' && typeof root.webkitAudioContext !== 'function') return;
+    try {
+      const AC = root.AudioContext || root.webkitAudioContext;
+      _meterCtx = new AC();
+      const src = _meterCtx.createMediaStreamSource(stream);
+      _meterAnalyser = _meterCtx.createAnalyser();
+      _meterAnalyser.fftSize = 32;
+      src.connect(_meterAnalyser);
+      const buf = new Uint8Array(_meterAnalyser.frequencyBinCount);
+      const tick = () => {
+        if (!_meterAnalyser || (typeof document !== 'undefined' && document.hidden)) { stopWaveMeter(); return; }
+        _meterAnalyser.getByteFrequencyData(buf);
+        const bars = document.querySelectorAll('.rvc-wave-bar');
+        bars.forEach((b, i) => {
+          const v = buf[Math.min(buf.length - 1, i + 1)] || 0;
+          b.style.height = `${Math.max(4, Math.min(18, 4 + Math.round((v / 255) * 14)))}px`;
+        });
+        _waveRaf = requestAnimationFrame(tick);
+      };
+      _waveRaf = requestAnimationFrame(tick);
+    } catch (e) {}
+  }
+
+  function getChatColRef(code) {
+    const fb = root.FirebaseBackend;
+    if (!fb || !fb.db || typeof fb.db.collection !== 'function' || !code) return null;
+    return fb.db.collection('arcade_rooms').doc(String(code).toUpperCase()).collection('messages');
+  }
+
+  function bindChatListener(code) {
+    if (typeof _unsubChat === 'function') { try { _unsubChat(); } catch (e) {} _unsubChat = null; }
+    const col = getChatColRef(code);
+    if (!col || !col.orderBy) return;
+    try {
+      _unsubChat = col.orderBy('ts', 'desc').limit(18).onSnapshot((snap) => {
+        if (!snap || !snap.docs) return;
+        const rows = snap.docs.map((d) => d.data() || {}).reverse();
+        _chatLog = rows;
+        renderChatLog();
+      }, () => {});
+    } catch (e) {}
+  }
+
+  function renderChatLog() {
+    const el = document.getElementById('rvc-chat-log');
+    if (!el) return;
+    if (!_chatLog.length) {
+      el.innerHTML = `<div class="text-[10px] text-slate-400 text-center py-2">বন্ধুর সাথে এখানে চ্যাট করুন…</div>`;
+      return;
+    }
+    el.innerHTML = _chatLog.map((m) => `
+      <div class="text-[10.5px] leading-snug"><span class="font-black text-amber-300">${esc(m.sender || 'Player')}:</span> <span class="text-white">${esc(m.text || '')}</span></div>
+    `).join('');
+    el.scrollTop = el.scrollHeight;
+  }
+
+  function toggleChat() {
+    _chatOpen = !_chatOpen;
+    const panel = document.getElementById('rvc-chat-drawer');
+    if (panel) panel.classList.toggle('hidden', !_chatOpen);
+    if (_chatOpen) renderChatLog();
+  }
+
+  function getMyDisplayName() {
+    try {
+      const p = root.StateStore && root.StateStore.state && root.StateStore.state.player;
+      return String((p && p.name) || 'Player').slice(0, 18);
+    } catch (e) { return 'Player'; }
+  }
+
   async function toggleMic() {
     if (!_micOn) {
       if (!root.navigator || !root.navigator.mediaDevices || !root.navigator.mediaDevices.getUserMedia) {
@@ -218,8 +304,18 @@
       try {
         _localStream = await root.navigator.mediaDevices.getUserMedia({ audio: true, video: false });
         _micOn = true;
+        startWaveMeter(_localStream);
         if (_pc) {
           _localStream.getTracks().forEach((tr) => _pc.addTrack(tr, _localStream));
+          // Clean renegotiation when turning mic on mid-call
+          if (_role === 'host' && _pc.signalingState === 'stable') {
+            try {
+              const offer = await _pc.createOffer();
+              await _pc.setLocalDescription(offer);
+              const ref = getSigRef(_roomCode);
+              if (ref) await ref.set({ offer: JSON.stringify(offer), updatedAt: Date.now() }, { merge: true });
+            } catch (e) {}
+          }
         }
         pushEphemeralBubble('🎤 মাইক চালু', 'me');
       } catch (e) {
@@ -227,6 +323,7 @@
         if (root.UIRenderer && root.UIRenderer.showToast) root.UIRenderer.showToast('মাইক অনুমতি দিন', '⚠️');
       }
     } else {
+      stopWaveMeter();
       if (_localStream) {
         _localStream.getTracks().forEach((t) => t.stop());
         _localStream = null;
@@ -246,11 +343,19 @@
   }
 
   function sendQuick(text) {
-    const clean = String(text || '').trim().slice(0, 60);
+    const clean = String(text || '').trim().slice(0, 80);
     if (!clean) return;
     pushEphemeralBubble(clean, 'me');
     if (_dc && _dc.readyState === 'open') {
       try { _dc.send(JSON.stringify({ text: clean, ts: Date.now() })); } catch (e) {}
+    }
+    const col = _roomCode ? getChatColRef(_roomCode) : null;
+    if (col && typeof col.add === 'function') {
+      col.add({ sender: getMyDisplayName(), text: clean, ts: Date.now() }).catch(() => {});
+    } else {
+      _chatLog.push({ sender: getMyDisplayName(), text: clean, ts: Date.now() });
+      if (_chatLog.length > 18) _chatLog = _chatLog.slice(-18);
+      renderChatLog();
     }
   }
 
@@ -264,11 +369,14 @@
   }
 
   function leave(deleteSignal = true) {
+    stopWaveMeter();
     _fadeTimers.forEach((id) => clearTimeout(id));
     _fadeTimers = [];
     _messages = [];
+    _chatLog = [];
     renderBubbles();
     if (typeof _unsubSig === 'function') { try { _unsubSig(); } catch (e) {} _unsubSig = null; }
+    if (typeof _unsubChat === 'function') { try { _unsubChat(); } catch (e) {} _unsubChat = null; }
     if (deleteSignal && _roomCode) {
       const ref = getSigRef(_roomCode);
       if (ref && typeof ref.delete === 'function') ref.delete().catch(() => {});
@@ -286,25 +394,39 @@
   function renderFloatingBar(roomCode) {
     const code = String(roomCode || '').trim().toUpperCase();
     if (code && code.length === 6 && _roomCode !== code) {
-      setTimeout(() => joinRoom(code, (root.CrystalArcadePlus && root.CrystalArcadePlus.FriendRooms && root.CrystalArcadePlus.FriendRooms.role) || 'host'), 80);
+      setTimeout(() => {
+        joinRoom(code, (root.CrystalArcadePlus && root.CrystalArcadePlus.FriendRooms && root.CrystalArcadePlus.FriendRooms.role) || 'host');
+        bindChatListener(code);
+      }, 80);
     }
     ensureStyles();
     return `
       <div id="rvc-floating-wrap" class="rounded-2xl bg-slate-950/90 border border-cyan-400/45 p-2 space-y-1.5 shadow-[0_6px_22px_rgba(34,211,238,0.2)]">
         <div id="rvc-bubbles" class="flex flex-col gap-1 min-h-0"></div>
-        <div class="flex items-center justify-between gap-1.5">
+        <div class="flex items-center justify-between gap-1.5 flex-wrap">
           <div class="flex items-center gap-1.5">
             <span id="rvc-status-dot" class="w-2 h-2 rounded-full ${_status === 'live' ? 'bg-emerald-400' : 'bg-amber-400'}"></span>
             <button id="rvc-mic-btn" type="button" onclick="RoomVoiceChat.toggleMic()" class="btn-3d px-2 py-1 rounded-xl ${_micOn ? 'bg-emerald-500 text-slate-950' : 'bg-white/10 text-slate-200 border border-white/15'} font-black text-[10px]">${_micOn ? '🎤 ON' : '🎙️ OFF'}</button>
+            <div id="rvc-wave" class="flex items-end gap-0.5 h-5 px-0.5" aria-hidden="true">
+              <span class="rvc-wave-bar w-1 bg-emerald-400 rounded-full transition-all" style="height:4px;"></span>
+              <span class="rvc-wave-bar w-1 bg-cyan-400 rounded-full transition-all" style="height:4px;"></span>
+              <span class="rvc-wave-bar w-1 bg-amber-300 rounded-full transition-all" style="height:4px;"></span>
+              <span class="rvc-wave-bar w-1 bg-cyan-400 rounded-full transition-all" style="height:4px;"></span>
+              <span class="rvc-wave-bar w-1 bg-emerald-400 rounded-full transition-all" style="height:4px;"></span>
+            </div>
             <button id="rvc-spk-btn" type="button" onclick="RoomVoiceChat.toggleSpeaker()" class="btn-3d px-2 py-1 rounded-xl ${_spkOn ? 'bg-cyan-500/25 border border-cyan-300/50 text-cyan-100' : 'bg-rose-500/20 border border-rose-300/40 text-rose-200'} font-black text-[10px]">${_spkOn ? '🔊' : '🔇'}</button>
+            <button type="button" onclick="RoomVoiceChat.toggleChat()" class="btn-3d px-2 py-1 rounded-xl bg-indigo-500/30 border border-indigo-300/45 text-indigo-100 font-black text-[10px]">💬</button>
           </div>
           <div class="flex items-center gap-1">
             ${QUICK_EMOJIS.map((em) => `<button type="button" onclick="RoomVoiceChat.sendQuick('${em}')" class="btn-3d w-7 h-7 rounded-lg bg-white/10 border border-white/15 text-sm flex items-center justify-center">${em}</button>`).join('')}
           </div>
         </div>
-        <div class="flex gap-1.5">
-          <input id="rvc-chat-inp" type="text" maxlength="60" placeholder="ছোট মেসেজ লিখুন..." onkeydown="if(event.key==='Enter')RoomVoiceChat.sendTextFromUI()" class="flex-1 min-w-0 rounded-xl bg-white/10 border border-white/20 px-2.5 py-1 text-[10.5px] text-white placeholder-slate-400 focus:outline-none focus:border-cyan-300" />
-          <button type="button" onclick="RoomVoiceChat.sendTextFromUI()" class="btn-3d px-2.5 py-1 rounded-xl bg-amber-400 text-slate-950 font-black text-[10px]">পাঠান</button>
+        <div id="rvc-chat-drawer" class="${_chatOpen ? '' : 'hidden'} rounded-xl bg-slate-900/90 border border-white/15 p-2 space-y-1.5">
+          <div id="rvc-chat-log" class="max-h-24 overflow-y-auto no-scrollbar space-y-1"></div>
+          <div class="flex gap-1.5">
+            <input id="rvc-chat-inp" type="text" maxlength="80" placeholder="ছোট মেসেজ লিখুন..." onkeydown="if(event.key==='Enter')RoomVoiceChat.sendTextFromUI()" class="flex-1 min-w-0 rounded-xl bg-white/10 border border-white/20 px-2.5 py-1 text-[10.5px] text-white placeholder-slate-400 focus:outline-none focus:border-cyan-300" />
+            <button type="button" onclick="RoomVoiceChat.sendTextFromUI()" class="btn-3d px-2.5 py-1 rounded-xl bg-amber-400 text-slate-950 font-black text-[10px]">পাঠান</button>
+          </div>
         </div>
       </div>
     `;
@@ -315,6 +437,7 @@
    * -------------------------------------------------------------------------- */
   function pauseAllAudioNow() {
     _wasPausedByLifecycle = true;
+    stopWaveMeter();
     try { if ('speechSynthesis' in root) root.speechSynthesis.cancel(); } catch (e) {}
     try {
       if (root.Capacitor && root.Capacitor.Plugins && root.Capacitor.Plugins.TextToSpeech) {
@@ -373,6 +496,7 @@
     leave,
     toggleMic,
     toggleSpeaker,
+    toggleChat,
     sendQuick,
     sendTextFromUI,
     renderFloatingBar,

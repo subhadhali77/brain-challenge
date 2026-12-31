@@ -110,6 +110,24 @@ service cloud.firestore {
       allow delete: if request.auth != null && roomCode.matches('^[A-Za-z0-9]{6}$');
     }
 
+    // 3c. Live In-Game Room Chat Messages (bounded, escaped on client)
+    match /arcade_rooms/{roomId}/messages/{msgId} {
+      allow read: if request.auth != null && roomId.matches('^[A-Za-z0-9]{6}$');
+      allow create: if request.auth != null
+                    && roomId.matches('^[A-Za-z0-9]{6}$')
+                    && request.resource.data.keys().hasOnly(['sender', 'text', 'ts'])
+                    && request.resource.data.sender is string && request.resource.data.sender.size() <= 24
+                    && request.resource.data.text is string && request.resource.data.text.size() <= 120
+                    && num(request.resource.data, 'ts', 0) > 0;
+      allow update, delete: if false;
+    }
+
+    // 3d. Play Store App Update Config (Admin write via Console only)
+    match /app_config/version_info {
+      allow read: if true;
+      allow write: if false;
+    }
+
     // 4. Google Play Redeem Requests (legacy read-only protection)
     match /redeem_requests/{reqId} {
       allow read: if request.auth != null && resource.data.uid == request.auth.uid;

@@ -228,11 +228,10 @@
   }
 
   function renderAvatarBadge(name, sizePx = 36) {
-    const clean = String(name || 'B').trim();
-    const initial = clean ? clean.charAt(0).toUpperCase() : 'B';
+    const clean = String(name || 'User').trim();
     const px = Math.max(24, Number(sizePx) || 36);
-    const fs = Math.round(px * 0.44);
-    return `<div class="rounded-full bg-gradient-to-br from-cyan-400 via-indigo-500 to-fuchsia-500 flex items-center justify-center font-display font-black text-white shrink-0 border-2 border-white/60 shadow-lg" style="width:${px}px;height:${px}px;font-size:${fs}px;line-height:1;">${esc(initial)}</div>`;
+    const ic = Math.round(px * 0.56);
+    return `<div class="rounded-full bg-gradient-to-br from-cyan-400 via-indigo-500 to-fuchsia-500 flex items-center justify-center text-white shrink-0 border-2 border-white/70 shadow-lg" style="width:${px}px;height:${px}px;" title="${esc(clean)}"><svg width="${ic}" height="${ic}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2.2c-4.4 0-8 2.2-8 5v1.3a.5.5 0 0 0 .5.5h15a.5.5 0 0 0 .5-.5V19.2c0-2.8-3.6-5-8-5z"/></svg></div>`;
   }
 
   function renderHomeRankAndTrophies() {
