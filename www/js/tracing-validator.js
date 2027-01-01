@@ -14,8 +14,8 @@
 (function (root) {
   'use strict';
 
-  const MIN_ACCURACY = 75;
-  const MIN_COVERAGE = 0.75;
+  const MIN_ACCURACY = 85;
+  const MIN_COVERAGE = 0.85;
   const PATH_TOLERANCE_PX = 24;
   const CHECKPOINT_HIT_RADIUS = 36;
   const FONT_SPEC = 'bold 162px "Hind Siliguri", "Plus Jakarta Sans", sans-serif';
@@ -521,20 +521,43 @@
   }
 
   function computeStats(state) {
-    const totalPts = state.strokes.reduce((acc, s) => acc + s.pts.length, 0);
-    const validPts = state.strokes.reduce((acc, s) => acc + s.pts.filter((p) => p.valid).length, 0);
+    const allUserPts = state.strokes.reduce((acc, s) => acc.concat(s.pts), []);
+    const totalPts = allUserPts.length;
+    const validPts = allUserPts.filter((p) => p.valid).length;
     const accuracy = totalPts > 0 ? Math.round((validPts / totalPts) * 100) : 0;
     const sk = state.mask.skeleton;
     const coverage = sk.length > 0 ? sk.filter((p) => p.hit).length / sk.length : 0;
     const cps = state.mask.checkpoints;
     const cpHit = cps.filter((c) => c.hit).length;
+    // Strict sequential per-stroke validation prevents a single random line from falsely passing 100%
+    const scaledStrokes = state.mask.scaledStrokes || [];
+    let strokesPassed = 0;
+    const minStrokeCov = [];
+    for (let si = 0; si < scaledStrokes.length; si++) {
+      const sp = scaledStrokes[si] || [];
+      if (!sp.length) { strokesPassed++; continue; }
+      let hitCount = 0;
+      for (let pi = 0; pi < sp.length; pi++) {
+        const pt = sp[pi];
+        const ok = allUserPts.some((u) => ((u.x - pt[0]) ** 2 + (u.y - pt[1]) ** 2) <= 28 * 28);
+        if (ok) hitCount++;
+      }
+      const frac = hitCount / sp.length;
+      minStrokeCov.push(frac);
+      if (frac >= 0.80) strokesPassed++;
+    }
+    const allStrokesPassed = scaledStrokes.length === 0 || strokesPassed === scaledStrokes.length;
     return {
       totalPts,
       accuracy,
       coverage,
       coveragePct: Math.round(coverage * 100),
       cpHit,
-      cpTotal: cps.length
+      cpTotal: cps.length,
+      strokesPassed,
+      strokesTotal: scaledStrokes.length,
+      allStrokesPassed,
+      minStrokeCov
     };
   }
 
@@ -818,8 +841,8 @@
       const stats = computeStats(_active);
       // Genuine geometric path matching: >=75% guide coverage AND >=75% inside tight stroke boundary
       const validOk = _active.mode === 'look'
-        ? (stats.totalPts >= 20 && stats.coverage >= 0.65 && stats.accuracy >= 65)
-        : (stats.totalPts >= 22 && stats.coverage >= MIN_COVERAGE && stats.accuracy >= MIN_ACCURACY);
+        ? (stats.totalPts >= 22 && stats.coverage >= 0.75 && stats.accuracy >= 75 && stats.allStrokesPassed)
+        : (stats.totalPts >= 24 && stats.coverage >= MIN_COVERAGE && stats.accuracy >= MIN_ACCURACY && stats.allStrokesPassed);
 
       if (validOk) {
         finishSuccess(_active, stats);
@@ -945,12 +968,13 @@
         const stats = computeStats(state);
         if (
           state.mode === 'trace'
-          && stats.totalPts >= 22
+          && stats.totalPts >= 24
           && stats.coverage >= MIN_COVERAGE
           && stats.accuracy >= MIN_ACCURACY
+          && stats.allStrokesPassed
         ) {
           finishSuccess(state, stats);
-        } else if (stats.totalPts >= 14 && stats.accuracy < 58) {
+        } else if (stats.totalPts >= 14 && stats.accuracy < 60) {
           state.strokes = [];
           state.mask.skeleton.forEach((p) => { p.hit = false; });
           state.lastHintMsg = MSG_WRONG;

@@ -901,6 +901,8 @@
         if (window.QuizPlusEngine) QuizPlusEngine.syncLiveQuestions().catch(() => {});
         if (!StateStore.state.settings.languageSelected) {
           Router.navigate('lang-gate', {}, true);
+        } else if (!StateStore.state.settings.ageGroup) {
+          Router.navigate('age-gate', {}, true);
         } else {
           Router.navigate('home', {}, true);
         }
@@ -1017,9 +1019,6 @@
 
       async saveAgeGroup(ageGroup) {
         StateStore.state.settings.ageGroup = ageGroup;
-        if (ageGroup === 'under18') {
-          StateStore.state.settings.language = 'বাংলা (Bengali)';
-        }
         StateStore.save();
         await AdMobEngine.applyAgeConfiguration();
         if (this.db && this.uid) {
@@ -2687,6 +2686,8 @@
           case 'rhymes-studio': c.innerHTML = window.RhymesStudio ? RhymesStudio.renderScreen() : this.screenHome(); break;
           case 'epic-heritage': c.innerHTML = window.EpicHeritage ? EpicHeritage.renderScreen() : this.screenHome(); break;
           case 'essential-gk': c.innerHTML = window.PracticalKnowledge ? PracticalKnowledge.renderHubScreen(params.tab || null) : this.screenHome(); break;
+          case 'sports-hub': c.innerHTML = window.SportsAthletes ? SportsAthletes.renderScreen() : this.screenHome(); break;
+          case 'leaders-encyclopedia': c.innerHTML = window.IndiaAllStates ? IndiaAllStates.renderScreen() : this.screenHome(); break;
           case 'exam-hub': c.innerHTML = this.screenExamHub(); break;
           case 'exam-play': c.innerHTML = this.screenExamPlay(); break;
           case 'exam-result': c.innerHTML = this.screenExamResult(params); break;
@@ -2704,7 +2705,7 @@
           case 'baby-hub':
             c.innerHTML = window.AchievementSystem ? AchievementSystem.renderTrophyScreen() : this.screenHome(); break;
           case 'refer':
-          case 'age-gate':
+          case 'age-gate': c.innerHTML = this.screenAgeGate(); break;
           default: c.innerHTML = this.screenHome();
         }
       },
@@ -2931,6 +2932,7 @@
             </header>
 
             <div class="flex-1 overflow-y-auto no-scrollbar px-3.5 pb-[84px] pt-2.5 space-y-3">
+              ${window.LiveCurrentAffairs ? LiveCurrentAffairs.renderHomeCard() : ''}
               ${window.AchievementSystem ? AchievementSystem.renderHomeRankAndTrophies() : ''}
 
               <section class="glossy-3d-card rounded-3xl p-4 border-indigo-400/40">
@@ -2941,8 +2943,8 @@
                 <div class="grid grid-cols-2 gap-2.5 mt-3.5">
                   <button onclick="SoundManager.click(); Router.navigate('arcade-hub')" class="btn-3d glossy-3d-card py-3.5 px-2.5 rounded-2xl text-left border border-cyan-300/50 bg-gradient-to-br from-fuchsia-600/75 via-purple-700/80 to-cyan-600/80">
                     <div class="text-2xl mb-1">🎮</div>
-                    <div class="font-display font-black text-[12px] text-white leading-tight">${curG === 'bn' ? '২৫টি প্রিমিয়াম ব্রেন গেম' : curG === 'hi' ? '25 प्रीमियम ब्रेन गेम' : '25 Premium Brain Games'}</div>
-                    <div class="text-[10px] text-cyan-100/90 mt-0.5">${curG === 'bn' ? 'ছবি দেখে চেনা, লুডো, ক্যারাম' : curG === 'hi' ? 'तस्वीर पहचानो, लूडो, कैरम' : 'Photos, Water Sort, Ludo, Carrom'}</div>
+                    <div class="font-display font-black text-[12px] text-white leading-tight">${curG === 'bn' ? '২৬টি প্রিমিয়াম ব্রেন গেম' : curG === 'hi' ? '26 प्रीमियम ब्रेन गेम' : '26 Premium Brain Games'}</div>
+                    <div class="text-[10px] text-cyan-100/90 mt-0.5">${curG === 'bn' ? 'তীর-ধনুক, ক্যারাম, লুডো, দাবা' : curG === 'hi' ? 'तीरंदाजी, कैरम, लूडो, चेस' : 'Archery, Carrom, Ludo, Chess'}</div>
                   </button>
                   <button onclick="SoundManager.click(); if(window.SpokenEnglishCoach){ SpokenEnglishCoach.openHub(); } Router.navigate('spoken-english')" class="btn-3d glossy-3d-card py-3.5 px-2.5 rounded-2xl text-left border border-emerald-300/50 bg-gradient-to-br from-emerald-600/80 to-teal-700/85">
                     <div class="text-2xl mb-1">🗣️</div>
@@ -2978,6 +2980,22 @@
                     <div class="font-display font-black text-[11px] text-fuchsia-100 leading-tight">${curG === 'bn' ? 'প্রার্থনা ও মন্ত্র' : curG === 'hi' ? 'प्रार्थना व मंत्र' : 'Prayers'}</div>
                   </button>
                 </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <button onclick="SoundManager.click(); Router.navigate('sports-hub')" class="btn-3d glossy-3d-card rounded-2xl p-2.5 text-left border border-emerald-300/50 bg-gradient-to-br from-emerald-700/45 to-teal-900/55 flex items-center gap-2">
+                    <span class="text-2xl shrink-0">🏆</span>
+                    <div class="min-w-0">
+                      <div class="font-display font-black text-[11px] text-emerald-100 leading-tight">${curG === 'bn' ? 'খেলাধুলা ও স্পোর্টস' : curG === 'hi' ? 'खेल और खिलाड़ी' : 'Sports & Athletes'}</div>
+                      <div class="text-[9px] text-emerald-200/80 truncate">${curG === 'bn' ? 'আসল ছবি ও কুইজ' : curG === 'hi' ? 'असली फोटो व क्विज़' : 'Real Photos & Quiz'}</div>
+                    </div>
+                  </button>
+                  <button onclick="SoundManager.click(); Router.navigate('leaders-encyclopedia')" class="btn-3d glossy-3d-card rounded-2xl p-2.5 text-left border border-orange-300/50 bg-gradient-to-br from-orange-700/45 to-indigo-900/55 flex items-center gap-2">
+                    <span class="text-2xl shrink-0">🏛️</span>
+                    <div class="min-w-0">
+                      <div class="font-display font-black text-[11px] text-amber-100 leading-tight">${curG === 'bn' ? 'ভারত ও রাজ্য নেতৃত্ব' : curG === 'hi' ? 'भारत व राज्य नेतृत्व' : 'India & 28 States'}</div>
+                      <div class="text-[9px] text-amber-200/80 truncate">${curG === 'bn' ? '২৮ রাজ্য · ৮ UT' : curG === 'hi' ? '28 राज्य · 8 UT' : 'All Leaders & Quiz'}</div>
+                    </div>
+                  </button>
+                </div>
                 <button onclick="SoundManager.click(); Router.navigate('essential-gk')" class="btn-3d w-full glossy-3d-card rounded-2xl p-3 text-left border-2 border-emerald-400/55 bg-gradient-to-r from-emerald-950/75 via-teal-950/80 to-cyan-950/75 flex items-center gap-3">
                   <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center text-2xl shrink-0 border border-emerald-100/50 shadow-lg">🌍</div>
                   <div class="min-w-0 flex-1">
@@ -2987,7 +3005,11 @@
                   </div>
                   <span class="text-emerald-300 text-lg font-black shrink-0">→</span>
                 </button>
+                <button type="button" onclick="if(window.shareBrainChallenge)window.shareBrainChallenge();" class="btn-3d w-full rounded-2xl py-2.5 px-3 bg-gradient-to-r from-cyan-500/30 via-emerald-500/30 to-amber-500/30 border border-cyan-300/55 text-xs font-black text-white flex items-center justify-center gap-2">
+                  <span>📲</span><span>${curG === 'bn' ? 'বন্ধুদের সাথে শেয়ার করুন (Share App)' : curG === 'hi' ? 'दोस्तों के साथ शेयर करें (Share App)' : 'Share App with Friends'}</span>
+                </button>
               </section>
+              ${window.FriendsDrawer ? FriendsDrawer.renderFab() : ''}
 
               <!-- Separate Dignified Hub: Epic Heritage & Bhagavad Gita -->
               <section>
@@ -4156,6 +4178,15 @@
                 </select>
               </div>
               ${window.SocialPolish && SocialPolish.renderRateCard ? SocialPolish.renderRateCard() : ''}
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="if(window.shareBrainChallenge)window.shareBrainChallenge();" class="btn-3d rounded-2xl p-3 bg-gradient-to-r from-emerald-500/25 to-cyan-500/25 border border-cyan-300/50 text-xs font-black text-cyan-100 flex items-center justify-center gap-1.5">
+                  <span>📲</span><span>Share App</span>
+                </button>
+                <button type="button" onclick="if(window.checkPlayStoreUpdate)window.checkPlayStoreUpdate(true);" class="btn-3d rounded-2xl p-3 bg-gradient-to-r from-amber-500/25 to-orange-500/25 border border-amber-300/50 text-xs font-black text-amber-100 flex items-center justify-center gap-1.5">
+                  <span>🔄</span><span>আপডেট চেক</span>
+                </button>
+              </div>
+              <div class="text-center text-[10.5px] font-bold text-indigo-200/80">Brain Challenge v2.3.0 (Build 23)</div>
               <button onclick="Router.navigate('terms')" class="btn-3d w-full glass-card rounded-2xl p-4 flex items-center justify-between text-left border-electricCyan/30">
                 <span class="font-bold text-sm text-electricCyan">📜 ${t('fairPlayTerms')}</span>
                 <span class="text-white">➔</span>
@@ -4174,7 +4205,7 @@
             ${this.renderTopBar({ title: 'Privacy Policy & Terms', showCoins: false })}
             <div class="flex-1 overflow-y-auto no-scrollbar p-4 pb-[88px] space-y-3 text-xs text-purple-100 leading-relaxed">
               <div class="glossy-3d-card rounded-2xl p-4 space-y-2.5 border border-cyan-300/40">
-                <div class="text-[10.5px] font-black text-amber-300">Brain Challenge v2.0.0 (Build 19) · Effective Dec 29, 2026</div>
+                <div class="text-[10.5px] font-black text-amber-300">Brain Challenge v2.3.0 (Build 23) · Effective Dec 31, 2026</div>
                 <div class="rounded-xl p-3 bg-slate-950/60 border border-cyan-300/30 space-y-0.5 text-[11.5px]">
                   <div class="font-display font-black text-cyan-200">👨‍💻 Developer Information</div>
                   <div><b>Name:</b> Subha Dhali (শুভ ঢালি)</div>
@@ -4270,17 +4301,43 @@
     window.Router = Router;
     window.UIRenderer = UIRenderer;
 
-    window.CURRENT_APP_VERSION_CODE = 21;
-    window.checkPlayStoreUpdate = async function() {
+    window.CURRENT_APP_VERSION_CODE = 23;
+    window.CURRENT_APP_VERSION_NAME = 'v2.3.0 (Build 23)';
+    window.shareBrainChallenge = function() {
+      const url = 'https://play.google.com/store/apps/details?id=com.subha.brainchallenge';
+      const msg = `🧠 Brain Challenge — ২৬টি ব্রেন গেম, তীর-ধনুক, ক্যারাম, লুডো, আদর্শলিপি, ছড়া ও লাইভ কুইজ! এখনই ডাউনলোড করো:\n${url}`;
+      if (window.SocialPolish && SocialPolish.share) {
+        SocialPolish.share({ title: 'Brain Challenge', text: msg });
+      } else if (navigator.share) {
+        navigator.share({ title: 'Brain Challenge', text: msg, url }).catch(() => {});
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(msg).then(() => UIRenderer.showToast('শেয়ার লিংক কপি হয়েছে! 📲', '✨')).catch(() => {});
+      } else {
+        UIRenderer.showToast(url, '📲');
+      }
+    };
+    window.checkPlayStoreUpdate = async function(manual) {
       try {
-        if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+        if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+          if (manual) UIRenderer.showToast('অফলাইন আছেন — ইন্টারনেট চালু করুন', '📡');
+          return;
+        }
         const fb = window.FirebaseBackend;
-        if (!fb || !fb.db || typeof fb.db.collection !== 'function') return;
+        if (!fb || !fb.db || typeof fb.db.collection !== 'function') {
+          if (manual) UIRenderer.showToast(`আপনি সর্বশেষ সংস্করণে আছেন (${window.CURRENT_APP_VERSION_NAME})`, '✅');
+          return;
+        }
         const doc = await fb.db.collection('app_config').doc('version_info').get();
-        if (!doc || !doc.exists) return;
+        if (!doc || !doc.exists) {
+          if (manual) UIRenderer.showToast(`আপনি সর্বশেষ সংস্করণে আছেন (${window.CURRENT_APP_VERSION_NAME})`, '✅');
+          return;
+        }
         const info = doc.data() || {};
         const latest = Number(info.latestVersionCode) || 0;
-        if (latest <= window.CURRENT_APP_VERSION_CODE) return;
+        if (latest <= window.CURRENT_APP_VERSION_CODE) {
+          if (manual) UIRenderer.showToast(`অ্যাপটি আপ-টু-ডেট! (${window.CURRENT_APP_VERSION_NAME})`, '✅');
+          return;
+        }
         const force = Boolean(info.forceUpdate);
         const rawUrl = String(info.playStoreUrl || 'https://play.google.com/store/apps/details?id=com.subha.brainchallenge');
         const safeUrl = /^https:\/\//i.test(rawUrl) ? rawUrl : 'https://play.google.com/store/apps/details?id=com.subha.brainchallenge';
@@ -4297,19 +4354,26 @@
             </div>
           </div>
         `);
-      } catch (e) {}
+      } catch (e) {
+        if (manual) UIRenderer.showToast(`আপনি সর্বশেষ সংস্করণে আছেন (${window.CURRENT_APP_VERSION_NAME})`, '✅');
+      }
     };
 
     window.addEventListener('load', async () => {
       initParticles();
       StateStore.init();
       Router.navigate('splash', {}, true);
-      const isLoggedIn = await FirebaseBackend.init();
+      await FirebaseBackend.init();
       await AdMobEngine.init();
-      if (!isLoggedIn) {
-        Router.navigate('login', {}, true);
+      // v23 Clean Onboarding: NEVER force Google Sign-In on startup
+      if (!StateStore.state.settings.languageSelected) {
+        Router.navigate('lang-gate', {}, true);
+      } else if (!StateStore.state.settings.ageGroup) {
+        Router.navigate('age-gate', {}, true);
+      } else if (Router.currentScreen === 'splash' || Router.currentScreen === 'login') {
+        Router.navigate('home', {}, true);
       }
-      setTimeout(() => { if (window.checkPlayStoreUpdate) window.checkPlayStoreUpdate(); }, 2500);
+      setTimeout(() => { if (window.checkPlayStoreUpdate) window.checkPlayStoreUpdate(false); }, 2500);
     });
       window.checkAndPromptBengaliVoice = async function() {
       try {
@@ -4335,7 +4399,11 @@
     // Universal Android Hardware Back Button & Browser Back Navigation Handler
     (function setupHardwareBackNavigation() {
       function handleBackPress() {
-        // Stage 1: ALWAYS close any open popup modal or WorldCatalog detail card first
+        // Stage 1: Close slide-out Friends drawer, popup modal, or WorldCatalog detail card first
+        if (window.FriendsDrawer && FriendsDrawer.isOpen && FriendsDrawer.isOpen()) {
+          FriendsDrawer.close();
+          return;
+        }
         const mc = document.getElementById('modal-container');
         if (mc && mc.innerHTML.trim()) {
           UIRenderer.closeModal();
@@ -4381,9 +4449,18 @@
           else Router.navigate('home');
           return;
         }
-        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App && window.Capacitor.Plugins.App.exitApp) {
-          window.Capacitor.Plugins.App.exitApp();
-        }
+        // Only on Home screen: show Exit App confirmation modal
+        UIRenderer.showModal(`
+          <div class="space-y-3 text-center">
+            <div class="text-4xl">🚪</div>
+            <h3 class="font-display font-black text-lg text-white">Exit App? / অ্যাপ বন্ধ করবেন?</h3>
+            <p class="text-xs text-indigo-100/85">আপনি কি নিশ্চিত যে Brain Challenge থেকে বেরোতে চান?</p>
+            <div class="grid grid-cols-2 gap-2 pt-2">
+              <button type="button" onclick="UIRenderer.closeModal()" class="btn-3d glass-card py-2.5 rounded-2xl text-xs font-black text-white">Cancel / না</button>
+              <button type="button" onclick="UIRenderer.closeModal(); if(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App&&Capacitor.Plugins.App.exitApp)Capacitor.Plugins.App.exitApp();" class="btn-3d bg-rose-500 text-white py-2.5 rounded-2xl text-xs font-black">Exit / হ্যাঁ</button>
+            </div>
+          </div>
+        `);
       }
       window.addEventListener('popstate', () => handleBackPress());
       if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App && window.Capacitor.Plugins.App.addListener) {
@@ -4423,6 +4500,11 @@
 <script src="js/practical-knowledge.js"></script>
 <script src="js/spoken-english-coach.js"></script>
 <script src="js/room-voice-chat.js"></script>
+<script src="js/friends-drawer.js"></script>
+<script src="js/archery-game.js"></script>
+<script src="js/india-all-states.js"></script>
+<script src="js/sports-athletes.js"></script>
+<script src="js/live-current-affairs.js"></script>
 <script src="js/crystal-arcade-plus.js"></script>
 <script src="js/picture-mystery.js"></script>
 <script src="js/arcade-games.js"></script>

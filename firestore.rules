@@ -62,21 +62,21 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == userId;
     }
 
-    // 3. Multiplayer Friend Rooms (strict 6-char alphanumeric room ID, bounded payload, turn integrity)
+    // 3. Multiplayer Friend Rooms (strict 4–6 char alphanumeric room ID, bounded payload, turn integrity)
     match /arcade_rooms/{roomId} {
-      allow read: if request.auth != null && roomId.matches('^[A-Za-z0-9]{6}$');
+      allow read: if request.auth != null && roomId.matches('^[A-Za-z0-9]{4,6}$');
 
       allow create: if request.auth != null
-                    && roomId.matches('^[A-Za-z0-9]{6}$')
+                    && roomId.matches('^[A-Za-z0-9]{4,6}$')
                     && request.resource.data.hostUid == request.auth.uid
-                    && request.resource.data.gameId in ['water-sort', 'chess', 'ludo', 'snakes-ladders', 'carrom', 'neon-xo']
+                    && request.resource.data.gameId in ['water-sort', 'chess', 'ludo', 'snakes-ladders', 'carrom', 'neon-xo', 'archery']
                     && request.resource.data.stateJson is string
                     && request.resource.data.stateJson.size() <= 16384
                     && request.resource.data.updatedBy == request.auth.uid
                     && request.resource.data.updatedAt is int;
 
       allow update: if request.auth != null
-                    && roomId.matches('^[A-Za-z0-9]{6}$')
+                    && roomId.matches('^[A-Za-z0-9]{4,6}$')
                     && request.resource.data.gameId == resource.data.gameId
                     && request.resource.data.hostUid == resource.data.hostUid
                     && request.resource.data.stateJson is string
@@ -96,10 +96,10 @@ service cloud.firestore {
 
     // 3b. Ephemeral WebRTC P2P Voice Signaling (auto-deleted on room exit, no chat/audio stored)
     match /room_signals/{roomCode} {
-      allow read: if request.auth != null && roomCode.matches('^[A-Za-z0-9]{6}$');
+      allow read: if request.auth != null && roomCode.matches('^[A-Za-z0-9]{4,6}$');
 
       allow create, update: if request.auth != null
-                            && roomCode.matches('^[A-Za-z0-9]{6}$')
+                            && roomCode.matches('^[A-Za-z0-9]{4,6}$')
                             && request.resource.data.keys().hasOnly(['offer', 'answer', 'hostIce', 'guestIce', 'updatedAt', 'expiresAt'])
                             && num(request.resource.data, 'updatedAt', 0) > 0
                             && (!('offer' in request.resource.data) || (request.resource.data.offer is string && request.resource.data.offer.size() <= 8192))
@@ -107,14 +107,14 @@ service cloud.firestore {
                             && (!('hostIce' in request.resource.data) || (request.resource.data.hostIce is string && request.resource.data.hostIce.size() <= 2048))
                             && (!('guestIce' in request.resource.data) || (request.resource.data.guestIce is string && request.resource.data.guestIce.size() <= 2048));
 
-      allow delete: if request.auth != null && roomCode.matches('^[A-Za-z0-9]{6}$');
+      allow delete: if request.auth != null && roomCode.matches('^[A-Za-z0-9]{4,6}$');
     }
 
     // 3c. Live In-Game Room Chat Messages (bounded, escaped on client)
     match /arcade_rooms/{roomId}/messages/{msgId} {
-      allow read: if request.auth != null && roomId.matches('^[A-Za-z0-9]{6}$');
+      allow read: if request.auth != null && roomId.matches('^[A-Za-z0-9]{4,6}$');
       allow create: if request.auth != null
-                    && roomId.matches('^[A-Za-z0-9]{6}$')
+                    && roomId.matches('^[A-Za-z0-9]{4,6}$')
                     && request.resource.data.keys().hasOnly(['sender', 'text', 'ts'])
                     && request.resource.data.sender is string && request.resource.data.sender.size() <= 24
                     && request.resource.data.text is string && request.resource.data.text.size() <= 120
@@ -141,6 +141,52 @@ service cloud.firestore {
     // 5. Optional Live Current Affairs / Quiz Questions Bank (Admin write via Console)
     match /quiz_questions/{questionId} {
       allow read: if request.auth != null;
+      allow write: if false;
+    }
+
+    // 6. Real-Time Friend Presence (Online / In-Game / Offline)
+    match /presence/{userId} {
+      allow read: if request.auth != null;
+      allow create, update: if request.auth != null
+                            && request.auth.uid == userId
+                            && request.resource.data.uid == request.auth.uid
+                            && request.resource.data.status in ['online', 'ingame', 'offline']
+                            && num(request.resource.data, 'updatedAt', 0) > 0;
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // 7. Friend Requests
+    match /friend_requests/{reqId} {
+      allow read: if request.auth != null
+                  && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+      allow create: if request.auth != null
+                    && request.resource.data.fromUid == request.auth.uid
+                    && request.resource.data.status == 'pending'
+                    && request.resource.data.fromName is string
+                    && request.resource.data.fromName.size() <= 32;
+      allow update: if request.auth != null
+                    && resource.data.toUid == request.auth.uid
+                    && request.resource.data.status in ['accepted', 'rejected'];
+      allow delete: if request.auth != null
+                    && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+    }
+
+    // 8. Instant Room Code Game Invites
+    match /game_invites/{invId} {
+      allow read: if request.auth != null
+                  && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+      allow create: if request.auth != null
+                    && request.resource.data.fromUid == request.auth.uid
+                    && request.resource.data.roomCode is string
+                    && request.resource.data.roomCode.matches('^[A-Za-z0-9]{4,6}$');
+      allow delete: if request.auth != null
+                    && (resource.data.fromUid == request.auth.uid || resource.data.toUid == request.auth.uid);
+      allow update: if false;
+    }
+
+    // 9. Live Daily Current Affairs Feed (Admin write via Console only)
+    match /current_affairs/{itemId} {
+      allow read: if true;
       allow write: if false;
     }
   }

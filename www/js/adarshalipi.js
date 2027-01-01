@@ -1379,7 +1379,7 @@
       { id: 'prayers', label: g === 'hi' ? '🪷 प्रार्थना व मंत्र' : g === 'en' ? '🪷 Prayers' : '🪷 প্রার্থনা ও মন্ত্র' },
       { id: 'trace', label: g === 'hi' ? '✍️ लिखना सीखें' : g === 'en' ? '✍️ Letter Tracing' : '✍️ হাতেখড়ি' },
       { id: 'draw', label: g === 'hi' ? '🎨 चित्र व रंग' : g === 'en' ? '🎨 Draw & Color' : '🎨 আঁকা ও রঙ' },
-      { id: 'odd-one', label: g === 'hi' ? '🔎 अलग पहचानो' : g === 'en' ? '🔎 Odd One Out' : '🔎 বেমানান খোঁজো' },
+      { id: 'odd-one', label: g === 'hi' ? '🔎 अलग पहचानो' : g === 'en' ? '🔎 Odd One Out' : '🔎 অমিল খোঁজো' },
       { id: 'word-build', label: g === 'hi' ? '🧩 शब्द बनाओ' : g === 'en' ? '🧩 Word Builder' : '🧩 শব্দ গঠন' }
     ];
     let body = '';
@@ -1415,7 +1415,7 @@
       ? (isChalisaOpen ? 'হনুমান চালিশা' : (g === 'hi' ? 'प्रार्थना व मंत्र' : g === 'en' ? 'Prayers & Mantras' : 'প্রার্থনা ও মন্ত্র'))
       : _tab === 'trace' ? (g === 'hi' ? 'अक्षर लेखन अभ्यास' : g === 'en' ? 'Letter Tracing' : 'হাতেখড়ি ও বর্ণ লেখা')
       : _tab === 'draw' ? (g === 'hi' ? 'चित्रकारी और रंग' : g === 'en' ? 'Draw & Color Studio' : 'ছবি আঁকা ও রঙ করার খাতা')
-      : _tab === 'odd-one' ? (g === 'hi' ? 'अलग तस्वीर खोजो' : g === 'en' ? 'Odd One Out' : 'বেমানান ছবি খোঁজো')
+      : _tab === 'odd-one' ? (g === 'hi' ? 'अलग तस्वीर खोजो' : g === 'en' ? 'Odd One Out' : 'অমিল খোঁজো')
       : _tab === 'word-build' ? (g === 'hi' ? 'शब्द निर्माण' : g === 'en' ? 'Word Builder' : 'শব্দ গঠন')
       : (g === 'hi' ? 'आदर्शलिपि व वर्णपरिचय' : g === 'en' ? 'Adarshalipi & Basics' : 'আদর্শলিপি ও বর্ণপরিচয়');
 

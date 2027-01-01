@@ -28,25 +28,51 @@
   const BYANJON_LIST = ['ক','খ','গ','ঘ','ঙ','চ','ছ','জ','ঝ','ঞ','ট','ঠ','ড','ঢ','ণ','ত','থ','দ','ধ','ন','প','ফ','ব','ভ','ম','য','র','ল','শ','ষ','স','হ','ড়','ঢ়','য়','ৎ','ং','ঃ','ঁ'];
   const NUM_LIST = ['১','২','৩','৪','৫','৬','৭','৮','৯','১০'];
 
-  let _traceGroup = 'swar'; // 'swar' | 'byanjon' | 'num'
+  const WORD_TRACE_LIST = ['আম', 'জাম', 'কাঁঠাল', 'মা', 'বাবা', 'বই', 'Apple', 'Ball', 'Cat'];
+  let _customNum = 1;
+  let _customText = 'আম';
+
+  let _traceGroup = 'swar'; // 'swar' | 'byanjon' | 'num' | 'words' | 'custom'
   let _traceChar = 'অ';
+
+  function toBnNum(n) {
+    return String(n).replace(/[0-9]/g, (d) => '০১২৩৪৫৬৭৮৯'[Number(d)]);
+  }
 
   function activeTraceList() {
     if (_traceGroup === 'byanjon') return BYANJON_LIST;
-    if (_traceGroup === 'num') return NUM_LIST;
+    if (_traceGroup === 'num') return Array.from({ length: 12 }, (_, i) => toBnNum(Math.max(1, _customNum) + i));
+    if (_traceGroup === 'words') return WORD_TRACE_LIST;
+    if (_traceGroup === 'custom') return [_customText || 'অ'];
     return SWAR_LIST;
   }
 
   function setTraceGroup(grp) {
-    _traceGroup = grp === 'byanjon' ? 'byanjon' : grp === 'num' ? 'num' : 'swar';
+    _traceGroup = ['swar', 'byanjon', 'num', 'words', 'custom'].includes(grp) ? grp : 'swar';
     _traceChar = activeTraceList()[0];
     chime('gentle');
     redrawHost();
   }
 
+  function setCustomTraceInput(val) {
+    const clean = String(val || '').trim().slice(0, 14);
+    if (!clean) return;
+    _customText = clean;
+    _traceGroup = 'custom';
+    _traceChar = clean;
+    redrawHost();
+  }
+
+  function stepUnlimitedNum(delta) {
+    _customNum = Math.max(1, _customNum + delta);
+    _traceGroup = 'num';
+    _traceChar = toBnNum(_customNum);
+    redrawHost();
+  }
+
   function setTraceChar(ch) {
     if (SWAR_LIST.includes(ch)) _traceGroup = 'swar';
-    else if (NUM_LIST.includes(ch)) _traceGroup = 'num';
+    else if (WORD_TRACE_LIST.includes(ch)) _traceGroup = 'words';
     else if (BYANJON_LIST.includes(ch)) _traceGroup = 'byanjon';
     _traceChar = ch;
     speakBn(`${ch}। এসো, নম্বর দেখে "${ch}" লিখি।`);
@@ -80,15 +106,30 @@
     setTimeout(mountTracingBoard, 60);
     return `
       <div class="space-y-3">
-        <div class="grid grid-cols-3 gap-1.5">
-          <button type="button" onclick="KidsStudio.setTraceGroup('swar')" class="btn-3d py-2 rounded-xl text-[11px] font-black border ${_traceGroup === 'swar' ? 'bg-amber-400 text-slate-950 border-amber-200' : 'glass-card text-amber-100 border-white/15'}">স্বরবর্ণ (অ–ঔ)</button>
-          <button type="button" onclick="KidsStudio.setTraceGroup('byanjon')" class="btn-3d py-2 rounded-xl text-[11px] font-black border ${_traceGroup === 'byanjon' ? 'bg-cyan-400 text-slate-950 border-cyan-200' : 'glass-card text-cyan-100 border-white/15'}">ব্যঞ্জনবর্ণ (ক–ঁ)</button>
-          <button type="button" onclick="KidsStudio.setTraceGroup('num')" class="btn-3d py-2 rounded-xl text-[11px] font-black border ${_traceGroup === 'num' ? 'bg-emerald-400 text-slate-950 border-emerald-200' : 'glass-card text-emerald-100 border-white/15'}">সংখ্যা (১–১০)</button>
+        <div class="grid grid-cols-5 gap-1">
+          <button type="button" onclick="KidsStudio.setTraceGroup('swar')" class="btn-3d py-2 rounded-xl text-[9.5px] font-black border ${_traceGroup === 'swar' ? 'bg-amber-400 text-slate-950 border-amber-200' : 'glass-card text-amber-100 border-white/15'}">স্বরবর্ণ</button>
+          <button type="button" onclick="KidsStudio.setTraceGroup('byanjon')" class="btn-3d py-2 rounded-xl text-[9.5px] font-black border ${_traceGroup === 'byanjon' ? 'bg-cyan-400 text-slate-950 border-cyan-200' : 'glass-card text-cyan-100 border-white/15'}">ব্যঞ্জন</button>
+          <button type="button" onclick="KidsStudio.setTraceGroup('num')" class="btn-3d py-2 rounded-xl text-[9.5px] font-black border ${_traceGroup === 'num' ? 'bg-emerald-400 text-slate-950 border-emerald-200' : 'glass-card text-emerald-100 border-white/15'}">১→∞</button>
+          <button type="button" onclick="KidsStudio.setTraceGroup('words')" class="btn-3d py-2 rounded-xl text-[9.5px] font-black border ${_traceGroup === 'words' ? 'bg-fuchsia-400 text-slate-950 border-fuchsia-200' : 'glass-card text-fuchsia-100 border-white/15'}">শব্দ</button>
+          <button type="button" onclick="KidsStudio.setTraceGroup('custom')" class="btn-3d py-2 rounded-xl text-[9.5px] font-black border ${_traceGroup === 'custom' ? 'bg-rose-400 text-slate-950 border-rose-200' : 'glass-card text-rose-100 border-white/15'}">সলেট</button>
         </div>
+
+        ${_traceGroup === 'num' ? `
+          <div class="flex items-center gap-1.5 justify-center">
+            <button type="button" onclick="KidsStudio.stepUnlimitedNum(-10)" class="btn-3d px-2.5 py-1 rounded-xl glass-card text-xs font-black text-emerald-200">−১০</button>
+            <span class="text-[11px] font-black text-emerald-300">আনলিমিটেড সংখ্যা: ${toBnNum(_customNum)} – ${toBnNum(_customNum + 11)}</span>
+            <button type="button" onclick="KidsStudio.stepUnlimitedNum(10)" class="btn-3d px-2.5 py-1 rounded-xl bg-emerald-500 text-slate-950 text-xs font-black">+১০</button>
+          </div>
+        ` : _traceGroup === 'custom' ? `
+          <div class="flex items-center gap-1.5">
+            <input id="ks-custom-slate-inp" type="text" maxlength="14" value="${esc(_customText)}" placeholder="যেকোনো নাম, শব্দ বা সংখ্যা লিখুন..." class="flex-1 rounded-xl bg-slate-950 border border-cyan-400/50 px-3 py-1.5 text-xs font-bold text-white" style="user-select:text;-webkit-user-select:text;" />
+            <button type="button" onclick="KidsStudio.setCustomTraceInput(document.getElementById('ks-custom-slate-inp').value)" class="btn-3d px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-black">ডট গাইড ✓</button>
+          </div>
+        ` : ''}
 
         <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
           ${list.map((ch) => `
-            <button type="button" onclick="KidsStudio.setTraceChar('${ch}')" class="btn-3d min-w-[40px] h-10 px-2 rounded-xl font-display font-black text-base shrink-0 border ${_traceChar === ch ? 'bg-gradient-to-br from-amber-300 to-orange-500 text-slate-950 border-white' : 'glass-card text-white border-white/15'}">${ch}</button>
+            <button type="button" onclick="KidsStudio.setTraceChar('${esc(ch)}')" class="btn-3d min-w-[40px] h-10 px-2 rounded-xl font-display font-black text-base shrink-0 border ${_traceChar === ch ? 'bg-gradient-to-br from-amber-300 to-orange-500 text-slate-950 border-white' : 'glass-card text-white border-white/15'}">${esc(ch)}</button>
           `).join('')}
         </div>
 
@@ -875,7 +916,7 @@
   }
 
   /* --------------------------------------------------------------------------
-   * 3.3 ODD ONE OUT VISUAL GAME (বেমানান ছবি খোঁজো)
+   * 3.3 ODD ONE OUT VISUAL GAME (অমিল খোঁজো)
    * -------------------------------------------------------------------------- */
   const ODD_POOLS = [
     { groupBn: 'ফল', items: [{ k:'mango', kind:'fruits' },{ k:'banana', kind:'fruits' },{ k:'apple', kind:'fruits' },{ k:'orange', kind:'fruits' },{ k:'grapes', kind:'fruits' }], odds: [{ k:'car', kind:'vehicles' },{ k:'bus', kind:'vehicles' },{ k:'lion', kind:'animals' }] },
@@ -945,7 +986,7 @@
       <div class="space-y-3">
         <div class="glossy-3d-card rounded-2xl p-3 border border-amber-300/45 flex items-center justify-between gap-2">
           <div>
-            <div class="font-display font-black text-sm text-amber-200">🔎 বেমানান ছবি খোঁজো</div>
+            <div class="font-display font-black text-sm text-amber-200">🔎 অমিল খোঁজো</div>
             <div class="text-[11px] text-slate-200">কোন ছবিটি অন্য তিনটির চেয়ে আলাদা?</div>
           </div>
           <div class="px-3 py-1 rounded-xl bg-amber-400/20 border border-amber-300/40 font-black text-xs text-amber-200">স্কোর: ${_oddScore}</div>
@@ -953,7 +994,9 @@
 
         <div class="grid grid-cols-2 gap-3">
           ${_oddRound.cards.map((c, idx) => {
-            const art = wc && wc.renderIllustration ? wc.renderIllustration(c.item, c.kind, 'w-20 h-20') : `<div class="text-4xl">${esc(c.item.icon || '❓')}</div>`;
+            // Uniform crisp visual style across all 4 cards (never mix real photos with flat emojis)
+            const vec = root.WorldVectorIcons && root.WorldVectorIcons.render ? root.WorldVectorIcons.render(c.item.key, c.kind, 'w-20 h-20') : '';
+            const art = vec || (wc && wc.renderIllustration ? wc.renderIllustration(c.item, c.kind, 'w-20 h-20') : `<div class="w-20 h-20 rounded-2xl bg-slate-800 flex items-center justify-center text-3xl">${esc(c.item.icon || '❓')}</div>`);
             const ring = _oddStatus === 'win' && c.isOdd ? 'border-emerald-400 ring-4 ring-emerald-400/45 bg-emerald-950/60' : 'border-white/20';
             return `
               <button type="button" onclick="KidsStudio.pickOddCard(${idx})" class="btn-3d glossy-3d-card rounded-3xl p-4 border-2 ${ring} flex flex-col items-center justify-center gap-2 text-center">
@@ -1088,7 +1131,7 @@
 
   root.KidsStudio = {
     COLORING_CATEGORIES, COLORING_PAGES,
-    renderTracing, setTraceGroup, setTraceChar, stepTraceChar,
+    renderTracing, setTraceGroup, setTraceChar, stepTraceChar, setCustomTraceInput, stepUnlimitedNum,
     renderDrawingStudio, setDrawMode, setColorCat, setColorPage, generateMandala, setDrawColor, setBrushSize, toggleDrawEraser, toggleBucket, undoDraw, clearDraw, finishArtwork,
     renderOddOneOut, pickOddCard, nextOddRound,
     renderWordBuilder, pickWbTile, clearWb, nextWb,

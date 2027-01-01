@@ -2101,23 +2101,73 @@
         });
         ctx.font = '44px serif';
         ctx.fillText('🎭', W * 0.5, H * 0.68 + Math.sin(t * 3) * 8);
-      } else if (sc === 'khoka-study' || sc === 'hero-palanquin' || sc === 'nature-teacher' || sc === 'village-courtyard') {
-        const palettes = {
-          'khoka-study': ['#2563eb', '#bae6fd'],
-          'hero-palanquin': ['#ea580c', '#fde047'],
-          'nature-teacher': ['#0284c7', '#86efac'],
-          'village-courtyard': ['#f59e0b', '#fef3c7']
-        };
-        const [c1, c2] = palettes[sc] || ['#38bdf8', '#fef9c3'];
+      } else if (sc === 'khoka-study') {
+        // ছোট খোকা বলে অ আ — cozy night lamp study desk with floating Bengali letters অ, আ, ই, ঈ
         const sky = ctx.createLinearGradient(0, 0, 0, H);
-        sky.addColorStop(0, c1); sky.addColorStop(1, c2);
+        sky.addColorStop(0, '#1e3a8a'); sky.addColorStop(1, '#3b82f6');
         ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
-        ctx.fillStyle = '#15803d';
-        ctx.beginPath(); ctx.arc(W * 0.25, H * 1.06, H * 0.58, Math.PI, 0); ctx.fill();
-        ctx.fillStyle = '#16a34a';
-        ctx.beginPath(); ctx.arc(W * 0.76, H * 1.08, H * 0.62, Math.PI, 0); ctx.fill();
-        ctx.font = '50px serif'; ctx.textAlign = 'center';
-        ctx.fillText(poem.icon, W * 0.5, H * 0.62 + Math.sin(t * 2.8) * 7);
+        ctx.fillStyle = '#fde68a'; ctx.beginPath(); ctx.arc(W * 0.82, 34, 22, 0, Math.PI * 2); ctx.fill();
+        // Desk
+        ctx.fillStyle = '#78350f'; ctx.fillRect(0, H * 0.72, W, H * 0.28);
+        ctx.fillStyle = '#fef3c7'; ctx.fillRect(W * 0.30, H * 0.65, W * 0.40, 14);
+        // Floating letters
+        ['অ', 'আ', 'ই', 'ঈ', 'ক'].forEach((ch, idx) => {
+          ctx.fillStyle = idx % 2 ? '#fde047' : '#ffffff';
+          ctx.font = 'bold 26px "Hind Siliguri", sans-serif'; ctx.textAlign = 'center';
+          ctx.fillText(ch, W * (0.16 + idx * 0.17), H * 0.32 + Math.sin(t * 2.4 + idx) * 10);
+        });
+        ctx.font = '40px serif'; ctx.textAlign = 'center';
+        ctx.fillText('👦', W * 0.5, H * 0.64);
+      } else if (sc === 'hero-palanquin') {
+        // বীরপুরুষ — warm sunset road with moving royal palanquin, mother & brave boy guardian
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, '#9a3412'); sky.addColorStop(0.6, '#f97316'); sky.addColorStop(1, '#fde047');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(W * 0.76, H * 0.34, 24, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#451a03'; ctx.fillRect(0, H * 0.74, W, H * 0.26);
+        const px = ((t * 28) % (W + 100)) - 50;
+        // Palanquin box & pole
+        ctx.fillStyle = '#7c2d12'; ctx.fillRect(px - 34, H * 0.56, 68, 6);
+        ctx.fillStyle = '#dc2626'; ctx.fillRect(px - 20, H * 0.44, 40, 26);
+        ctx.strokeStyle = '#fde047'; ctx.lineWidth = 2; ctx.strokeRect(px - 20, H * 0.44, 40, 26);
+        ctx.font = '24px serif'; ctx.textAlign = 'center';
+        ctx.fillText('👩', px, H * 0.64);
+        ctx.fillText('🐎', px + 48, H * 0.72 - Math.abs(Math.sin(t * 6)) * 4);
+      } else if (sc === 'nature-teacher') {
+        // সবার আমি ছাত্র / ফুলে ফুলে ঢোলে ঢোলে — blooming garden, sky, mountains, river & open book
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, '#0284c7'); sky.addColorStop(0.55, '#bae6fd'); sky.addColorStop(1, '#86efac');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        // Mountain peaks
+        ctx.fillStyle = '#475569';
+        ctx.beginPath(); ctx.moveTo(0, H * 0.68); ctx.lineTo(W * 0.26, H * 0.30); ctx.lineTo(W * 0.54, H * 0.68); ctx.fill();
+        ctx.fillStyle = '#334155';
+        ctx.beginPath(); ctx.moveTo(W * 0.36, H * 0.68); ctx.lineTo(W * 0.68, H * 0.26); ctx.lineTo(W, H * 0.68); ctx.fill();
+        // Flowing river
+        ctx.fillStyle = '#38bdf8'; ctx.fillRect(0, H * 0.68, W, H * 0.14);
+        // Swaying blooming flowers
+        ctx.font = '24px serif'; ctx.textAlign = 'center';
+        ['🌸', '🌺', '🌼', '🌷', '🌸'].forEach((fl, fi) => {
+          ctx.fillText(fl, W * (0.12 + fi * 0.19) + Math.sin(t * 2.2 + fi) * 5, H * 0.86);
+        });
+        ctx.font = '34px serif'; ctx.fillText('📖', W * 0.5, H * 0.58 + Math.sin(t * 2) * 5);
+      } else if (sc === 'village-courtyard') {
+        // পান্তা বুড়ি — rustic Bengal village hut with thatched roof & earthen panta pot
+        const sky = ctx.createLinearGradient(0, 0, 0, H);
+        sky.addColorStop(0, '#f59e0b'); sky.addColorStop(1, '#fef3c7');
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = '#15803d'; ctx.fillRect(0, H * 0.72, W, H * 0.28);
+        // Village mud hut
+        ctx.fillStyle = '#fde68a'; ctx.fillRect(W * 0.14, H * 0.44, W * 0.38, H * 0.30);
+        ctx.fillStyle = '#92400e';
+        ctx.beginPath(); ctx.moveTo(W * 0.08, H * 0.46); ctx.lineTo(W * 0.33, H * 0.22); ctx.lineTo(W * 0.58, H * 0.46); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#451a03'; ctx.fillRect(W * 0.28, H * 0.56, 22, H * 0.18);
+        // Earthen pot (হাঁড়ি)
+        ctx.fillStyle = '#b45309'; ctx.beginPath(); ctx.ellipse(W * 0.72, H * 0.70, 24, 18, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e0f2fe'; ctx.beginPath(); ctx.ellipse(W * 0.72, H * 0.59, 18, 6, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.font = '32px serif'; ctx.textAlign = 'center';
+        ctx.fillText('👵', W * 0.62, H * 0.62 + Math.sin(t * 2) * 3);
+        ctx.fillText('🍚', W * 0.72, H * 0.54);
       } else {
         // Morning / Meadow / Farm / Sheep / Wall / Hill / Hatti cheerful sunlit landscape
         const sky = ctx.createLinearGradient(0, 0, 0, H);
