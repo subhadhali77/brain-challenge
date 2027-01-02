@@ -135,9 +135,9 @@
     #app-shell {
       position: relative;
       width: 100%;
-      max-width: 460px;
+      max-width: min(100vw, 560px);
       height: 100dvh;
-      max-height: 920px;
+      max-height: 100dvh;
       background: linear-gradient(180deg, var(--bg-shell-top) 0%, var(--bg-shell-mid) 48%, var(--bg-shell-bot) 100%);
       overflow: hidden;
       display: flex;
@@ -146,9 +146,82 @@
       padding-bottom: calc(58px + env(safe-area-inset-bottom, 0px));
       box-shadow: 0 0 60px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(157, 78, 221, 0.28);
     }
-    /* Guarantee bottom clearance above AdMob banner & Android 15 gesture bar */
-    #screen-container .overflow-y-auto {
-      padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)) !important;
+    @media (min-width: 768px) {
+      #app-shell { max-width: 680px; }
+    }
+    @media (max-width: 350px) {
+      html { font-size: 14px; }
+    }
+    /* Universal fluid typography & Bengali anti-clipping guards */
+    #screen-container, #screen-container * {
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+    #screen-container .grid > *, #screen-container .flex > * {
+      min-width: 0;
+    }
+    #screen-container h1, #screen-container h2, #screen-container h3, #screen-container h4,
+    #screen-container p, #screen-container li, #screen-container span,
+    #modal-container h1, #modal-container h2, #modal-container h3, #modal-container p, #modal-container span {
+      overflow-wrap: anywhere;
+      line-height: 1.55;
+      padding-inline: 2px;
+      overflow: visible;
+    }
+    /* Keep compact numeric/icon chips tidy without extra shift */
+    #screen-container .truncate {
+      overflow: hidden !important;
+      padding-block: 1px;
+    }
+    /* Guarantee bottom clearance above AdMob banner, Android 15 gesture bar & floating Friends button */
+    #screen-container .overflow-y-auto,
+    #modal-container .overflow-y-auto {
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      padding-bottom: calc(95px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    /* Zero-scroll locked game arena (Ludo King / Carrom Pool architecture) */
+    .bc-arena-lock {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      max-height: 100dvh;
+      overflow: hidden !important;
+      touch-action: manipulation;
+      z-index: 42;
+      display: flex;
+      flex-direction: column;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+      background: linear-gradient(180deg, var(--bg-shell-top) 0%, var(--bg-shell-mid) 52%, var(--bg-shell-bot) 100%);
+    }
+    .bc-arena-lock > .flex-1,
+    .bc-arena-lock .bc-arena-body {
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow: hidden !important;
+      padding-bottom: 6px !important;
+      display: flex;
+      flex-direction: column;
+    }
+    .bc-side-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100dvh;
+      width: min(86vw, 310px);
+      z-index: 88;
+      transform: translateX(100%);
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      background: rgba(15, 10, 38, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-left: 1px solid rgba(34, 211, 238, 0.45);
+      box-shadow: -12px 0 36px rgba(0, 0, 0, 0.65);
+    }
+    .bc-side-drawer.bc-open {
+      transform: translateX(0);
     }
 
     .glass-card {
@@ -741,6 +814,8 @@
       auth: null,
       uid: null,
       email: '',
+      photoURL: '',
+      playerCode: '',
       deviceId: null,
       isConnected: false,
       isBanned: false,
@@ -883,14 +958,105 @@
         }
       },
 
+      isGenericName(name) {
+        const n = String(name || '').trim().toLowerCase();
+        return !n || n === 'player' || n === 'explorer' || n === 'guest' || n === 'hero';
+      },
+
+      generatePlayerCode(seed) {
+        const s = String(seed || this.uid || this.deviceId || Math.random());
+        let h = 2166136261;
+        for (let i = 0; i < s.length; i++) {
+          h ^= s.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        const six = String(100000 + (Math.abs(h) % 900000));
+        return `BC-${six}`;
+      },
+
+      ensurePlayerCode() {
+        let code = this.playerCode || '';
+        if (!/^BC-\d{6}$/.test(code)) {
+          try {
+            const saved = localStorage.getItem('bc_player_code') || '';
+            if (/^BC-\d{6}$/.test(saved)) code = saved;
+          } catch (e) {}
+        }
+        if (!/^BC-\d{6}$/.test(code)) {
+          code = this.generatePlayerCode(this.uid || this.deviceId || ('u' + Date.now()));
+        }
+        this.playerCode = code;
+        if (StateStore.state && StateStore.state.player) {
+          StateStore.state.player.playerCode = code;
+        }
+        try { localStorage.setItem('bc_player_code', code); } catch (e) {}
+        return code;
+      },
+
+      copyPlayerCode() {
+        const code = this.ensurePlayerCode();
+        const done = () => {
+          if (window.UIRenderer && UIRenderer.showToast) {
+            UIRenderer.showToast(`ID কপি হয়েছে: ${code}`, '📋', 'border-emerald-400');
+          }
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(done).catch(() => {
+            try {
+              const ta = document.createElement('textarea');
+              ta.value = code; ta.style.position = 'fixed'; ta.style.opacity = '0';
+              document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+            } catch (e) {}
+            done();
+          });
+        } else {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = code; ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+          } catch (e) {}
+          done();
+        }
+      },
+
+      async sharePlayerCode() {
+        const code = this.ensurePlayerCode();
+        const name = (StateStore.state && StateStore.state.player && StateStore.state.player.name) || 'Player';
+        const text = `🎮 Brain Challenge-এ আমার সাথে খেলো!\nনাম: ${name}\nPlayer ID: ${code}\n(Friends → খুঁজুন → ${code})`;
+        const capShare = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
+        if (capShare && typeof capShare.share === 'function') {
+          try { await capShare.share({ title: 'Brain Challenge Player ID', text, dialogTitle: 'Share Player ID' }); return; } catch (e) {}
+        }
+        if (navigator.share) {
+          try { await navigator.share({ title: 'Brain Challenge Player ID', text }); return; } catch (e) {}
+        }
+        this.copyPlayerCode();
+      },
+
       async completeLoginSession(firebaseUser) {
         this.uid = firebaseUser.uid;
         this.email = firebaseUser.email || '';
+        this.photoURL = firebaseUser.photoURL || '';
         const localSavedName = (() => { try { return localStorage.getItem('bc_player_name') || ''; } catch (e) { return ''; } })();
-        if (localSavedName) {
-          StateStore.state.player.name = localSavedName;
-        } else if (firebaseUser.displayName) {
-          StateStore.state.player.name = firebaseUser.displayName.split(' ')[0];
+        const googleName = String(firebaseUser.displayName || '').trim().slice(0, 24);
+        const finalName = !this.isGenericName(localSavedName)
+          ? localSavedName
+          : (!this.isGenericName(googleName) ? googleName : (this.email ? this.email.split('@')[0].slice(0, 20) : 'Explorer'));
+
+        StateStore.state.player.name = finalName;
+        StateStore.state.player.photoURL = this.photoURL;
+        StateStore.state.player.email = this.email;
+        const pCode = this.ensurePlayerCode();
+        StateStore.state.player.playerCode = pCode;
+        StateStore.save();
+        try {
+          localStorage.setItem('bc_player_name', finalName);
+          if (this.photoURL) localStorage.setItem('bc_player_photo', this.photoURL);
+          if (this.email) localStorage.setItem('bc_player_email', this.email);
+          localStorage.setItem('bc_player_code', pCode);
+        } catch (e) {}
+        if (window.SocialPolish && SocialPolish.syncLocalPlayer) {
+          SocialPolish.syncLocalPlayer(StateStore.state.player);
         }
         this.isConnected = true;
 
@@ -919,15 +1085,24 @@
           if (this.auth) await this.auth.signOut();
         } catch (e) {}
         this.uid = null;
+        this.email = '';
+        this.photoURL = '';
         this.isConnected = false;
+        try {
+          ['bc_player_photo', 'bc_player_email'].forEach((k) => localStorage.removeItem(k));
+        } catch (e) {}
+        if (StateStore.state && StateStore.state.player) {
+          StateStore.state.player.photoURL = '';
+          StateStore.state.player.email = '';
+          StateStore.save();
+        }
         if (window.VoiceEngine) VoiceEngine.stop();
+        if (window.UIRenderer && UIRenderer.showToast) UIRenderer.showToast('সফলভাবে লগ আউট হয়েছে', '👋');
         Router.navigate('login', {}, true);
       },
 
       generateServerCode(name) {
-        const clean = (name || 'HERO').replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 4).padEnd(4, 'X');
-        const suffix = this.deviceId.replace(/[^a-zA-Z0-9]/g, '').slice(-4).toUpperCase();
-        return `BC-${clean}-${suffix}`;
+        return this.ensurePlayerCode();
       },
 
       async syncUserWithServer() {
@@ -971,8 +1146,27 @@
             StateStore.state.player.totalScore = data.totalScore ?? 0;
             StateStore.state.player.completedLevelsCount = data.levelsWon ?? 0;
             const localSavedName = (() => { try { return localStorage.getItem('bc_player_name') || ''; } catch (e) { return ''; } })();
-            StateStore.state.player.name = localSavedName || data.name || StateStore.state.player.name;
-            StateStore.state.referral.myCode = data.referralCode || this.generateServerCode(StateStore.state.player.name);
+            const resolvedName = !this.isGenericName(localSavedName)
+              ? localSavedName
+              : (!this.isGenericName(data.name) ? data.name : StateStore.state.player.name);
+            StateStore.state.player.name = resolvedName;
+            try { if (!this.isGenericName(resolvedName)) localStorage.setItem('bc_player_name', resolvedName); } catch (e) {}
+            const permanentCode = /^BC-\d{6}$/.test(String(data.playerCode || ''))
+              ? String(data.playerCode)
+              : this.ensurePlayerCode();
+            this.playerCode = permanentCode;
+            StateStore.state.player.playerCode = permanentCode;
+            try { localStorage.setItem('bc_player_code', permanentCode); } catch (e) {}
+            if (this.photoURL) StateStore.state.player.photoURL = this.photoURL;
+            else if (data.photoURL) { this.photoURL = data.photoURL; StateStore.state.player.photoURL = data.photoURL; }
+            userRef.set({
+              name: resolvedName,
+              displayName: resolvedName,
+              playerCode: permanentCode,
+              photoURL: this.photoURL || data.photoURL || '',
+              lastSeenAt: firebase.firestore.FieldValue.serverTimestamp()
+            }, { merge: true }).catch(() => {});
+            StateStore.state.referral.myCode = data.referralCode || permanentCode;
             StateStore.state.referral.invitedCount = data.invitedCount ?? 0;
             StateStore.state.referral.referredBy = data.referredBy || null;
             StateStore.state.referral.referralRewardPaid = data.referralRewardPaid ?? false;
@@ -985,12 +1179,15 @@
             }
             StateStore.save();
           } else {
-            const newCode = this.generateServerCode(StateStore.state.player.name);
+            const permanentCode = this.ensurePlayerCode();
             const initialUser = {
               uid: this.uid,
               email: this.email,
               deviceId: this.deviceId,
               name: StateStore.state.player.name,
+              displayName: StateStore.state.player.name,
+              photoURL: this.photoURL || '',
+              playerCode: permanentCode,
               ageGroup: StateStore.state.settings.ageGroup || '',
               coins: ECONOMY.SIGNUP_BONUS,
               totalScore: 0,
@@ -998,7 +1195,7 @@
               adsWatched: 0,
               lastCheckInDate: '',
               streakDays: 0,
-              referralCode: newCode,
+              referralCode: permanentCode,
               referredBy: null,
               referralRewardPaid: false,
               invitedCount: 0,
@@ -1008,7 +1205,8 @@
             };
             await userRef.set(initialUser);
             StateStore.state.player.coins = ECONOMY.SIGNUP_BONUS;
-            StateStore.state.referral.myCode = newCode;
+            StateStore.state.player.playerCode = permanentCode;
+            StateStore.state.referral.myCode = permanentCode;
             StateStore.save();
           }
           return true;
@@ -1938,7 +2136,15 @@
           if (!this.state.progress) this.state.progress = JSON.parse(JSON.stringify(DefaultState.progress));
           try {
             const directName = localStorage.getItem('bc_player_name');
-            if (directName && this.state.player) this.state.player.name = directName;
+            if (directName && this.state.player && !/^(player|explorer|guest)$/i.test(directName.trim())) {
+              this.state.player.name = directName;
+            }
+            const directPhoto = localStorage.getItem('bc_player_photo');
+            if (directPhoto && this.state.player) this.state.player.photoURL = directPhoto;
+            const directEmail = localStorage.getItem('bc_player_email');
+            if (directEmail && this.state.player) this.state.player.email = directEmail;
+            const directCode = localStorage.getItem('bc_player_code');
+            if (directCode && this.state.player) this.state.player.playerCode = directCode;
           } catch (e) {}
           this.state.settings = { ...DefaultState.settings, ...(this.state.settings || {}) };
           if (typeof this.state.settings.voiceEnabled !== 'boolean') this.state.settings.voiceEnabled = true;
@@ -2211,12 +2417,18 @@
           const curG = window.getGlobalLang ? getGlobalLang() : 'en';
           const lc = curG === 'bn' ? 'bn-IN' : curG === 'hi' ? 'hi-IN' : 'en-IN';
           const okCue = curG === 'bn' ? 'সঠিক উত্তর! দারুণ!' : curG === 'hi' ? 'सही जवाब! बहुत बढ़िया!' : 'Correct! Great job!';
+          const timeOutCue = curG === 'bn'
+            ? `সময় শেষ! সঠিক উত্তর ${qObj.options[qObj.answer]}`
+            : curG === 'hi'
+              ? `समय समाप्त! सही उत्तर ${qObj.options[qObj.answer]}`
+              : `Time is up! The right answer is ${qObj.options[qObj.answer]}`;
           const badCue = curG === 'bn'
             ? `ভুল হয়েছে! সঠিক উত্তর ${qObj.options[qObj.answer]}`
             : curG === 'hi'
               ? `गलत जवाब! सही उत्तर ${qObj.options[qObj.answer]}`
               : `Incorrect. The right answer is ${qObj.options[qObj.answer]}`;
-          VoiceEngine.speak(isCorrect ? okCue : badCue, lc, { rate: 0.98, pitch: 0.95, chime: false, haptic: false });
+          const isTimeout = selectedIdx === -1;
+          VoiceEngine.speak(isCorrect ? okCue : (isTimeout ? timeOutCue : badCue), lc, { rate: 0.98, pitch: 0.95, chime: false, haptic: false });
         }
       },
 
@@ -2842,28 +3054,28 @@
             ? 'Google Play परिवार सुरक्षा नीति के अनुसार सुरक्षित सामग्री और विज्ञापनों के लिए अपना मोड चुनें।'
             : 'Choose your mode so we can show age-appropriate content and Google Play Families-safe ads.';
         return `
-          <div class="flex-1 flex flex-col items-center justify-center p-5 pb-10 overflow-y-auto no-scrollbar screen-transition">
-            <div class="w-full max-w-md glossy-3d-card rounded-3xl p-5 border-2 border-cyan-300/45 text-center space-y-4">
-              <div class="text-4xl">🛡️</div>
-              <h1 class="font-display font-black text-xl text-white">${heading}</h1>
-              <p class="text-xs text-indigo-100/90 leading-relaxed">${sub}</p>
+          <div class="flex-1 flex flex-col items-center justify-start px-3.5 pt-3 overflow-y-auto no-scrollbar screen-transition" style="max-height:100dvh;padding-bottom:calc(105px + env(safe-area-inset-bottom, 0px));">
+            <div class="w-full max-w-md glossy-3d-card rounded-3xl p-4 border-2 border-cyan-300/45 text-center space-y-3 my-auto">
+              <div class="text-3xl leading-none">🛡️</div>
+              <h1 class="font-display font-black text-white leading-tight" style="font-size:clamp(1.05rem,4.8vw,1.3rem);">${heading}</h1>
+              <p class="text-[11.5px] text-indigo-100/90 leading-snug">${sub}</p>
 
-              <button type="button" onclick="UIRenderer.selectAgeGroup('under18')" class="btn-3d w-full rounded-2xl p-4 bg-gradient-to-r from-emerald-500/30 to-cyan-500/30 border-2 border-emerald-300/70 text-left flex items-center gap-3.5">
-                <span class="text-3xl shrink-0">🧸</span>
+              <button type="button" onclick="UIRenderer.selectAgeGroup('under18')" class="btn-3d w-full rounded-2xl p-3.5 bg-gradient-to-r from-emerald-500/30 to-cyan-500/30 border-2 border-emerald-300/70 text-left flex items-center gap-3 min-h-[72px]">
+                <span class="text-2xl sm:text-3xl shrink-0">🧸</span>
                 <div class="flex-1 min-w-0">
-                  <div class="font-display font-black text-sm text-emerald-200">${g === 'bn' ? '১৮ বছরের নিচে — শিশুদের নিরাপদ মোড' : g === 'hi' ? '18 वर्ष से कम — किड्स सेफ़ मोड' : 'Under 18 — Kids Safe Mode'}</div>
-                  <div class="text-[11px] text-emerald-100/85 mt-0.5">${g === 'bn' ? 'কেবল G-রেটেড, শিশু-নিরাপদ ও অ-ব্যক্তিগতকৃত বিজ্ঞাপন।' : g === 'hi' ? 'केवल G-रेटेड और बच्चों के लिए सुरक्षित विज्ञापन।' : 'Strictly G-rated, non-personalized child-directed ads.'}</div>
+                  <div class="font-display font-black text-[13px] text-emerald-200 leading-snug">${g === 'bn' ? '১৮ বছরের নিচে — শিশুদের নিরাপদ মোড' : g === 'hi' ? '18 वर्ष से कम — किड्स सेफ़ मोड' : 'Under 18 — Kids Safe Mode'}</div>
+                  <div class="text-[10.5px] text-emerald-100/85 mt-0.5 leading-snug">${g === 'bn' ? 'কেবল G-রেটেড, শিশু-নিরাপদ ও অ-ব্যক্তিগতকৃত বিজ্ঞাপন।' : g === 'hi' ? 'केवल G-रेटेड और बच्चों के लिए सुरक्षित विज्ञापन।' : 'Strictly G-rated, non-personalized child-directed ads.'}</div>
                 </div>
-                <span class="text-emerald-200 font-black">➔</span>
+                <span class="text-emerald-200 font-black shrink-0">➔</span>
               </button>
 
-              <button type="button" onclick="UIRenderer.selectAgeGroup('18plus')" class="btn-3d w-full rounded-2xl p-4 bg-gradient-to-r from-indigo-500/30 to-fuchsia-500/30 border-2 border-indigo-300/60 text-left flex items-center gap-3.5">
-                <span class="text-3xl shrink-0">🚀</span>
+              <button type="button" onclick="UIRenderer.selectAgeGroup('18plus')" class="btn-3d w-full rounded-2xl p-3.5 bg-gradient-to-r from-indigo-500/30 to-fuchsia-500/30 border-2 border-indigo-300/60 text-left flex items-center gap-3 min-h-[72px]">
+                <span class="text-2xl sm:text-3xl shrink-0">🚀</span>
                 <div class="flex-1 min-w-0">
-                  <div class="font-display font-black text-sm text-indigo-100">${g === 'bn' ? '১৮ বছরের উপরে — ফুল ফ্যামিলি অ্যারিনা' : g === 'hi' ? '18 वर्ष से ऊपर — फुल फ़ैमिली अरीना' : '18+ — Full Family Arena'}</div>
-                  <div class="text-[11px] text-indigo-100/80 mt-0.5">${g === 'bn' ? 'সমস্ত কুইজ, বোর্ড গেম, মাল্টিপ্লেয়ার ও আর্কেড আনলক।' : g === 'hi' ? 'सभी क्विज़, बोर्ड गेम और मल्टीप्लेयर अनलॉक।' : 'Full access to all quizzes, multiplayer games & features.'}</div>
+                  <div class="font-display font-black text-[13px] text-indigo-100 leading-snug">${g === 'bn' ? '১৮ বছরের উপরে — ফুল ফ্যামিলি অ্যারিনা' : g === 'hi' ? '18 वर्ष से ऊपर — फुल फ़ैमिली अरीना' : '18+ — Full Family Arena'}</div>
+                  <div class="text-[10.5px] text-indigo-100/80 mt-0.5 leading-snug">${g === 'bn' ? 'সমস্ত কুইজ, বোর্ড গেম, মাল্টিপ্লেয়ার ও আর্কেড আনলক।' : g === 'hi' ? 'सभी क्विज़, बोर्ड गेम और मल्टीप्लेयर अनलॉक।' : 'Full access to all quizzes, multiplayer games & features.'}</div>
                 </div>
-                <span class="text-indigo-200 font-black">➔</span>
+                <span class="text-indigo-200 font-black shrink-0">➔</span>
               </button>
 
               <div class="text-[10px] text-slate-300/85">${g === 'bn' ? 'আপনি পরে যেকোনো সময় Settings থেকে এটি পরিবর্তন করতে পারবেন।' : g === 'hi' ? 'आप बाद में इसे Settings से कभी भी बदल सकते हैं।' : 'You can change this anytime inside Settings.'}</div>
@@ -2900,21 +3112,25 @@
         const badgeGlyph = badge.icon || badge.emoji || '🦉';
         const escName = String(player.name || 'Explorer').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         const chosenAvatar = player.avatar && GameData.avatars.find(a => a.id === player.avatar);
+        const rawPhoto = (FirebaseBackend && FirebaseBackend.photoURL) || player.photoURL || '';
+        const safePhoto = /^https:\/\//i.test(rawPhoto) ? rawPhoto.replace(/"/g, '&quot;') : '';
         const avatarHtml = chosenAvatar
           ? `<div class="w-[34px] h-[34px] rounded-full bg-gradient-to-br ${chosenAvatar.bg} flex items-center justify-center text-base shrink-0 border-2 border-cyan-300/70 shadow-md">${chosenAvatar.emoji}</div>`
-          : (window.AchievementSystem && AchievementSystem.renderAvatarBadge
-              ? AchievementSystem.renderAvatarBadge(player.name, 34)
-              : `<div class="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-400 via-indigo-500 to-fuchsia-500 flex items-center justify-center text-white shrink-0 border border-white/60 shadow"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2.2c-4.4 0-8 2.2-8 5v1.3a.5.5 0 0 0 .5.5h15a.5.5 0 0 0 .5-.5V19.2c0-2.8-3.6-5-8-5z"/></svg></div>`);
+          : (safePhoto
+              ? `<img src="${safePhoto}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'" class="w-[34px] h-[34px] rounded-full object-cover shrink-0 border-2 border-cyan-300/75 shadow-md" />`
+              : (window.AchievementSystem && AchievementSystem.renderAvatarBadge
+                  ? AchievementSystem.renderAvatarBadge(player.name, 34)
+                  : `<div class="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-400 via-indigo-500 to-fuchsia-500 flex items-center justify-center text-white shrink-0 border border-white/60 shadow"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 12a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9zm0 2.2c-4.4 0-8 2.2-8 5v1.3a.5.5 0 0 0 .5.5h15a.5.5 0 0 0 .5-.5V19.2c0-2.8-3.6-5-8-5z"/></svg></div>`));
         const starCount = window.AchievementSystem ? AchievementSystem.getStars() : 0;
         const curG = window.getGlobalLang ? getGlobalLang() : 'en';
         const langChipLabel = curG === 'bn' ? 'বাংলা' : curG === 'hi' ? 'हिंदी' : 'EN';
         return `
           <div class="flex-1 flex flex-col overflow-hidden screen-transition">
-            <header class="relative z-30 px-3.5 pt-3.5 pb-2 flex items-center justify-between gap-2 shrink-0 bg-slate-950/50 backdrop-blur-md border-b border-white/10">
-              <button type="button" onclick="SoundManager.click(); Router.navigate('profile')" aria-label="Profile" class="btn-3d flex items-center gap-2 glass-card pr-3 pl-1.5 py-1 rounded-full min-w-0">
+            <header class="relative z-30 px-3 pt-3 pb-2 flex items-center justify-between gap-2 shrink-0 bg-slate-950/50 backdrop-blur-md border-b border-white/10">
+              <button type="button" onclick="SoundManager.click(); Router.navigate('profile')" aria-label="Profile" class="btn-3d flex items-center gap-2 glass-card pr-3 pl-1.5 py-1 rounded-full min-w-0 max-w-[54%]">
                 ${avatarHtml}
                 <div class="text-left min-w-0">
-                  <div class="text-xs font-bold text-white truncate max-w-[92px]">${escName}</div>
+                  <div class="text-xs font-bold text-white truncate">${escName}</div>
                   <div class="text-[9px] font-display text-electricCyan whitespace-nowrap">${t('kidsSafe')}</div>
                 </div>
               </button>
@@ -2933,6 +3149,7 @@
 
             <div class="flex-1 overflow-y-auto no-scrollbar px-3.5 pb-[84px] pt-2.5 space-y-3">
               ${window.LiveCurrentAffairs ? LiveCurrentAffairs.renderHomeCard() : ''}
+              ${window.LiveNewsJobs ? LiveNewsJobs.renderHomeCard() : ''}
               ${window.AchievementSystem ? AchievementSystem.renderHomeRankAndTrophies() : ''}
 
               <section class="glossy-3d-card rounded-3xl p-4 border-indigo-400/40">
@@ -2943,13 +3160,31 @@
                 <div class="grid grid-cols-2 gap-2.5 mt-3.5">
                   <button onclick="SoundManager.click(); Router.navigate('arcade-hub')" class="btn-3d glossy-3d-card py-3.5 px-2.5 rounded-2xl text-left border border-cyan-300/50 bg-gradient-to-br from-fuchsia-600/75 via-purple-700/80 to-cyan-600/80">
                     <div class="text-2xl mb-1">🎮</div>
-                    <div class="font-display font-black text-[12px] text-white leading-tight">${curG === 'bn' ? '২৬টি প্রিমিয়াম ব্রেন গেম' : curG === 'hi' ? '26 प्रीमियम ब्रेन गेम' : '26 Premium Brain Games'}</div>
-                    <div class="text-[10px] text-cyan-100/90 mt-0.5">${curG === 'bn' ? 'তীর-ধনুক, ক্যারাম, লুডো, দাবা' : curG === 'hi' ? 'तीरंदाजी, कैरम, लूडो, चेस' : 'Archery, Carrom, Ludo, Chess'}</div>
+                    <div class="font-display font-black text-[12px] text-white leading-tight">${curG === 'bn' ? '২৭টি প্রিমিয়াম ব্রেন গেম' : curG === 'hi' ? '27 प्रीमियम ब्रेन गेम' : '27 Premium Brain Games'}</div>
+                    <div class="text-[10px] text-cyan-100/90 mt-0.5">${curG === 'bn' ? 'ড্রাগন, ক্যারাম, লুডো, দাবা' : curG === 'hi' ? 'ड्रैगन, कैरम, लूडो, चेस' : 'Dragon, Carrom, Ludo, Chess'}</div>
                   </button>
                   <button onclick="SoundManager.click(); if(window.SpokenEnglishCoach){ SpokenEnglishCoach.openHub(); } Router.navigate('spoken-english')" class="btn-3d glossy-3d-card py-3.5 px-2.5 rounded-2xl text-left border border-emerald-300/50 bg-gradient-to-br from-emerald-600/80 to-teal-700/85">
                     <div class="text-2xl mb-1">🗣️</div>
                     <div class="font-display font-black text-[12px] text-white leading-tight">${curG === 'bn' ? 'স্পোকেন ইংলিশ' : curG === 'hi' ? 'स्पोकन इंग्लिश' : 'Spoken English'}</div>
                     <div class="text-[10px] text-emerald-100/90 mt-0.5">${curG === 'bn' ? 'আনলিমিটেড লেভেল ও গ্রামার' : curG === 'hi' ? 'अनलिमिटेड लेवल और ग्रामर' : 'Unlimited Levels & Grammar'}</div>
+                  </button>
+                </div>
+
+                <!-- Featured v2.5.0 Signature Games: Baby Dragon #27 & Meteor Math Blaster -->
+                <div class="grid grid-cols-2 gap-2.5 mt-2.5">
+                  <button onclick="SoundManager.click(); if(window.ArcadeGames) ArcadeGames.launch('baby-dragon')" class="btn-3d glossy-3d-card p-2.5 rounded-2xl text-left border border-emerald-300/60 bg-gradient-to-br from-emerald-600/70 via-teal-700/80 to-cyan-800/80 flex items-center gap-2">
+                    <span class="text-2xl shrink-0">🐉</span>
+                    <div class="min-w-0">
+                      <div class="text-[8px] font-black uppercase text-amber-200">NEW · #27</div>
+                      <div class="font-display font-black text-[10.5px] text-white leading-tight truncate">${curG === 'bn' ? 'বেবি ড্রাগন বাবল' : curG === 'hi' ? 'बेबी ड्रैगन बबल' : 'Baby Dragon Bubble'}</div>
+                    </div>
+                  </button>
+                  <button onclick="SoundManager.click(); if(window.ArcadeGames) ArcadeGames.launch('meteor-blaster')" class="btn-3d glossy-3d-card p-2.5 rounded-2xl text-left border border-orange-300/60 bg-gradient-to-br from-orange-600/70 via-rose-700/80 to-purple-800/80 flex items-center gap-2">
+                    <span class="text-2xl shrink-0">☄️</span>
+                    <div class="min-w-0">
+                      <div class="text-[8px] font-black uppercase text-amber-200">Speed Special</div>
+                      <div class="font-display font-black text-[10.5px] text-white leading-tight truncate">${curG === 'bn' ? 'উল্কা গণিত ব্লাস্টার' : curG === 'hi' ? 'मीटियर मैथ ब्लास्टर' : 'Meteor Math Blaster'}</div>
+                    </div>
                   </button>
                 </div>
 
@@ -3976,15 +4211,21 @@
 
       saveProfileName() {
         const inp = document.getElementById('prof-name');
-        const cleaned = (inp ? inp.value : '').trim().slice(0, 20) || 'Explorer';
+        const cleaned = (inp ? inp.value : '').trim().slice(0, 24) || 'Explorer';
         StateStore.state.player.name = cleaned;
         StateStore.save();
         try { localStorage.setItem('bc_player_name', cleaned); } catch (e) {}
+        if (window.FirebaseBackend && FirebaseBackend.db && FirebaseBackend.uid) {
+          FirebaseBackend.db.collection('users').doc(FirebaseBackend.uid).set({
+            name: cleaned,
+            displayName: cleaned
+          }, { merge: true }).catch(() => {});
+        }
         if (window.SocialPolish && SocialPolish.syncLocalPlayer) {
           SocialPolish.syncLocalPlayer(StateStore.state.player);
         }
         SoundManager.click();
-        this.showToast(`Welcome, ${cleaned}!`, '✨', 'border-emerald-400');
+        this.showToast(`নাম আপডেট হয়েছে: ${cleaned}!`, '✨', 'border-emerald-400');
         this.renderScreen('profile');
       },
 
@@ -4004,7 +4245,7 @@
         let savedName = (StateStore.state.player && StateStore.state.player.name) || '';
         try {
           const direct = localStorage.getItem('bc_player_name');
-          if (direct && (!savedName || savedName === 'Player')) {
+          if (direct && (!savedName || /^(player|explorer|guest)$/i.test(savedName.trim()))) {
             savedName = direct;
             StateStore.state.player.name = direct;
           }
@@ -4013,23 +4254,43 @@
         const escName = String(displayName).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         const activeAvId = (StateStore.state.player && StateStore.state.player.avatar) || '';
         const chosenAv = GameData.avatars.find(a => a.id === activeAvId);
+        const rawPhoto = (FirebaseBackend && FirebaseBackend.photoURL) || (StateStore.state.player && StateStore.state.player.photoURL) || '';
+        const safePhoto = /^https:\/\//i.test(rawPhoto) ? rawPhoto.replace(/"/g, '&quot;') : '';
         const heroAvatar = chosenAv
           ? `<div class="w-[76px] h-[76px] rounded-full bg-gradient-to-br ${chosenAv.bg} flex items-center justify-center text-4xl mx-auto border-2 border-cyan-300/80 shadow-xl">${chosenAv.emoji}</div>`
-          : (window.AchievementSystem && AchievementSystem.renderAvatarBadge
-              ? AchievementSystem.renderAvatarBadge(displayName, 76)
-              : `<div class="w-[76px] h-[76px] rounded-full bg-gradient-to-br from-cyan-400 via-indigo-500 to-fuchsia-500 flex items-center justify-center text-3xl font-black text-white mx-auto border-2 border-white/50">${escName.charAt(0).toUpperCase() || 'E'}</div>`);
+          : (safePhoto
+              ? `<img src="${safePhoto}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'" class="w-[76px] h-[76px] rounded-full object-cover mx-auto border-2 border-cyan-300/80 shadow-xl" />`
+              : (window.AchievementSystem && AchievementSystem.renderAvatarBadge
+                  ? AchievementSystem.renderAvatarBadge(displayName, 76)
+                  : `<div class="w-[76px] h-[76px] rounded-full bg-gradient-to-br from-cyan-400 via-indigo-500 to-fuchsia-500 flex items-center justify-center text-3xl font-black text-white mx-auto border-2 border-white/50">${escName.charAt(0).toUpperCase() || 'E'}</div>`));
         const rankInfo = window.AchievementSystem ? AchievementSystem.getRankInfo() : null;
         const stars = window.AchievementSystem ? AchievementSystem.getStars() : 0;
-        const isSignedIn = Boolean(FirebaseBackend && FirebaseBackend.email);
+        const email = (FirebaseBackend && FirebaseBackend.email) || (StateStore.state.player && StateStore.state.player.email) || '';
+        const isSignedIn = Boolean(FirebaseBackend && (FirebaseBackend.uid || FirebaseBackend.email));
+        const playerCode = (FirebaseBackend && FirebaseBackend.ensurePlayerCode) ? FirebaseBackend.ensurePlayerCode() : 'BC-100001';
         return `
           <div class="flex-1 flex flex-col overflow-hidden screen-transition">
             ${this.renderTopBar({ title: t('profile') })}
-            <div class="flex-1 overflow-y-auto no-scrollbar p-4 pb-[84px] space-y-4">
-              <div class="glossy-3d-card rounded-3xl p-5 text-center space-y-3 border border-indigo-400/35">
+            <div class="flex-1 overflow-y-auto no-scrollbar p-4 pb-[95px] space-y-4">
+              <div class="glossy-3d-card rounded-3xl p-4 sm:p-5 text-center space-y-3 border border-indigo-400/35">
                 <div class="flex justify-center">${heroAvatar}</div>
-                <div class="font-display font-black text-lg text-white">${escName}</div>
+                <div class="flex items-center justify-center gap-2">
+                  <div class="font-display font-black text-lg text-white truncate max-w-[220px]">${escName}</div>
+                  <button type="button" onclick="const i=document.getElementById('prof-name'); if(i){i.focus(); i.select();}" aria-label="Edit Name" class="btn-3d w-7 h-7 rounded-full bg-cyan-500/20 border border-cyan-300/50 text-xs text-cyan-200 flex items-center justify-center shrink-0">✏️</button>
+                </div>
                 ${rankInfo ? `<div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/40 text-xs font-bold text-amber-200">${rankInfo.icon || '🌟'} ${rankInfo.label || ''} · ⭐ ${stars}</div>` : ''}
-                <div class="text-xs text-electricCyan font-bold">${isSignedIn ? FirebaseBackend.email : (curG === 'bn' ? 'অতিথি এক্সপ্লোরার (অফলাইন মোড)' : curG === 'hi' ? 'अतिथि एक्सप्लोरर (ऑफ़लाइन)' : 'Guest Explorer (Local Mode)')}</div>
+                <div class="text-xs text-electricCyan font-bold break-all">${isSignedIn ? (email || (curG === 'bn' ? 'Google অ্যাকাউন্ট সংযুক্ত' : 'Google Account Connected')) : (curG === 'bn' ? 'অতিথি এক্সপ্লোরার (অফলাইন মোড)' : curG === 'hi' ? 'अतिथि एक्सप्लोरर (ऑफ़लाइन)' : 'Guest Explorer (Local Mode)')}</div>
+
+                <div class="rounded-2xl p-2.5 bg-slate-950/70 border border-amber-300/40 flex items-center justify-between gap-2 flex-wrap">
+                  <div class="text-left min-w-0">
+                    <div class="text-[9px] font-bold text-slate-400 uppercase tracking-wide">Permanent Player UID</div>
+                    <div class="font-mono font-black text-sm text-amber-300 tracking-wider">${playerCode}</div>
+                  </div>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="FirebaseBackend.copyPlayerCode()" class="btn-3d px-2.5 py-1.5 rounded-xl bg-emerald-500 text-slate-950 text-[10px] font-black">📋 Copy</button>
+                    <button type="button" onclick="FirebaseBackend.sharePlayerCode()" class="btn-3d px-2.5 py-1.5 rounded-xl bg-cyan-400 text-slate-950 text-[10px] font-black">📲 Share</button>
+                  </div>
+                </div>
 
                 <div class="pt-1 space-y-1.5">
                   <div class="text-[10.5px] font-bold text-indigo-200/85">${curG === 'bn' ? 'অবতার বেছে নিন' : curG === 'hi' ? 'अवतार चुनें' : 'Choose Your Avatar'}</div>
@@ -4042,13 +4303,13 @@
                 </div>
 
                 <div class="pt-1 space-y-2">
-                  <input id="prof-name" type="text" autocomplete="off" maxlength="20" value="${escName}" placeholder="${curG === 'bn' ? 'আপনার নাম লিখুন' : curG === 'hi' ? 'अपना नाम लिखें' : 'Enter your name'}" style="user-select:text;-webkit-user-select:text;pointer-events:auto;" class="w-full bg-void/80 border border-white/25 rounded-xl px-3 py-2.5 text-center font-bold text-sm text-white focus:outline-none focus:border-electricCyan" />
+                  <input id="prof-name" type="text" autocomplete="off" maxlength="24" value="${escName}" placeholder="${curG === 'bn' ? 'আপনার নাম লিখুন' : curG === 'hi' ? 'अपना नाम लिखें' : 'Enter your name'}" style="user-select:text;-webkit-user-select:text;pointer-events:auto;" class="w-full bg-void/80 border border-white/25 rounded-xl px-3 py-2.5 text-center font-bold text-sm text-white focus:outline-none focus:border-electricCyan" />
                   <button type="button" onclick="UIRenderer.saveProfileName()" class="btn-3d btn-3d-cyan px-6 py-2.5 rounded-xl font-display font-black text-xs text-void uppercase">${curG === 'bn' ? 'নাম সেভ করুন' : curG === 'hi' ? 'नाम सेव करें' : 'Save Name'}</button>
                 </div>
 
                 <div class="pt-3 flex flex-col gap-2 border-t border-white/10">
                   ${isSignedIn
-                    ? `<button type="button" onclick="FirebaseBackend.signOut()" class="btn-3d w-full py-2.5 rounded-xl bg-white/10 border border-white/20 text-xs font-bold text-white">${curG === 'bn' ? 'সাইন আউট' : curG === 'hi' ? 'साइन आउट' : 'Sign Out'}</button>`
+                    ? `<button type="button" onclick="FirebaseBackend.signOut()" class="btn-3d w-full py-2.5 rounded-xl bg-amber-500/15 border border-amber-300/45 text-xs font-black text-amber-200">🚪 ${curG === 'bn' ? 'লগ আউট (Sign Out)' : curG === 'hi' ? 'लॉग आउट (Sign Out)' : 'Sign Out'}</button>`
                     : `<button type="button" onclick="FirebaseBackend.signInWithGoogle().then(r=>{ if(!r.ok && UIRenderer.showToast) UIRenderer.showToast(r.msg,'⚠️','border-rose-500'); })" class="btn-3d w-full py-2.5 rounded-xl bg-gradient-to-r from-cyan-500/25 to-indigo-500/35 border border-cyan-300/60 text-xs font-bold text-cyan-100">🔑 ${curG === 'bn' ? 'Google দিয়ে সাইন ইন (লাইভ লিডারবোর্ড)' : curG === 'hi' ? 'Google से साइन इन (लाइव लीडरबोर्ड)' : 'Sign in with Google (Live Leaderboard)'}</button>`
                   }
                   <button type="button" onclick="Router.navigate('terms')" class="btn-3d w-full py-2.5 rounded-xl bg-cyan-500/15 border border-cyan-300/40 text-[11px] font-bold text-cyan-200">📜 ${curG === 'bn' ? 'প্রাইভেসি নীতিমালা ও ডেভেলপার তথ্য' : curG === 'hi' ? 'गोपनीयता नीति व डेवलपर जानकारी' : 'Privacy Policy & Developer Info'}</button>
@@ -4186,7 +4447,7 @@
                   <span>🔄</span><span>আপডেট চেক</span>
                 </button>
               </div>
-              <div class="text-center text-[10.5px] font-bold text-indigo-200/80">Brain Challenge v2.3.0 (Build 23)</div>
+              <div class="text-center text-[10.5px] font-bold text-indigo-200/80">Brain Challenge ${window.CURRENT_APP_VERSION_NAME || 'v2.6.4 (Build 26)'}</div>
               <button onclick="Router.navigate('terms')" class="btn-3d w-full glass-card rounded-2xl p-4 flex items-center justify-between text-left border-electricCyan/30">
                 <span class="font-bold text-sm text-electricCyan">📜 ${t('fairPlayTerms')}</span>
                 <span class="text-white">➔</span>
@@ -4205,7 +4466,7 @@
             ${this.renderTopBar({ title: 'Privacy Policy & Terms', showCoins: false })}
             <div class="flex-1 overflow-y-auto no-scrollbar p-4 pb-[88px] space-y-3 text-xs text-purple-100 leading-relaxed">
               <div class="glossy-3d-card rounded-2xl p-4 space-y-2.5 border border-cyan-300/40">
-                <div class="text-[10.5px] font-black text-amber-300">Brain Challenge v2.3.0 (Build 23) · Effective Dec 31, 2026</div>
+                <div class="text-[10.5px] font-black text-amber-300">Brain Challenge ${window.CURRENT_APP_VERSION_NAME || 'v2.6.4 (Build 26)'} · Effective Jan 1, 2027</div>
                 <div class="rounded-xl p-3 bg-slate-950/60 border border-cyan-300/30 space-y-0.5 text-[11.5px]">
                   <div class="font-display font-black text-cyan-200">👨‍💻 Developer Information</div>
                   <div><b>Name:</b> Subha Dhali (শুভ ঢালি)</div>
@@ -4301,20 +4562,49 @@
     window.Router = Router;
     window.UIRenderer = UIRenderer;
 
-    window.CURRENT_APP_VERSION_CODE = 23;
-    window.CURRENT_APP_VERSION_NAME = 'v2.3.0 (Build 23)';
-    window.shareBrainChallenge = function() {
+    window.CURRENT_APP_VERSION_CODE = 26;
+    window.CURRENT_APP_VERSION_NAME = 'v2.6.4 (Build 26)';
+    window.closeShareModal = function() {
+      const m = document.getElementById('bc-share-modal');
+      if (m) m.remove();
+    };
+    window.shareBrainChallenge = async function() {
       const url = 'https://play.google.com/store/apps/details?id=com.subha.brainchallenge';
-      const msg = `🧠 Brain Challenge — ২৬টি ব্রেন গেম, তীর-ধনুক, ক্যারাম, লুডো, আদর্শলিপি, ছড়া ও লাইভ কুইজ! এখনই ডাউনলোড করো:\n${url}`;
-      if (window.SocialPolish && SocialPolish.share) {
-        SocialPolish.share({ title: 'Brain Challenge', text: msg });
-      } else if (navigator.share) {
-        navigator.share({ title: 'Brain Challenge', text: msg, url }).catch(() => {});
-      } else if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(msg).then(() => UIRenderer.showToast('শেয়ার লিংক কপি হয়েছে! 📲', '✨')).catch(() => {});
-      } else {
-        UIRenderer.showToast(url, '📲');
+      const msg = `🧠 Brain Challenge — ২৭টি প্রিমিয়াম গেম! বেবি ড্রাগন বাবল রেসকিউ, উল্কা গণিত ব্লাস্টার, ক্যারাম, লুডো, আদর্শলিপি, ছড়া ও লাইভ কুইজ! এখনই ডাউনলোড করো:\n${url}`;
+      const capShare = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Share;
+      if (capShare && typeof capShare.share === 'function') {
+        try {
+          await capShare.share({ title: 'Brain Challenge', text: msg, url, dialogTitle: 'বন্ধুদের সাথে শেয়ার করুন' });
+          return;
+        } catch (e) {}
       }
+      if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+        try {
+          await navigator.share({ title: 'Brain Challenge', text: msg, url });
+          return;
+        } catch (e) {}
+      }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(msg);
+        }
+      } catch (e) {}
+      // Show clean in-app share modal with direct WhatsApp link (never window.open / window.alert)
+      window.closeShareModal();
+      const host = document.createElement('div');
+      host.id = 'bc-share-modal';
+      host.className = 'fixed inset-0 z-[99] flex items-center justify-center p-4';
+      host.style.cssText = 'background:rgba(4,2,18,0.8);backdrop-filter:blur(6px);';
+      host.onclick = (ev) => { if (ev.target === host) window.closeShareModal(); };
+      const waHref = 'https://wa.me/?text=' + encodeURIComponent(msg);
+      host.innerHTML = `<div class="w-full max-w-[340px] rounded-3xl bg-[#110a2a] border-2 border-cyan-300/55 p-4 space-y-3 text-center shadow-2xl">
+        <div class="text-3xl">📲</div>
+        <div class="font-display font-black text-sm text-white">বন্ধুদের সাথে শেয়ার করুন</div>
+        <div class="text-[11px] text-emerald-200 font-bold">লিঙ্ক কপি করা হয়েছে! নিচ থেকে সরাসরি WhatsApp-এ পাঠান:</div>
+        <a href="${waHref}" target="_blank" rel="noopener noreferrer" onclick="setTimeout(window.closeShareModal,200)" class="block btn-3d w-full py-2.5 rounded-xl bg-emerald-500 text-white font-black text-xs">💬 WhatsApp-এ শেয়ার করুন</a>
+        <button type="button" onclick="window.closeShareModal()" class="w-full py-2 rounded-xl glass-card text-xs font-bold text-slate-200">বন্ধ করুন</button>
+      </div>`;
+      document.body.appendChild(host);
     };
     window.checkPlayStoreUpdate = async function(manual) {
       try {
@@ -4505,8 +4795,10 @@
 <script src="js/india-all-states.js"></script>
 <script src="js/sports-athletes.js"></script>
 <script src="js/live-current-affairs.js"></script>
+<script src="js/live-news-jobs.js"></script>
 <script src="js/crystal-arcade-plus.js"></script>
 <script src="js/picture-mystery.js"></script>
+<script src="js/baby-dragon-bubble.js"></script>
 <script src="js/arcade-games.js"></script>
 <script src="js/kids-studio.js"></script>
 <script src="js/hanuman-chalisa.js"></script>

@@ -674,7 +674,7 @@
         ${root.HumanVoiceEngine && root.HumanVoiceEngine.renderSpeedVolumeBar ? root.HumanVoiceEngine.renderSpeedVolumeBar('hc') : ''}
 
         <div class="flex items-center gap-2">
-          <button type="button" onclick="HanumanChalisa.pickCustomAudio()" class="btn-3d flex-1 py-2 px-3 rounded-xl bg-amber-400/15 border border-amber-300/45 text-[10.5px] font-black text-amber-200">${_hasCustomAudio ? '🎵 নিজের অডিও পরিবর্তন করুন' : '🎵 নিজের গান / অডিও সেট করুন'}</button>
+          <button type="button" onclick="HanumanChalisa.pickCustomAudio()" class="btn-3d flex-1 py-2 px-3 rounded-xl bg-amber-400/15 border border-amber-300/45 text-[10.5px] font-black text-amber-200">${_hasCustomAudio ? '🎵 ফোন থেকে অডিও পরিবর্তন করুন' : '🎵 ফোন থেকে অডিও সেট করুন (Select Audio from Device)'}</button>
           ${_hasCustomAudio ? `<button type="button" onclick="HanumanChalisa.clearCustomAudio()" class="btn-3d px-3 py-2 rounded-xl bg-rose-500/20 border border-rose-400/40 text-[10.5px] font-black text-rose-200">🗑️</button>` : ''}
         </div>
 

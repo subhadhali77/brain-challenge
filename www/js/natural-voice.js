@@ -178,8 +178,90 @@
     [/\bBP\b/g, 'B P']
   ];
 
+  const BN_NUM_0_99 = [
+    'শূন্য','এক','দুই','তিন','চার','পাঁচ','ছয়','সাত','আট','নয়',
+    'দশ','এগারো','বারো','তেরো','চৌদ্দ','পনেরো','ষোলো','সতেরো','আঠারো','উনিশ',
+    'বিশ','একুশ','বাইশ','তেইশ','চব্বিশ','পঁচিশ','ছাব্বিশ','সাতাশ','আটাশ','উনত্রিশ',
+    'ত্রিশ','একত্রিশ','বত্রিশ','তেত্রিশ','চৌত্রিশ','পঁয়ত্রিশ','ছত্রিশ','সাঁইত্রিশ','আটত্রিশ','উনচল্লিশ',
+    'চল্লিশ','একচল্লিশ','বিয়াল্লিশ','তেতাল্লিশ','চুয়াল্লিশ','পঁয়তাল্লিশ','ছেচল্লিশ','সাতচল্লিশ','আটচল্লিশ','উনপঞ্চাশ',
+    'পঞ্চাশ','একান্ন','বাহান্ন','তিপ্পান্ন','চুয়ান্ন','পঞ্চান্ন','ছাপ্পান্ন','সাতান্ন','আটান্ন','উনষাট',
+    'ষাট','একষট্টি','বাষট্টি','তেষট্টি','চৌষট্টি','পঁয়ষট্টি','ছেষট্টি','সাতষট্টি','আটষট্টি','উনসত্তর',
+    'সত্তর','একাত্তর','বাহাত্তর','তিয়াত্তর','চুয়াত্তর','পঁচাত্তর','ছিয়াত্তর','সাতাত্তর','আটাত্তর','উনাশি',
+    'আশি','একাশি','বিরাশি','তিরাশি','চুরাশি','পঁচাশি','ছিয়াশি','সাতাশি','আটাশি','উননব্বই',
+    'নব্বই','একানব্বই','বিরানব্বই','তিরানব্বই','চুরানব্বই','পঁচানব্বই','ছিয়ানব্বই','সাতানব্বই','আটানব্বই','নিরানব্বই'
+  ];
+
+  function bnYearToWords(y) {
+    const n = Number(y);
+    if (!Number.isInteger(n) || n < 1700 || n > 2099) return String(y);
+    if (n >= 2000) {
+      const rem = n - 2000;
+      return rem === 0 ? 'দুই হাজার' : `দুই হাজার ${BN_NUM_0_99[rem]}`;
+    }
+    const century = Math.floor(n / 100);
+    const rem = n % 100;
+    const centWord = century === 19 ? 'উনিশশো' : century === 18 ? 'আঠারোশো' : century === 17 ? 'সতেরোশো' : String(century);
+    return rem === 0 ? centWord : `${centWord} ${BN_NUM_0_99[rem]}`;
+  }
+
+  function normalizeTitlesAndYears(raw, langCode = 'bn-IN') {
+    let s = String(raw || '');
+    // Convert Bengali/Devanagari digits ONLY for year detection copy
+    const toAsciiDigits = (t) => String(t)
+      .replace(/[০-৯]/g, (d) => String('০১২৩৪৫৬৭৮৯'.indexOf(d)))
+      .replace(/[०-९]/g, (d) => String('०१२३४५६७८९'.indexOf(d)));
+    const lc = String(langCode || 'en-IN').toLowerCase();
+
+    if (lc.startsWith('bn')) {
+      s = s
+        .replace(/ডঃ\s*/g, 'ডক্টর ')
+        .replace(/(^|\s)ড\.\s*/g, '$1ডক্টর ')
+        .replace(/মোঃ\s*/g, 'মোহাম্মদ ')
+        .replace(/(^|\s)মো\.\s*/g, '$1মোহাম্মদ ')
+        .replace(/খ্রিঃ\s*/g, 'খ্রিস্টাব্দ ')
+        .replace(/খ্রি\.\s*/g, 'খ্রিস্টাব্দ ')
+        .replace(/ইংঃ?\s*(?=\d|\s|$)/g, 'ইংরেজি ')
+        // Anthem phonetic polish (display text remains untouched!)
+        .replace(/মরাঠা/g, 'মারাঠা')
+        .replace(/দ্রাবিড়/g, 'দ্রাবিড়্')
+        .replace(/উৎকল/g, 'উৎকল্')
+        .replace(/বিন্ধ্য/g, 'বিন্ধো');
+      // Convert 4-digit year ranges first (e.g. 1979-1980, ১৯৭৯–১৯৮০)
+      s = s.replace(/([12০-৯]{1}[0-9০-৯]{3})\s*[-–—]\s*([12০-৯]{1}[0-9০-৯]{3})/g, (m, a, b) => {
+        const ya = Number(toAsciiDigits(a)), yb = Number(toAsciiDigits(b));
+        if (ya >= 1700 && ya <= 2099 && yb >= 1700 && yb <= 2099) {
+          return `${bnYearToWords(ya)} থেকে ${bnYearToWords(yb)}`;
+        }
+        return m;
+      });
+      // Convert standalone 4-digit years (1700-2099)
+      s = s.replace(/(^|[^\d০-৯])([12০-৯][0-9০-৯]{3})(?![\d০-৯])/g, (m, pre, y) => {
+        const yn = Number(toAsciiDigits(y));
+        if (yn >= 1700 && yn <= 2099) return `${pre}${bnYearToWords(yn)}`;
+        return m;
+      });
+    } else if (lc.startsWith('hi')) {
+      s = s
+        .replace(/डॉ[.:ः]\s*/g, 'डॉक्टर ')
+        .replace(/मो[.:ः]\s*/g, 'मोहम्मद ')
+        .replace(/ई\.\s*/g, 'ईस्वी ')
+        .replace(/([12०-९][0-9०-९]{3})\s*[-–—]\s*([12०-९][0-9०-९]{3})/g, (m, a, b) => {
+          const ya = Number(toAsciiDigits(a)), yb = Number(toAsciiDigits(b));
+          if (ya >= 1700 && ya <= 2099 && yb >= 1700 && yb <= 2099) return `${ya} से ${yb}`;
+          return m;
+        });
+    } else {
+      s = s
+        .replace(/\bDr\.\s*/g, 'Doctor ')
+        .replace(/\bProf\.\s*/g, 'Professor ')
+        .replace(/\bMd\.\s*/g, 'Mohammad ')
+        .replace(/\b((?:1[7-9]|20)\d{2})\s*[-–—]\s*((?:1[7-9]|20)\d{2})\b/g, '$1 to $2');
+    }
+    return s;
+  }
+
   function sanitizePunctuationForTTS(raw, langCode = 'en-IN') {
-    let s = String(raw || '')
+    let s = normalizeTitlesAndYears(String(raw || ''), langCode)
       .replace(/<[^>]*>/g, ' ')
       .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ');
 
@@ -219,7 +301,7 @@
   }
 
   function applyPhonetics(raw, langCode = 'en-IN') {
-    let s = String(raw || '')
+    let s = normalizeTitlesAndYears(String(raw || ''), langCode)
       .replace(/<[^>]*>/g, ' ')
       .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ')
       .trim();

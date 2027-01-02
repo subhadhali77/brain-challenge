@@ -196,10 +196,10 @@
     const name = (st && st.player && st.player.name) || 'Friend';
     const title = g === 'bn' ? 'ব্রেন চ্যালেঞ্জ — আমার সাথে খেলতে এসো!' : g === 'hi' ? 'ब्रेन चैलेंज — मेरे साथ खेलें!' : 'Brain Challenge — Play Together!';
     const text = g === 'bn'
-      ? `হ্যালো! আমি ${name}। ব্রেন চ্যালেঞ্জে ক্রিস্টাল ওয়াটার সর্ট, চেস, লুডো, সাপ-লুডো, সুডোকু, আদর্শলিপি ও গীতা সহ ২৩টি মজার গেম একসাথে খেলি — রুম কোড বানিয়ে আমার সাথে খেলতে এসো!`
+      ? `হ্যালো! আমি ${name}। ব্রেন চ্যালেঞ্জে বেবি ড্রাগন বাবল রেসকিউ, উল্কা গণিত ব্লাস্টার, ক্রিস্টাল ওয়াটার সর্ট, চেস, লুডো, সাপ-লুডো, ক্যারাম, সুডোকু, আদর্শলিপি ও গীতা সহ ২৭টি প্রিমিয়াম গেম একসাথে খেলি — রুম কোড বানিয়ে আমার সাথে খেলতে এসো!`
       : g === 'hi'
-        ? `नमस्ते! मैं ${name} हूँ। ब्रेन चैलेंज में क्रिस्टल वाटर सॉर्ट, शतरंज, लूडो, साँप-सीढ़ी, सुडोकू और 23 शानदार गेम हैं — रूम कोड बनाकर मेरे साथ खेलें!`
-        : `Hi! ${name} invited you to Brain Challenge — 23 games including Crystal Water Sort, Chess, Ludo, Snakes & Ladders, Sudoku, and Room Code multiplayer!`;
+        ? `नमस्ते! मैं ${name} हूँ। ब्रेन चैलेंज में बेबी ड्रैगन बबल रेस्क्यू, मीटियर मैथ ब्लास्टर, क्रिस्टल वाटर सॉर्ट, शतरंज, लूडो, साँप-सीढ़ी, कैरम और सुडोकू समेत 27 प्रीमियम गेम हैं — रूम कोड बनाकर मेरे साथ खेलें!`
+        : `Hi! ${name} invited you to Brain Challenge — 27 premium games including Baby Dragon Bubble Rescue, Meteor Math Blaster, Crystal Water Sort, Chess, Ludo, Snakes & Ladders, Carrom, and Sudoku!`;
     return { title, text, fullText: buildShareText(title, text, PLAY_STORE_URL) };
   }
 

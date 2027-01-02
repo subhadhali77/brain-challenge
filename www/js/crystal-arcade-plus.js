@@ -290,9 +290,9 @@
   /* --------------------------------------------------------------------------
    * B. FRIEND ROOM CODE MULTIPLAYER ENGINE (Firebase Firestore + Offline Fallback)
    * -------------------------------------------------------------------------- */
-  const ROOM_TTL_MS = 2 * 60 * 60 * 1000; // Auto-expire rooms after 2 hours
+  const ROOM_TTL_MS = 60 * 60 * 1000; // Auto-expire rooms after 1 hour
   const VALID_ROOM_RE = /^[A-Za-z0-9]{4,6}$/;
-  const ALLOWED_GAMES = new Set(['water-sort', 'chess', 'ludo', 'snakes-ladders', 'carrom', 'neon-xo', 'matrix-flip', 'sudoku', 'word-rocket', 'math-bridge', 'arrow-tap', 'flag-explorer', 'archery']);
+  const ALLOWED_GAMES = new Set(['water-sort', 'chess', 'ludo', 'snakes-ladders', 'carrom', 'neon-xo', 'matrix-flip', 'sudoku', 'word-rocket', 'math-bridge', 'arrow-tap', 'flag-explorer', 'archery', 'baby-dragon']);
   let _timers = [];
   function trackTimeout(fn, ms) {
     const id = setTimeout(() => { _timers = _timers.filter((x) => x !== id); fn(); }, ms);
@@ -329,6 +329,28 @@
     myUid() {
       const fb = root.FirebaseBackend;
       return (fb && fb.uid) ? String(fb.uid) : this.role;
+    },
+
+    playerIndex() {
+      return this.role === 'guest' ? 1 : 0;
+    },
+
+    playerLabel() {
+      return this.role === 'guest' ? 'P2' : 'P1';
+    },
+
+    isMyTurn(turnIdx) {
+      if (!this.code) return true;
+      const t = Number(turnIdx) || 0;
+      return this.role === 'guest' ? t % 2 === 1 : t % 2 === 0;
+    },
+
+    roomTurnBanner(turnIdx) {
+      if (!this.code) return '';
+      if (this.isMyTurn(turnIdx)) {
+        return `<div class="text-center text-[10px] font-black text-emerald-200 bg-emerald-500/20 border border-emerald-300/45 rounded-xl py-0.5 px-2 shrink-0">🟢 আপনার চাল (${this.playerLabel()})!</div>`;
+      }
+      return `<div class="text-center text-[10px] font-black text-rose-200 bg-rose-500/20 border border-rose-300/45 rounded-xl py-0.5 px-2 shrink-0">⏳ প্রতিপক্ষের চাল চলছে...</div>`;
     },
 
     leave() {
@@ -379,7 +401,10 @@
               this.leave();
               return;
             }
-            if (d.guestUid) this.guestUid = String(d.guestUid);
+            if (d.guestUid && !this.guestUid) {
+              this.guestUid = String(d.guestUid);
+              redrawArcade();
+            }
             if (d.updatedBy === this.myUid()) return;
             try {
               const parsed = JSON.parse(d.stateJson || '{}');
@@ -421,6 +446,10 @@
             if (!d.guestUid) {
               ref.set({ guestUid: this.guestUid, updatedAt: Date.now() }, { merge: true }).catch(() => {});
             }
+            try {
+              const parsed = JSON.parse(d.stateJson || '{}');
+              if (this.onRemoteState && parsed && typeof parsed === 'object') this.onRemoteState(parsed);
+            } catch (e) {}
           }).catch(() => {});
           this.unsub = ref.onSnapshot((doc) => {
             if (!doc || !doc.exists) return;
@@ -477,19 +506,32 @@
       const inpId = `room-inp-${esc(gameId)}`;
       const safeCreate = String(createFnName || '');
       const safeJoin = String(joinFnName || '');
+      const connected = !!(this.code && this.gameId === gameId);
+      if (connected) {
+        const sideDrawer = (root.RoomVoiceChat && (root.RoomVoiceChat.renderSideDrawer ? root.RoomVoiceChat.renderSideDrawer(this.code) : (root.RoomVoiceChat.renderFloatingBar ? root.RoomVoiceChat.renderFloatingBar(this.code) : ''))) || '';
+        return `
+          <div class="flex items-center justify-between gap-1.5 rounded-xl px-2.5 py-1 bg-slate-950/80 border border-cyan-400/45 shrink-0">
+            <div class="flex items-center gap-1.5 min-w-0 text-[10px] font-black text-cyan-200">
+              <span class="w-2 h-2 rounded-full ${this.status === 'live' ? 'bg-emerald-400' : 'bg-sky-400'} shrink-0"></span>
+              <span class="truncate">Room: <span class="text-amber-300 font-mono tracking-widest">${esc(this.code)}</span> • P1 vs P2 (${this.playerLabel()})</span>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="CrystalArcadePlus.FriendRooms.share('${esc(gameTitle)}','${esc(this.code)}')" class="btn-3d px-2 py-0.5 rounded-lg bg-emerald-500 text-slate-950 text-[9.5px] font-black">শেয়ার</button>
+              <button type="button" onclick="CrystalArcadePlus.FriendRooms.leave(); CrystalArcadePlus.redrawArcade();" class="btn-3d px-2 py-0.5 rounded-lg bg-rose-500/80 text-white text-[9.5px] font-black">✕</button>
+            </div>
+          </div>
+          ${sideDrawer}
+        `;
+      }
       return `
-        <div class="rounded-2xl p-3 bg-slate-950/70 border border-cyan-400/40 shadow-[0_0_20px_rgba(34,211,238,0.18)] space-y-2">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="text-[10.5px] font-black text-cyan-200">${this.code && this.gameId === gameId ? `🌐 Room: <span class="text-amber-300 font-mono text-sm tracking-widest">${esc(this.code)}</span>` : (g === 'bn' ? '🌐 বন্ধুদের সাথে ৪-ডিজিট রুম কোডে খেলো' : '🌐 Play with 4-Digit Room Code')}</span>
-            ${this.code && this.gameId === gameId ? `<button type="button" onclick="CrystalArcadePlus.FriendRooms.share('${esc(gameTitle)}','${esc(this.code)}')" class="btn-3d px-2.5 py-1 rounded-xl bg-emerald-500 text-slate-950 text-[10px] font-black">📲 WhatsApp / Share</button>` : ''}
-          </div>
+        <div class="rounded-2xl p-2 bg-slate-950/75 border border-cyan-400/40 space-y-1.5 shrink-0">
           <div class="flex items-center gap-1.5">
-            <button type="button" onclick="${esc(safeCreate)}" class="btn-3d px-3 py-1.5 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 text-[10.5px] font-black shrink-0">+ রুম তৈরি</button>
-            <input id="${inpId}" type="text" maxlength="6" placeholder="4-digit code" class="flex-1 min-w-0 rounded-xl bg-slate-900 border border-white/25 px-2.5 py-1.5 text-xs font-mono uppercase text-white text-center tracking-widest" style="user-select:text;-webkit-user-select:text;" />
-            <button type="button" onclick="${esc(safeJoin)}(document.getElementById('${inpId}').value)" class="btn-3d px-3 py-1.5 rounded-xl bg-fuchsia-500 text-white text-[10.5px] font-black shrink-0">Join</button>
+            <button type="button" onclick="${esc(safeCreate)}" class="btn-3d px-2.5 py-1 rounded-xl bg-gradient-to-r from-cyan-400 to-blue-500 text-slate-950 text-[10px] font-black shrink-0">+ রুম তৈরি</button>
+            <input id="${inpId}" type="text" maxlength="6" placeholder="4-digit code" class="flex-1 min-w-0 rounded-xl bg-slate-900 border border-white/25 px-2 py-1 text-[11px] font-mono uppercase text-white text-center tracking-widest" style="user-select:text;-webkit-user-select:text;" />
+            <button type="button" onclick="${esc(safeJoin)}(document.getElementById('${inpId}').value)" class="btn-3d px-2.5 py-1 rounded-xl bg-fuchsia-500 text-white text-[10px] font-black shrink-0">Join</button>
           </div>
-          <div class="text-[9.5px] text-slate-300">${this.status === 'live' ? '🟢 লাইভ ফায়ারবেস সিঙ্ক চালু (২ ঘণ্টায় স্বয়ংক্রিয় মেয়াদোত্তীর্ণ)' : '🔵 অফলাইন/Pass & Play রেডি · বন্ধু যোগ দিতে একই কোড ব্যবহার করুন'}</div>
-          ${this.code && this.gameId === gameId && root.RoomVoiceChat && root.RoomVoiceChat.renderFloatingBar ? root.RoomVoiceChat.renderFloatingBar(this.code) : ''}
+          <div class="text-[9px] text-slate-300 text-center">${g === 'bn' ? '🌐 বন্ধুদের সাথে ৪-ডিজিট রুম কোডে লাইভ খেলুন' : '🌐 Play live with a 4-digit room code'}</div>
+          ${root.FriendsDrawer && typeof root.FriendsDrawer.renderInlineOnlineBar === 'function' ? root.FriendsDrawer.renderInlineOnlineBar(gameId) : ''}
         </div>
       `;
     }
@@ -499,6 +541,71 @@
     if (root.UIRenderer && root.Router && root.Router.currentScreen === 'arcade-play') {
       root.UIRenderer.renderScreen('arcade-play');
     }
+  }
+
+  const GAME_RULES = {
+    carrom: {
+      title: 'ক্যারাম বোর্ডের আসল নিয়মাবলি',
+      lines: [
+        '• ক্লাসিক সাদা-কালো মোড: P1 শুধুমাত্র সাদা কয়েন এবং P2/AI শুধুমাত্র কালো কয়েন ফেলবে।',
+        '• কুইন (লাল রানী): রানী ফেলার পরের চালেই নিজের একটি কয়েন ফেলে কভার করতে হবে (+৫০), না হলে রানী বোর্ডের মাঝে ফিরে যাবে।',
+        '• ফাউল পেনাল্টি: স্ট্রাইকার পকেটে পড়ে গেলে ১টি নিজের কয়েন ফেরত অথবা ১০ পয়েন্ট কাটা যাবে ও চাল বদলাবে।',
+        '• সঠিক কয়েন পকেটে ফেললে আপনি আবার চাল ("আবার আপনার চাল!") পাবেন।'
+      ]
+    },
+    snakes: {
+      title: 'সাপ-লুডোর আসল নিয়মাবলি',
+      lines: [
+        '• ১ থেকে ১০০ পর্যন্ত ধাপে ধাপে এগোতে হবে; যে আগে ১০০ নম্বরে পৌঁছাবে সে বিজয়ী।',
+        '• মইয়ের নিচে পৌঁছালে উপরে উঠে যাবে; সাপের মুখে পড়লে লেজে নেমে আসবে।',
+        '• ডাইসে ৬ পড়লে বোনাস রোল পাওয়া যায়। ১০০ পার করতে হলে ঠিক প্রয়োজনীয় সংখ্যাই পড়তে হবে।'
+      ]
+    },
+    ludo: {
+      title: '৪-প্লেয়ার লুডোর আসল নিয়মাবলি',
+      lines: [
+        '• ঘর থেকে গুটি বের করতে ডাইসে ৬ পড়তে হবে।',
+        '• ৬ পড়লে বা অন্যের গুটি কাটলে অতিরিক্ত ১টি চাল পাওয়া যাবে।',
+        '• তারকা (★) চিহ্নিত নিরাপদ ঘরে কোনো গুটি কাটা যায় না।',
+        '• ৪টি গুটিই প্রথমে কেন্দ্রে (হোম) পৌঁছাতে পারলে বিজয়ী!'
+      ]
+    },
+    chess: {
+      title: 'দাবার আসল নিয়মাবলি',
+      lines: [
+        '• প্রতিটি চাল বৈধ (Legal) হতে হবে; রাজাকে চেক থেকে বাঁচানো বাধ্যতামূলক।',
+        '• সৈন্য (Pawn) শেষ সারিতে পৌঁছালে রানী (Queen)-তে উন্নীত হয়।',
+        '• প্রতিপক্ষের রাজাকে চেকমেট করলে জয়; কোনো চাল না থেকে চেক না থাকলে স্টেলমেট (ড্র)।'
+      ]
+    }
+  };
+
+  function showRules(gameKey) {
+    const r = GAME_RULES[gameKey];
+    if (!r || typeof document === 'undefined') return;
+    let host = document.getElementById('cap-rules-modal');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'cap-rules-modal';
+      document.body.appendChild(host);
+    }
+    host.innerHTML = `
+      <div class="fixed inset-0 z-[98] flex items-center justify-center p-4" onclick="if(event.target===this)CrystalArcadePlus.closeRules()" style="background:rgba(4,2,18,0.8);backdrop-filter:blur(6px);">
+        <div class="w-full max-w-[360px] rounded-3xl bg-[#110a2a] border-2 border-amber-300/55 p-4 space-y-3 shadow-2xl">
+          <div class="flex items-center justify-between gap-2">
+            <div class="font-display font-black text-sm text-amber-200">📖 ${esc(r.title)}</div>
+            <button type="button" onclick="CrystalArcadePlus.closeRules()" class="w-8 h-8 rounded-xl bg-white/10 text-white font-black">✕</button>
+          </div>
+          <div class="space-y-2 text-xs text-slate-100 leading-relaxed">
+            ${r.lines.map((ln) => `<div class="rounded-xl bg-slate-950/60 border border-white/10 p-2">${esc(ln)}</div>`).join('')}
+          </div>
+          <button type="button" onclick="CrystalArcadePlus.closeRules()" class="btn-3d btn-3d-gold w-full py-2 rounded-xl font-black text-xs text-slate-950">বুঝেছি</button>
+        </div>
+      </div>`;
+  }
+  function closeRules() {
+    const host = typeof document !== 'undefined' && document.getElementById('cap-rules-modal');
+    if (host) host.innerHTML = '';
   }
 
   function gameTopBar(icon, title, lv, rightHtml = '') {
@@ -539,9 +646,9 @@
     alphabet: {
       label: '🔤 বর্ণ সর্ট (BN/EN/HI)',
       groups: [
-        ...BN_LETTERS.slice(0, 12).map((ch) => ({ labels: [ch, ch, ch, ch], say: ch, lang: 'bn-IN' })),
-        ...EN_LETTERS.slice(0, 8).map((ch) => ({ labels: [ch, ch.toLowerCase(), ch, ch.toLowerCase()], say: `${ch} ${ch.toLowerCase()}`, lang: 'en-IN' })),
-        ...HI_LETTERS.slice(0, 8).map((ch) => ({ labels: [ch, ch, ch, ch], say: ch, lang: 'hi-IN' }))
+        ...BN_LETTERS.map((ch) => ({ labels: [ch, ch, ch, ch], say: ch, lang: 'bn-IN' })),
+        ...EN_LETTERS.map((ch) => ({ labels: [ch, ch.toLowerCase(), ch, ch.toLowerCase()], say: `${ch} ${ch.toLowerCase()}`, lang: 'en-IN' })),
+        ...HI_LETTERS.map((ch) => ({ labels: [ch, ch, ch, ch], say: ch, lang: 'hi-IN' }))
       ]
     },
     math: {
@@ -554,7 +661,11 @@
         { labels: ['5+4','9','6+3','9'], say: 'নয়', lang: 'bn-IN' },
         { labels: ['5+5','10','7+3','10'], say: 'দশ', lang: 'bn-IN' },
         { labels: ['2+1','3','4-1','3'], say: 'তিন', lang: 'bn-IN' },
-        { labels: ['2+2','4','6-2','4'], say: 'চার', lang: 'bn-IN' }
+        { labels: ['2+2','4','6-2','4'], say: 'চার', lang: 'bn-IN' },
+        { labels: ['6+5','11','8+3','11'], say: 'এগারো', lang: 'bn-IN' },
+        { labels: ['6+6','12','9+3','12'], say: 'বারো', lang: 'bn-IN' },
+        { labels: ['3×5','15','10+5','15'], say: 'পনেরো', lang: 'bn-IN' },
+        { labels: ['4×5','20','12+8','20'], say: 'বিশ', lang: 'bn-IN' }
       ]
     },
     word: {
@@ -567,7 +678,11 @@
         { labels: ['क','म','ल','कमल'], say: 'क म ल कमल', word: 'कमल (Lotus)', wiki: 'Nelumbo_nucifera', lang: 'hi-IN' },
         { labels: ['S','T','A','R'], say: 'S T A R, Star', word: 'STAR (তারা)', wiki: 'Star', lang: 'en-IN' },
         { labels: ['B','O','O','K'], say: 'B O O K, Book', word: 'BOOK (বই)', wiki: 'Book', lang: 'en-IN' },
-        { labels: ['T','R','E','E'], say: 'T R E E, Tree', word: 'TREE (গাছ)', wiki: 'Tree', lang: 'en-IN' }
+        { labels: ['T','R','E','E'], say: 'T R E E, Tree', word: 'TREE (গাছ)', wiki: 'Tree', lang: 'en-IN' },
+        { labels: ['ফ','ু','ল','ফুল'], say: 'ফ ফুল', word: 'ফুল (Flower)', wiki: 'Flower', lang: 'bn-IN' },
+        { labels: ['B','I','R','D'], say: 'B I R D, Bird', word: 'BIRD (পাখি)', wiki: 'Bird', lang: 'en-IN' },
+        { labels: ['জ','ল','=','জল'], say: 'জ ল জল', word: 'জল (Water)', wiki: 'Water', lang: 'bn-IN' },
+        { labels: ['F','I','S','H'], say: 'F I S H, Fish', word: 'FISH (মাছ)', wiki: 'Fish', lang: 'en-IN' }
       ]
     },
     mixed: {
@@ -577,10 +692,14 @@
         { labels: ['A','a','A','a'], say: 'A', lang: 'en-IN' },
         { labels: ['क','क','क','क'], say: 'क', lang: 'hi-IN' },
         { labels: ['2+3','5','1+4','5'], say: 'পাঁচ', lang: 'bn-IN' },
-        { labels: ['आ','म','=','আম'], say: 'আম', word: 'আম (Mango)', wiki: 'Mango', lang: 'bn-IN' },
+        { labels: ['★','★','★','★'], say: 'তারা', lang: 'bn-IN' },
         { labels: ['C','A','T','CAT'], say: 'Cat', word: 'CAT (বিড়াল)', wiki: 'Cat', lang: 'en-IN' },
         { labels: ['ক','ক','ক','ক'], say: 'ক', lang: 'bn-IN' },
-        { labels: ['3+3','6','4+2','6'], say: 'ছয়', lang: 'bn-IN' }
+        { labels: ['3+3','6','4+2','6'], say: 'ছয়', lang: 'bn-IN' },
+        { labels: ['♥','♥','♥','♥'], say: 'হৃদয়', lang: 'bn-IN' },
+        { labels: ['ग','ग','ग','ग'], say: 'ग', lang: 'hi-IN' },
+        { labels: ['M','m','M','m'], say: 'M', lang: 'en-IN' },
+        { labels: ['◆','◆','◆','◆'], say: 'হীরা', lang: 'bn-IN' }
       ]
     }
   };
@@ -651,24 +770,61 @@
     return { nCol, empties: finalEmpties, totalTubes };
   }
 
-  function wsGenerate(diff, level) {
-    const lv = level || getLv('water-sort');
+  function wsSeedHash(str) {
+    let h = 2166136261 >>> 0;
+    const s = String(str || '1');
+    for (let i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  function wsMulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function wsGetGroupForColor(colId, eduMode, level) {
+    const modeDef = WS_EDU_MODES[eduMode || _ws.eduMode] || WS_EDU_MODES.alphabet;
+    const lv = Math.max(1, Number(level != null ? level : (_ws.level || getLv('water-sort'))));
+    const len = modeDef.groups.length;
+    if (!len) return null;
+    if ((eduMode || _ws.eduMode) === 'alphabet') {
+      // Rotate smoothly through BN, EN, and HI pools as levels advance
+      const offset = ((lv - 1) * 3) % len;
+      return modeDef.groups[(colId + offset) % len];
+    }
+    const offset = ((lv - 1) * 2) % len;
+    return modeDef.groups[(colId + offset) % len];
+  }
+
+  function wsGenerate(diff, level, eduMode) {
+    const lv = Math.max(1, Number(level) || getLv('water-sort'));
+    const em = eduMode || _ws.eduMode || 'alphabet';
     const cfg = wsTubeTargetForLevel(diff, lv);
     const nCol = cfg.nCol;
     const empties = cfg.empties;
     const cap = 4;
+    const rng = wsMulberry32(wsSeedHash(`${lv}|${em}|${diff}`));
+    // Build a deterministic solvable shuffle (also guarantees distinct layout per level)
     let pool = [];
     for (let c = 0; c < nCol; c++) for (let k = 0; k < cap; k++) pool.push(c);
-    for (let pass = 0; pass < 3; pass++) {
+    for (let pass = 0; pass < 4; pass++) {
       for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
+        const j = Math.floor(rng() * (i + 1));
         const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
       }
     }
     const tubes = [];
     for (let c = 0; c < nCol; c++) tubes.push(pool.slice(c * cap, (c + 1) * cap));
     for (let e = 0; e < empties; e++) tubes.push([]);
-    if (wsIsSolved(tubes, cap)) {
+    if (wsIsSolved(tubes, cap) && tubes.length >= 2 && tubes[0].length && tubes[1].length) {
       const a = tubes[0].pop(); tubes[0].push(tubes[1].pop()); tubes[1].push(a);
     }
     return tubes;
@@ -677,7 +833,8 @@
   function initWaterSort(resetDiff) {
     if (resetDiff) _ws.diff = resetDiff;
     if (_ws.raf) { cancelAnimationFrame(_ws.raf); _ws.raf = null; }
-    _ws.tubes = wsGenerate(_ws.diff, getLv('water-sort'));
+    _ws.level = getLv('water-sort');
+    _ws.tubes = wsGenerate(_ws.diff, _ws.level, _ws.eduMode);
     _ws.initialTubes = wsClone(_ws.tubes);
     _ws.sel = -1;
     _ws.moves = 0;
@@ -771,8 +928,7 @@
   }
 
   function wsSpeakGroupDone(colId) {
-    const modeDef = WS_EDU_MODES[_ws.eduMode] || WS_EDU_MODES.alphabet;
-    const grp = modeDef.groups[colId % modeDef.groups.length];
+    const grp = wsGetGroupForColor(colId, _ws.eduMode, _ws.level);
     if (!grp || !grp.say) return;
     const ttsLang = grp.lang || 'bn-IN';
     const phrase = grp.word ? `${grp.say}!` : `${grp.say} সম্পূর্ণ হয়েছে`;
@@ -1036,7 +1192,7 @@
           ctx.fillRect(0, ly, tubeW, segH + 1);
 
           // Glowing floating educational character / math expression inside each liquid layer
-          const grp = modeDef.groups[colId % modeDef.groups.length];
+          const grp = wsGetGroupForColor(colId, _ws.eduMode, _ws.level);
           const chLbl = grp ? grp.labels[sIdx % grp.labels.length] : '';
           if (chLbl) {
             ctx.save();
@@ -1438,6 +1594,10 @@
   function chTap(idx) {
     if (_ch.status !== 'play') return;
     if (_ch.mode === 'ai' && _ch.turn === 'b') return;
+    if (_ch.mode === 'room' && !FriendRooms.isMyTurn(_ch.turn === 'w' ? 0 : 1)) {
+      if (root.UIRenderer && root.UIRenderer.showToast) root.UIRenderer.showToast('প্রতিপক্ষের চাল চলছে...', '⏳');
+      return;
+    }
     if (_ch.legal.includes(idx) && _ch.sel >= 0) {
       chApplyMove(_ch.sel, idx);
       return;
@@ -1463,14 +1623,15 @@
     redrawArcade();
   }
   function chCreateRoom() {
-    FriendRooms.create('chess', { board: _ch.board, turn: _ch.turn }, (r) => {
-      if (r && Array.isArray(r.board)) { _ch.board = r.board; _ch.turn = r.turn || 'w'; _ch.lastMove = r.lastMove || null; _ch.msg = r.msg || ''; _ch.status = r.status || 'play'; redrawArcade(); }
+    FriendRooms.create('chess', { board: _ch.board, turn: _ch.turn, lastMove: _ch.lastMove, msg: _ch.msg, status: _ch.status }, (r) => {
+      if (r && Array.isArray(r.board)) { _ch.board = r.board; _ch.turn = r.turn || 'w'; _ch.lastMove = r.lastMove || null; _ch.msg = r.msg || ''; _ch.status = r.status || 'play'; _ch.sel = -1; _ch.legal = []; redrawArcade(); }
     });
+    _ch.mode = 'room';
     redrawArcade();
   }
   function chJoinRoom(c) {
     FriendRooms.join('chess', c, (r) => {
-      if (r && Array.isArray(r.board)) { _ch.board = r.board; _ch.turn = r.turn || 'w'; _ch.lastMove = r.lastMove || null; _ch.msg = r.msg || ''; _ch.status = r.status || 'play'; redrawArcade(); }
+      if (r && Array.isArray(r.board)) { _ch.board = r.board; _ch.turn = r.turn || 'w'; _ch.lastMove = r.lastMove || null; _ch.msg = r.msg || ''; _ch.status = r.status || 'play'; _ch.sel = -1; _ch.legal = []; redrawArcade(); }
     });
     _ch.mode = 'room'; redrawArcade();
   }
@@ -1486,35 +1647,40 @@
     const sqLight = isIvory ? 'bg-[#fef3c7]' : 'bg-[#cbd5e1]';
     const frameBg = isIvory ? 'bg-[#2a0a0a] border-amber-400/70' : 'bg-[#071426] border-cyan-400/70';
     return `
-      ${gameTopBar('♟️', 'ক্লাসিক ও জুনিয়র দাবা', getLv('chess'), `<button type="button" onclick="CrystalArcadePlus.chToggleTheme()" class="px-2 py-1 rounded-xl glass-card border border-white/25 text-[10px] font-black text-amber-200">${isIvory ? '🎨 Ivory/Crimson' : '🎨 Obsidian/Sapphire'}</button>`)}
-      <div class="flex-1 overflow-y-auto no-scrollbar px-3 pb-[86px] pt-2 space-y-2">
-        <div class="grid grid-cols-2 gap-2 text-center text-[11px] font-black">
-          <div class="rounded-xl py-1 px-2 border ${_ch.turn === 'w' ? 'bg-amber-400/25 border-amber-300 text-amber-200' : 'bg-slate-900/60 border-white/10 text-slate-300'}">♔ সাদা · ⏱ ${fmtClock(_ch.timers && _ch.timers.w)}</div>
-          <div class="rounded-xl py-1 px-2 border ${_ch.turn === 'b' ? 'bg-cyan-400/25 border-cyan-300 text-cyan-200' : 'bg-slate-900/60 border-white/10 text-slate-300'}">♚ কালো · ⏱ ${fmtClock(_ch.timers && _ch.timers.b)}</div>
+      ${gameTopBar('♟️', 'ক্লাসিক ও জুনিয়র দাবা', getLv('chess'), `<div class="flex items-center gap-1"><button type="button" onclick="CrystalArcadePlus.showRules('chess')" class="px-2 py-1 rounded-xl bg-amber-400/20 border border-amber-300/45 text-[10px] font-black text-amber-200">?</button><button type="button" onclick="CrystalArcadePlus.chToggleTheme()" class="px-2 py-1 rounded-xl glass-card border border-white/25 text-[9.5px] font-black text-amber-200">🎨</button></div>`)}
+      <div class="bc-arena-body justify-between px-2.5 py-1 gap-1.5">
+        <div class="space-y-1 shrink-0">
+          <div class="grid grid-cols-2 gap-1.5 text-center text-[10px] font-black">
+            <div class="rounded-xl py-0.5 px-2 border ${_ch.turn === 'w' ? 'bg-amber-400/25 border-amber-300 text-amber-200' : 'bg-slate-900/60 border-white/10 text-slate-300'}">♔ সাদা (P1) · ⏱ ${fmtClock(_ch.timers && _ch.timers.w)}</div>
+            <div class="rounded-xl py-0.5 px-2 border ${_ch.turn === 'b' ? 'bg-cyan-400/25 border-cyan-300 text-cyan-200' : 'bg-slate-900/60 border-white/10 text-slate-300'}">♚ কালো (P2) · ⏱ ${fmtClock(_ch.timers && _ch.timers.b)}</div>
+          </div>
+          <div class="grid grid-cols-3 gap-1">
+            ${[['ai', '🤖 AI'], ['2p', '👥 2P'], ['room', '🌐 রুম']].map(([k, l]) => `
+              <button type="button" onclick="CrystalArcadePlus.chSetMode('${k}')" class="btn-3d py-1 rounded-xl text-[10px] font-black border ${_ch.mode === k ? 'bg-amber-400 text-slate-950 border-white' : 'glass-card text-white border-white/15'}">${l}</button>
+            `).join('')}
+          </div>
+          ${_ch.mode === 'ai' ? `<div class="grid grid-cols-3 gap-1">${[['easy','সহজ'],['medium','মাঝারি'],['hard','কঠিন']].map(([d,l]) => `<button type="button" onclick="CrystalArcadePlus.chSetMode('ai','${d}')" class="py-0.5 rounded-lg text-[9.5px] font-black border ${_ch.diff === d ? 'bg-cyan-400 text-slate-950 border-white' : 'glass-card text-slate-200 border-white/10'}">${l}</button>`).join('')}</div>` : ''}
+          ${_ch.mode === 'room' ? FriendRooms.renderRoomPanel('chess', 'Chess Master', 'CrystalArcadePlus.chCreateRoom()', 'CrystalArcadePlus.chJoinRoom') : ''}
+          ${_ch.mode === 'room' ? FriendRooms.roomTurnBanner(_ch.turn === 'w' ? 0 : 1) : ''}
+          ${_ch.msg ? `<div class="text-center text-[10.5px] font-black text-amber-200 bg-amber-500/20 border border-amber-300/50 rounded-xl py-0.5">${esc(_ch.msg)}</div>` : ''}
         </div>
-        <div class="grid grid-cols-3 gap-1.5">
-          ${[['ai', '🤖 বনাম AI'], ['2p', '👥 2-প্লেয়ার'], ['room', '🌐 বন্ধুদের সাথে']].map(([k, l]) => `
-            <button type="button" onclick="CrystalArcadePlus.chSetMode('${k}')" class="btn-3d py-2 rounded-xl text-[10.5px] font-black border ${_ch.mode === k ? 'bg-amber-400 text-slate-950 border-white' : 'glass-card text-white border-white/15'}">${l}</button>
-          `).join('')}
-        </div>
-        ${_ch.mode === 'ai' ? `<div class="grid grid-cols-3 gap-1.5">${[['easy','সহজ'],['medium','মাঝারি'],['hard','কঠিন']].map(([d,l]) => `<button type="button" onclick="CrystalArcadePlus.chSetMode('ai','${d}')" class="py-1 rounded-xl text-[10px] font-black border ${_ch.diff === d ? 'bg-cyan-400 text-slate-950 border-white' : 'glass-card text-slate-200 border-white/10'}">${l}</button>`).join('')}</div>` : ''}
-        ${_ch.mode === 'room' ? FriendRooms.renderRoomPanel('chess', 'Chess Master', 'CrystalArcadePlus.chCreateRoom()', 'CrystalArcadePlus.chJoinRoom') : ''}
-        ${_ch.msg ? `<div class="text-center text-xs font-black text-amber-200 bg-amber-500/20 border border-amber-300/50 rounded-xl py-1.5">${esc(_ch.msg)}</div>` : ''}
-        <div class="mx-auto rounded-2xl p-2 ${frameBg} border-2 shadow-2xl" style="max-width:348px;">
-          <div class="grid grid-cols-8 gap-0 rounded-xl overflow-hidden border border-white/15">
-            ${_ch.board.map((p, i) => {
-              const r = Math.floor(i / 8), c = i % 8;
-              const dark = (r + c) % 2 === 1;
-              const isSel = _ch.sel === i;
-              const isLegal = _ch.legal.includes(i);
-              const isLast = _ch.lastMove && (_ch.lastMove[0] === i || _ch.lastMove[1] === i);
-              const bg = isSel ? 'bg-amber-400/70' : isLast ? 'bg-cyan-500/40' : (dark ? sqDark : sqLight);
-              const pCol = p ? (p[0] === 'w' ? 'text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]' : 'text-slate-950 drop-shadow-[0_0_2px_rgba(255,255,255,0.6)]') : '';
-              return `<button type="button" onclick="CrystalArcadePlus.chTap(${i})" class="aspect-square relative flex items-center justify-center ${bg} text-[23px] leading-none">${p ? `<span class="${pCol}">${CHESS_GLYPHS[p]}</span>` : ''}${isLegal ? `<span class="absolute w-3 h-3 rounded-full ${p ? 'ring-2 ring-rose-500' : 'bg-cyan-400/85 shadow-[0_0_8px_#22d3ee]'}"></span>` : ''}</button>`;
-            }).join('')}
+        <div class="flex-1 min-h-0 flex items-center justify-center">
+          <div class="rounded-2xl p-1.5 ${frameBg} border-2 shadow-2xl w-full aspect-square" style="max-width:min(100%, 54dvh, 360px); max-height:100%;">
+            <div class="grid grid-cols-8 gap-0 w-full h-full rounded-xl overflow-hidden border border-white/15">
+              ${_ch.board.map((p, i) => {
+                const r = Math.floor(i / 8), c = i % 8;
+                const dark = (r + c) % 2 === 1;
+                const isSel = _ch.sel === i;
+                const isLegal = _ch.legal.includes(i);
+                const isLast = _ch.lastMove && (_ch.lastMove[0] === i || _ch.lastMove[1] === i);
+                const bg = isSel ? 'bg-amber-400/70' : isLast ? 'bg-cyan-500/40' : (dark ? sqDark : sqLight);
+                const pCol = p ? (p[0] === 'w' ? 'text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.95)]' : 'text-slate-950 drop-shadow-[0_0_2px_rgba(255,255,255,0.6)]') : '';
+                return `<button type="button" onclick="CrystalArcadePlus.chTap(${i})" class="aspect-square relative flex items-center justify-center ${bg} text-[clamp(18px,5.6vw,25px)] leading-none">${p ? `<span class="${pCol}">${CHESS_GLYPHS[p]}</span>` : ''}${isLegal ? `<span class="absolute w-3 h-3 rounded-full ${p ? 'ring-2 ring-rose-500' : 'bg-cyan-400/85 shadow-[0_0_8px_#22d3ee]'}"></span>` : ''}</button>`;
+              }).join('')}
+            </div>
           </div>
         </div>
-        <button type="button" onclick="CrystalArcadePlus.initChess(); CrystalArcadePlus.redrawArcade();" class="btn-3d btn-3d-gold w-full py-2.5 rounded-2xl font-black text-xs text-slate-950">🔄 নতুন খেলা</button>
+        <button type="button" onclick="CrystalArcadePlus.initChess(); CrystalArcadePlus.redrawArcade();" class="btn-3d btn-3d-gold w-full py-2 rounded-xl font-black text-xs text-slate-950 shrink-0">🔄 নতুন খেলা</button>
       </div>
     `;
   }
@@ -1589,6 +1755,7 @@
 
   function ludoMoveToken(ti) {
     if (!_ludo.rolled || _ludo.winner >= 0 || _ludoMoving) return;
+    if (_ludo.mode === 'room' && !FriendRooms.isMyTurn(_ludo.turn)) return;
     const p = _ludo.turn;
     const d = _ludo.dice;
     if (!ludoCanMove(p, ti, d)) return;
@@ -1634,6 +1801,7 @@
         _ludo.msg = `🏆 ${LUDO_COLORS[p].name} প্লেয়ার চ্যাম্পিয়ন!`;
         CrystalAudio.playCrystalArpeggio();
         rewardGameWin('ludo', 3, 35);
+        if (_ludo.mode === 'room') FriendRooms.push({ tokens: _ludo.tokens, turn: _ludo.turn, dice: _ludo.dice, rolled: false, winner: _ludo.winner, msg: _ludo.msg, count: _ludo.count });
         redrawArcade();
         return;
       }
@@ -1644,6 +1812,10 @@
 
   function ludoRoll() {
     if (_ludo.rolled || _ludo.winner >= 0 || _ludoRolling || _ludoMoving) return;
+    if (_ludo.mode === 'room' && !FriendRooms.isMyTurn(_ludo.turn)) {
+      if (root.UIRenderer && root.UIRenderer.showToast) root.UIRenderer.showToast('প্রতিপক্ষের চাল চলছে...', '⏳');
+      return;
+    }
     ensureDiceStyles();
     _ludoRolling = true;
     CrystalAudio.playDiceRoll();
@@ -1657,11 +1829,13 @@
       const valid = [0,1,2,3].filter((ti) => ludoCanMove(_ludo.turn, ti, d));
       if (!valid.length) {
         _ludo.msg = `🎲 ${d} উঠেছে — কোনো চাল নেই!`;
+        if (_ludo.mode === 'room') FriendRooms.push({ tokens: _ludo.tokens, turn: _ludo.turn, dice: _ludo.dice, rolled: _ludo.rolled, winner: _ludo.winner, msg: _ludo.msg, count: _ludo.count });
         redrawArcade();
         trackTimeout(() => ludoNextTurn(false), 680);
         return;
       }
       _ludo.msg = `🎲 ${d} উঠেছে! গুটি বেছে নাও।`;
+      if (_ludo.mode === 'room') FriendRooms.push({ tokens: _ludo.tokens, turn: _ludo.turn, dice: _ludo.dice, rolled: _ludo.rolled, winner: _ludo.winner, msg: _ludo.msg, count: _ludo.count });
       redrawArcade();
       if ((_ludo.mode === 'ai' && _ludo.turn > 0) || valid.length === 1) {
         trackTimeout(() => { if (_ludo.rolled && _ludo.winner < 0) ludoMoveToken(valid[0]); }, 480);
@@ -1675,11 +1849,25 @@
     redrawArcade();
   }
   function ludoCreateRoom() {
-    FriendRooms.create('ludo', _ludo, (r) => { if (r && Array.isArray(r.tokens)) { Object.assign(_ludo, r); redrawArcade(); } });
+    initLudo(2);
+    FriendRooms.create('ludo', { tokens: _ludo.tokens, turn: _ludo.turn, dice: _ludo.dice, rolled: _ludo.rolled, winner: _ludo.winner, msg: _ludo.msg, count: _ludo.count }, (r) => {
+      if (r && Array.isArray(r.tokens)) {
+        _ludo.tokens = r.tokens; _ludo.turn = Number(r.turn) || 0; _ludo.dice = Number(r.dice) || 6; _ludo.rolled = !!r.rolled;
+        _ludo.winner = typeof r.winner === 'number' ? r.winner : -1; if (r.msg) _ludo.msg = r.msg; if (r.count) _ludo.count = r.count;
+        redrawArcade();
+      }
+    });
+    _ludo.mode = 'room';
     redrawArcade();
   }
   function ludoJoinRoom(c) {
-    FriendRooms.join('ludo', c, (r) => { if (r && Array.isArray(r.tokens)) { Object.assign(_ludo, r); redrawArcade(); } });
+    FriendRooms.join('ludo', c, (r) => {
+      if (r && Array.isArray(r.tokens)) {
+        _ludo.tokens = r.tokens; _ludo.turn = Number(r.turn) || 0; _ludo.dice = Number(r.dice) || 6; _ludo.rolled = !!r.rolled;
+        _ludo.winner = typeof r.winner === 'number' ? r.winner : -1; if (r.msg) _ludo.msg = r.msg; if (r.count) _ludo.count = r.count;
+        redrawArcade();
+      }
+    });
     _ludo.mode = 'room'; redrawArcade();
   }
 
@@ -1724,11 +1912,11 @@
   function drawLudoBoard() {
     const canvas = document.getElementById('ludo-canvas');
     if (!canvas || !canvas.isConnected) return;
-    const dpr = Math.min(2, root.devicePixelRatio || 1);
-    const size = Math.min(344, Math.max(280, canvas.clientWidth || 330));
+    const dpr = Math.min(3, root.devicePixelRatio || 2);
+    const rect = canvas.getBoundingClientRect();
+    const size = Math.max(180, Math.min(360, Math.floor(Math.min(rect.width || 300, rect.height || rect.width || 300))));
     canvas.width = Math.round(size * dpr);
     canvas.height = Math.round(size * dpr);
-    canvas.style.height = size + 'px';
     const ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const cs = size / 15;
@@ -1877,6 +2065,7 @@
   function ludoCanvasTap(e) {
     const canvas = document.getElementById('ludo-canvas');
     if (!canvas || !_ludo.rolled || _ludo.winner >= 0) return;
+    if (_ludo.mode === 'room' && !FriendRooms.isMyTurn(_ludo.turn)) return;
     const rect = canvas.getBoundingClientRect();
     const pt = (e.touches && e.touches[0]) || e;
     const x = pt.clientX - rect.left;
@@ -1892,40 +2081,45 @@
 
   function renderLudo() {
     const activeCol = LUDO_COLORS[_ludo.turn];
+    const locked = _ludo.mode === 'room' && !FriendRooms.isMyTurn(_ludo.turn);
     trackTimeout(drawLudoBoard, 30);
     return `
-      ${gameTopBar('🎲', '৪-প্লেয়ার লুডো অ্যারেনা', getLv('ludo'), `<span class="text-xs font-black ${activeCol.text}">● ${activeCol.name}</span>`)}
-      <div class="flex-1 overflow-y-auto no-scrollbar px-3 pb-[88px] pt-2 space-y-2.5">
-        <div class="grid grid-cols-3 gap-1.5">
-          ${[['ai','🤖 বনাম AI'],['pass','👥 Pass & Play'],['room','🌐 বন্ধুদের সাথে']].map(([k,l]) => `<button type="button" onclick="CrystalArcadePlus.ludoSetMode('${k}')" class="btn-3d py-2 rounded-xl text-[10.5px] font-black border ${_ludo.mode === k ? 'bg-cyan-400 text-slate-950 border-white' : 'glass-card text-white border-white/15'}">${l}</button>`).join('')}
-        </div>
-        <div class="flex items-center justify-center gap-2">
-          ${[2,3,4].map((n) => `<button type="button" onclick="CrystalArcadePlus.ludoSetMode('${_ludo.mode}',${n})" class="px-3 py-1 rounded-full text-[10.5px] font-black border ${_ludo.count === n ? 'bg-amber-400 text-slate-950 border-white' : 'glass-card text-indigo-100 border-white/15'}">${n} জন</button>`).join('')}
-        </div>
-        ${_ludo.mode === 'room' ? FriendRooms.renderRoomPanel('ludo', '4-Player Ludo Arena', 'CrystalArcadePlus.ludoCreateRoom()', 'CrystalArcadePlus.ludoJoinRoom') : ''}
-
-        <div class="text-center text-xs font-black text-amber-200">${esc(_ludo.msg)}</div>
-
-        <div class="mx-auto rounded-2xl overflow-hidden border-2 border-amber-300/65 shadow-[0_0_26px_rgba(251,191,36,0.28)] bg-slate-950" style="max-width:344px;">
-          <canvas id="ludo-canvas" onclick="CrystalArcadePlus.ludoCanvasTap(event)" class="w-full block cursor-pointer" style="height:344px;"></canvas>
-        </div>
-
-        <div class="flex items-center justify-center gap-3">
-          <div class="relative">
-            <button id="ludo-dice-btn" type="button" onclick="CrystalArcadePlus.ludoRoll()" class="btn-3d w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-300 via-orange-400 to-rose-500 border-2 border-white shadow-[0_0_20px_rgba(251,191,36,0.45)] flex items-center justify-center text-4xl text-slate-950 font-black">${['','⚀','⚁','⚂','⚃','⚄','⚅'][_ludo.dice] || '🎲'}</button>
-            ${_ludo.rolled ? `<span class="bc-badge-pop absolute -top-2.5 -right-2.5 w-7 h-7 rounded-full bg-emerald-400 border-2 border-white text-slate-950 text-xs font-black flex items-center justify-center shadow-lg">${_ludo.dice}</span>` : ''}
+      ${gameTopBar('🎲', '৪-প্লেয়ার লুডো অ্যারেনা', getLv('ludo'), `<div class="flex items-center gap-1"><button type="button" onclick="CrystalArcadePlus.showRules('ludo')" class="px-2 py-0.5 rounded-lg bg-amber-400/20 border border-amber-300/45 text-[10px] font-black text-amber-200">?</button><span class="text-xs font-black ${activeCol.text}">●</span></div>`)}
+      <div class="bc-arena-body justify-between px-2.5 py-1 gap-1">
+        <div class="space-y-1 shrink-0">
+          <div class="grid grid-cols-3 gap-1">
+            ${[['ai','🤖 AI'],['pass','👥 Pass'],['room','🌐 রুম']].map(([k,l]) => `<button type="button" onclick="CrystalArcadePlus.ludoSetMode('${k}')" class="btn-3d py-1 rounded-xl text-[10px] font-black border ${_ludo.mode === k ? 'bg-cyan-400 text-slate-950 border-white' : 'glass-card text-white border-white/15'}">${l}</button>`).join('')}
           </div>
-          <div class="text-left space-y-1">
-            <div class="text-xs font-black text-white">${_ludo.rolled ? `🎲 ${_ludo.dice} উঠেছে — গুটি ট্যাপ করো!` : 'ডাইস ছুঁড়ুন!'}</div>
-            <div class="flex gap-1.5 flex-wrap">
+          <div class="flex items-center justify-center gap-1.5">
+            ${[2,3,4].map((n) => `<button type="button" onclick="CrystalArcadePlus.ludoSetMode('${_ludo.mode}',${n})" class="px-2.5 py-0.5 rounded-full text-[9.5px] font-black border ${_ludo.count === n ? 'bg-amber-400 text-slate-950 border-white' : 'glass-card text-indigo-100 border-white/15'}">${n} জন</button>`).join('')}
+          </div>
+          ${_ludo.mode === 'room' ? FriendRooms.renderRoomPanel('ludo', '4-Player Ludo Arena', 'CrystalArcadePlus.ludoCreateRoom()', 'CrystalArcadePlus.ludoJoinRoom') : ''}
+          ${_ludo.mode === 'room' ? FriendRooms.roomTurnBanner(_ludo.turn) : ''}
+          <div class="text-center text-[10.5px] font-black text-amber-200 truncate">${esc(_ludo.msg)}</div>
+        </div>
+
+        <div class="flex-1 min-h-0 flex items-center justify-center">
+          <div class="rounded-2xl overflow-hidden border-2 border-amber-300/65 shadow-[0_0_24px_rgba(251,191,36,0.28)] bg-slate-950 aspect-square w-full" style="max-width:min(100%, 48dvh, 344px); max-height:100%;">
+            <canvas id="ludo-canvas" onclick="CrystalArcadePlus.ludoCanvasTap(event)" class="w-full h-full block cursor-pointer"></canvas>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-center gap-2.5 shrink-0">
+          <div class="relative">
+            <button id="ludo-dice-btn" type="button" ${locked ? 'disabled' : ''} onclick="CrystalArcadePlus.ludoRoll()" class="btn-3d w-14 h-14 rounded-2xl ${locked ? 'opacity-50 grayscale' : ''} bg-gradient-to-br from-amber-300 via-orange-400 to-rose-500 border-2 border-white shadow-[0_0_16px_rgba(251,191,36,0.45)] flex items-center justify-center text-3xl text-slate-950 font-black">${['','⚀','⚁','⚂','⚃','⚄','⚅'][_ludo.dice] || '🎲'}</button>
+            ${_ludo.rolled ? `<span class="bc-badge-pop absolute -top-2 -right-2 w-6 h-6 rounded-full bg-emerald-400 border-2 border-white text-slate-950 text-[10px] font-black flex items-center justify-center shadow-lg">${_ludo.dice}</span>` : ''}
+          </div>
+          <div class="text-left space-y-1 min-w-0">
+            <div class="text-[10.5px] font-black text-white truncate">${locked ? 'প্রতিপক্ষের চাল চলছে...' : (_ludo.rolled ? `🎲 ${_ludo.dice} উঠেছে — গুটি ট্যাপ!` : 'ডাইস ছুঁড়ুন!')}</div>
+            <div class="flex gap-1 flex-wrap">
               ${_ludo.tokens[_ludo.turn].map((pos, ti) => {
-                const can = _ludo.rolled && _ludo.winner < 0 && ludoCanMove(_ludo.turn, ti, _ludo.dice);
-                return `<button type="button" ${can ? '' : 'disabled'} onclick="CrystalArcadePlus.ludoMoveToken(${ti})" class="btn-3d px-2.5 py-1 rounded-lg text-[10px] font-black border ${can ? `${activeCol.cls} border-white text-slate-950` : 'bg-white/10 border-white/15 text-slate-400'}">G${ti + 1}${pos === 57 ? '🏁' : pos === 0 ? '🏠' : ':' + pos}</button>`;
+                const can = !locked && _ludo.rolled && _ludo.winner < 0 && ludoCanMove(_ludo.turn, ti, _ludo.dice);
+                return `<button type="button" ${can ? '' : 'disabled'} onclick="CrystalArcadePlus.ludoMoveToken(${ti})" class="btn-3d px-2 py-0.5 rounded-lg text-[9.5px] font-black border ${can ? `${activeCol.cls} border-white text-slate-950` : 'bg-white/10 border-white/15 text-slate-400'}">G${ti + 1}${pos === 57 ? '🏁' : pos === 0 ? '🏠' : ':' + pos}</button>`;
               }).join('')}
             </div>
           </div>
+          <button type="button" onclick="CrystalArcadePlus.initLudo(${_ludo.count}); CrystalArcadePlus.redrawArcade();" class="btn-3d w-10 h-10 rounded-xl glass-card border border-white/20 text-sm font-black text-white shrink-0">🔄</button>
         </div>
-        <button type="button" onclick="CrystalArcadePlus.initLudo(${_ludo.count}); CrystalArcadePlus.redrawArcade();" class="btn-3d btn-3d-gold w-full py-2.5 rounded-2xl font-black text-xs text-slate-950">🔄 নতুন লুডো খেলা</button>
       </div>
     `;
   }
@@ -1946,6 +2140,10 @@
   let _snkMoving = false;
   function snkRoll() {
     if (_snk.winner >= 0 || _snkRolling || _snkMoving) return;
+    if (_snk.mode === 'room' && !FriendRooms.isMyTurn(_snk.turn)) {
+      if (root.UIRenderer && root.UIRenderer.showToast) root.UIRenderer.showToast('প্রতিপক্ষের চাল চলছে...', '⏳');
+      return;
+    }
     ensureDiceStyles();
     _snkRolling = true;
     CrystalAudio.playDiceRoll();
@@ -1964,9 +2162,17 @@
       const startPos = _snk.pos[p];
       const rawTarget = startPos + d;
       if (rawTarget > 100) {
-        _snk.msg = `${LUDO_COLORS[p].name}: ${d} উঠেছে — ১০০ ছাড়াবে!`;
-        _snk.turn = (_snk.turn + 1) % _snk.count;
+        if (d === 6) {
+          _snk.msg = `${LUDO_COLORS[p].name}: ${d} উঠেছে — ১০০ ছাড়াবে, তবু আরেকটা সুযোগ!`;
+        } else {
+          _snk.msg = `${LUDO_COLORS[p].name}: ${d} উঠেছে — ১০০ ছাড়াবে!`;
+          _snk.turn = (_snk.turn + 1) % _snk.count;
+        }
+        if (_snk.mode === 'room') FriendRooms.push({ pos: _snk.pos, turn: _snk.turn, dice: _snk.dice, winner: _snk.winner, msg: _snk.msg, count: _snk.count });
         redrawArcade();
+        if (_snk.winner < 0 && _snk.mode === 'ai' && _snk.turn > 0) {
+          trackTimeout(() => { if (_snk.winner < 0 && _snk.turn > 0 && !_snkRolling && !_snkMoving) snkRoll(); }, 580);
+        }
         return;
       }
       _snkMoving = true;
@@ -1990,28 +2196,50 @@
           CrystalAudio.playSnakeBite();
         }
         _snk.pos[p] = finalPos;
-        _snk.msg = note;
         _snkMoving = false;
         if (finalPos === 100) {
           _snk.winner = p;
           _snk.msg = `🏆 ${LUDO_COLORS[p].name} প্লেয়ার ১০০ ঘরে পৌঁছে জিতেছে!`;
           CrystalAudio.playCrystalArpeggio();
           rewardGameWin('snakes-ladders', 3, 25);
+        } else if (d === 6) {
+          _snk.msg = `${note} · 🎉 ৬ উঠেছে — আবার চাল!`;
         } else {
+          _snk.msg = note;
           _snk.turn = (_snk.turn + 1) % _snk.count;
         }
-        if (_snk.mode === 'room') FriendRooms.push(_snk);
+        if (_snk.mode === 'room') FriendRooms.push({ pos: _snk.pos, turn: _snk.turn, dice: _snk.dice, winner: _snk.winner, msg: _snk.msg, count: _snk.count });
         redrawArcade();
         if (_snk.winner < 0 && _snk.mode === 'ai' && _snk.turn > 0) {
-          trackTimeout(() => { if (_snk.winner < 0 && _snk.turn > 0) snkRoll(); }, 580);
+          trackTimeout(() => { if (_snk.winner < 0 && _snk.turn > 0 && !_snkRolling && !_snkMoving) snkRoll(); }, 580);
         }
       };
       trackTimeout(hop, 90);
     }, 520);
   }
   function snkSetMode(m, count) { _snk.mode = m; if (m !== 'room') FriendRooms.leave(); initSnakes(count || _snk.count); redrawArcade(); }
-  function snkCreateRoom() { FriendRooms.create('snakes-ladders', _snk, (r) => { if (r && Array.isArray(r.pos)) { Object.assign(_snk, r); redrawArcade(); } }); redrawArcade(); }
-  function snkJoinRoom(c) { FriendRooms.join('snakes-ladders', c, (r) => { if (r && Array.isArray(r.pos)) { Object.assign(_snk, r); redrawArcade(); } }); _snk.mode = 'room'; redrawArcade(); }
+  function snkCreateRoom() {
+    initSnakes(2);
+    FriendRooms.create('snakes-ladders', { pos: _snk.pos, turn: _snk.turn, dice: _snk.dice, winner: _snk.winner, msg: _snk.msg, count: _snk.count }, (r) => {
+      if (r && Array.isArray(r.pos)) {
+        _snk.pos = r.pos; _snk.turn = Number(r.turn) || 0; _snk.dice = Number(r.dice) || 1;
+        _snk.winner = typeof r.winner === 'number' ? r.winner : -1; if (r.msg) _snk.msg = r.msg; if (r.count) _snk.count = r.count;
+        redrawArcade();
+      }
+    });
+    _snk.mode = 'room';
+    redrawArcade();
+  }
+  function snkJoinRoom(c) {
+    FriendRooms.join('snakes-ladders', c, (r) => {
+      if (r && Array.isArray(r.pos)) {
+        _snk.pos = r.pos; _snk.turn = Number(r.turn) || 0; _snk.dice = Number(r.dice) || 1;
+        _snk.winner = typeof r.winner === 'number' ? r.winner : -1; if (r.msg) _snk.msg = r.msg; if (r.count) _snk.count = r.count;
+        redrawArcade();
+      }
+    });
+    _snk.mode = 'room'; redrawArcade();
+  }
 
   function snkCellCenter(num, cs) {
     const idx = Math.max(0, Math.min(99, num - 1));
@@ -2025,32 +2253,48 @@
   function drawSnakesBoard() {
     const canvas = document.getElementById('snk-canvas');
     if (!canvas || !canvas.isConnected) return;
-    const dpr = Math.min(2, root.devicePixelRatio || 1);
-    const size = Math.min(344, Math.max(280, canvas.clientWidth || 330));
+    const dpr = Math.min(3, root.devicePixelRatio || 2);
+    const rect = canvas.getBoundingClientRect();
+    const size = Math.max(180, Math.min(360, Math.floor(Math.min(rect.width || 300, rect.height || rect.width || 300))));
     canvas.width = Math.round(size * dpr);
     canvas.height = Math.round(size * dpr);
-    canvas.style.height = size + 'px';
     const ctx = canvas.getContext('2d');
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const cs = size / 10;
 
-    // 1. Crisp 10x10 glassmorphic numbered board
+    // 1. Crisp 10x10 glassmorphic numbered board (strict Boustrophedon zigzag: 1–10 L→R, 11–20 R→L, ..., 91–100 R→L)
     for (let row = 9; row >= 0; row--) {
+      const goesRight = row % 2 === 0;
       for (let col = 0; col < 10; col++) {
-        const num = row % 2 === 0 ? row * 10 + col + 1 : row * 10 + (10 - col);
+        const num = goesRight ? row * 10 + col + 1 : row * 10 + (10 - col);
         const drawRow = 9 - row;
         const x = col * cs, y = drawRow * cs;
         const alt = (row + col) % 2 === 0;
+        const isTurnStep = (goesRight && col === 9 && num < 100) || (!goesRight && col === 0 && num < 100);
         ctx.fillStyle = num === 100 ? '#f59e0b' : (alt ? '#1e1b4b' : '#0f172a');
         ctx.fillRect(x, y, cs, cs);
         ctx.strokeStyle = 'rgba(148,163,184,0.22)';
         ctx.lineWidth = 0.8;
         ctx.strokeRect(x, y, cs, cs);
-        ctx.fillStyle = num === 100 ? '#0f172a' : 'rgba(226,232,240,0.82)';
+        ctx.fillStyle = num === 100 ? '#0f172a' : 'rgba(226,232,240,0.88)';
         ctx.font = `bold ${Math.round(cs * 0.28)}px sans-serif`;
         ctx.textAlign = 'left';
         ctx.textBaseline = 'top';
         ctx.fillText(String(num), x + 2.5, y + 2);
+        // Subtle zigzag direction arrows on row turns & row start
+        if (isTurnStep) {
+          ctx.fillStyle = 'rgba(56,189,248,0.65)';
+          ctx.font = `bold ${Math.round(cs * 0.24)}px sans-serif`;
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText('↑', x + cs - 2, y + cs - 1);
+        } else if ((goesRight && col === 0) || (!goesRight && col === 9)) {
+          ctx.fillStyle = 'rgba(251,191,36,0.52)';
+          ctx.font = `bold ${Math.round(cs * 0.22)}px sans-serif`;
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(goesRight ? '→' : '←', x + cs - 2, y + cs - 1);
+        }
       }
     }
 
@@ -2153,31 +2397,34 @@
   }
 
   function renderSnakes() {
+    const locked = _snk.mode === 'room' && !FriendRooms.isMyTurn(_snk.turn);
     trackTimeout(drawSnakesBoard, 30);
     return `
-      ${gameTopBar('🐍', 'সাপ-লুডো (Snakes & Ladders)', getLv('snakes-ladders'), `<span class="text-xs font-black ${LUDO_COLORS[_snk.turn].text}">● ${LUDO_COLORS[_snk.turn].name}</span>`)}
-      <div class="flex-1 overflow-y-auto no-scrollbar px-3 pb-[88px] pt-2 space-y-2">
-        <div class="grid grid-cols-3 gap-1.5">
-          ${[['ai','🤖 বনাম AI'],['pass','👥 Pass & Play'],['room','🌐 বন্ধুদের সাথে']].map(([k,l]) => `<button type="button" onclick="CrystalArcadePlus.snkSetMode('${k}')" class="btn-3d py-1.5 rounded-xl text-[10px] font-black border ${_snk.mode === k ? 'bg-emerald-400 text-slate-950 border-white' : 'glass-card text-white border-white/15'}">${l}</button>`).join('')}
+      ${gameTopBar('🐍', 'সাপ-লুডো (Snakes & Ladders)', getLv('snakes-ladders'), `<div class="flex items-center gap-1"><button type="button" onclick="CrystalArcadePlus.showRules('snakes')" class="px-2 py-0.5 rounded-lg bg-emerald-400/20 border border-emerald-300/45 text-[10px] font-black text-emerald-200">?</button><span class="text-xs font-black ${LUDO_COLORS[_snk.turn].text}">●</span></div>`)}
+      <div class="bc-arena-body justify-between px-2.5 py-1 gap-1">
+        <div class="space-y-1 shrink-0">
+          <div class="grid grid-cols-3 gap-1">
+            ${[['ai','🤖 AI'],['pass','👥 Pass'],['room','🌐 রুম']].map(([k,l]) => `<button type="button" onclick="CrystalArcadePlus.snkSetMode('${k}')" class="btn-3d py-1 rounded-xl text-[10px] font-black border ${_snk.mode === k ? 'bg-emerald-400 text-slate-950 border-white' : 'glass-card text-white border-white/15'}">${l}</button>`).join('')}
+          </div>
+          <div class="flex items-center justify-center gap-1.5">
+            ${[2,3,4].map((n) => `<button type="button" onclick="CrystalArcadePlus.snkSetMode('${_snk.mode}',${n})" class="px-2.5 py-0.5 rounded-full text-[9.5px] font-black border ${_snk.count === n ? 'bg-amber-400 text-slate-950 border-white' : 'glass-card text-indigo-100 border-white/15'}">${n} জন</button>`).join('')}
+          </div>
+          ${_snk.mode === 'room' ? FriendRooms.renderRoomPanel('snakes-ladders', 'Snakes & Ladders', 'CrystalArcadePlus.snkCreateRoom()', 'CrystalArcadePlus.snkJoinRoom') : ''}
+          ${_snk.mode === 'room' ? FriendRooms.roomTurnBanner(_snk.turn) : ''}
+          <div class="text-center text-[10.5px] font-black text-amber-200 truncate">${esc(_snk.msg)}</div>
         </div>
-        <div class="flex items-center justify-center gap-2">
-          ${[2,3,4].map((n) => `<button type="button" onclick="CrystalArcadePlus.snkSetMode('${_snk.mode}',${n})" class="px-3 py-0.5 rounded-full text-[10px] font-black border ${_snk.count === n ? 'bg-amber-400 text-slate-950 border-white' : 'glass-card text-indigo-100 border-white/15'}">${n} জন</button>`).join('')}
-        </div>
-        ${_snk.mode === 'room' ? FriendRooms.renderRoomPanel('snakes-ladders', 'Snakes & Ladders', 'CrystalArcadePlus.snkCreateRoom()', 'CrystalArcadePlus.snkJoinRoom') : ''}
-        <div class="text-center text-[11px] font-black text-amber-200">${esc(_snk.msg)}</div>
-        <div class="relative mx-auto rounded-2xl overflow-hidden border-2 border-emerald-400/55 shadow-[0_0_24px_rgba(16,185,129,0.22)] bg-[#090418]" style="max-width:344px;">
-          <canvas id="snk-canvas" class="w-full block" style="height:344px;"></canvas>
-          <div id="snk-center-dice" class="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-3xl bg-gradient-to-br from-amber-200 via-yellow-400 to-orange-500 border-4 border-white shadow-[0_0_32px_rgba(251,191,36,0.75)] flex flex-col items-center justify-center transition-all duration-200 ${_snkRolling || _snk.dice ? 'opacity-95 scale-100' : 'opacity-0 scale-75'}" style="backdrop-filter:blur(4px);">
-            <span class="text-4xl leading-none text-slate-950 font-black">${['','⚀','⚁','⚂','⚃','⚄','⚅'][_snk.dice] || '🎲'}</span>
-            <span class="text-[11px] font-black text-slate-950 leading-none mt-0.5">${_snk.dice || ''}</span>
+        <div class="flex-1 min-h-0 flex items-center justify-center">
+          <div class="relative rounded-2xl overflow-hidden border-2 border-emerald-400/55 shadow-[0_0_24px_rgba(16,185,129,0.22)] bg-[#090418] aspect-square w-full" style="max-width:min(100%, 48dvh, 344px); max-height:100%;">
+            <canvas id="snk-canvas" class="w-full h-full block"></canvas>
           </div>
         </div>
-        <div class="flex items-center justify-center gap-3">
-          <div class="relative">
-            <button id="snk-dice-btn" type="button" onclick="CrystalArcadePlus.snkRoll()" class="btn-3d btn-3d-gold px-6 py-3 rounded-2xl font-display font-black text-base text-slate-950 flex items-center gap-2"><span class="text-2xl leading-none">🎲</span><span>ডাইস ঘোরান</span></button>
-            ${_snk.dice ? `<span class="bc-badge-pop absolute -top-2.5 -right-2.5 w-7 h-7 rounded-full bg-emerald-400 border-2 border-white text-slate-950 text-xs font-black flex items-center justify-center shadow-lg">${_snk.dice}</span>` : ''}
+        <div class="flex items-center justify-center gap-2 shrink-0">
+          <div id="snk-center-dice" class="w-12 h-12 shrink-0 rounded-2xl bg-gradient-to-br from-amber-200 via-yellow-400 to-orange-500 border-2 border-white shadow-[0_0_16px_rgba(251,191,36,0.5)] flex flex-col items-center justify-center transition-all duration-200">
+            <span class="text-2xl leading-none text-slate-950 font-black">${['','⚀','⚁','⚂','⚃','⚄','⚅'][_snk.dice] || '🎲'}</span>
+            <span class="text-[9px] font-black text-slate-950 leading-none">${_snk.dice || '-'}</span>
           </div>
-          <button type="button" onclick="CrystalArcadePlus.initSnakes(${_snk.count}); CrystalArcadePlus.redrawArcade();" class="btn-3d px-4 py-3 rounded-2xl glass-card border border-white/20 text-xs font-black text-white">🔄</button>
+          <button id="snk-dice-btn" type="button" ${locked ? 'disabled' : ''} onclick="CrystalArcadePlus.snkRoll()" class="btn-3d btn-3d-gold ${locked ? 'opacity-50 grayscale' : ''} px-5 py-2.5 rounded-2xl font-display font-black text-xs text-slate-950 flex items-center gap-1.5"><span class="text-lg leading-none">🎲</span><span>${locked ? 'অপেক্ষা...' : 'ডাইস ঘোরান'}</span></button>
+          <button type="button" onclick="CrystalArcadePlus.initSnakes(${_snk.count}); CrystalArcadePlus.redrawArcade();" class="btn-3d px-3 py-2.5 rounded-2xl glass-card border border-white/20 text-xs font-black text-white">🔄</button>
         </div>
       </div>
     `;
@@ -2279,8 +2526,10 @@
     { id: 'cross', label: '✚ চ্যালেঞ্জ', name: 'Challenge Cross' }
   ];
   let _cr = {
-    mode: 'pass', turn: 0, score: [0, 0], pieces: [], striker: null,
+    mode: 'pass', ruleMode: 'classic', turn: 0, score: [0, 0], pottedOwn: [0, 0], pieces: [], striker: null,
     rackIdx: 0,
+    queenPending: false, queenOwner: -1, queenShotsLeft: 0,
+    shotRegularPocketed: false, shotQueenPocketed: false, shotFoul: false, shotOwnPocketed: false,
     aiming: false, aimX: 0, aimY: 0, dragX: 0, dragY: 0, moving: false,
     raf: null, msg: 'স্ট্রাইকার টেনে লক্ষ্য ঠিক করো!', winner: -1
   };
@@ -2337,10 +2586,13 @@
 
   function initCarrom(mode, forceRackIdx) {
     if (_cr.raf) { cancelAnimationFrame(_cr.raf); _cr.raf = null; }
+    if (_cr.aiTimer) { clearTimeout(_cr.aiTimer); _cr.aiTimer = null; }
     if (mode) _cr.mode = mode;
     if (typeof forceRackIdx === 'number') _cr.rackIdx = forceRackIdx % CR_RACKS.length;
     else _cr.rackIdx = (getLv('carrom') - 1 + _cr.rackIdx) % CR_RACKS.length;
-    _cr.turn = 0; _cr.score = [0, 0]; _cr.winner = -1; _cr.moving = false; _cr.aiming = false;
+    _cr.turn = 0; _cr.score = [0, 0]; _cr.pottedOwn = [0, 0]; _cr.winner = -1; _cr.moving = false; _cr.aiming = false;
+    _cr.queenPending = false; _cr.queenOwner = -1; _cr.queenShotsLeft = 0;
+    _cr.shotRegularPocketed = false; _cr.shotQueenPocketed = false; _cr.shotFoul = false;
     _cr.pieces = crCreatePieces(CR_RACKS[_cr.rackIdx].id);
     crResetStriker(0);
     _cr.msg = `${CR_RACKS[_cr.rackIdx].label} র‍্যাক — পিছনে টেনে স্ট্রাইকার ছাড়ো!`;
@@ -2353,6 +2605,7 @@
   }
   function crSlideStriker(val) {
     if (_cr.moving || !_cr.striker) return;
+    if (_cr.mode === 'room' && !FriendRooms.isMyTurn(_cr.turn)) return;
     _cr.striker.x = Math.max(54, Math.min(CR_SIZE - 54, Number(val) || CR_SIZE / 2));
     drawCarrom();
   }
@@ -2362,17 +2615,63 @@
     }
   }
 
+  function crSnapshotState() {
+    return {
+      pieces: _cr.pieces.map((p) => ({ id: p.id, kind: p.kind, x: Math.round(p.x * 10) / 10, y: Math.round(p.y * 10) / 10, r: p.r, alive: !!p.alive })),
+      score: _cr.score.slice(),
+      turn: _cr.turn,
+      pottedOwn: _cr.pottedOwn ? _cr.pottedOwn.slice() : [0, 0],
+      queenPending: !!_cr.queenPending,
+      queenOwner: _cr.queenOwner,
+      queenShotsLeft: _cr.queenShotsLeft || 0,
+      ruleMode: _cr.ruleMode,
+      rackIdx: _cr.rackIdx,
+      winner: _cr.winner,
+      msg: _cr.msg
+    };
+  }
+
+  function crApplyRemote(r) {
+    if (!r || typeof r !== 'object') return;
+    if (Array.isArray(r.pieces) && r.pieces.length) {
+      _cr.pieces = r.pieces.map((p) => ({ id: p.id, kind: p.kind, x: Number(p.x) || 0, y: Number(p.y) || 0, vx: 0, vy: 0, r: Number(p.r) || 10, alive: !!p.alive }));
+    }
+    if (Array.isArray(r.score)) _cr.score = r.score;
+    if (typeof r.turn === 'number') _cr.turn = r.turn;
+    if (Array.isArray(r.pottedOwn)) _cr.pottedOwn = r.pottedOwn;
+    if (typeof r.queenPending === 'boolean') _cr.queenPending = r.queenPending;
+    if (typeof r.queenOwner === 'number') _cr.queenOwner = r.queenOwner;
+    if (typeof r.queenShotsLeft === 'number') _cr.queenShotsLeft = r.queenShotsLeft;
+    if (r.ruleMode) _cr.ruleMode = r.ruleMode;
+    if (typeof r.rackIdx === 'number') _cr.rackIdx = r.rackIdx;
+    if (typeof r.winner === 'number') _cr.winner = r.winner;
+    if (r.msg) _cr.msg = r.msg;
+    _cr.moving = false;
+    _cr.aiming = false;
+    crResetStriker(_cr.turn);
+    redrawArcade();
+  }
+
   function crSetMode(m) {
     if (m !== 'room') FriendRooms.leave();
     initCarrom(m);
     redrawArcade();
   }
+  function crSetRuleMode(rm) {
+    _cr.ruleMode = rm === 'freestyle' ? 'freestyle' : 'classic';
+    initCarrom(_cr.mode, _cr.rackIdx);
+    _cr.msg = _cr.ruleMode === 'classic'
+      ? 'ক্লাসিক সাদা-কালো: P1 সাদা · P2/AI কালো কয়েন!'
+      : 'ফ্রি-স্টাইল পয়েন্ট: যেকোনো কয়েন ফেললেই পয়েন্ট!';
+    redrawArcade();
+  }
   function crCreateRoom() {
-    FriendRooms.create('carrom', { score: _cr.score, turn: _cr.turn }, (r) => { if (r && Array.isArray(r.score)) { _cr.score = r.score; redrawArcade(); } });
+    initCarrom('room', _cr.rackIdx);
+    FriendRooms.create('carrom', crSnapshotState(), crApplyRemote);
     redrawArcade();
   }
   function crJoinRoom(c) {
-    FriendRooms.join('carrom', c, (r) => { if (r && Array.isArray(r.score)) { _cr.score = r.score; redrawArcade(); } });
+    FriendRooms.join('carrom', c, crApplyRemote);
     _cr.mode = 'room'; redrawArcade();
   }
 
@@ -2384,8 +2683,75 @@
     return { x: (pt.clientX - rect.left) * (CR_SIZE / rect.width), y: (pt.clientY - rect.top) * (CR_SIZE / rect.height) };
   }
 
+  function crAiShoot() {
+    _cr.aiTimer = null;
+    if (_cr.winner >= 0 || _cr.moving || _cr.mode !== 'ai' || _cr.turn !== 1) return;
+    const alive = _cr.pieces.filter((p) => p.alive);
+    if (!alive.length || !_cr.striker) return;
+    crResetStriker(1);
+    // In Classic Black-and-White mode, AI strictly targets ONLY Black coins (unless Queen is available)
+    const ownColor = _cr.ruleMode === 'classic' ? 'black' : null;
+    const validCoins = ownColor
+      ? alive.filter((p) => p.kind === ownColor || (p.kind === 'queen' && !(_cr.queenPending && _cr.queenOwner === 1)))
+      : alive;
+    const aiPool = validCoins.length ? validCoins : alive;
+    const forward = aiPool.filter((p) => p.y > 76);
+    const pool = forward.length ? forward : aiPool;
+    let target = pool[0];
+    if (_cr.queenPending && _cr.queenOwner === 1) {
+      const reg = pool.filter((p) => p.kind === (ownColor || p.kind) && p.kind !== 'queen');
+      if (reg.length) target = reg.reduce((a, b) => Math.hypot(a.x - _cr.striker.x, a.y - _cr.striker.y) < Math.hypot(b.x - _cr.striker.x, b.y - _cr.striker.y) ? a : b);
+    } else {
+      target = pool.reduce((a, b) => {
+        const da = Math.hypot(a.x - _cr.striker.x, a.y - _cr.striker.y) - (a.kind === 'queen' ? 28 : 0);
+        const db = Math.hypot(b.x - _cr.striker.x, b.y - _cr.striker.y) - (b.kind === 'queen' ? 28 : 0);
+        return da < db ? a : b;
+      });
+    }
+    let desiredX = Math.max(58, Math.min(CR_SIZE - 58, target.x + (Math.random() - 0.5) * 32));
+    // Avoid overlapping striker directly on a coin sitting on the baseline
+    if (Math.abs(target.y - _cr.striker.y) < 28 && Math.abs(desiredX - target.x) < 26) {
+      desiredX = desiredX < CR_SIZE / 2 ? Math.min(CR_SIZE - 58, desiredX + 42) : Math.max(58, desiredX - 42);
+    }
+    _cr.striker.x = desiredX;
+    let dx = target.x - _cr.striker.x;
+    let dy = target.y - _cr.striker.y;
+    if (Math.hypot(dx, dy) < 8) { dx = CR_SIZE / 2 - _cr.striker.x; dy = 110; }
+    // Ensure a valid forward bank/direct shot if target was behind the AI baseline
+    const ang = dy < 6 && !forward.length
+      ? Math.atan2(120, (CR_SIZE / 2 - _cr.striker.x) + (Math.random() - 0.5) * 40)
+      : Math.atan2(dy, dx) + (Math.random() - 0.5) * 0.08;
+    const power = 11.8 + Math.random() * 4.0;
+    _cr.striker.vx = Math.cos(ang) * power;
+    _cr.striker.vy = Math.sin(ang) * power;
+    _cr.shotRegularPocketed = false;
+    _cr.shotQueenPocketed = false;
+    _cr.shotFoul = false;
+    _cr.moving = true;
+    CrystalAudio.playWoodClack(0.85);
+    _cr.msg = '🤖 AI স্ট্রাইক করছে...';
+    drawCarrom();
+    if (!_cr.raf) _cr.raf = requestAnimationFrame(crStepPhysics);
+  }
+
+  function crScheduleAiIfNeeded() {
+    if (_cr.winner < 0 && _cr.mode === 'ai' && _cr.turn === 1 && !_cr.moving) {
+      _cr.msg = '🤖 AI ভাবছে...';
+      if (_cr.aiTimer) return;
+      _cr.aiTimer = trackTimeout(() => {
+        _cr.aiTimer = null;
+        if (_cr.winner < 0 && _cr.mode === 'ai' && _cr.turn === 1 && !_cr.moving) crAiShoot();
+      }, 900);
+    }
+  }
+
   function crPointerDown(e) {
     if (_cr.moving || _cr.winner >= 0 || !_cr.striker) return;
+    if (_cr.mode === 'ai' && _cr.turn === 1) return;
+    if (_cr.mode === 'room' && !FriendRooms.isMyTurn(_cr.turn)) {
+      if (root.UIRenderer && root.UIRenderer.showToast) root.UIRenderer.showToast('প্রতিপক্ষের চাল চলছে...', '⏳');
+      return;
+    }
     const pt = crGetCanvasPos(e);
     if (!pt) return;
     if (Math.hypot(pt.x - _cr.striker.x, pt.y - _cr.striker.y) < 38) {
@@ -2415,9 +2781,35 @@
     const ang = Math.atan2(dy, dx);
     _cr.striker.vx = Math.cos(ang) * power;
     _cr.striker.vy = Math.sin(ang) * power;
+    _cr.shotRegularPocketed = false;
+    _cr.shotQueenPocketed = false;
+    _cr.shotFoul = false;
     _cr.moving = true;
     CrystalAudio.playWoodClack(power / 18);
     if (!_cr.raf) _cr.raf = requestAnimationFrame(crStepPhysics);
+  }
+
+  function crReturnQueenToCenter() {
+    const q = _cr.pieces.find((p) => p.kind === 'queen');
+    if (q) {
+      q.alive = true; q.vx = 0; q.vy = 0;
+      q.x = CR_SIZE / 2; q.y = CR_SIZE / 2;
+    }
+  }
+
+  function crReturnOwnCoinToCenter(playerIdx) {
+    if (!_cr.pottedOwn || _cr.pottedOwn[playerIdx] <= 0) return false;
+    const myKind = playerIdx === 0 ? 'white' : 'black';
+    const dead = _cr.pieces.find((p) => !p.alive && p.kind === myKind);
+    if (!dead) return false;
+    dead.alive = true;
+    dead.vx = 0;
+    dead.vy = 0;
+    dead.x = CR_SIZE / 2 + (Math.random() - 0.5) * 26;
+    dead.y = CR_SIZE / 2 + (Math.random() - 0.5) * 26;
+    _cr.pottedOwn[playerIdx] = Math.max(0, _cr.pottedOwn[playerIdx] - 1);
+    _cr.score[playerIdx] = Math.max(0, _cr.score[playerIdx] - 20);
+    return true;
   }
 
   function crStepPhysics() {
@@ -2427,7 +2819,6 @@
     const all = [_cr.striker, ..._cr.pieces.filter((p) => p.alive)];
     const pockets = [[16,16],[CR_SIZE-16,16],[16,CR_SIZE-16],[CR_SIZE-16,CR_SIZE-16]];
     const wall = 14;
-    let pocketedAny = false;
 
     for (const b of all) {
       b.x += b.vx; b.y += b.vy;
@@ -2468,8 +2859,29 @@
       if (!p.alive) continue;
       for (const [px, py] of pockets) {
         if (Math.hypot(p.x - px, p.y - py) < CR_POCKET_R) {
-          p.alive = false; p.vx = 0; p.vy = 0; pocketedAny = true;
-          _cr.score[_cr.turn] += p.kind === 'queen' ? 50 : p.kind === 'white' ? 20 : 10;
+          p.alive = false; p.vx = 0; p.vy = 0;
+          if (p.kind === 'queen') {
+            _cr.shotQueenPocketed = true;
+            _cr.queenPending = true;
+            _cr.queenOwner = _cr.turn;
+            _cr.queenShotsLeft = 1; // Must cover on same shot or next shot
+          } else if (_cr.ruleMode === 'classic') {
+            const myKind = _cr.turn === 0 ? 'white' : 'black';
+            if (p.kind === myKind) {
+              _cr.shotRegularPocketed = true;
+              _cr.pottedOwn[_cr.turn] = (_cr.pottedOwn[_cr.turn] || 0) + 1;
+              _cr.score[_cr.turn] += 20;
+            } else {
+              // Opponent's coin goes to opponent & does not retain turn
+              const opp = 1 - _cr.turn;
+              _cr.pottedOwn[opp] = (_cr.pottedOwn[opp] || 0) + 1;
+              _cr.score[opp] += 20;
+            }
+          } else {
+            _cr.shotRegularPocketed = true;
+            _cr.pottedOwn[_cr.turn] = (_cr.pottedOwn[_cr.turn] || 0) + 1;
+            _cr.score[_cr.turn] += p.kind === 'white' ? 20 : 10;
+          }
           CrystalAudio.playPocketDrop();
         }
       }
@@ -2477,9 +2889,8 @@
     for (const [px, py] of pockets) {
       if (Math.hypot(_cr.striker.x - px, _cr.striker.y - py) < CR_POCKET_R) {
         _cr.striker.vx = 0; _cr.striker.vy = 0;
+        _cr.shotFoul = true;
         CrystalAudio.playPocketDrop();
-        _cr.msg = 'ফাউল! পরের প্লেয়ারের চাল।';
-        pocketedAny = false;
       }
     }
 
@@ -2489,18 +2900,67 @@
       _cr.raf = requestAnimationFrame(crStepPhysics);
     } else {
       _cr.raf = null; _cr.moving = false;
-      if (_cr.pieces.every((p) => !p.alive)) {
-        _cr.winner = _cr.score[0] >= _cr.score[1] ? 0 : 1;
+      let statusNote = '';
+      // Queen Cover Rule Resolution
+      if (_cr.queenPending && _cr.queenOwner === _cr.turn) {
+        if (_cr.shotFoul) {
+          crReturnQueenToCenter();
+          _cr.queenPending = false; _cr.queenOwner = -1; _cr.queenShotsLeft = 0;
+          statusNote = 'ফাউল! কভার হয়নি, রানী ফিরে এসেছে।';
+        } else if (_cr.shotRegularPocketed) {
+          _cr.score[_cr.turn] += 50;
+          _cr.queenPending = false; _cr.queenOwner = -1; _cr.queenShotsLeft = 0;
+          statusNote = '👑 কুইন কভার সফল! (+৫০)';
+        } else if (_cr.shotQueenPocketed) {
+          statusNote = '❤️ রানী পকেট হয়েছে! পরের চালেই একটি কয়েন ফেলে কভার করো।';
+        } else {
+          _cr.queenShotsLeft -= 1;
+          if (_cr.queenShotsLeft <= 0) {
+            crReturnQueenToCenter();
+            _cr.queenPending = false; _cr.queenOwner = -1;
+            statusNote = 'কভার হয়নি! রানী ফিরে এসেছে।';
+          }
+        }
+      }
+      let foulText = '';
+      if (_cr.shotFoul) {
+        if (crReturnOwnCoinToCenter(_cr.turn)) {
+          foulText = 'ফাউল! ১টি নিজের কয়েন বোর্ডে ফিরে এসেছে!';
+        } else {
+          _cr.score[_cr.turn] = Math.max(0, _cr.score[_cr.turn] - 10);
+          foulText = 'ফাউল! (-১০ পয়েন্ট)';
+        }
+      }
+      const retainTurn = !_cr.shotFoul && (_cr.shotRegularPocketed || _cr.shotQueenPocketed);
+      const whitesLeft = _cr.pieces.filter((p) => p.alive && p.kind === 'white').length;
+      const blacksLeft = _cr.pieces.filter((p) => p.alive && p.kind === 'black').length;
+      const classicDone = _cr.ruleMode === 'classic' && (whitesLeft === 0 || blacksLeft === 0);
+
+      // Guard Classic win: if Queen is still pending uncovered on board, return Queen first
+      if (classicDone && _cr.queenPending && _cr.queenOwner >= 0) {
+        if (!_cr.shotRegularPocketed) {
+          crReturnQueenToCenter();
+          _cr.queenPending = false; _cr.queenOwner = -1; _cr.queenShotsLeft = 0;
+        }
+      }
+
+      if (_cr.pieces.every((p) => !p.alive) || (classicDone && !_cr.queenPending)) {
+        _cr.winner = classicDone ? (whitesLeft === 0 ? 0 : 1) : (_cr.score[0] >= _cr.score[1] ? 0 : 1);
         _cr.msg = `🏆 P${_cr.winner + 1} বিজয়ী! (${_cr.score[0]} - ${_cr.score[1]})`;
         CrystalAudio.playCrystalArpeggio();
         rewardGameWin('carrom', 3, 35);
       } else {
-        if (!pocketedAny) _cr.turn = 1 - _cr.turn;
-        _cr.msg = pocketedAny ? `🎯 দারুণ শট! P${_cr.turn + 1} আবার মারো!` : `P${_cr.turn + 1} এর চাল!`;
-        crAnnounceTurn(pocketedAny ? `খেলোয়াড় ${_cr.turn + 1}, দারুণ শট! আবার মারুন` : `খেলোয়াড় ${_cr.turn + 1} এর চাল`);
+        if (!retainTurn) _cr.turn = 1 - _cr.turn;
+        const who = (_cr.mode === 'ai' && _cr.turn === 1) ? 'AI' : `P${_cr.turn + 1}`;
+        if (foulText && statusNote) _cr.msg = `${foulText} · ${statusNote} · ${who} এর চাল`;
+        else if (foulText) _cr.msg = `${foulText} · ${who} এর চাল!`;
+        else if (statusNote) _cr.msg = statusNote + (retainTurn ? ` · আবার আপনার চাল!` : ` · ${who} এর চাল`);
+        else _cr.msg = retainTurn ? `🎯 দারুণ শট! আবার আপনার চাল! (${who})` : `${who} এর চাল!`;
+        crAnnounceTurn(retainTurn ? `${who}, আবার আপনার চাল` : `${who} এর চাল`);
         crResetStriker(_cr.turn);
       }
-      if (_cr.mode === 'room') FriendRooms.push({ score: _cr.score, turn: _cr.turn });
+      if (_cr.mode === 'room') FriendRooms.push(crSnapshotState());
+      crScheduleAiIfNeeded();
       redrawArcade();
     }
   }
@@ -2568,28 +3028,41 @@
 
   function renderCarrom() {
     if (!_cr.pieces.length) initCarrom();
+    const locked = _cr.mode === 'room' && !FriendRooms.isMyTurn(_cr.turn);
     trackTimeout(drawCarrom, 35);
+    crScheduleAiIfNeeded();
     return `
-      ${gameTopBar('🎯', 'ক্যারাম বোর্ড অ্যারেনা', getLv('carrom'), `<span class="text-xs font-black text-amber-300 tabular-nums">${_cr.score[0]} - ${_cr.score[1]}</span>`)}
-      <div class="flex-1 overflow-y-auto no-scrollbar px-3 pb-[88px] pt-2 space-y-2.5">
-        <div class="grid grid-cols-3 gap-1.5">
-          ${[['pass','👥 2-প্লেয়ার'],['ai','🤖 বনাম AI'],['room','🌐 বন্ধুদের সাথে']].map(([k,l]) => `<button type="button" onclick="CrystalArcadePlus.crSetMode('${k}')" class="btn-3d py-2 rounded-xl text-[10.5px] font-black border ${_cr.mode === k ? 'bg-cyan-400 text-slate-950 border-white' : 'glass-card text-white border-white/15'}">${l}</button>`).join('')}
+      ${gameTopBar('🎯', 'ক্যারাম বোর্ড অ্যারেনা', getLv('carrom'), `<div class="flex items-center gap-1"><button type="button" onclick="CrystalArcadePlus.showRules('carrom')" class="px-2 py-0.5 rounded-lg bg-amber-400/20 border border-amber-300/45 text-[10px] font-black text-amber-200">?</button><span class="text-xs font-black text-amber-300 tabular-nums">${_cr.score[0]}-${_cr.score[1]}</span></div>`)}
+      <div class="bc-arena-body justify-between px-2.5 py-1 gap-1">
+        <div class="space-y-1 shrink-0">
+          <div class="grid grid-cols-3 gap-1">
+            ${[['pass','👥 2P'],['ai','🤖 AI'],['room','🌐 রুম']].map(([k,l]) => `<button type="button" onclick="CrystalArcadePlus.crSetMode('${k}')" class="btn-3d py-1 rounded-xl text-[10px] font-black border ${_cr.mode === k ? 'bg-cyan-400 text-slate-950 border-white' : 'glass-card text-white border-white/15'}">${l}</button>`).join('')}
+          </div>
+          <div class="grid grid-cols-2 gap-1">
+            <button type="button" onclick="CrystalArcadePlus.crSetRuleMode('classic')" class="btn-3d py-0.5 rounded-lg text-[9.5px] font-black border ${_cr.ruleMode === 'classic' ? 'bg-amber-400 text-slate-950 border-white' : 'glass-card text-amber-100 border-white/15'}">⚪⚫ ক্লাসিক</button>
+            <button type="button" onclick="CrystalArcadePlus.crSetRuleMode('freestyle')" class="btn-3d py-0.5 rounded-lg text-[9.5px] font-black border ${_cr.ruleMode === 'freestyle' ? 'bg-emerald-400 text-slate-950 border-white' : 'glass-card text-emerald-100 border-white/15'}">🎯 ফ্রি-স্টাইল</button>
+          </div>
+          ${_cr.mode === 'room' ? FriendRooms.renderRoomPanel('carrom', 'Carrom Board', 'CrystalArcadePlus.crCreateRoom()', 'CrystalArcadePlus.crJoinRoom') : ''}
+          ${_cr.mode === 'room' ? FriendRooms.roomTurnBanner(_cr.turn) : ''}
+          <div class="flex items-center justify-center gap-1 flex-wrap">
+            ${CR_RACKS.map((rk, i) => `<button type="button" onclick="CrystalArcadePlus.crSetRack(${i})" class="px-1.5 py-0.5 rounded-full text-[8.5px] font-black border ${_cr.rackIdx === i ? 'bg-amber-400 text-slate-950 border-white' : 'glass-card text-amber-100 border-white/15'}">${rk.label}</button>`).join('')}
+          </div>
+          <div class="text-center text-[10px] font-black text-amber-200 truncate">${esc(_cr.msg)}</div>
         </div>
-        ${_cr.mode === 'room' ? FriendRooms.renderRoomPanel('carrom', 'Carrom Board', 'CrystalArcadePlus.crCreateRoom()', 'CrystalArcadePlus.crJoinRoom') : ''}
-        <div class="flex items-center justify-center gap-1 flex-wrap">
-          ${CR_RACKS.map((rk, i) => `<button type="button" onclick="CrystalArcadePlus.crSetRack(${i})" class="px-2 py-0.5 rounded-full text-[9.5px] font-black border ${_cr.rackIdx === i ? 'bg-amber-400 text-slate-950 border-white' : 'glass-card text-amber-100 border-white/15'}">${rk.label}</button>`).join('')}
+        <div class="flex-1 min-h-0 flex items-center justify-center">
+          <div class="rounded-2xl overflow-hidden border-2 border-amber-400/70 shadow-2xl aspect-square w-full" style="max-width:min(100%, 48dvh, ${CR_SIZE}px); max-height:100%;">
+            <canvas id="carrom-canvas" class="w-full h-full block touch-none cursor-pointer"
+              onmousedown="CrystalArcadePlus.crPointerDown(event)" onmousemove="CrystalArcadePlus.crPointerMove(event)" onmouseup="CrystalArcadePlus.crPointerUp()"
+              ontouchstart="CrystalArcadePlus.crPointerDown(event)" ontouchmove="CrystalArcadePlus.crPointerMove(event)" ontouchend="CrystalArcadePlus.crPointerUp()"></canvas>
+          </div>
         </div>
-        <div class="text-center text-xs font-black text-amber-200">${esc(_cr.msg)}</div>
-        <div class="mx-auto rounded-2xl overflow-hidden border-2 border-amber-400/70 shadow-2xl" style="width:${CR_SIZE}px;max-width:100%;">
-          <canvas id="carrom-canvas" class="w-full block touch-none cursor-pointer" style="height:${CR_SIZE}px;"
-            onmousedown="CrystalArcadePlus.crPointerDown(event)" onmousemove="CrystalArcadePlus.crPointerMove(event)" onmouseup="CrystalArcadePlus.crPointerUp()"
-            ontouchstart="CrystalArcadePlus.crPointerDown(event)" ontouchmove="CrystalArcadePlus.crPointerMove(event)" ontouchend="CrystalArcadePlus.crPointerUp()"></canvas>
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="flex-1 rounded-xl bg-slate-950/75 border border-amber-400/40 px-2.5 py-1">
+            <div class="flex justify-between text-[9px] font-black text-amber-200"><span>${locked ? '⏳ অপেক্ষা...' : '◀ স্ট্রাইকার স্লাইডার'}</span><span>Queen=50</span></div>
+            <input type="range" ${locked ? 'disabled' : ''} min="54" max="${CR_SIZE - 54}" value="${Math.round((_cr.striker && _cr.striker.x) || CR_SIZE / 2)}" oninput="CrystalArcadePlus.crSlideStriker(this.value)" class="w-full accent-amber-400 h-4" />
+          </div>
+          <button type="button" onclick="CrystalArcadePlus.initCarrom('${_cr.mode}', ${(_cr.rackIdx + 1) % CR_RACKS.length}); CrystalArcadePlus.redrawArcade();" class="btn-3d btn-3d-gold px-3 py-2.5 rounded-xl font-black text-[10.5px] text-slate-950 shrink-0">🔄 নতুন</button>
         </div>
-        <div class="rounded-2xl bg-slate-950/70 border border-amber-400/40 px-3 py-2 space-y-1">
-          <div class="flex justify-between text-[10px] font-black text-amber-200"><span>◀ স্ট্রাইকার অ্যাডজাস্ট স্লাইডার</span><span>Queen = 50 + Cover</span></div>
-          <input type="range" min="54" max="${CR_SIZE - 54}" value="${Math.round((_cr.striker && _cr.striker.x) || CR_SIZE / 2)}" oninput="CrystalArcadePlus.crSlideStriker(this.value)" class="w-full accent-amber-400" />
-        </div>
-        <button type="button" onclick="CrystalArcadePlus.initCarrom('${_cr.mode}', ${(_cr.rackIdx + 1) % CR_RACKS.length}); CrystalArcadePlus.redrawArcade();" class="btn-3d btn-3d-gold w-full py-2.5 rounded-2xl font-black text-xs text-slate-950">🔄 পরবর্তী র‍্যাক / নতুন বোর্ড</button>
       </div>
     `;
   }
@@ -2597,6 +3070,7 @@
   function cleanup() {
     if (_ws.raf) { cancelAnimationFrame(_ws.raf); _ws.raf = null; }
     if (_cr.raf) { cancelAnimationFrame(_cr.raf); _cr.raf = null; }
+    if (_cr.aiTimer) { clearTimeout(_cr.aiTimer); _cr.aiTimer = null; }
     _ludoRolling = false; _ludoMoving = false;
     _snkRolling = false; _snkMoving = false;
     clearAllTimers();
@@ -2623,7 +3097,7 @@
     cleanup,
     redrawArcade,
     // Water Sort (Educational 4-Mode Infinite)
-    initWaterSort, renderWaterSort, wsGenerate, wsTubeTargetForLevel, wsHandleCanvasClick, wsTapTube, wsRestart, wsHint, wsAddExtraTube, wsToggleSound, wsSetMode, wsSetEduMode, wsSetDiff, wsCreateRoom, wsJoinRoom, WS_EDU_MODES, wsIsTubeComplete,
+    initWaterSort, renderWaterSort, wsGenerate, wsGetGroupForColor, wsTubeTargetForLevel, wsHandleCanvasClick, wsTapTube, wsRestart, wsHint, wsAddExtraTube, wsToggleSound, wsSetMode, wsSetEduMode, wsSetDiff, wsCreateRoom, wsJoinRoom, WS_EDU_MODES, wsIsTubeComplete,
     // Chess
     initChess, renderChess, chTap, chSetMode, chToggleTheme, chCreateRoom, chJoinRoom,
     // Ludo
@@ -2631,8 +3105,13 @@
     // Snakes & Ladders
     initSnakes, renderSnakes, drawSnakesBoard, snkRoll, snkSetMode, snkCreateRoom, snkJoinRoom,
     // Carrom Board
-    initCarrom, renderCarrom, drawCarrom, crSetMode, crSetRack, crSlideStriker, CR_RACKS, crCreateRoom, crJoinRoom, crPointerDown, crPointerMove, crPointerUp,
+    initCarrom, renderCarrom, drawCarrom, crSetMode, crSetRuleMode, crSetRack, crSlideStriker, CR_RACKS, crCreateRoom, crJoinRoom, crPointerDown, crPointerMove, crPointerUp, crAiShoot,
+    // Rules Modal
+    showRules, closeRules,
     // Sudoku
     initSudoku, renderSudoku, sdkSelect, sdkPut, sdkHint
+  };
+  root.UniversalFriendsInviteBar = {
+    render: (gameId, gameTitle, createFnName, joinFnName) => FriendRooms.renderRoomPanel(gameId, gameTitle, createFnName, joinFnName)
   };
 })(window);

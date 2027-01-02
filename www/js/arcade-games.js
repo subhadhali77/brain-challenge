@@ -32,6 +32,7 @@
   }
 
   const GAMES = [
+    { id: 'baby-dragon', icon: '🐉', grad: 'from-emerald-400 via-teal-500 to-cyan-600', en: 'Baby Dragon Bubble Rescue', bn: 'বেবি ড্রাগন বাবল রেসকিউ', hi: 'बेबी ड्रैगन बबल रेस्क्यू', subEn: 'New! Rescue dragons with math', subBn: 'নতুন! অঙ্ক কষে ড্রাগন উদ্ধার', subHi: 'नया! गणित से ड्रैगन बचाओ' },
     { id: 'water-sort', icon: '🧪', grad: 'from-cyan-400 via-sky-500 to-fuchsia-600', en: 'Crystal Water Sort', bn: 'ওয়াটার কালার সর্ট পাজল', hi: 'क्रिस्टल वॉटर सॉर्ट', subEn: 'Pour glowing glass tubes', subBn: 'জলের মিষ্টি শব্দ ও সুর', subHi: 'चमकते ग्लास ट्यूब सजाओ' },
     { id: 'chess', icon: '♟️', grad: 'from-amber-400 via-yellow-500 to-slate-800', en: 'Chess Master', bn: 'ক্লাসিক ও জুনিয়র দাবা', hi: 'चेस मास्टर (शतरंज)', subEn: 'vs AI, 2P & Room Code', subBn: 'AI, 2P ও রুম কোড', subHi: 'AI, 2P व रूम कोड' },
     { id: 'ludo', icon: '🎲', grad: 'from-rose-500 via-amber-400 to-emerald-500', en: '4-Player Ludo Arena', bn: '৪-প্লেয়ার লুডো অ্যারেনা', hi: '4-प्लेयर लूडो अरीना', subEn: '2–4P Pass, AI & Room', subBn: '২–৪ জন, AI ও রুম কোড', subHi: '2–4 खिलाड़ी, AI व रूम' },
@@ -61,9 +62,9 @@
   ];
 
   const UI = {
-    en: { hubTitle: '26-Game Crystal & Brain Arcade', hubSub: 'Archery, Carrom, Water Sort, Chess, Ludo, Snakes & Room Codes!', play: 'Play', lv: 'Lv', win: 'Stage Cleared!', nextLv: 'Next Stage', retry: 'Play Again', backHub: 'All Games', home: 'Home', hint: 'Hint', hearts: 'Lives', score: 'Score', moves: 'Moves' },
-    bn: { hubTitle: '২৬টি ক্রিস্টাল ও ব্রেন আর্কেড গেম', hubSub: 'তীর-ধনুক, ক্যারাম, ওয়াটার সর্ট, দাবা, লুডো, সাপ-লুডো ও রুম কোড!', play: 'খেলো', lv: 'লেভেল', win: 'দারুণ জিতেছ!', nextLv: 'পরবর্তী লেভেল', retry: 'আবার খেলো', backHub: 'সব গেম', home: 'হোম', hint: 'হিন্ট', hearts: 'লাইফ', score: 'স্কোর', moves: 'চাল' },
-    hi: { hubTitle: '26-गेम क्रिस्टल व ब्रेन आर्केड', hubSub: 'तीरंदाजी, कैरम, वॉटर सॉर्ट, चेस, लूडो, साँप-सीढ़ी और रूम कोड!', play: 'खेलो', lv: 'लेवल', win: 'शाबाश! जीत गए!', nextLv: 'अगला लेवल', retry: 'फिर खेलो', backHub: 'सभी गेम', home: 'होम', hint: 'हिंट', hearts: 'दिल', score: 'स्कोर', moves: 'चाल' }
+    en: { hubTitle: '27-Game Crystal & Brain Arcade', hubSub: 'Baby Dragon, Archery, Carrom, Water Sort, Chess, Ludo & Room Codes!', play: 'Play', lv: 'Lv', win: 'Stage Cleared!', nextLv: 'Next Stage', retry: 'Play Again', backHub: 'All Games', home: 'Home', hint: 'Hint', hearts: 'Lives', score: 'Score', moves: 'Moves' },
+    bn: { hubTitle: '২৭টি প্রিমিয়াম ব্রেন আর্কেড গেম', hubSub: 'বেবি ড্রাগন, তীর-ধনুক, ক্যারাম, ওয়াটার সর্ট, দাবা, লুডো ও সাপ-লুডো!', play: 'খেলো', lv: 'লেভেল', win: 'দারুণ জিতেছ!', nextLv: 'পরবর্তী লেভেল', retry: 'আবার খেলো', backHub: 'সব গেম', home: 'হোম', hint: 'হিন্ট', hearts: 'লাইফ', score: 'স্কোর', moves: 'চাল' },
+    hi: { hubTitle: '27-गेम क्रिस्टल व ब्रेन आर्केड', hubSub: 'बेबी ड्रैगन, तीरंदाजी, कैरम, वॉटर सॉर्ट, चेस, लूडो और रूम कोड!', play: 'खेलो', lv: 'लेवल', win: 'शाबाश! जीत गए!', nextLv: 'अगला लेवल', retry: 'फिर खेलो', backHub: 'सभी गेम', home: 'होम', hint: 'हिंट', hearts: 'दिल', score: 'स्कोर', moves: 'चाल' }
   };
   function ui() { return UI[getLang()] || UI.en; }
 
@@ -75,6 +76,9 @@
     if (_timer) { clearInterval(_timer); _timer = null; }
     if (_rafId) { cancelAnimationFrame(_rafId); _rafId = null; }
     if (typeof cleanupJigDrag === 'function') cleanupJigDrag();
+    if (root.BabyDragonBubble && typeof root.BabyDragonBubble.cleanup === 'function') {
+      root.BabyDragonBubble.cleanup();
+    }
     if (root.CrystalArcadePlus && typeof root.CrystalArcadePlus.cleanup === 'function') {
       root.CrystalArcadePlus.cleanup();
     }
@@ -1664,20 +1668,35 @@
     score: 0,
     goal: 8,
     hits: 0,
+    combo: 0,
+    freezeTimer: 0,
+    shake: 0,
+    ttsOn: true,
     shipX: 0.5,
     eq: null,
     meteors: [],
     lasers: [],
     sparks: [],
+    popups: [],
     lastTs: 0,
     wave: 1
   };
+
+  function metSpeakEq() {
+    if (!_met.eq) return;
+    const txt = String(_met.eq.q).replace('+', ' যোগ ').replace('−', ' বিয়োগ ').replace('-', ' বিয়োগ ').replace('×', ' গুণ ') + ' সমান কত?';
+    if (root.NaturalVoiceEngine && root.NaturalVoiceEngine.speak) {
+      root.NaturalVoiceEngine.speak(txt, 'bn-IN', { force: true, mode: 'normal' });
+    } else if (root.VoiceEngine && root.VoiceEngine.speak) {
+      root.VoiceEngine.speak(txt, 'bn-IN', { force: true, chime: false });
+    }
+  }
+  function metToggleTts() { _met.ttsOn = !_met.ttsOn; redraw(); }
 
   function spawnMeteorWave() {
     const lv = getLv('meteor-blaster') + Math.floor(_met.hits / 3);
     const eq = makeQuickMath(lv);
     _met.eq = eq;
-    // Always 4 meteors across the sky, one exact answer
     const vals = new Set([eq.ans]);
     while (vals.size < 4) {
       const off = (Math.floor(Math.random() * 6) + 1) * (Math.random() < 0.5 ? 1 : -1);
@@ -1690,13 +1709,23 @@
       val: v,
       x: lanes[i],
       y: -0.05 - Math.random() * 0.22,
-      r: 22,
+      r: 23,
       spd: baseSpd * (0.9 + Math.random() * 0.25),
       rot: Math.random() * Math.PI * 2,
+      freeze: false,
       hit: false
     }));
+    // Chance to drop a glowing Freeze-Time bonus meteor (❄️)
+    if (_met.wave >= 2 && Math.random() < 0.55) {
+      _met.meteors.push({
+        val: '❄️', x: 0.26 + Math.random() * 0.48, y: -0.18, r: 18,
+        spd: baseSpd * 0.85, rot: 0, freeze: true, hit: false
+      });
+    }
+    _met.wave += 1;
     const eqEl = document.getElementById('met-eq');
     if (eqEl) eqEl.textContent = `${eq.q} = ?`;
+    if (_met.ttsOn) metSpeakEq();
   }
 
   function initMeteorBlaster() {
@@ -1707,11 +1736,16 @@
       score: 0,
       goal: 6 + Math.min(6, lv),
       hits: 0,
+      combo: 0,
+      freezeTimer: 0,
+      shake: 0,
+      ttsOn: true,
       shipX: 0.5,
       eq: null,
       meteors: [],
       lasers: [],
       sparks: [],
+      popups: [],
       lastTs: 0,
       wave: 1
     };
@@ -1726,25 +1760,24 @@
     const nx = (clientX - rect.left) / rect.width;
     const ny = (clientY - rect.top) / rect.height;
     _met.shipX = Math.max(0.08, Math.min(0.92, nx));
-    // Aim straight at tapped meteor if tapped near one, else fire straight up
     let targetX = _met.shipX;
     for (const m of _met.meteors) {
-      if (Math.abs(m.x - nx) < 0.13 && Math.abs(m.y - ny) < 0.16) {
+      if (!m.hit && Math.abs(m.x - nx) < 0.13 && Math.abs(m.y - ny) < 0.16) {
         targetX = m.x;
         _met.shipX = m.x;
         break;
       }
     }
-    _met.lasers.push({ x: targetX, y: 0.84, vy: -1.45 });
-    warmChime('checkpoint', 659.25, 0.07);
+    _met.lasers.push({ x: targetX, y: 0.84, vy: -1.65 });
+    warmChime('checkpoint', 620 + Math.min(8, _met.combo) * 45, 0.07);
   }
 
-  function explodeMeteor(W, H, m, good) {
-    const col = good ? '#34d399' : '#fb7185';
-    for (let i = 0; i < 16; i++) {
-      const ang = (i / 16) * Math.PI * 2;
-      const sp = 55 + Math.random() * 90;
-      _met.sparks.push({ x: m.x * W, y: m.y * H, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r: 3 + Math.random() * 3, life: 0.45, col });
+  function explodeMeteor(W, H, m, good, customCol) {
+    const col = customCol || (good ? '#34d399' : '#fb7185');
+    for (let i = 0; i < 20; i++) {
+      const ang = (i / 20) * Math.PI * 2;
+      const sp = 60 + Math.random() * 115;
+      _met.sparks.push({ x: m.x * W, y: m.y * H, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp, r: 3 + Math.random() * 3.5, life: 0.52, col });
     }
   }
 
@@ -1766,30 +1799,35 @@
       if (_activeGame !== 'meteor-blaster') return;
       const dt = Math.min(0.05, Math.max(0.008, (now - _met.lastTs) / 1000));
       _met.lastTs = now;
+      if (_met.freezeTimer > 0) _met.freezeTimer = Math.max(0, _met.freezeTimer - dt);
+      if (_met.shake > 0) _met.shake = Math.max(0, _met.shake - dt);
 
-      // Space backdrop
+      ctx.save();
+      if (_met.shake > 0) ctx.translate((Math.random() - 0.5) * 7, (Math.random() - 0.5) * 7);
+
+      // Deep space backdrop (icy tint when Freeze Time is active)
       const bg = ctx.createLinearGradient(0, 0, 0, H);
-      bg.addColorStop(0, '#020617');
-      bg.addColorStop(0.65, '#17153b');
-      bg.addColorStop(1, '#0f172a');
+      if (_met.freezeTimer > 0) {
+        bg.addColorStop(0, '#082f49'); bg.addColorStop(0.65, '#0c4a6e'); bg.addColorStop(1, '#0f172a');
+      } else {
+        bg.addColorStop(0, '#020617'); bg.addColorStop(0.65, '#17153b'); bg.addColorStop(1, '#0f172a');
+      }
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
 
-      // Subtle starfield
-      for (let i = 0; i < 24; i++) {
+      for (let i = 0; i < 30; i++) {
         const sx = ((i * 73) % 100) * 0.01 * W;
-        const sy = (((i * 41 + now * 0.025) % 100)) * 0.01 * H;
-        ctx.fillStyle = 'rgba(186,230,253,0.45)';
-        ctx.fillRect(sx, sy, 2, 2);
+        const sy = (((i * 41 + now * (_met.freezeTimer > 0 ? 0.008 : 0.028)) % 100)) * 0.01 * H;
+        ctx.fillStyle = _met.freezeTimer > 0 ? 'rgba(186,230,253,0.75)' : 'rgba(224,242,254,0.52)';
+        ctx.fillRect(sx, sy, i % 5 === 0 ? 3 : 2, i % 5 === 0 ? 3 : 2);
       }
 
       // Shield line
-      ctx.strokeStyle = _met.shield > 1 ? 'rgba(56,189,248,0.65)' : 'rgba(251,113,133,0.85)';
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = _met.freezeTimer > 0 ? '#38bdf8' : _met.shield > 1 ? 'rgba(56,189,248,0.72)' : 'rgba(251,113,133,0.9)';
+      ctx.lineWidth = 3.5;
       ctx.beginPath(); ctx.moveTo(0, H * 0.80); ctx.lineTo(W, H * 0.80); ctx.stroke();
 
       if (_met.status === 'play') {
-        // Move lasers & check hits
         let hitCorrect = false;
         _met.lasers = _met.lasers.filter((l) => l.y > -0.05);
         for (let li = _met.lasers.length - 1; li >= 0; li--) {
@@ -1797,30 +1835,45 @@
           l.y += l.vy * dt;
           for (const m of _met.meteors) {
             if (m.hit) continue;
-            if (Math.hypot((l.x - m.x) * W, (l.y - m.y) * H) < m.r + 8) {
+            if (Math.hypot((l.x - m.x) * W, (l.y - m.y) * H) < m.r + 10) {
               m.hit = true;
               _met.lasers.splice(li, 1);
-              if (m.val === _met.eq.ans) {
-                explodeMeteor(W, H, m, true);
+              if (m.freeze) {
+                _met.freezeTimer = 4.0;
+                _met.score += 50;
+                explodeMeteor(W, H, m, true, '#7dd3fc');
+                _met.popups.push({ x: m.x * W, y: m.y * H, text: '❄️ FREEZE!', col: '#7dd3fc', life: 1.0 });
+                warmChime('success', 880, 0.14);
+              } else if (m.val === _met.eq.ans) {
+                _met.combo = Math.min(10, _met.combo + 1);
+                explodeMeteor(W, H, m, true, _met.combo >= 3 ? '#fde047' : '#34d399');
                 _met.hits += 1;
-                _met.score += 100;
-                if (root.SoundManager) root.SoundManager.correct();
+                _met.score += 100 * _met.combo;
+                _met.shake = 0.16;
+                _met.popups.push({ x: m.x * W, y: m.y * H, text: _met.combo >= 2 ? `COMBO x${_met.combo}!` : '+100', col: '#fde047', life: 0.95 });
+                warmChime('checkpoint', 480 + _met.combo * 70, 0.12);
                 const scEl = document.getElementById('met-score');
                 if (scEl) scEl.textContent = `${_met.hits}/${_met.goal}`;
+                const cbEl = document.getElementById('met-combo');
+                if (cbEl) cbEl.textContent = `x${Math.max(1, _met.combo)}`;
                 if (_met.hits >= _met.goal) {
                   _met.status = 'win';
-                  rewardWin('meteor-blaster', _met.shield >= 3 ? 3 : 2, 0, 0, 28);
+                  rewardWin('meteor-blaster', _met.shield >= 3 ? 3 : 2, 0, 0, 30);
                   if (_rafId) { cancelAnimationFrame(_rafId); _rafId = null; }
                   redraw();
                   return;
                 }
                 hitCorrect = true;
               } else {
+                _met.combo = 0;
+                _met.shake = 0.24;
                 explodeMeteor(W, H, m, false);
                 _met.shield -= 1;
                 oopsFeedback();
                 const shEl = document.getElementById('met-shield');
                 if (shEl) shEl.textContent = '🛡️'.repeat(Math.max(0, _met.shield));
+                const cbEl = document.getElementById('met-combo');
+                if (cbEl) cbEl.textContent = 'x1';
                 if (_met.shield <= 0) {
                   _met.status = 'lose';
                   if (_rafId) { cancelAnimationFrame(_rafId); _rafId = null; }
@@ -1834,14 +1887,16 @@
         }
         if (hitCorrect) spawnMeteorWave();
 
-        // Update meteors
+        const spdMul = _met.freezeTimer > 0 ? 0.30 : 1.0;
         for (const m of _met.meteors) {
           if (m.hit) continue;
-          m.y += m.spd * dt;
+          m.y += m.spd * spdMul * dt;
           m.rot += dt * 1.1;
           if (m.y >= 0.78) {
             m.hit = true;
-            if (m.val === _met.eq.ans) {
+            if (!m.freeze && m.val === _met.eq.ans) {
+              _met.combo = 0;
+              _met.shake = 0.24;
               _met.shield -= 1;
               oopsFeedback();
               const shEl = document.getElementById('met-shield');
@@ -1859,64 +1914,97 @@
         }
       }
 
-      // Draw meteors
+      // Draw fire-tailed glowing meteors
       for (const m of _met.meteors) {
         if (m.hit) continue;
         const mx = m.x * W, my = m.y * H;
         ctx.save();
         ctx.translate(mx, my);
-        ctx.fillStyle = '#334155';
-        ctx.strokeStyle = '#a855f7';
-        ctx.lineWidth = 2.5;
+        // Fiery tail (or icy trail for freeze bonus)
+        const tail = ctx.createLinearGradient(0, -m.r - 36, 0, 0);
+        if (m.freeze) {
+          tail.addColorStop(0, 'rgba(56,189,248,0)');
+          tail.addColorStop(1, 'rgba(125,211,252,0.85)');
+        } else {
+          tail.addColorStop(0, 'rgba(249,115,22,0)');
+          tail.addColorStop(0.55, 'rgba(251,146,60,0.45)');
+          tail.addColorStop(1, 'rgba(253,224,71,0.92)');
+        }
+        ctx.fillStyle = tail;
+        ctx.beginPath();
+        ctx.moveTo(-m.r * 0.75, 0);
+        ctx.lineTo(0, -m.r - 38);
+        ctx.lineTo(m.r * 0.75, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        const orb = ctx.createRadialGradient(-5, -5, 3, 0, 0, m.r);
+        if (m.freeze) {
+          orb.addColorStop(0, '#e0f2fe'); orb.addColorStop(1, '#0284c7');
+        } else {
+          orb.addColorStop(0, '#475569'); orb.addColorStop(1, '#0f172a');
+        }
+        ctx.fillStyle = orb;
+        ctx.strokeStyle = m.freeze ? '#7dd3fc' : '#fb923c';
+        ctx.lineWidth = 2.6;
         ctx.beginPath(); ctx.arc(0, 0, m.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#fde047';
-        ctx.font = '900 16px Orbitron, sans-serif';
+        ctx.fillStyle = m.freeze ? '#ffffff' : '#fde047';
+        ctx.font = m.freeze ? '18px sans-serif' : '900 16px Orbitron, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(String(m.val), 0, 1);
         ctx.restore();
       }
 
-      // Draw lasers
-      ctx.fillStyle = '#38bdf8';
+      // Glowing turret laser beams
       _met.lasers.forEach((l) => {
-        ctx.fillRect(l.x * W - 2.5, l.y * H - 14, 5, 22);
+        ctx.save();
+        ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 12;
+        ctx.fillStyle = '#e0f2fe';
+        ctx.fillRect(l.x * W - 2.5, l.y * H - 20, 5, 28);
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillRect(l.x * W - 4.5, l.y * H - 14, 9, 14);
+        ctx.restore();
       });
 
-      // Draw sparks
+      // Explosion sparks
       _met.sparks = _met.sparks.filter((p) => p.life > 0);
       _met.sparks.forEach((p) => {
-        p.life -= dt;
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-        ctx.globalAlpha = Math.max(0, p.life / 0.45);
+        p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt;
+        ctx.globalAlpha = Math.max(0, p.life / 0.52);
         ctx.fillStyle = p.col;
         ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
       });
       ctx.globalAlpha = 1;
 
-      // Draw Starfighter
+      // Floating combo/freeze popups
+      _met.popups = _met.popups.filter((p) => p.life > 0);
+      _met.popups.forEach((p) => {
+        p.life -= dt; p.y -= 32 * dt;
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, p.life);
+        ctx.font = '900 13px Orbitron, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = p.col;
+        ctx.fillText(p.text, p.x, p.y);
+        ctx.restore();
+      });
+
+      // Glowing Starfighter Turret
       const sx = _met.shipX * W, sy = H * 0.90;
       ctx.save();
       ctx.translate(sx, sy);
-      ctx.shadowColor = '#38bdf8';
-      ctx.shadowBlur = 12;
+      ctx.shadowColor = '#38bdf8'; ctx.shadowBlur = 16;
       ctx.fillStyle = '#e0f2fe';
       ctx.beginPath();
-      ctx.moveTo(0, -18);
-      ctx.lineTo(16, 12);
-      ctx.lineTo(0, 5);
-      ctx.lineTo(-16, 12);
-      ctx.closePath();
-      ctx.fill();
+      ctx.moveTo(0, -20); ctx.lineTo(18, 13); ctx.lineTo(0, 6); ctx.lineTo(-18, 13);
+      ctx.closePath(); ctx.fill();
       ctx.fillStyle = '#38bdf8';
-      ctx.beginPath(); ctx.arc(0, -2, 5, 0, Math.PI * 2); ctx.fill();
-      ctx.shadowBlur = 0;
+      ctx.beginPath(); ctx.arc(0, -2, 5.5, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
 
-      if (_met.status === 'play') {
-        _rafId = requestAnimationFrame(frame);
-      }
+      ctx.restore();
+      if (_met.status === 'play') _rafId = requestAnimationFrame(frame);
     }
     _rafId = requestAnimationFrame(frame);
   }
@@ -1927,20 +2015,23 @@
     return `
       ${gameHeader(game, `<span id="met-shield" class="text-xs">${'🛡️'.repeat(Math.max(0, _met.shield))}</span>`)}
       <div class="flex-1 overflow-y-auto no-scrollbar px-3.5 pb-[84px] space-y-2.5 pt-2">
-        <div class="glossy-3d-card rounded-2xl px-4 py-2.5 flex items-center justify-between border border-cyan-400/45">
-          <div>
-            <div class="text-[10px] font-bold text-cyan-200 uppercase">Target Equation</div>
+        <div class="glossy-3d-card rounded-2xl px-3.5 py-2.5 flex items-center justify-between border border-cyan-400/45 gap-2">
+          <div class="min-w-0">
+            <div class="text-[9.5px] font-bold text-cyan-200 uppercase">Target Equation · 🔥 <span id="met-combo">x${Math.max(1, _met.combo)}</span></div>
             <div id="met-eq" class="font-display font-black text-xl text-amber-300">${_met.eq ? esc(_met.eq.q + ' = ?') : ''}</div>
           </div>
-          <div class="text-right">
-            <div class="text-[10px] font-bold text-slate-300 uppercase">Blasted</div>
-            <div id="met-score" class="font-display font-black text-lg text-emerald-300 tabular-nums">${_met.hits}/${_met.goal}</div>
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="ArcadeGames.metToggleTts()" class="px-2 py-1 rounded-xl glass-card border border-white/20 text-xs">${_met.ttsOn ? '🔊' : '🔇'}</button>
+            <div class="text-right">
+              <div class="text-[9px] font-bold text-slate-300 uppercase">Blasted</div>
+              <div id="met-score" class="font-display font-black text-lg text-emerald-300 tabular-nums">${_met.hits}/${_met.goal}</div>
+            </div>
           </div>
         </div>
         <div class="rounded-3xl overflow-hidden border-2 border-purple-400/45 shadow-2xl bg-slate-950 touch-none">
           <canvas id="meteor-canvas" onpointerdown="ArcadeGames.metTapCanvas(event.clientX, event.clientY)" class="w-full block cursor-crosshair" style="height:310px;"></canvas>
         </div>
-        <div class="text-center text-[11px] font-semibold text-indigo-200">Tap any meteor matching the equation to blast it!</div>
+        <div class="text-center text-[11px] font-semibold text-indigo-200">সঠিক সংখ্যার উল্কায় ট্যাপ করে লেজার ফায়ার করো! ❄️ বরফ উল্কা = টাইম ফ্রিজ!</div>
         ${_met.status === 'win' ? winBanner('meteor-blaster', 'Shield Defended! Mission Clear!') : ''}
         ${_met.status === 'lose' ? `
           <div class="glossy-3d-card rounded-3xl p-4 text-center space-y-2 border-2 border-rose-400">
@@ -2181,7 +2272,8 @@
       gameId = 'safari-memory';
     }
     _activeGame = gameId;
-    if (gameId === 'water-sort' && root.CrystalArcadePlus) root.CrystalArcadePlus.initWaterSort();
+    if (gameId === 'baby-dragon' && root.BabyDragonBubble && root.BabyDragonBubble.init) root.BabyDragonBubble.init();
+    else if (gameId === 'water-sort' && root.CrystalArcadePlus) root.CrystalArcadePlus.initWaterSort();
     else if (gameId === 'chess' && root.CrystalArcadePlus) root.CrystalArcadePlus.initChess();
     else if (gameId === 'ludo' && root.CrystalArcadePlus) root.CrystalArcadePlus.initLudo();
     else if (gameId === 'snakes-ladders' && root.CrystalArcadePlus) root.CrystalArcadePlus.initSnakes();
@@ -2269,7 +2361,8 @@
     }
     const game = GAMES.find((g) => g.id === id) || GAMES[0];
     let body = '';
-    if (id === 'water-sort' && root.CrystalArcadePlus) body = root.CrystalArcadePlus.renderWaterSort();
+    if (id === 'baby-dragon' && root.BabyDragonBubble && root.BabyDragonBubble.render) body = root.BabyDragonBubble.render();
+    else if (id === 'water-sort' && root.CrystalArcadePlus) body = root.CrystalArcadePlus.renderWaterSort();
     else if (id === 'chess' && root.CrystalArcadePlus) body = root.CrystalArcadePlus.renderChess();
     else if (id === 'ludo' && root.CrystalArcadePlus) body = root.CrystalArcadePlus.renderLudo();
     else if (id === 'snakes-ladders' && root.CrystalArcadePlus) body = root.CrystalArcadePlus.renderSnakes();
@@ -2294,7 +2387,7 @@
     else if (id === 'sky-aviator') body = renderSkyAviator(game);
     else if (id === 'meteor-blaster') body = renderMeteorBlaster(game);
     else if (id === 'merge-2048') body = render2048(game);
-    return `<div class="flex-1 flex flex-col overflow-hidden screen-transition">${body}</div>`;
+    return `<div class="bc-arena-lock screen-transition">${body}</div>`;
   }
 
   root.ArcadeGames = {
@@ -2320,7 +2413,7 @@
     flagPick,
     patternPick,
     aviStart, aviAnswerMath, aviCollect,
-    metTapCanvas,
+    metTapCanvas, metToggleTts,
     mergeMove, mergeUndo, mergePointerDown, mergePointerUp
   };
 })(window);

@@ -161,6 +161,9 @@
         .replace(/বেদ-বেদান্ত-বেদাঙ্গ/g, 'বেদ বেদান্ত বেদাঙ্গ')
         .replace(/মাতরম্/g, 'মাতরম')
         .replace(/পুষ্পভরা/g, 'পুষ্প ভরা');
+      if (root.NaturalVoiceEngine && root.NaturalVoiceEngine.applyPhonetics) {
+        return root.NaturalVoiceEngine.applyPhonetics(s, langCode);
+      }
     } else if (root.NaturalVoiceEngine && root.NaturalVoiceEngine.applyPhonetics) {
       return root.NaturalVoiceEngine.applyPhonetics(s, langCode);
     }

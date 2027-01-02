@@ -189,5 +189,17 @@ service cloud.firestore {
       allow read: if true;
       allow write: if false;
     }
+
+    // 10. Dynamic Leadership Data Override (Admin write via Console only)
+    match /leadership_data/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // 11. Fresh Breaking News & Official Govt Jobs Feed (Admin write via Console only)
+    match /live_news/{itemId} {
+      allow read: if true;
+      allow write: if false;
+    }
   }
 }

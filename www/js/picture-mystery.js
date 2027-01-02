@@ -165,9 +165,17 @@
     });
   }
 
+  function svgInitials(item) {
+    const txt = (item && item.en ? item.en : '?').slice(0, 2).toUpperCase();
+    const icon = (item && item.icon) || '📸';
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="160" viewBox="0 0 240 160"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e293b"/><stop offset="100%" stop-color="#312e81"/></linearGradient></defs><rect width="240" height="160" rx="20" fill="url(#g)"/><text x="120" y="76" font-size="44" text-anchor="middle">${icon}</text><text x="120" y="122" font-family="Arial,sans-serif" font-size="24" font-weight="900" text-anchor="middle" fill="#7dd3fc">${txt}</text></svg>`;
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
   async function fetchPhotoUrl(wikiTitle) {
     if (!wikiTitle) return '';
-    if (_urlCache[wikiTitle]) return _urlCache[wikiTitle];
+    // Skip any cached SVG logo URL so landmarks like Eiffel Tower always fetch a real photo
+    if (_urlCache[wikiTitle] && !/\.svg(\?|$)/i.test(_urlCache[wikiTitle])) return _urlCache[wikiTitle];
     if (_inFlight[wikiTitle]) return _inFlight[wikiTitle];
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return '';
     const api = `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(wikiTitle)}`;
@@ -176,11 +184,15 @@
         const res = await fetch(api, { headers: { Accept: 'application/json' } });
         if (!res.ok) return '';
         const data = await res.json();
-        const url = (data && data.thumbnail && data.thumbnail.source) || (data && data.originalimage && data.originalimage.source) || '';
-        if (url && /^https:\/\//i.test(url)) {
-          _urlCache[wikiTitle] = url;
+        const cand = [
+          data && data.originalimage && data.originalimage.source,
+          data && data.thumbnail && data.thumbnail.source
+        ].filter((u) => u && /^https:\/\//i.test(u));
+        const photo = cand.find((u) => !/\.svg(\?|$)/i.test(u)) || '';
+        if (photo) {
+          _urlCache[wikiTitle] = photo;
           saveUrlCache();
-          return url;
+          return photo;
         }
         return '';
       } catch (e) {
@@ -221,8 +233,10 @@
       if (fb) fb.classList.add('opacity-0');
     };
     img.onerror = () => {
-      img.classList.add('opacity-0');
-      if (fb) fb.classList.remove('opacity-0');
+      img.src = svgInitials(item);
+      img.classList.remove('opacity-0');
+      img.classList.add('opacity-100');
+      if (fb) fb.classList.add('opacity-0');
     };
     img.alt = item ? item.en : 'Mystery photo';
     img.src = url;
@@ -249,6 +263,7 @@
     };
     hydrateCurrentPhoto();
     preloadNext();
+    setTimeout(() => { speakHint(true); }, 320);
   }
 
   function showLevels() {
@@ -284,8 +299,14 @@
       root.SoundManager.playTone(220, 0.16, 'triangle', 0);
     }
     const label = getLang() === 'bn' ? q.item.bn : getLang() === 'hi' ? q.item.hi : q.item.en;
+    const bnPronoun = q.item.cat === 'leader' ? 'ইনি' : q.item.cat === 'landmark' ? 'এই স্থানটি' : 'এটি';
     if (root.VoiceEngine && root.VoiceEngine.speak) {
-      root.VoiceEngine.speak(ok ? (getLang() === 'bn' ? `সঠিক! ইনি ${label}` : `Correct! ${label}`) : (getLang() === 'bn' ? `সঠিক উত্তর ${label}` : `It is ${label}`), getLang() === 'bn' ? 'bn-IN' : getLang() === 'hi' ? 'hi-IN' : 'en-IN', { chime: null });
+      root.VoiceEngine.speak(
+        ok ? (getLang() === 'bn' ? `সঠিক! ${bnPronoun} ${label}` : `Correct! ${label}`)
+           : (getLang() === 'bn' ? `সঠিক উত্তর: ${bnPronoun} ${label}` : `It is ${label}`),
+        getLang() === 'bn' ? 'bn-IN' : getLang() === 'hi' ? 'hi-IN' : 'en-IN',
+        { chime: null }
+      );
     }
     redraw();
   }
@@ -315,14 +336,15 @@
     hydrateCurrentPhoto();
     preloadNext();
     redraw();
+    setTimeout(() => { speakHint(true); }, 320);
   }
 
-  function speakHint() {
+  function speakHint(auto = false) {
     const q = _st.questions[_st.idx];
     if (!q || !root.VoiceEngine) return;
     const g = getLang();
     const txt = g === 'bn' ? q.item.hintBn : q.item.hintEn;
-    root.VoiceEngine.speak(txt, g === 'bn' ? 'bn-IN' : g === 'hi' ? 'hi-IN' : 'en-IN', { chime: 'tap' });
+    root.VoiceEngine.speak(txt, g === 'bn' ? 'bn-IN' : g === 'hi' ? 'hi-IN' : 'en-IN', { chime: auto ? null : 'tap', force: !auto });
   }
 
   function render() {

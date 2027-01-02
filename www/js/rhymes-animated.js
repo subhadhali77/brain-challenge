@@ -2458,7 +2458,7 @@
                 <span id="rhyme-vol-lbl" class="text-[10px] font-mono text-cyan-200 tabular-nums shrink-0">85%</span>
               </div>
               <div class="flex items-center gap-2">
-                <button type="button" onclick="RhymesStudio.pickCustomAudio('${p.id}')" class="btn-3d flex-1 py-2 px-3 rounded-xl bg-amber-400/15 border border-amber-300/45 text-[10.5px] font-black text-amber-200">${_customFlags[p.id] ? (g === 'bn' ? '🎵 অরিজিনাল গান/অডিও পরিবর্তন করুন' : g === 'hi' ? '🎵 ऑडियो बदलें' : '🎵 Replace Custom Audio') : (g === 'bn' ? '🎵 ফোন থেকে অরিজিনাল গান/অডিও যুক্ত করুন' : g === 'hi' ? '🎵 फ़ोन से ओरिजिनल ऑडियो जोड़ें' : '🎵 Add Original Audio from Phone')}</button>
+                <button type="button" onclick="RhymesStudio.pickCustomAudio('${p.id}')" class="btn-3d flex-1 py-2 px-3 rounded-xl bg-amber-400/15 border border-amber-300/45 text-[10.5px] font-black text-amber-200">${_customFlags[p.id] ? (g === 'bn' ? '🎵 ফোন থেকে অডিও পরিবর্তন করুন' : g === 'hi' ? '🎵 फ़ोन से ऑडियो बदलें' : '🎵 Change Audio from Device') : (g === 'bn' ? '🎵 ফোন থেকে অডিও সেট করুন (Select Audio from Device)' : g === 'hi' ? '🎵 फ़ोन से ऑडियो सेट करें (Select Audio from Device)' : '🎵 Select Audio from Device')}</button>
                 ${_customFlags[p.id] ? `<button type="button" onclick="RhymesStudio.clearCustomAudio('${p.id}')" class="btn-3d px-3 py-2 rounded-xl bg-rose-500/20 border border-rose-400/40 text-[10.5px] font-black text-rose-200">🗑️</button>` : ''}
               </div>
               <div class="flex items-center justify-between gap-2 flex-wrap">

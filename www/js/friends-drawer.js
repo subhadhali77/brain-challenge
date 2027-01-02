@@ -16,6 +16,7 @@
   let _searchResults = [];
   let _searchTerm = '';
   let _unsubPresence = null;
+  let _unsubFriends = null;
   let _unsubReq = null;
   let _unsubInv = null;
   let _onlineMap = {};
@@ -80,6 +81,30 @@
         }, () => {});
       } catch (e) {}
     }
+    if (!_unsubFriends) {
+      try {
+        _unsubFriends = fb.db.collection('users').doc(uid).collection('friends').limit(60).onSnapshot((snap) => {
+          const arr = [];
+          if (snap && snap.forEach) {
+            snap.forEach((d) => {
+              const x = d.data() || {};
+              arr.push({
+                uid: d.id,
+                name: String(x.name || 'Friend').slice(0, 24),
+                playerCode: x.playerCode || ''
+              });
+            });
+          }
+          // Merge remote mutual friends with local cache so offline view stays fresh
+          const merged = new Map();
+          loadLocalFriends().forEach((f) => { if (f && f.uid) merged.set(f.uid, f); });
+          arr.forEach((f) => merged.set(f.uid, f));
+          _friends = [...merged.values()];
+          saveLocalFriends(_friends);
+          if (_open) renderDrawerContent();
+        }, () => {});
+      } catch (e) {}
+    }
     if (!_unsubReq) {
       try {
         _unsubReq = fb.db.collection('friend_requests').where('toUid', '==', uid).limit(20).onSnapshot((snap) => {
@@ -96,9 +121,14 @@
           const arr = [];
           if (snap && snap.forEach) snap.forEach((d) => {
             const x = d.data() || {};
-            if ((Date.now() - Number(x.createdAt || 0)) < 15 * 60 * 1000) arr.push({ id: d.id, ...x });
+            if ((Date.now() - Number(x.createdAt || 0)) < 60 * 60 * 1000) arr.push({ id: d.id, ...x });
           });
+          const prevCount = _invites.length;
           _invites = arr;
+          if (arr.length > prevCount && root.UIRenderer && root.UIRenderer.showToast) {
+            const newest = arr[arr.length - 1];
+            root.UIRenderer.showToast(`🎮 ${newest.fromName || 'বন্ধু'} "${newest.gameId}" খেলতে ডাকছে!`, '📲', 'border-amber-300');
+          }
           if (_open) renderDrawerContent();
         }, () => {});
       } catch (e) {}
@@ -127,19 +157,36 @@
     const fb = root.FirebaseBackend;
     if (!fb || !fb.db || !_searchTerm) { _searchResults = []; renderDrawerContent(); return; }
     try {
-      const snap = await fb.db.collection('users').limit(30).get();
       const q = _searchTerm.toLowerCase();
+      const qUpper = _searchTerm.toUpperCase();
+      const seen = new Set();
       const out = [];
-      snap.forEach((doc) => {
-        if (doc.id === myUid()) return;
+      const pushDoc = (doc) => {
+        if (!doc || doc.id === myUid() || seen.has(doc.id)) return;
         const d = doc.data() || {};
         const nm = String(d.name || d.displayName || '').trim();
-        const code = String(d.serverCode || doc.id).toLowerCase();
-        if (nm.toLowerCase().includes(q) || code.includes(q)) {
-          out.push({ uid: doc.id, name: nm || 'Player', code: d.serverCode || doc.id.slice(0, 6).toUpperCase() });
+        const codeRaw = String(d.playerCode || d.referralCode || d.serverCode || doc.id.slice(0, 6).toUpperCase());
+        seen.add(doc.id);
+        out.push({ uid: doc.id, name: nm || 'Player', code: codeRaw });
+      };
+      // Fast exact match when searching by permanent BC-XXXXXX Player UID
+      if (/^BC-\d{6}$/i.test(qUpper) && typeof fb.db.collection('users').where === 'function') {
+        try {
+          const exact = await fb.db.collection('users').where('playerCode', '==', qUpper).limit(5).get();
+          exact.forEach(pushDoc);
+        } catch (e) {}
+      }
+      const snap = await fb.db.collection('users').limit(60).get();
+      snap.forEach((doc) => {
+        if (doc.id === myUid() || seen.has(doc.id)) return;
+        const d = doc.data() || {};
+        const nm = String(d.name || d.displayName || '').trim();
+        const codes = [d.playerCode, d.referralCode, d.serverCode, doc.id].filter(Boolean).map((x) => String(x).toLowerCase());
+        if (nm.toLowerCase().includes(q) || codes.some((c) => c.includes(q))) {
+          pushDoc(doc);
         }
       });
-      _searchResults = out.slice(0, 12);
+      _searchResults = out.slice(0, 14);
     } catch (e) { _searchResults = []; }
     renderDrawerContent();
   }
@@ -162,26 +209,54 @@
   async function respondRequest(reqId, accept) {
     const req = _requests.find((r) => r.id === reqId);
     const fb = root.FirebaseBackend;
+    const uid = myUid();
+    const myCode = (fb && fb.ensurePlayerCode) ? fb.ensurePlayerCode() : '';
     if (fb && fb.db) {
-      fb.db.collection('friend_requests').doc(reqId).set({ status: accept ? 'accepted' : 'rejected' }, { merge: true }).catch(() => {});
+      try {
+        await fb.db.collection('friend_requests').doc(reqId).set({
+          status: accept ? 'accepted' : 'rejected',
+          respondedAt: Date.now()
+        }, { merge: true });
+      } catch (e) {}
+      // Bilateral mutual friend sync: write to BOTH users/{uidB}/friends/{uidA} AND users/{uidA}/friends/{uidB}
+      if (accept && req && req.fromUid && uid) {
+        const now = Date.now();
+        const writes = [
+          fb.db.collection('users').doc(uid).collection('friends').doc(req.fromUid).set({
+            uid: req.fromUid,
+            name: String(req.fromName || 'Friend').slice(0, 24),
+            acceptedAt: now
+          }, { merge: true }).catch(() => {}),
+          fb.db.collection('users').doc(req.fromUid).collection('friends').doc(uid).set({
+            uid,
+            name: myName(),
+            playerCode: myCode,
+            acceptedAt: now
+          }, { merge: true }).catch(() => {})
+        ];
+        await Promise.all(writes);
+      }
     }
     if (accept && req) {
       const next = loadLocalFriends().filter((f) => f.uid !== req.fromUid);
       next.unshift({ uid: req.fromUid, name: req.fromName || 'Player' });
       saveLocalFriends(next);
       _friends = next;
+      if (root.UIRenderer && root.UIRenderer.showToast) {
+        root.UIRenderer.showToast(`${req.fromName || 'বন্ধু'} এখন আপনার বন্ধু তালিকায় যুক্ত!`, '🤝');
+      }
     }
     _requests = _requests.filter((r) => r.id !== reqId);
     renderDrawerContent();
   }
 
-  async function sendGameInvite(toUid, gameId = 'ludo') {
-    const code = String(1000 + Math.floor(Math.random() * 9000));
+  async function sendGameInvite(toUid, gameId = 'ludo', existingCode = '') {
+    const code = existingCode || String(1000 + Math.floor(Math.random() * 9000));
     const fb = root.FirebaseBackend;
     const uid = myUid();
     if (!fb || !fb.db || !uid) {
       if (root.UIRenderer && root.UIRenderer.showToast) root.UIRenderer.showToast(`রুম কোড: ${code}`, '🎮');
-      return;
+      return code;
     }
     try {
       await fb.db.collection('game_invites').add({
@@ -189,6 +264,51 @@
       });
       if (root.UIRenderer && root.UIRenderer.showToast) root.UIRenderer.showToast(`ইনভাইট পাঠানো হয়েছে! কোড: ${code}`, '📲');
     } catch (e) {}
+    return code;
+  }
+
+  async function quickInvite(toUid, gameId) {
+    const cap = root.CrystalArcadePlus;
+    let code = '';
+    if (cap) {
+      if (gameId === 'ludo' && cap.ludoCreateRoom) { cap.ludoCreateRoom(); code = cap.FriendRooms.code; }
+      else if (gameId === 'carrom' && cap.crCreateRoom) { cap.crCreateRoom(); code = cap.FriendRooms.code; }
+      else if (gameId === 'snakes-ladders' && cap.snkCreateRoom) { cap.snkCreateRoom(); code = cap.FriendRooms.code; }
+      else if (gameId === 'chess' && cap.chCreateRoom) { cap.chCreateRoom(); code = cap.FriendRooms.code; }
+      else if (gameId === 'water-sort' && cap.wsCreateRoom) { cap.wsCreateRoom(); code = cap.FriendRooms.code; }
+      else if (gameId === 'baby-dragon' && root.BabyDragonBubble && root.BabyDragonBubble.createRoom) { root.BabyDragonBubble.createRoom(); code = cap.FriendRooms.code; }
+      else if (gameId === 'neon-xo' && root.ArcadeGames && root.ArcadeGames.xoCreateRoom) { root.ArcadeGames.xoCreateRoom(); code = cap.FriendRooms.code; }
+    }
+    await sendGameInvite(toUid, gameId, code);
+  }
+
+  function renderInlineOnlineBar(gameId) {
+    const list = loadLocalFriends();
+    const onlineFriends = list.filter((f) => (_onlineMap[f.uid] || {}).status === 'online' || (_onlineMap[f.uid] || {}).status === 'ingame');
+    const items = onlineFriends.length ? onlineFriends : list.slice(0, 4);
+    if (!items.length) {
+      return `
+        <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-white/10">
+          <span class="text-[9.5px] text-cyan-200/80">অনলাইন বন্ধুকে সরাসরি ইনভাইট করো</span>
+          <button type="button" onclick="FriendsDrawer.open('search')" class="px-2 py-1 rounded-lg bg-white/10 border border-white/20 text-[9.5px] font-black text-cyan-200">+ বন্ধু যোগ করো</button>
+        </div>
+      `;
+    }
+    return `
+      <div class="pt-1.5 border-t border-white/10 space-y-1">
+        <div class="text-[9.5px] font-black text-emerald-300">🟢 বন্ধুদের ইনভাইট (${onlineFriends.length} অনলাইন)</div>
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          ${items.map((f) => {
+            const isOn = ((_onlineMap[f.uid] || {}).status === 'online' || (_onlineMap[f.uid] || {}).status === 'ingame');
+            return `<div class="shrink-0 flex items-center gap-1.5 px-2 py-1 rounded-xl bg-slate-900/90 border ${isOn ? 'border-emerald-400/50' : 'border-white/15'}">
+              <span class="w-2 h-2 rounded-full ${isOn ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'}"></span>
+              <span class="text-[10px] font-bold text-white max-w-[74px] truncate">${esc(f.name || 'Friend')}</span>
+              <button type="button" onclick="FriendsDrawer.quickInvite('${esc(f.uid)}','${esc(gameId)}')" class="px-1.5 py-0.5 rounded-lg bg-emerald-500 text-slate-950 text-[9px] font-black">খেলুন (Invite)</button>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
   }
 
   function acceptInvite(invId, gameId, roomCode) {
@@ -202,6 +322,9 @@
       else if (gameId === 'carrom' && cap.crJoinRoom) cap.crJoinRoom(roomCode);
       else if (gameId === 'snakes-ladders' && cap.snkJoinRoom) cap.snkJoinRoom(roomCode);
       else if (gameId === 'chess' && cap.chJoinRoom) cap.chJoinRoom(roomCode);
+      else if (gameId === 'water-sort' && cap.wsJoinRoom) cap.wsJoinRoom(roomCode);
+      else if (gameId === 'baby-dragon' && root.BabyDragonBubble && root.BabyDragonBubble.joinRoom) root.BabyDragonBubble.joinRoom(roomCode);
+      else if (gameId === 'neon-xo' && root.ArcadeGames && root.ArcadeGames.xoJoinRoom) root.ArcadeGames.xoJoinRoom(roomCode);
     }, 180);
   }
 
@@ -209,7 +332,8 @@
     const host = ensureDrawerShell();
     if (!host) return;
     if (!_open) { host.innerHTML = ''; return; }
-    _friends = loadLocalFriends();
+    // Prefer real-time Firestore list merged with local cache
+    if (!_friends.length) _friends = loadLocalFriends();
     const uid = myUid();
     const reqBadge = _requests.length ? ` (${_requests.length})` : '';
     const invBadge = _invites.length ? ` (${_invites.length})` : '';
@@ -262,7 +386,7 @@
                 <div class="text-xs font-black text-white truncate">${esc(f.name)}</div>
                 ${renderStatusBadge(pres.status)}
               </div>
-              <button type="button" onclick="FriendsDrawer.sendGameInvite('${esc(f.uid)}','ludo')" class="btn-3d px-2.5 py-1 rounded-lg bg-fuchsia-500 text-white text-[10px] font-black shrink-0">Invite</button>
+              <button type="button" onclick="FriendsDrawer.quickInvite('${esc(f.uid)}','ludo')" class="btn-3d px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 text-[10px] font-black shrink-0">খেলুন (Invite)</button>
             </div>`;
         }).join('')
         : `<div class="text-center text-[11px] text-slate-300 py-6 space-y-2">
@@ -271,15 +395,28 @@
           </div>`;
     }
 
+    const myCode = (root.FirebaseBackend && root.FirebaseBackend.ensurePlayerCode)
+      ? root.FirebaseBackend.ensurePlayerCode()
+      : 'BC-100001';
     host.innerHTML = `
       <div class="fixed inset-0 z-[90] flex justify-end" onclick="if(event.target===this)FriendsDrawer.close()" style="background:rgba(4,2,16,0.58);backdrop-filter:blur(3px);">
-        <aside class="w-[82%] max-w-[300px] h-full bg-[#110a2a]/98 border-l border-cyan-400/40 shadow-2xl flex flex-col p-3 pt-5 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <div>
+        <aside class="w-[88vw] max-w-[330px] h-full bg-[#110a2a]/98 border-l border-cyan-400/40 shadow-2xl flex flex-col p-3 pt-5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
               <div class="font-display font-black text-sm text-white">👥 বন্ধুরা (Friends)</div>
-              <div class="text-[9.5px] text-cyan-200/80">${uid ? '🟢 লাইভ সিঙ্ক চালু' : '🔵 অফলাইন — 4-ডিজিট রুম কোড ব্যবহার করুন'}</div>
+              <div class="text-[9.5px] text-cyan-200/80">${uid ? '🟢 লাইভ ফায়ারবেস সিঙ্ক চালু' : '🔵 অফলাইন — 4-ডিজিট রুম কোড ব্যবহার করুন'}</div>
             </div>
-            <button type="button" onclick="FriendsDrawer.close()" class="w-8 h-8 rounded-xl bg-white/10 text-white font-black">✕</button>
+            <button type="button" onclick="FriendsDrawer.close()" class="w-8 h-8 rounded-xl bg-white/10 text-white font-black shrink-0">✕</button>
+          </div>
+          <div class="rounded-xl bg-slate-950/80 border border-amber-300/40 px-2.5 py-2 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="text-[8.5px] font-bold text-slate-400 uppercase">আমার Player ID</div>
+              <div class="font-mono font-black text-xs text-amber-300 tracking-wider truncate">${esc(myCode)}</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="if(window.FirebaseBackend&&FirebaseBackend.copyPlayerCode)FirebaseBackend.copyPlayerCode()" class="btn-3d px-2 py-1 rounded-lg bg-emerald-500 text-slate-950 text-[9.5px] font-black">Copy</button>
+              <button type="button" onclick="if(window.FirebaseBackend&&FirebaseBackend.sharePlayerCode)FirebaseBackend.sharePlayerCode()" class="btn-3d px-2 py-1 rounded-lg bg-cyan-400 text-slate-950 text-[9.5px] font-black">Share</button>
+            </div>
           </div>
           <div class="grid grid-cols-4 gap-1">
             ${[['friends','তালিকা'],['requests','রিক.'+reqBadge],['invites','ইনভাইট'+invBadge],['search','খুঁজুন']].map(([k,l]) => `<button type="button" onclick="FriendsDrawer.setTab('${k}')" class="py-1.5 rounded-xl text-[9.5px] font-black border ${_tab === k ? 'bg-cyan-400 text-slate-950 border-white' : 'bg-white/10 text-indigo-100 border-white/15'}">${l}</button>`).join('')}
@@ -311,7 +448,7 @@
   }
 
   root.FriendsDrawer = {
-    open, close, isOpen, setTab, renderFab,
-    setPresence, searchPlayers, sendFriendRequest, respondRequest, sendGameInvite, acceptInvite
+    open, close, isOpen, setTab, renderFab, renderInlineOnlineBar,
+    setPresence, searchPlayers, sendFriendRequest, respondRequest, sendGameInvite, quickInvite, acceptInvite
   };
 })(window);
